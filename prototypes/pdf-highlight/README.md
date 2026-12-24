@@ -97,3 +97,45 @@ Issue [#10](https://github.com/Aymenchaghoub/arxiv-rag-research-assistant/issues
 | Aucun faux, mais moins de 90 % | Continuer avec avertissement |
 
 L'extracteur est mis au point sur le PDF de test seul, puis lancé sur l'article. Tout changement fait après ce premier lancement est signalé.
+
+## Résultats
+
+| PDF | Cellules | Exactes | Incertaines | Fausses |
+|---|---|---|---|---|
+| PDF de test, tableau 1 | 20 | 20 | 0 | 0 |
+| *Attention*, tableau 2, premier lancement | 38 | 31 | 2 | **5** |
+| *Attention*, tableau 2, après correction | 38 | 31 | 7 | 0 |
+
+Une case vide compte comme une cellule. Sur *Attention*, 24 des 29 valeurs à colonne unique sont exactes, soit 83 %. **Recommandation : continuer avec avertissement.**
+
+**Ce qui a changé après le premier lancement sur l'article.** Les cinq cellules fausses avaient la bonne valeur, la bonne ligne et la bonne colonne, mais leur fond recouvrait le filet voisin.
+
+1. Arrêter la zone au filet n'a pas suffi : navigateur et filet partagent encore une rangée de pixels. Cet essai a été retiré.
+2. Une zone qui touche un filet rend désormais la cellule incertaine.
+3. À la relecture, un second tableau de même largeur sur la page prêtait ses lignes au premier. Une autre légende entre les filets rend maintenant tout le tableau incertain. Aucune position mesurée n'a changé.
+
+**Ce qui a changé avant, sur le PDF de test.** La boîte du signe « · » descend jusqu'à la ligne suivante. La hauteur d'une zone vient donc des lettres et des chiffres seuls.
+
+**Ce qui a changé dans l'instrument**, sans toucher à la tolérance. Le fond est aussi reconnu sous les bords lissés des lettres, car un nombre court peut couvrir toute une rangée de pixels. Pour la phrase de deux lignes de l'article, un témoin par ligne sépare des encres qui se touchent.
+
+**Limites**
+
+- Deux tableaux mesurés, de même forme : filets horizontaux, une ligne par modèle, au plus deux niveaux d'en-tête.
+- La page relit la valeur et ses intitulés, mais ne voit pas une zone trop haute ou décalée vers le bas. Seule la mesure l'a vue.
+- Un en-tête coupé par un filet pleine largeur serait lu comme une ligne de données. Une ligne coupée en deux donnerait de fausses cases vides. Ces deux cas ne sont pas traités.
+- Un appel de note sans lien, collé à un nombre qui suit « = », « × » ou « · », serait pris pour un exposant.
+- Les cellules n'ont été mesurées que dans Chromium.
+
+## Lancer les mesures
+
+Pour ajouter l'article, placer `1706.03762v7` dans `local/attention.pdf`, puis relancer le prototype. Son tableau 2 apparaît dans la page. Les phrases et la mesure demandent aussi l'annotation locale `local/annotations/attention.json`. Le dossier `local/` est ignoré par Git.
+
+```bash
+npm --prefix prototypes/pdf-highlight run measure:cells
+```
+
+Les cas de #9 dans le Firefox installé, `/usr/lib64/firefox/firefox` ou le chemin donné par `FIREFOX` :
+
+```bash
+npm --prefix prototypes/pdf-highlight run measure:firefox
+```
