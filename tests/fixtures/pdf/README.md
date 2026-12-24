@@ -13,7 +13,7 @@
 - `page` commence à 1. `occurrence` commence à 1 sur cette page, dans l'ordre d'extraction de PyMuPDF.
 - `occurrences_by_page` compte toutes les apparitions du texte, page par page.
 - `raw_text` est le texte brut extrait, avec ses ligatures, ses retours à la ligne et son exposant perdu.
-- `text` est le même texte après la normalisation de l'[ADR 0001](../../../docs/adr/0001-separer-position-et-soutien.md).
+- `normalized_text` est le même texte après la normalisation de l'[ADR 0001](../../../docs/adr/0001-separer-position-et-soutien.md). Il sert seulement à comparer.
 - `restored_text` est le texte restitué de l'exposant.
 
 ## Le piège du tableau
