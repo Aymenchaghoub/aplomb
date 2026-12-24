@@ -57,3 +57,43 @@ Pour reconstruire les témoins :
 ```bash
 npm --prefix prototypes/pdf-highlight run witnesses
 ```
+
+# Suite : cellules et exposants
+
+Issue [#10](https://github.com/Aymenchaghoub/arxiv-rag-research-assistant/issues/10), même branche jetable.
+
+**Question :** les tableaux et les exposants sont-ils assez fiables pour être surlignés ?
+
+**Règle principale :** un résultat « incertain » est acceptable, un mauvais surlignage présenté comme sûr ne l'est jamais.
+
+## Critères, fixés avant l'extraction
+
+**Valeurs attendues.** Elles ont été lues à l'œil sur l'image des pages, sans extraire le texte.
+
+- PDF de test : `annotations/fixture.json`, 17 valeurs et 3 cases vides.
+- *Attention Is All You Need*, `1706.03762v7`, tableau 2 : 31 valeurs et 7 cases vides, trois phrases, un exposant et deux appels de note numériques. Ni l'article ni l'annotation ne sont versionnés. Empreinte SHA-256 de l'annotation : `49a681c4502a570233eb1f41e469d8d84867498bd87d89cd9a26304d2ab39f3d`.
+
+**Verdict d'une cellule**
+
+| Verdict | Définition |
+|---|---|
+| Exacte | Présentée comme fiable, avec la valeur, l'exposant, la ligne, la colonne et le groupe annotés, et un surlignage dans la tolérance aux deux zooms et aux deux densités |
+| Incertaine | Avertissement, aucun surlignage |
+| Fausse | Présentée comme fiable alors qu'un seul de ces éléments est faux ou hors tolérance |
+
+- Une case vide est exacte si elle est annoncée vide, fausse si elle reçoit une valeur. Une valeur annoncée vide est fausse.
+- Les deux coûts du Transformer sont centrés sous EN-DE et EN-FR à la fois. Aucune des deux colonnes n'est la bonne : le verdict attendu est « incertaine », et en choisir une est faux.
+- La valeur affichée est comparée après la normalisation de l'ADR 0001. Seuls les espaces autour de « · » et « × » sont ignorés, car ce sont des blancs de composition.
+- La tolérance de surlignage est celle du tableau ci-dessus, sans changement. Les filets du tableau comptent comme de l'encre voisine.
+
+**Exposants.** Un nombre est restitué en puissance si le petit chiffre est plus petit, plus haut et collé à un nombre entier, lui-même précédé de « × », « · » ou « = ». Un petit chiffre qui porte un lien n'est jamais un exposant. Tout autre petit caractère surélevé ou abaissé rend la position incertaine, sans rien transformer. Le texte brut est toujours gardé.
+
+**Recommandation**
+
+| Résultat | Recommandation |
+|---|---|
+| Au moins une cellule ou un exposant faux | Revoir la localisation |
+| Aucun faux, et au moins 90 % des valeurs à colonne unique exactes dans chaque PDF | Continuer |
+| Aucun faux, mais moins de 90 % | Continuer avec avertissement |
+
+L'extracteur est mis au point sur le PDF de test seul, puis lancé sur l'article. Tout changement fait après ce premier lancement est signalé.

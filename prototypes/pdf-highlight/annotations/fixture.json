@@ -1,0 +1,80 @@
+{
+  "read_from": "Image of page 2 at 200 dpi, and expected.json for the exponent",
+  "table": {
+    "page": 2,
+    "caption": "Table 1",
+    "stub": "Model",
+    "groups": [
+      {
+        "name": "BLEU",
+        "columns": [
+          "EN-DE",
+          "EN-FR"
+        ]
+      },
+      {
+        "name": "Training cost (FLOPs)",
+        "columns": [
+          "EN-DE",
+          "EN-FR"
+        ]
+      }
+    ],
+    "rows": [
+      {
+        "label": "Ostrea [1]",
+        "cells": [
+          "25.92",
+          "39.46",
+          "1.9 · 10^19",
+          "1.1 · 10^20"
+        ]
+      },
+      {
+        "label": "Fennimore [2]",
+        "cells": [
+          "26.41",
+          "40.08",
+          "8.7 · 10^18",
+          "6.4 · 10^19"
+        ]
+      },
+      {
+        "label": "MarlNet [3]",
+        "cells": [
+          "27.35",
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "label": "Quillon (base)",
+        "cells": [
+          "27.53",
+          "40.71",
+          "3.2 · 10^17",
+          "9.6 · 10^17"
+        ]
+      },
+      {
+        "label": "Quillon (large)",
+        "cells": [
+          "28.16",
+          "41.24",
+          "2.5 · 10^18",
+          "7.8 · 10^18"
+        ]
+      }
+    ]
+  },
+  "passages": {
+    "exponent": {
+      "title": "Exposant dans une phrase",
+      "page": 2,
+      "raw_text": "3.2 × 1017 operations",
+      "restored_text": "3.2 × 10^17 operations",
+      "expected": "reliable"
+    }
+  }
+}
