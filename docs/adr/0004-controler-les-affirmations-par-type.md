@@ -1,6 +1,6 @@
 # Contrôler chaque affirmation selon son type
 
-Statut : accepté, 24 décembre 2026.
+Statut : accepté, 24 décembre 2026. Complété le même jour par la règle sur les cellules incertaines.
 
 Vérifier qu'un chiffre figure dans le passage cité ne suffit pas : le 23,75 de ByteNet, attribué au Transformer pendant l'audit, était bien dans le passage. Le contrôle dépend donc du type d'affirmation, et son échec retire l'affirmation au lieu de la présenter comme une absence dans l'article.
 
@@ -13,6 +13,8 @@ Vérifier qu'un chiffre figure dans le passage cité ne suffit pas : le 23,75 de
 | Sans nombre reconnu | Le passage cité existe. | « À vérifier dans le passage » |
 
 Si le contrôle échoue, l'affirmation est retirée.
+
+**Cellule incertaine.** Une cellule dont la position est incertaine, au sens de l'[ADR 0001](0001-separer-position-et-soutien.md), ne permet jamais d'afficher « Chiffre retrouvé dans le tableau ». L'affirmation devient « À vérifier dans le passage ». Une valeur absente du passage cité reste retirée.
 
 Le type est déterminé par le code, pas par la rédaction. Un chiffre situé dans un tableau passe toujours le contrôle de tableau, même si la rédaction l'annonce comme du texte.
 
@@ -61,5 +63,6 @@ La valeur fausse d'une affirmation retirée n'est jamais montrée, seulement gar
 
 - « Transformer (big), EN-DE, 23.75 » doit échouer. La CI le teste avec une sortie de rédaction enregistrée, comme l'abstention, la sortie invalide et le retrait total. Ces tests portent sur les contrôles, pas sur le modèle.
 - Une valeur calculée par le modèle, comme un écart entre deux scores, est retirée : elle ne figure pas dans le passage.
-- Un tableau mal reconstruit fait retirer des affirmations exactes. Le taux de retrait mesure aussi l'extraction.
+- Un tableau mal reconstruit sans que le doute soit détecté fait retirer des affirmations exactes. Le taux de retrait mesure aussi l'extraction.
+- Si la cellule est incertaine, un chiffre présent dans le passage mais attribué à la mauvaise ligne n'est pas retiré. Il s'affiche « À vérifier dans le passage », jamais comme retrouvé.
 - Aucun contrôle automatique n'établit le soutien d'une affirmation. Il se juge à la main.

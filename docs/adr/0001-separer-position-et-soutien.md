@@ -1,6 +1,6 @@
 # Contrôler séparément la position d'un passage et son soutien
 
-Statut : accepté, 24 décembre 2026.
+Statut : accepté, 24 décembre 2026. Complété le même jour avec les résultats du [prototype de surlignage](../cadrage-v1.md#résultats-de-létape-2).
 
 Un passage bien surligné peut ne pas justifier la phrase qui le cite : pendant l'audit, un modèle a attribué au Transformer le score de ByteNet, pourtant bien présent dans le texte. Aplomb fait donc deux contrôles distincts, jamais fusionnés en un score. La **position fiable** dit où se trouve le texte. Le **soutien** dit s'il justifie l'affirmation.
 
@@ -9,11 +9,32 @@ Un passage bien surligné peut ne pas justifier la phrase qui le cite : pendant 
 Tous ces contrôles doivent passer. Aucun seuil de score.
 
 1. L'empreinte du PDF affiché est celle du PDF importé.
-2. La position vient de l'extraction, jamais d'une recherche de texte après coup. « 28.4 » apparaît trois fois dans *Attention Is All You Need*.
+2. La position vient de l'extraction, jamais d'une recherche de texte après coup. « 28.4 » apparaît trois fois dans *Attention Is All You Need*. Pour un texte répété, seule cette position identifie le bon exemplaire.
 3. Le texte relu dans la zone surlignée est égal au passage, après la normalisation ci-dessous.
-4. Pour une cellule de tableau, la ligne et l'en-tête de colonne sont aussi retrouvés.
+4. Pour une cellule de tableau, la ligne, la colonne et le groupe d'en-têtes sont aussi retrouvés, selon les règles de la section « Cellules de tableau ».
 
 Sinon la position est incertaine : la page s'ouvre avec un avertissement, sans surlignage.
+
+Le contrôle 3 ne remplace pas le contrôle 2. Avec le mauvais exemplaire d'un texte répété, le texte relu est identique : la page du prototype l'a accepté.
+
+## Hauteur des zones
+
+L'extraction active toujours `set_small_glyph_heights` dans PyMuPDF, pour utiliser la hauteur réelle des glyphes. Par défaut, les boîtes du PDF de test font 14,1 pt de haut pour un interligne de 11,96 pt : elles débordent sur les lignes voisines. Sans cette option, 19 configurations sur 20 échouent dans le prototype.
+
+## Cellules de tableau
+
+Une cellule est **incertaine par défaut**. Sa position n'est fiable que si sa ligne, sa colonne et son groupe d'en-têtes, s'il y en a un, sont retrouvés sans ambiguïté dans une structure de tableau reconnue.
+
+Elle reste incertaine notamment dans ces cas :
+
+| Cas | Raison |
+|---|---|
+| Valeur centrée sous plusieurs colonnes | Aucune des colonnes n'est la bonne |
+| Zone qui touche un filet du tableau | Le surlignage recouvrirait le filet |
+| En-tête coupé par un filet pleine largeur | Le bas de l'en-tête serait lu comme une ligne de données |
+| Ligne du tableau coupée en deux | Elle donnerait de fausses cases vides |
+
+Le prototype ne détecte pas les deux derniers cas, ni l'appel de note sans lien collé à un nombre, décrit plus bas. L'import doit signaler ces trois cas comme incertains. Chacun a un **test obligatoire à l'étape 3**.
 
 ## Normalisation avant comparaison
 
@@ -34,6 +55,7 @@ La couche texte d'un PDF peut perdre un exposant : page 8 d'*Attention Is All Yo
 - Chaque passage garde deux textes : le **texte brut** extrait, jamais modifié, et le **texte restitué** affiché.
 - Un nombre n'est restitué en puissance (« 10^18 ») que si la taille et la hauteur des caractères le montrent et que le contexte est clairement mathématique.
 - Un appel de note ou tout cas ambigu n'est pas transformé. La position devient incertaine.
+- Un appel de note sans lien, collé à un nombre, est un cas ambigu. Après « = », « × » ou « · », le prototype le prendrait pour un exposant.
 
 ## Considered Options
 

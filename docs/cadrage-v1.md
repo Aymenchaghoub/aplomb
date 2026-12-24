@@ -1,6 +1,6 @@
 # Cadrage de la V1 d'Aplomb
 
-Statut : figé le 24 décembre 2026.
+Statut : figé le 24 décembre 2026. Complété le même jour avec les résultats de l'étape 2.
 
 Ce document rassemble ce que les ADR ne disent pas : périmètre, étapes et idées reportées. En cas de contradiction, les [ADR](adr/), ce cadrage, l'[identité visuelle](design/identite-visuelle.md) et le [protocole du pilote](evaluation/protocole-pilote.md) l'emportent sur `docs/audit/`.
 
@@ -22,7 +22,7 @@ Ce document rassemble ce que les ADR ne disent pas : périmètre, étapes et id�
 |---|---|---|
 | 1. CI | Inspecter les images déjà sur GHCR, retirer la publication, archiver l'ancien projet, avertir en haut du README, ajouter les licences | Rien n'est publié. La CI construit et teste seulement l'image de l'API. L'image Streamlit n'est plus construite, son code reste gelé jusqu'à l'étape 4 |
 | 2. Prototype | Surlignage d'une phrase simple, d'un passage sur deux lignes, d'un texte répété, d'une cellule et d'un exposant | Les trois premiers cas sont exacts à deux zooms. Cellule et exposant sont exacts ou signalés incertains |
-| 3. Import | Bon article, bonne version, passages localisés, fiche d'identité. Le paquet `app` devient `aplomb` | Un réimport ne crée pas de doublon, un échec ne casse pas l'existant |
+| 3. Import | Bon article, bonne version, passages localisés, fiche d'identité. Le paquet `app` devient `aplomb` | Un réimport ne crée pas de doublon, un échec ne casse pas l'existant. Les trois cas de tableau et de note que le prototype ne détecte pas sont testés et signalés incertains ([ADR 0001](adr/0001-separer-position-et-soutien.md)) |
 | 4. Lecture | Passages proches, glossaire, repères de lecture, copie de la référence. Encodeur provisoire : `multilingual-e5-small` | Sans réseau ni LLM après l'import, au clavier, recherche en moins de 2 s sur la machine de l'auteur, en CPU, article importé et encodeur chargé. README testé sur une installation propre, Streamlit supprimé |
 | 5. Pilote, recherche | Choix de l'encodeur, un étudiant observé | Critères du protocole |
 | 6. Pilote, rédaction | Affirmations contrôlées, abstention déclarée, vue en volume, un étudiant observé | Critères du protocole. Sinon, la V1 sort en lecture seule |
@@ -32,6 +32,33 @@ Détail de l'étape 1 :
 - Faux benchmark (CSV, script, notebook 03) dans `archive/benchmark-synthetique/`. Notebooks 01 et 02 archivés à part. `make benchmark` est retiré.
 - `ui_ux_design_system.md` dans `archive/ancienne-interface/`.
 - Avertissement court en haut du README : projet en refonte sous le nom Aplomb, ancien benchmark synthétique retiré, fonctionnalités décrites non garanties. La réécriture complète se fait à l'étape 4.
+
+### Résultats de l'étape 2
+
+**Terminée le 24 décembre 2026.** Décision : continuer avec avertissement. PDF.js surligne correctement un passage localisé par PyMuPDF, mais une cellule de tableau reste incertaine par défaut.
+
+**Phrases du PDF de test.** Les cinq cas (phrase simple, passage sur deux lignes, texte répété, ligatures, mot coupé) sont exacts à deux zooms et deux densités d'écran, soit 20 configurations sur 20, dans Chromium puis dans Firefox.
+
+**Cellules**, cases vides comprises, dans Chromium :
+
+| PDF | Cellules | Exactes | Incertaines | Fausses |
+|---|---|---|---|---|
+| PDF de test, tableau 1 | 20 | 20 | 0 | 0 |
+| *Attention Is All You Need*, tableau 2, premier lancement | 38 | 31 | 2 | 5 |
+| *Attention Is All You Need*, tableau 2, après correction | 38 | 31 | 7 | 0 |
+
+- Les cinq cellules fausses avaient la bonne valeur, la bonne ligne et la bonne colonne, mais leur surlignage recouvrait un filet. Elles sont maintenant incertaines.
+- Après correction, 24 des 29 valeurs à colonne unique de l'article sont exactes, soit 83 %. Le seuil fixé avant la mesure pour continuer sans avertissement était de 90 %.
+- Les exposants testés sont justes. Les deux appels de note numériques testés ne deviennent pas des exposants.
+
+**Limites**
+
+- Deux tableaux mesurés, de même forme : filets horizontaux, une ligne par modèle, au plus deux niveaux d'en-tête.
+- La correction date d'après le premier lancement. Elle n'a pas été vérifiée sur un autre article.
+- Trois cas ne sont pas détectés par le prototype. L'[ADR 0001](adr/0001-separer-position-et-soutien.md) rend leur test obligatoire à l'étape 3.
+- La relecture du texte ne voit pas une zone décalée de 3 pt vers le bas. Seule la mesure l'a vue.
+
+Le code, la méthode et les mesures restent sur la branche [`proto/pdf-highlight`](https://github.com/Aymenchaghoub/arxiv-rag-research-assistant/tree/proto/pdf-highlight/prototypes/pdf-highlight), conservée comme archive et jamais fusionnée. Détail dans les issues [#9](https://github.com/Aymenchaghoub/arxiv-rag-research-assistant/issues/9) et [#10](https://github.com/Aymenchaghoub/arxiv-rag-research-assistant/issues/10).
 
 ## CI
 
