@@ -1,6 +1,6 @@
 # Contrôler séparément la position d'un passage et son soutien
 
-Statut : accepté, 24 décembre 2026. Complété le même jour avec les résultats du [prototype de surlignage](../cadrage-v1.md#résultats-de-létape-2).
+Statut : accepté, 24 décembre 2026. Complété le même jour avec les résultats du [prototype de surlignage](../cadrage-v1.md#résultats-de-létape-2). Précisé le 25 décembre 2026 : la structure d'un tableau et la position du surlignage sont deux contrôles distincts.
 
 Un passage bien surligné peut ne pas justifier la phrase qui le cite : pendant l'audit, un modèle a attribué au Transformer le score de ByteNet, pourtant bien présent dans le texte. Aplomb fait donc deux contrôles distincts, jamais fusionnés en un score. La **position fiable** dit où se trouve le texte. Le **soutien** dit s'il justifie l'affirmation.
 
@@ -11,7 +11,7 @@ Tous ces contrôles doivent passer. Aucun seuil de score.
 1. L'empreinte du PDF affiché est celle du PDF importé.
 2. La position vient de l'extraction, jamais d'une recherche de texte après coup. « 28.4 » apparaît trois fois dans *Attention Is All You Need*. Pour un texte répété, seule cette position identifie le bon exemplaire.
 3. Le texte relu dans la zone surlignée est égal au passage, après la normalisation ci-dessous.
-4. Pour une cellule de tableau, la ligne, la colonne et le groupe d'en-têtes sont aussi retrouvés, selon les règles de la section « Cellules de tableau ».
+4. Pour une cellule de tableau, la structure est aussi reconnue et la zone ne touche aucun filet, selon la section « Cellules de tableau ».
 
 Sinon la position est incertaine : la page s'ouvre avec un avertissement, sans surlignage.
 
@@ -23,18 +23,23 @@ L'extraction active toujours `set_small_glyph_heights` dans PyMuPDF, pour utilis
 
 ## Cellules de tableau
 
-Une cellule est **incertaine par défaut**. Sa position n'est fiable que si sa ligne, sa colonne et son groupe d'en-têtes, s'il y en a un, sont retrouvés sans ambiguïté dans une structure de tableau reconnue.
+Une cellule est **incertaine par défaut**. Deux questions se posent séparément :
 
-Elle reste incertaine notamment dans ces cas :
+- **La structure est-elle reconnue ?** Oui seulement si la ligne, la colonne et le groupe d'en-têtes, s'il y en a un, sont retrouvés sans ambiguïté. Sinon elle est ambiguë.
+- **Le surlignage est-il fiable ?** Oui seulement si la structure est reconnue et si tous les contrôles de position passent.
 
-| Cas | Raison |
-|---|---|
-| Valeur centrée sous plusieurs colonnes | Aucune des colonnes n'est la bonne |
-| Zone qui touche un filet du tableau | Le surlignage recouvrirait le filet |
-| En-tête coupé par un filet pleine largeur | Le bas de l'en-tête serait lu comme une ligne de données |
-| Ligne du tableau coupée en deux | Elle donnerait de fausses cases vides |
+Une structure ambiguë rend donc toujours la position incertaine. L'inverse est faux : une position incertaine ne dit rien contre la structure.
 
-Le prototype ne détecte pas les deux derniers cas, ni l'appel de note sans lien collé à un nombre, décrit plus bas. L'import doit signaler ces trois cas comme incertains. Chacun a un **test obligatoire à l'étape 3**.
+| Cas | Structure | Position | Raison |
+|---|---|---|---|
+| Zone qui touche un filet du tableau | Reconnue | Incertaine | Le surlignage recouvrirait le filet |
+| Valeur centrée sous plusieurs colonnes | Ambiguë | Incertaine | Aucune des colonnes n'est la bonne |
+| En-tête coupé par un filet pleine largeur | Ambiguë | Incertaine | Le bas de l'en-tête serait lu comme une ligne de données |
+| Ligne du tableau coupée en deux | Ambiguë | Incertaine | Elle donnerait de fausses cases vides |
+
+Le prototype ne détecte pas les deux derniers cas, ni l'appel de note sans lien collé à un nombre, décrit plus bas. L'import doit signaler les deux premiers comme une structure ambiguë et le troisième comme une position incertaine. Chacun a un **test obligatoire à l'étape 3**.
+
+L'[ADR 0004](0004-controler-les-affirmations-par-type.md) dit ce que chaque incertitude change pour un chiffre rédigé.
 
 ## Normalisation avant comparaison
 
