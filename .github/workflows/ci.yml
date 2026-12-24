@@ -5,6 +5,9 @@ on:
   pull_request:
     branches: ["main"]
 
+permissions:
+  contents: read
+
 jobs:
   lint:
     runs-on: ubuntu-latest
@@ -22,9 +25,15 @@ jobs:
     needs: lint
     services:
       chroma:
-        image: chromadb/chroma:latest
+        # Same version as the chromadb client in uv.lock.
+        image: chromadb/chroma:0.5.23@sha256:18e67eecc172abbcd9413d751bde64983b3d167fe497c98f979083eb24c0c942
         ports:
           - 8000:8000
+        options: >-
+          --health-cmd "curl --fail --silent http://localhost:8000/api/v2/heartbeat"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 30
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5

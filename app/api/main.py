@@ -21,3 +21,9 @@ app.add_middleware(
 
 app.include_router(ingest.router, prefix="/api/v1")
 app.include_router(query.router, prefix="/api/v1")
+
+
+@app.get("/health")
+def health() -> dict[str, str]:
+    """Tell that the API process answers. Chroma is not checked."""
+    return {"status": "ok"}
