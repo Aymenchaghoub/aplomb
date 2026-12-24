@@ -37,15 +37,13 @@ def test_dense_retriever_indexes_and_queries_against_chroma() -> None:
     port = int(os.getenv("CHROMA_PORT", "8000"))
     collection = f"test_{uuid.uuid4().hex}"
 
-    try:
-        retriever = DenseRetriever(
-            embedding_model=_FakeEmbeddings(),
-            collection_name=collection,
-            chroma_host=host,
-            chroma_port=port,
-        )
-    except ValueError as exc:
-        pytest.skip(f"Chroma not reachable at {host}:{port} ({exc})")
+    # No skip when Chroma is unreachable: the test must fail.
+    retriever = DenseRetriever(
+        embedding_model=_FakeEmbeddings(),
+        collection_name=collection,
+        chroma_host=host,
+        chroma_port=port,
+    )
     try:
         docs = [
             Document(
