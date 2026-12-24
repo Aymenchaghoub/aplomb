@@ -1,4 +1,4 @@
-.PHONY: setup dev docker-up docker-down test lint ingest benchmark
+.PHONY: setup dev docker-up docker-down test lint ingest benchmark fixture-pdf
 
 setup:
 	uv sync
@@ -23,4 +23,13 @@ ingest:
 
 benchmark:
 	uv run python -m app.evaluation.run_benchmark
+
+# Pinned TeX Live image: the same source always gives the same PDF.
+TEXLIVE_IMAGE = registry.gitlab.com/islandoftex/images/texlive:TL2025-2025-08-10-small@sha256:efbc891a16fec59bf53d33f1e0a845b9964da2bfce4795eefd33b0a402c811f2
+LATEX = pdflatex -halt-on-error -interaction=nonstopmode -output-directory=/tmp fixture.tex
+
+fixture-pdf:
+	docker run --rm --network none --user "$$(id -u):$$(id -g)" \
+		-v "$(CURDIR)/tests/fixtures/pdf:/work:z" -w /work $(TEXLIVE_IMAGE) \
+		sh -c "$(LATEX) && $(LATEX) && cp /tmp/fixture.pdf fixture.pdf"
 
