@@ -1,7 +1,7 @@
 # Aplomb : identité visuelle
 
 Référence pour l'interface. À placer dans `docs/design/identite-visuelle.md`.
-Statut : nom et direction validés par Aymen le 24 décembre 2026. Les détails marqués « à valider » restent ouverts.
+Statut : nom et direction validés par Aymen le 24 décembre 2026. Les détails marqués « à valider » restent ouverts. Le bloc « Chiffre non contrôlé » a été ajouté le 25 décembre 2026.
 En cas d'écart avec les maquettes, ce document fait foi. Le vocabulaire est défini dans `GLOSSARY.md`.
 
 ## Idée
@@ -21,6 +21,7 @@ Interface, questions et réponses en français. Articles et citations en anglais
 | À vérifier dans le passage | Orange, tireté | Plein, posé sur le passage | La bonne page sort de la pile |
 | Preuve non trouvée | Blanc, continu | Vide, suspendu | Aucune page ne sort |
 | Affirmation retirée | Aucun | Aucun | Aucune page ne sort. Un bouton ouvre le passage cité en vert d'eau |
+| Chiffre non contrôlé | Aucun | Aucun | Aucune page ne sort. Un bouton ouvre la page avec l'avertissement, sans surlignage |
 | Toutes les affirmations retirées | Aucun | Aucun | Page à plat, message de retrait, passages proches en vert d'eau |
 | Panne de rédaction | Aucun | Aucun | Page à plat, passages proches en vert d'eau |
 | Import | Orange, continu | Descend avec les pages lues | Pile en construction |
@@ -29,11 +30,12 @@ Règles :
 
 - Sans affirmation rédigée, il n'y a ni preuve, ni orange, ni plomb : seulement des passages proches.
 - Le plomb touche une page uniquement si la position du passage est vérifiée.
-- Position incertaine : ouvrir la page avec un avertissement, sans surlignage ni plomb posé.
+- Position incertaine : ouvrir la page avec un avertissement, sans surlignage ni plomb posé. Un chiffre de tableau garde son statut « retrouvé » si la structure du tableau est reconnue.
 - Preuve partielle : un état par affirmation, jamais un état global optimiste.
 - Preuves contradictoires : montrer les deux passages. Exemple réel : 41,8 et 41,0 BLEU en anglais-français dans le même article.
 - « Non trouvée » ne signifie ni nul, ni faux. Cet état vient uniquement d'une abstention déclarée par la rédaction.
 - « Retirée » signifie qu'un contrôle d'Aplomb a échoué. Ce n'est jamais une absence de preuve dans l'article.
+- « Non contrôlé » signifie qu'Aplomb n'a pas pu contrôler le chiffre, car la structure du tableau est ambiguë. Ce n'est ni un retrait, ni une preuve non trouvée.
 - Le plomb posé garantit l'emplacement du passage. Aplomb n'écrit jamais « vérifié » ni « étayé » à propos d'une affirmation.
 - Retrouver un chiffre dans une phrase ne prouve pas qu'il est attribué au bon modèle ou à la bonne condition.
 
@@ -75,14 +77,15 @@ Pour aller plus loin sur la lecture par étapes : Keshav, [How to Read a Paper](
 
 Le bouton copie l'extrait anglais exact, sa page et la référence au format [APA des prépublications](https://apastyle.apa.org/style-grammar-guidelines/references/examples/preprint-article-references). L'année est celle de la version lue. L'adresse contient la version lue, par exemple `https://arxiv.org/abs/1609.02907v4`, car le DOI arXiv mène toujours à la dernière version ([arXiv](https://info.arxiv.org/help/doi.html)). Si la position est incertaine, la page est copiée avec la mention « à vérifier ».
 
-## Quatre blocs à ne jamais confondre
+## Cinq blocs à ne jamais confondre
 
 Ils apparaissent avec la réponse rédigée (étape 6). L'aide de lecture peut apparaître avant.
 
-1. **Preuve** : orange, référence numérotée `[1]`, extrait anglais, page. Un chiffre de tableau s'affiche avec sa ligne et sa colonne, et la mention « unité non précisée » si le tableau n'en donne aucune. Si la rédaction a oublié l'unité, celle du tableau s'affiche avec la mention « unité lue dans le tableau ». Chaque affirmation porte un des statuts décrits plus bas.
+1. **Preuve** : orange, référence numérotée `[1]`, extrait anglais, page. Un chiffre de tableau s'affiche avec sa ligne, sa colonne et son groupe d'en-têtes, et la mention « unité non précisée » si le tableau n'en donne aucune. Si la rédaction a oublié l'unité, celle du tableau s'affiche avec la mention « unité lue dans le tableau ». Chaque affirmation porte un des statuts décrits plus bas.
 2. **Preuve non trouvée** : contour vide, référence `[ ]`, texte explicite. Elle apparaît seulement si la rédaction déclare que les passages fournis ne répondent pas. Elle ne porte pas sur tout l'article.
 3. **Affirmation retirée** : ligne neutre sans référence ni contour, texte « Une affirmation a été retirée : elle ne correspondait pas au passage cité. » Le bouton « Voir le passage » l'ouvre en vert d'eau. La valeur retirée n'est jamais affichée. Ni orange, ni plomb.
-4. **Aide de lecture** : panneau séparé et repliable, sans orange ni référence. Mention « Explication d'Aplomb, absente de l'article ».
+4. **Chiffre non contrôlé** : ligne neutre sans référence ni contour, texte « Un chiffre n'a pas pu être contrôlé : lis-le directement dans le tableau. » Le bouton « Ouvrir la page » l'ouvre avec l'avertissement, sans surlignage. Le chiffre rédigé n'est jamais affiché. Ni orange, ni plomb.
+5. **Aide de lecture** : panneau séparé et repliable, sans orange ni référence. Mention « Explication d'Aplomb, absente de l'article ».
 
 Le libellé et la forme suffisent à les distinguer sans la couleur.
 
@@ -92,7 +95,7 @@ Proposition visuelle, à valider sur une vraie page.
 
 | | Chiffre retrouvé | À vérifier |
 |---|---|---|
-| Libellé | « Chiffre retrouvé dans le tableau », avec ligne et colonne, ou « Chiffre retrouvé dans le passage » | « À vérifier dans le passage » |
+| Libellé | « Chiffre retrouvé dans le tableau », avec ligne, colonne et groupe, ou « Chiffre retrouvé dans le passage » | « À vérifier dans le passage » |
 | Étiquette | Fond plein, pictogramme d'un chiffre encadré | Contour tireté sans fond, pictogramme d'un œil |
 | Fil | Continu | Tireté |
 | Dans la page | Passage surligné, chiffre encadré d'un trait plein | Passage surligné, rien d'encadré |
@@ -100,6 +103,8 @@ Proposition visuelle, à valider sur une vraie page.
 - Pas de coche ni de vert : ils feraient croire que l'affirmation est validée.
 - Sous « Chiffre retrouvé dans le passage », toujours afficher : « Vérifie à quel modèle et à quelle condition il se rapporte. »
 - Le plomb est identique dans les deux cas : il garantit seulement l'emplacement.
+- Si la position est incertaine, rien n'est surligné ni encadré dans la page, quel que soit le statut.
+- « À vérifier » ne sert jamais pour un chiffre de tableau que l'on n'a pas pu contrôler.
 
 ## Couleurs
 

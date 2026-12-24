@@ -41,8 +41,12 @@ Un **Passage** relié à une **Affirmation**. Sans **Affirmation**, il n'y a pas
 _Avoid_: Source, citation, passage proche
 
 **Chiffre retrouvé**:
-Le statut d'une **Affirmation** dont le chiffre figure bien dans la cellule ou le **Passage** cité. Seule la valeur compte : « huit », « eight » et « 8 » sont équivalents. Dans un **Passage**, il ne dit pas que le chiffre est attribué au bon modèle ou à la bonne condition.
+Le statut d'une **Affirmation** dont le chiffre figure bien dans la cellule ou le **Passage** cité. Seule la valeur compte : « huit », « eight » et « 8 » sont équivalents. Dans un **Passage**, il ne dit pas que le chiffre est attribué au bon modèle ou à la bonne condition. Dans un tableau, il exige une **Structure reconnue**, mais reste possible avec une **Position incertaine**.
 _Avoid_: Chiffre vérifié, affirmation étayée
+
+**Chiffre non contrôlé**:
+Un chiffre de tableau rédigé, mais que la **Structure ambiguë** du tableau empêche de contrôler. Il n'est pas affiché : l'étudiant est invité à le lire dans le tableau. Il est compté à part.
+_Avoid_: Affirmation retirée, affirmation à vérifier, preuve non trouvée
 
 **Affirmation à vérifier**:
 Une **Affirmation** sans nombre reconnu, dont seule l'existence du **Passage** cité est contrôlée. « Un », « une », « a », « an » et « one » ne comptent pas comme des nombres, sauf devant une unité de mesure reconnue.
@@ -87,8 +91,16 @@ Le texte affiché d'un **Passage**, où les exposants clairement mathématiques 
 _Avoid_: Texte corrigé
 
 **Position incertaine**:
-Un emplacement dont seule la page est connue avec assurance.
+Un emplacement qui ne peut pas être surligné avec assurance : seule la page est ouverte, avec un avertissement. Elle ne dit rien contre la structure d'un tableau.
 _Avoid_: Position approximative
+
+**Structure reconnue**:
+La ligne, la colonne et le groupe d'en-têtes d'une cellule, quand ils sont retrouvés sans ambiguïté.
+_Avoid_: Position fiable
+
+**Structure ambiguë**:
+L'état d'une cellule dont la ligne, la colonne ou le groupe d'en-têtes est incertain, par exemple une valeur centrée sous plusieurs colonnes. Sa position est alors toujours une **Position incertaine**.
+_Avoid_: Position incertaine
 
 **Soutien**:
 Le fait qu'une **Preuve** justifie réellement son **Affirmation**. Il s'établit séparément de la **Position fiable**.

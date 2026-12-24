@@ -1,6 +1,6 @@
 # Contrôler chaque affirmation selon son type
 
-Statut : accepté, 24 décembre 2026. Complété le même jour par la règle sur les cellules incertaines.
+Statut : accepté, 24 décembre 2026. Corrigé le 25 décembre 2026 : l'incertitude du surlignage est séparée de celle de la structure du tableau.
 
 Vérifier qu'un chiffre figure dans le passage cité ne suffit pas : le 23,75 de ByteNet, attribué au Transformer pendant l'audit, était bien dans le passage. Le contrôle dépend donc du type d'affirmation, et son échec retire l'affirmation au lieu de la présenter comme une absence dans l'article.
 
@@ -8,13 +8,29 @@ Vérifier qu'un chiffre figure dans le passage cité ne suffit pas : le 23,75 de
 
 | Affirmation | Contrôle automatique | Statut si le contrôle réussit |
 |---|---|---|
-| Chiffre issu d'un tableau | La rédaction fournit ligne, colonne, valeur et unité dans un format structuré. Le code compare avec la cellule extraite. Tout écart de ligne, de colonne ou de valeur entraîne le retrait. L'unité suit le tableau suivant. | « Chiffre retrouvé dans le tableau », avec ligne et colonne |
+| Chiffre issu d'un tableau | La rédaction fournit ligne, colonne, groupe d'en-têtes s'il y en a un, valeur et unité dans un format structuré. Le code compare avec la cellule extraite. Tout écart de ligne, de colonne, de groupe ou de valeur entraîne le retrait. L'unité suit le tableau des unités, plus bas. | « Chiffre retrouvé dans le tableau », avec ligne, colonne et groupe |
 | Chiffre issu du texte | Le chiffre et son unité figurent dans le passage cité. | « Chiffre retrouvé dans le passage » |
 | Sans nombre reconnu | Le passage cité existe. | « À vérifier dans le passage » |
 
 Si le contrôle échoue, l'affirmation est retirée.
 
-**Cellule incertaine.** Une cellule dont la position est incertaine, au sens de l'[ADR 0001](0001-separer-position-et-soutien.md), ne permet jamais d'afficher « Chiffre retrouvé dans le tableau ». L'affirmation devient « À vérifier dans le passage ». Une valeur absente du passage cité reste retirée.
+## Chiffre de tableau : surlignage ou structure incertains
+
+Ce sont deux incertitudes différentes, définies dans l'[ADR 0001](0001-separer-position-et-soutien.md). Le contrôle de valeur dépend de la structure du tableau, pas du surlignage.
+
+Une valeur absente du passage cité est retirée dans tous les cas. Sinon :
+
+| Structure à l'endroit cité | Contrôle | Affichage |
+|---|---|---|
+| Reconnue, surlignage fiable | Normal | Selon le résultat du contrôle |
+| Reconnue, surlignage incertain, par exemple une cellule qui touche un filet | Normal | S'il réussit, « Chiffre retrouvé dans le tableau », avec ligne, colonne et groupe. La page s'ouvre avec l'avertissement, sans surlignage |
+| Non reconnue ou ambiguë : ligne, colonne ou groupe incertain, valeur sous plusieurs colonnes | Impossible | Le chiffre n'est pas affiché. Message : « Un chiffre n'a pas pu être contrôlé : lis-le directement dans le tableau. » Un bouton ouvre la page |
+
+Le dernier cas est un **chiffre non contrôlé**. Ce n'est ni une affirmation retirée, ni une preuve non trouvée, et il est compté à part. Il ne devient pas non plus « À vérifier dans le passage » : ce statut afficherait un chiffre peut-être mal attribué, ce que la V1 s'interdit.
+
+« À vérifier dans le passage » reste réservé aux affirmations sans nombre reconnu et aux cas de nombres en lettres décrits plus bas.
+
+## Type d'affirmation et unités
 
 Le type est déterminé par le code, pas par la rédaction. Un chiffre situé dans un tableau passe toujours le contrôle de tableau, même si la rédaction l'annonce comme du texte.
 
@@ -45,6 +61,7 @@ La sortie structurée contient des affirmations, des abstentions, ou les deux. U
 | Sortie de la rédaction | Affichage |
 |---|---|
 | Affirmations dont le contrôle réussit | Chacune avec son statut |
+| Chiffre de tableau non contrôlé | Le message de contrôle impossible et un bouton qui ouvre la page, jamais le chiffre |
 | Abstention sur toute la question | « Preuve non trouvée » et passages proches |
 | Abstention sur une partie | « Preuve non trouvée » pour cette partie, le reste suit ses propres contrôles |
 | Toutes les affirmations retirées | Message de retrait et passages proches, jamais « Preuve non trouvée » |
@@ -52,17 +69,19 @@ La sortie structurée contient des affirmations, des abstentions, ou les deux. U
 
 Seule une abstention déclarée produit « Preuve non trouvée ». Une sortie est invalide si elle ne respecte pas le format, si elle est vide, ou si elle contient à la fois une abstention totale et des affirmations.
 
-La valeur fausse d'une affirmation retirée n'est jamais montrée, seulement gardée dans les traces. Le nombre d'affirmations retirées est mesuré et publié avec les résultats du pilote.
+La valeur fausse d'une affirmation retirée n'est jamais montrée, seulement gardée dans les traces. Le nombre d'affirmations retirées est mesuré et publié avec les résultats du pilote. Les chiffres non contrôlés sont comptés à part.
 
 ## Considered Options
 
 - **Vérifier seulement la présence du chiffre** : rejeté, l'erreur ByteNet passerait.
+- **Afficher « À vérifier dans le passage » pour un chiffre dont la structure est ambiguë** : retenu le 24 décembre, puis rejeté le 25. Un chiffre attribué à la mauvaise ligne aurait été affiché.
 - **Faire juger le soutien par un second LLM** : rejeté pour la V1. Il ajoute un juge non étalonné et du temps de calcul.
 
 ## Consequences
 
 - « Transformer (big), EN-DE, 23.75 » doit échouer. La CI le teste avec une sortie de rédaction enregistrée, comme l'abstention, la sortie invalide et le retrait total. Ces tests portent sur les contrôles, pas sur le modèle.
+- « Transformer (big), EN-DE, 23.75 » dans un tableau de structure ambiguë, où 23.75 figure bien : la valeur ne s'affiche pas, le message de contrôle impossible la remplace et le cas est compté comme non contrôlé, pas comme retiré. La CI le teste aussi avec une sortie de rédaction enregistrée.
 - Une valeur calculée par le modèle, comme un écart entre deux scores, est retirée : elle ne figure pas dans le passage.
 - Un tableau mal reconstruit sans que le doute soit détecté fait retirer des affirmations exactes. Le taux de retrait mesure aussi l'extraction.
-- Si la cellule est incertaine, un chiffre présent dans le passage mais attribué à la mauvaise ligne n'est pas retiré. Il s'affiche « À vérifier dans le passage », jamais comme retrouvé.
+- Un chiffre exact n'est pas affiché si la structure du tableau est ambiguë. C'est le prix pour ne jamais afficher un chiffre mal attribué.
 - Aucun contrôle automatique n'établit le soutien d'une affirmation. Il se juge à la main.
