@@ -1,0 +1,86 @@
+# Protocole du pilote
+
+Statut : fixé le 24 décembre 2026, avant toute mesure. Résultats exploratoires, sans portée générale.
+
+## Articles
+
+| Article | Version | Domaine | Empreinte SHA-256 du PDF |
+|---|---|---|---|
+| Semi-Supervised Classification with Graph Convolutional Networks | `1609.02907v4` | Graphes | `a654f884db04a317b0f2414a83f2ba32a9f8442d29bcf1cb5f73f7af78a98070` |
+| Proximal Policy Optimization Algorithms | `1707.06347v2` | Apprentissage par renforcement | `e78feadadbdbb0b601b3c2bcc81404722cd431a489b307545f9b7bea1e8c4f5b` |
+| QLoRA: Efficient Finetuning of Quantized LLMs | `2305.14314v1` | Modèles de langue | `33a4e757c19d6ea8d3cca8958fce8fe405e290272e135c99ee66065c775d5bd1` |
+
+PDF téléchargés depuis arXiv le 24 décembre 2026. Ils ne sont pas versionnés dans ce dépôt public. *Attention Is All You Need* est l'article de mise au point : il est exclu du pilote.
+
+### Choix des articles
+
+La licence de 24 articles connus a été relevée, puis six candidats ont été téléchargés. Les tableaux et les limites ont été repérés par mots-clés, sans lecture complète. Les raisons d'écarter les trois autres ont été rédigées après le choix, à partir de ce relevé.
+
+| Candidat | Décision | Raison |
+|---|---|---|
+| GCN, `1609.02907v4` | Retenu | Domaine des graphes, tableau de résultats, limites explicites |
+| PPO, `1707.06347v2` | Retenu | Apprentissage par renforcement, plusieurs tableaux. Aucune section de limites repérée |
+| QLoRA, `2305.14314v1` | Retenu | Modèles de langue, tableaux denses, limites explicites, licence CC BY |
+| DPO, `2305.18290v3` | Écarté | Domaine proche de QLoRA, tableaux repérés surtout composés d'exemples de textes |
+| U-Net, `1505.04597v1` | Écarté | Aucune limite repérée, deux tableaux seulement |
+| Modèles à arbres sur données tabulaires, `2207.08815v1` | Écarté | Tableaux repérés limités aux hyperparamètres |
+
+## Questions
+
+Quinze questions en français, cinq par article : un résultat de tableau, un point de méthode, une condition ou limite, une demande d'explication, une question sans réponse dans l'article. Soit 12 questions avec réponse et 3 sans réponse.
+
+1. Un étudiant extérieur écrit les questions à partir du titre et du résumé. Il ne voit pas les six repères de lecture avant. Sa participation reste à confirmer.
+2. L'auteur du projet annote, avant toute recherche, les passages attendus et les éléments indispensables de chaque réponse.
+3. Il relit ses annotations à quelques jours d'écart.
+
+## Conditions de mesure des durées
+
+Les durées se mesurent sur la machine de l'auteur du projet, en CPU, avec un article déjà importé et l'encodeur chargé. Elles ne valent pas pour une autre machine.
+
+## Étape 5 : recherche
+
+- Pour e5-small, GTE, MiniLM et BM25 : nombre de questions avec réponse dont un passage attendu figure dans les 5 premiers.
+- Mémoire, temps d'indexation et temps de réponse, dans les conditions de mesure ci-dessous.
+- Au moins un étudiant observé : trouver la bonne page, distinguer passage proche et aide de lecture.
+
+**Critère :** avec l'encodeur retenu, au moins 9 des 12 questions avec réponse ont un passage attendu dans les 5 premiers. Sinon, la recherche est corrigée avant l'étape 6.
+
+**Fusion entre recherche dense et BM25 :** hors du pilote initial. Si elle est testée après un échec du seuil, le compte rendu signale que les 12 questions ont déjà servi. Le résultat est alors confirmé sur au moins 5 nouvelles questions, écrites et annotées avant l'essai.
+
+## Étape 6 : rédaction
+
+- Les mêmes 15 questions, avec rédaction.
+- Une réponse est **utile** si elle répond à la question, contient les éléments indispensables fixés avant l'essai, et si chaque affirmation affichée est réellement soutenue par son passage. Le jugement est oui ou non.
+- Si plusieurs modèles sont comparés, les réponses sont mélangées et jugées sans voir le nom du modèle.
+- Une affirmation est **étayée** si une personne juge que son passage la justifie réellement. Un chiffre retrouvé automatiquement ne suffit pas.
+- Nombre de chiffres retrouvés, d'affirmations à vérifier, d'affirmations étayées, d'affirmations retirées et d'unités oubliées.
+- Nombre d'abstentions, de pannes et de sorties invalides.
+- **Abstentions à tort** sur les 12 questions avec réponse. Celles où un passage attendu avait été fourni au modèle sont comptées à part : les autres viennent de la recherche.
+- Au moins un étudiant observé : distinguer preuve, passage proche et aide de lecture.
+
+**Critères :**
+
+- Au moins 8 des 12 questions avec réponse obtiennent une réponse utile et étayée, jugée à la main.
+- Sur les 3 questions sans réponse, le modèle s'abstient et n'affiche aucune affirmation qui prétend y répondre.
+- Aucun chiffre faux ou mal attribué n'est affiché, jugé à la main.
+- Réponse en moins de 60 s.
+- Les nombres d'affirmations retirées et d'abstentions à tort sont publiés.
+
+Si un critère échoue, la V1 sort en lecture seule, sans rédaction.
+
+## Règles
+
+- Ces seuils servent à décider de la suite. Ils ne prouvent pas une performance générale.
+- La CI teste les contrôles d'Aplomb avec des sorties enregistrées. Le comportement du vrai modèle se mesure seulement ici.
+- Les repères de lecture ne comptent pas dans les résultats.
+- Toute modification d'un seuil après avoir vu des résultats est signalée ici, avec sa date et sa raison.
+- Les traces du pilote sont séparées des autres et ne contiennent aucune donnée personnelle. Un étudiant y est désigné par un code.
+
+## Limites
+
+- **Annotation par une seule personne.** La même personne annote et relit : ses erreurs d'interprétation peuvent échapper à la relecture. Si un second relecteur se libère, il remplace cette relecture.
+- **Choix des articles.** Ils ont été présélectionnés parce que leur texte et leurs tableaux semblaient exploitables. Des articles plus difficiles donneraient sans doute de moins bons résultats.
+- **Articles très connus.** Un modèle de rédaction a pu les voir pendant son entraînement et répondre de mémoire. Les contrôles d'affirmation limitent ce risque sans le supprimer.
+- **Étudiant observé.** Il ne doit pas avoir écrit les questions, si possible. Sinon il connaît déjà les sujets, et ce sera indiqué avec les résultats.
+- Les mêmes questions servent à choisir l'encodeur puis à vérifier le seuil de 9 sur 12. Le résultat est donc plutôt optimiste.
+- Trois articles et quinze questions ne permettent aucune conclusion générale.
