@@ -14,6 +14,7 @@ __pycache__/
 data/raw/
 data/processed/
 *.pdf
+!tests/fixtures/pdf/fixture.pdf
 
 # Local Chroma / caches
 .chroma/

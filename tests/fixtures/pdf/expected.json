@@ -1,0 +1,73 @@
+{
+  "pdf": "fixture.pdf",
+  "page_count": 3,
+  "cases": {
+    "simple_sentence": {
+      "page": 1,
+      "occurrence": 1,
+      "occurrences_by_page": {"1": 1},
+      "text": "Each relay reads one source token at a time.",
+      "raw_text": "Each relay reads one source token at a time."
+    },
+    "two_lines": {
+      "page": 1,
+      "occurrence": 1,
+      "occurrences_by_page": {"1": 1},
+      "text": "A closed gate copies the previous state, so the layer costs almost nothing on that token.",
+      "raw_text": "A closed gate copies the previous state, so the\nlayer costs almost nothing on that token."
+    },
+    "repeated_text": {
+      "page": 1,
+      "occurrence": 2,
+      "occurrences_by_page": {"1": 2, "3": 1},
+      "text": "without changing the training schedule",
+      "raw_text": "without changing the training schedule"
+    },
+    "ligature": {
+      "page": 2,
+      "occurrence": 1,
+      "occurrences_by_page": {"2": 1},
+      "text": "a fixed budget is sufficient",
+      "raw_text": "a \ufb01xed budget is su\ufb03cient",
+      "ligatures": ["\ufb01", "\ufb03"]
+    },
+    "hyphenated_word": {
+      "page": 1,
+      "occurrence": 1,
+      "occurrences_by_page": {"1": 1},
+      "text": "by merging neighbouring tokens",
+      "raw_text": "by merging neigh-\nbouring tokens",
+      "word": "neighbouring"
+    },
+    "superscript": {
+      "page": 2,
+      "occurrence": 1,
+      "occurrences_by_page": {"2": 1},
+      "text": "3.2 × 1017 operations",
+      "raw_text": "3.2 × 1017 operations",
+      "restored_text": "3.2 × 10^17 operations",
+      "base": "10",
+      "exponent": "17"
+    },
+    "table_cell": {
+      "page": 2,
+      "occurrence": 2,
+      "occurrences_by_page": {"1": 1, "2": 2},
+      "text": "27.53",
+      "raw_text": "27.53",
+      "row": "Quillon (base)",
+      "column_group": "BLEU",
+      "column": "EN-DE"
+    },
+    "table_neighbour_cell": {
+      "page": 2,
+      "occurrence": 1,
+      "occurrences_by_page": {"2": 1},
+      "text": "27.35",
+      "raw_text": "27.35",
+      "row": "MarlNet [3]",
+      "column_group": "BLEU",
+      "column": "EN-DE"
+    }
+  }
+}

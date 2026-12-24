@@ -1,0 +1,177 @@
+% Test PDF for Aplomb. Fictional article: every model, corpus, reference and figure is invented.
+% Rebuild with `make fixture-pdf`. The cases under test are listed in expected.json.
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\pdfsuppressptexinfo=-1
+\documentclass[10pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage[letterpaper,textwidth=5.5in,textheight=9in,top=1in]{geometry}
+\usepackage[labelsep=colon,skip=6pt]{caption}
+
+% Keep ligatures as single characters in the text layer, as most arXiv PDFs do.
+\pdfgentounicode=0
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5.5pt}
+\makeatletter
+\renewcommand{\section}{\@startsection{section}{1}{0pt}{-12pt}{5pt}{\large\bfseries}}
+\renewcommand{\subsection}{\@startsection{subsection}{2}{0pt}{-9pt}{3pt}{\normalsize\bfseries}}
+\makeatother
+\renewcommand{\thefootnote}{\fnsymbol{footnote}}
+
+\pdfinfo{/Title (Quillon: Gated Relays for Low-Cost Translation) /Subject (Fictional article used as a test fixture)}
+
+\begin{document}
+
+\begin{center}
+  \hrule height 2pt
+  \vspace{14pt}
+  {\Large\bfseries Quillon: Gated Relays for Low-Cost Translation\par}
+  \vspace{12pt}
+  \hrule height 0.6pt
+  \vspace{16pt}
+  \textbf{Aplomb test fixture}\footnotemark\\
+  Fictional article, invented results
+\end{center}
+\footnotetext{Written for the Aplomb project to test text extraction. The models, corpora, references
+and figures are all invented. Nothing here is a measurement.}
+
+\vspace{4pt}
+\begin{center}
+  \begin{minipage}{4.6in}
+    \begin{center}\large\bfseries Abstract\end{center}
+    Translation models spend most of their budget on tokens that carry little information. We
+    introduce Quillon, an encoder built from gated relays that skip those tokens. On the invented
+    Meadow corpus, the base model reaches a BLEU score of 27.53 on English to German
+    without changing the training schedule. It needs a fraction of the operations used by
+    earlier systems, and the larger model improves the score again at a moderate cost.
+  \end{minipage}
+\end{center}
+
+\section{Introduction}
+
+Sequence models read every token with the same care. A comma and a rare technical term go through
+the same layers, although only one of them changes the meaning of the sentence. This uniform
+treatment is simple to train, but it wastes most of the computation on easy input.
+
+Earlier work reduces this waste in two ways. Ostrea [1] prunes whole layers after training, which
+requires a second training run. Fennimore [2] shortens the input by merging neighbouring tokens,
+which blurs word boundaries. MarlNet [3] replaces attention with stacked convolutions and remains
+the closest system to ours.
+
+We follow a different path. Quillon keeps every token and every layer, but lets each layer decide
+how much work a token deserves. The decision is made by a small gate that is learned together with
+the rest of the network, without changing the training schedule. Our contributions are a relay layer
+with a learned gate, a budget that bounds the number of open gates, and a comparison with three
+earlier systems on two language pairs.
+
+\section{Model}
+
+Quillon follows the usual encoder and decoder structure. The encoder is a stack of relay layers,
+and the decoder is left untouched.
+
+\subsection{Relay layer}
+
+Each relay reads one source token at a time. It receives the state of the previous layer and
+produces a new state of the same width. A closed gate copies the previous state, so the layer costs
+almost nothing on that token. An open gate applies the full transformation. For a token $t$ in layer
+$l$, the state is
+\begin{equation}
+  h_{l,t} = g_{l,t}\, F_l(h_{l-1,t}) + (1 - g_{l,t})\, h_{l-1,t},
+\end{equation}
+where $g_{l,t}$ is the output of the gate and $F_l$ is a two-layer network. The gate itself is a
+single linear map followed by a threshold.
+
+Stacked relays build a compact representation of the source sentence, because a token that is
+already well described is simply carried forward. The decoder then attends to the last layer only.
+
+\subsection{Gate budget}
+
+Left alone, the network opens every gate, since more computation never hurts the training loss. We
+therefore add a penalty that grows with the share of open gates. The penalty is zero below a target
+share and linear above it. In our trials a fixed budget is sufficient, and tuning it for each layer
+brings no visible gain.
+
+The budget is applied to the average over a batch rather than to each sentence. Long sentences with
+many rare words can then borrow capacity from short ones. At test time the threshold is frozen, and
+the cost of a sentence depends on its content alone.
+
+\section{Experiments}
+
+\subsection{Setup}
+
+We train on Meadow, an invented parallel corpus with an English to German part (EN-DE) and an
+English to French part (EN-FR). Both parts share a vocabulary of 32,000 word pieces. The base model
+has six relay layers and the large model has twelve. All models use the same optimizer, the same
+batch size and the same number of steps.
+
+We report BLEU on the held-out part of each corpus. The training cost is the number of
+floating-point operations, estimated from the length of the run and the sustained speed of the
+hardware. Scores that were not reported by the authors of a system are left blank.
+
+\subsection{Results}
+
+Table 1 compares Quillon with the three earlier systems. On English to German, the base model
+reaches 27.53 and stays just ahead of MarlNet, the strongest earlier system. Training it takes
+$3.2 \times 10^{17}$ operations, less than any other system whose cost is known.
+
+\begin{table}[h]
+  \centering
+  \caption{BLEU scores and training cost on the invented Meadow corpus. All values are fictional.}
+  \begin{tabular}{lcccc}
+    \toprule
+    & \multicolumn{2}{c}{BLEU} & \multicolumn{2}{c}{Training cost (FLOPs)} \\
+    \cmidrule(lr){2-3} \cmidrule(lr){4-5}
+    Model & EN-DE & EN-FR & EN-DE & EN-FR \\
+    \midrule
+    Ostrea [1] & 25.92 & 39.46 & $1.9 \cdot 10^{19}$ & $1.1 \cdot 10^{20}$ \\
+    Fennimore [2] & 26.41 & 40.08 & $8.7 \cdot 10^{18}$ & $6.4 \cdot 10^{19}$ \\
+    MarlNet [3] & 27.35 & & & \\
+    Quillon (base) & 27.53 & 40.71 & $3.2 \cdot 10^{17}$ & $9.6 \cdot 10^{17}$ \\
+    Quillon (large) & 28.16 & 41.24 & $2.5 \cdot 10^{18}$ & $7.8 \cdot 10^{18}$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The large model gains a further 0.63 points on English to German for about eight times the cost of
+the base model. On English to French the gap between the two is smaller. In both cases the share of
+open gates settles near the target during the first tenth of the run and stays there.
+
+\subsection{Where the gates open}
+
+We looked at the gates of the base model on two hundred held-out sentences. Punctuation and articles
+are copied through most layers. Names, numbers and verbs at the end of a German clause keep their
+gates open much longer. The first layer is the exception: it opens almost everywhere, which suggests
+that every token needs at least one full transformation.
+
+Removing the penalty opens nearly all gates and multiplies the cost, while the score barely moves.
+Doubling the penalty has the opposite effect, and the score drops on long sentences first.
+
+\section{Limitations}
+
+The gate looks at one token and ignores its neighbours, so an idiom made of common words may be
+copied when it deserves more work. The budget is also set by hand. A different corpus would probably
+need a different target, and we have not tested how to choose it. Finally, the cost is an estimate
+and says nothing about the memory used by the model.
+
+\section{Conclusion}
+
+Quillon shows that an encoder can spend its computation where the input is difficult. A learned gate
+and a simple penalty are enough to lower the cost of training without changing the training schedule.
+We expect the same idea to apply to the decoder, where most tokens are also easy to predict.
+
+\section*{References}
+
+These references are fictional, like the rest of the article.
+
+{\setlength{\parskip}{3pt}\small
+[1] Ostrea: pruning translation encoders after training. \textit{Invented Workshop on Compact Models}.
+
+[2] Fennimore: merging neighbouring tokens in long sentences. \textit{Invented Letters on Language}.
+
+[3] MarlNet: stacked convolutions for translation. \textit{Invented Workshop on Compact Models}.\par}
+
+\end{document}
