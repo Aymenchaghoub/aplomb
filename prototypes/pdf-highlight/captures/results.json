@@ -1,0 +1,600 @@
+{
+  "browser": "Chromium 161.0.8219.4",
+  "tolerance": {
+    "outsidePx": 1,
+    "foreignInk": 0,
+    "sidePt": 1,
+    "verticalPt": 3,
+    "roundingPx": 1
+  },
+  "cases": [
+    {
+      "name": "simple_sentence",
+      "zoom": 1,
+      "density": 1,
+      "status": "reliable",
+      "highlights": 1,
+      "lines": [
+        {
+          "left": 0,
+          "right": 1,
+          "top": 0,
+          "bottom": 0,
+          "foreignInk": 0,
+          "ok": true
+        }
+      ],
+      "ok": true
+    },
+    {
+      "name": "simple_sentence",
+      "zoom": 1.6,
+      "density": 1,
+      "status": "reliable",
+      "highlights": 1,
+      "lines": [
+        {
+          "left": 0,
+          "right": 0,
+          "top": 2,
+          "bottom": 0,
+          "foreignInk": 0,
+          "ok": true
+        }
+      ],
+      "ok": true
+    },
+    {
+      "name": "simple_sentence",
+      "zoom": 1,
+      "density": 2,
+      "status": "reliable",
+      "highlights": 1,
+      "lines": [
+        {
+          "left": 0,
+          "right": 2,
+          "top": 1,
+          "bottom": -1,
+          "foreignInk": 0,
+          "ok": true
+        }
+      ],
+      "ok": true
+    },
+    {
+      "name": "simple_sentence",
+      "zoom": 1.6,
+      "density": 2,
+      "status": "reliable",
+      "highlights": 1,
+      "lines": [
+        {
+          "left": 0,
+          "right": 1,
+          "top": 4,
+          "bottom": -1,
+          "foreignInk": 0,
+          "ok": true
+        }
+      ],
+      "ok": true
+    },
+    {
+      "name": "two_lines",
+      "zoom": 1,
+      "density": 1,
+      "status": "reliable",
+      "highlights": 2,
+      "lines": [
+        {
+          "left": 0,
+          "right": -1,
+          "top": 1,
+          "bottom": 0,
+          "foreignInk": 0,
+          "ok": true
+        },
+        {
+          "left": 0,
+          "right": 0,
+          "top": 1,
+          "bottom": 0,
+          "foreignInk": 0,
+          "ok": true
+        }
+      ],
+      "ok": true
+    },
+    {
+      "name": "two_lines",
+      "zoom": 1.6,
+      "density": 1,
+      "status": "reliable",
+      "highlights": 2,
+      "lines": [
+        {
+          "left": 0,
+          "right": 1,
+          "top": 0,
+          "bottom": 0,
+          "foreignInk": 0,
+          "ok": true
+        },
+        {
+          "left": 0,
+          "right": 1,
+          "top": 1,
+          "bottom": 0,
+          "foreignInk": 0,
+          "ok": true
+        }
+      ],
+      "ok": true
+    },
+    {
+      "name": "two_lines",
+      "zoom": 1,
+      "density": 2,
+      "status": "reliable",
+      "highlights": 2,
+      "lines": [
+        {
+          "left": 1,
+          "right": 0,
+          "top": 3,
+          "bottom": -1,
+          "foreignInk": 0,
+          "ok": true
+        },
+        {
+          "left": 0,
+          "right": 1,
+          "top": 3,
+          "bottom": -1,
+          "foreignInk": 0,
+          "ok": true
+        }
+      ],
+      "ok": true
+    },
+    {
+      "name": "two_lines",
+      "zoom": 1.6,
+      "density": 2,
+      "status": "reliable",
+      "highlights": 2,
+      "lines": [
+        {
+          "left": 0,
+          "right": 1,
+          "top": 1,
+          "bottom": 1,
+          "foreignInk": 0,
+          "ok": true
+        },
+        {
+          "left": 0,
+          "right": 3,
+          "top": 3,
+          "bottom": 0,
+          "foreignInk": 0,
+          "ok": true
+        }
+      ],
+      "ok": true
+    },
+    {
+      "name": "repeated_text",
+      "zoom": 1,
+      "density": 1,
+      "status": "reliable",
+      "highlights": 1,
+      "lines": [
+        {
+          "left": 0,
+          "right": 0,
+          "top": 1,
+          "bottom": 0,
+          "foreignInk": 0,
+          "ok": true
+        }
+      ],
+      "ok": true
+    },
+    {
+      "name": "repeated_text",
+      "zoom": 1.6,
+      "density": 1,
+      "status": "reliable",
+      "highlights": 1,
+      "lines": [
+        {
+          "left": 0,
+          "right": 1,
+          "top": 2,
+          "bottom": -1,
+          "foreignInk": 0,
+          "ok": true
+        }
+      ],
+      "ok": true
+    },
+    {
+      "name": "repeated_text",
+      "zoom": 1,
+      "density": 2,
+      "status": "reliable",
+      "highlights": 1,
+      "lines": [
+        {
+          "left": 0,
+          "right": 1,
+          "top": 2,
+          "bottom": 0,
+          "foreignInk": 0,
+          "ok": true
+        }
+      ],
+      "ok": true
+    },
+    {
+      "name": "repeated_text",
+      "zoom": 1.6,
+      "density": 2,
+      "status": "reliable",
+      "highlights": 1,
+      "lines": [
+        {
+          "left": 0,
+          "right": 1,
+          "top": 3,
+          "bottom": 0,
+          "foreignInk": 0,
+          "ok": true
+        }
+      ],
+      "ok": true
+    },
+    {
+      "name": "ligature",
+      "zoom": 1,
+      "density": 1,
+      "status": "reliable",
+      "highlights": 1,
+      "lines": [
+        {
+          "left": 0,
+          "right": 0,
+          "top": 1,
+          "bottom": 0,
+          "foreignInk": 0,
+          "ok": true
+        }
+      ],
+      "ok": true
+    },
+    {
+      "name": "ligature",
+      "zoom": 1.6,
+      "density": 1,
+      "status": "reliable",
+      "highlights": 1,
+      "lines": [
+        {
+          "left": 0,
+          "right": 0,
+          "top": 1,
+          "bottom": -1,
+          "foreignInk": 0,
+          "ok": true
+        }
+      ],
+      "ok": true
+    },
+    {
+      "name": "ligature",
+      "zoom": 1,
+      "density": 2,
+      "status": "reliable",
+      "highlights": 1,
+      "lines": [
+        {
+          "left": 0,
+          "right": 1,
+          "top": 1,
+          "bottom": 1,
+          "foreignInk": 0,
+          "ok": true
+        }
+      ],
+      "ok": true
+    },
+    {
+      "name": "ligature",
+      "zoom": 1.6,
+      "density": 2,
+      "status": "reliable",
+      "highlights": 1,
+      "lines": [
+        {
+          "left": -1,
+          "right": 2,
+          "top": 2,
+          "bottom": 0,
+          "foreignInk": 0,
+          "ok": true
+        }
+      ],
+      "ok": true
+    },
+    {
+      "name": "hyphenated_word",
+      "zoom": 1,
+      "density": 1,
+      "status": "reliable",
+      "highlights": 2,
+      "lines": [
+        {
+          "left": 0,
+          "right": 0,
+          "top": 1,
+          "bottom": 0,
+          "foreignInk": 0,
+          "ok": true
+        },
+        {
+          "left": 0,
+          "right": 0,
+          "top": 1,
+          "bottom": 0,
+          "foreignInk": 0,
+          "ok": true
+        }
+      ],
+      "ok": true
+    },
+    {
+      "name": "hyphenated_word",
+      "zoom": 1.6,
+      "density": 1,
+      "status": "reliable",
+      "highlights": 2,
+      "lines": [
+        {
+          "left": -1,
+          "right": 1,
+          "top": 1,
+          "bottom": 0,
+          "foreignInk": 0,
+          "ok": true
+        },
+        {
+          "left": 0,
+          "right": 1,
+          "top": 1,
+          "bottom": 0,
+          "foreignInk": 0,
+          "ok": true
+        }
+      ],
+      "ok": true
+    },
+    {
+      "name": "hyphenated_word",
+      "zoom": 1,
+      "density": 2,
+      "status": "reliable",
+      "highlights": 2,
+      "lines": [
+        {
+          "left": -1,
+          "right": 1,
+          "top": 1,
+          "bottom": 1,
+          "foreignInk": 0,
+          "ok": true
+        },
+        {
+          "left": 0,
+          "right": 0,
+          "top": 1,
+          "bottom": 1,
+          "foreignInk": 0,
+          "ok": true
+        }
+      ],
+      "ok": true
+    },
+    {
+      "name": "hyphenated_word",
+      "zoom": 1.6,
+      "density": 2,
+      "status": "reliable",
+      "highlights": 2,
+      "lines": [
+        {
+          "left": -1,
+          "right": 3,
+          "top": 3,
+          "bottom": 0,
+          "foreignInk": 0,
+          "ok": true
+        },
+        {
+          "left": 0,
+          "right": 1,
+          "top": 3,
+          "bottom": 0,
+          "foreignInk": 0,
+          "ok": true
+        }
+      ],
+      "ok": true
+    }
+  ],
+  "traps": [
+    {
+      "label": "Mauvais exemplaire du texte répété",
+      "refusedByPage": false,
+      "caughtByMeasure": true
+    },
+    {
+      "label": "Zone décalée de 3 pt à droite",
+      "refusedByPage": false,
+      "caughtByMeasure": true
+    },
+    {
+      "label": "Zone décalée de 3 pt vers le haut",
+      "refusedByPage": true,
+      "caughtByMeasure": false
+    },
+    {
+      "label": "Zone décalée de 3 pt vers le bas",
+      "refusedByPage": false,
+      "caughtByMeasure": true
+    },
+    {
+      "label": "Zone trop courte de 3 pt",
+      "refusedByPage": true,
+      "caughtByMeasure": false
+    }
+  ],
+  "refusals": [
+    {
+      "refusal": "fingerprint",
+      "name": "simple_sentence",
+      "status": "uncertain",
+      "highlights": 0,
+      "pageIsDrawn": true,
+      "warning": "Le PDF affiché n'est pas celui qui a été importé.\n\nLa page 1 est ouverte, sans surlignage.",
+      "ok": true
+    },
+    {
+      "refusal": "fingerprint",
+      "name": "two_lines",
+      "status": "uncertain",
+      "highlights": 0,
+      "pageIsDrawn": true,
+      "warning": "Le PDF affiché n'est pas celui qui a été importé.\n\nLa page 1 est ouverte, sans surlignage.",
+      "ok": true
+    },
+    {
+      "refusal": "fingerprint",
+      "name": "repeated_text",
+      "status": "uncertain",
+      "highlights": 0,
+      "pageIsDrawn": true,
+      "warning": "Le PDF affiché n'est pas celui qui a été importé.\n\nLa page 1 est ouverte, sans surlignage.",
+      "ok": true
+    },
+    {
+      "refusal": "fingerprint",
+      "name": "ligature",
+      "status": "uncertain",
+      "highlights": 0,
+      "pageIsDrawn": true,
+      "warning": "Le PDF affiché n'est pas celui qui a été importé.\n\nLa page 2 est ouverte, sans surlignage.",
+      "ok": true
+    },
+    {
+      "refusal": "fingerprint",
+      "name": "hyphenated_word",
+      "status": "uncertain",
+      "highlights": 0,
+      "pageIsDrawn": true,
+      "warning": "Le PDF affiché n'est pas celui qui a été importé.\n\nLa page 1 est ouverte, sans surlignage.",
+      "ok": true
+    },
+    {
+      "refusal": "text",
+      "name": "simple_sentence",
+      "status": "uncertain",
+      "highlights": 0,
+      "pageIsDrawn": true,
+      "warning": "Le texte relu dans la zone n'est pas celui du passage.\n\nLa page 1 est ouverte, sans surlignage.",
+      "ok": true
+    },
+    {
+      "refusal": "text",
+      "name": "two_lines",
+      "status": "uncertain",
+      "highlights": 0,
+      "pageIsDrawn": true,
+      "warning": "Le texte relu dans la zone n'est pas celui du passage.\n\nLa page 1 est ouverte, sans surlignage.",
+      "ok": true
+    },
+    {
+      "refusal": "text",
+      "name": "repeated_text",
+      "status": "uncertain",
+      "highlights": 0,
+      "pageIsDrawn": true,
+      "warning": "Le texte relu dans la zone n'est pas celui du passage.\n\nLa page 1 est ouverte, sans surlignage.",
+      "ok": true
+    },
+    {
+      "refusal": "text",
+      "name": "ligature",
+      "status": "uncertain",
+      "highlights": 0,
+      "pageIsDrawn": true,
+      "warning": "Le texte relu dans la zone n'est pas celui du passage.\n\nLa page 2 est ouverte, sans surlignage.",
+      "ok": true
+    },
+    {
+      "refusal": "text",
+      "name": "hyphenated_word",
+      "status": "uncertain",
+      "highlights": 0,
+      "pageIsDrawn": true,
+      "warning": "Le texte relu dans la zone n'est pas celui du passage.\n\nLa page 1 est ouverte, sans surlignage.",
+      "ok": true
+    },
+    {
+      "refusal": "zone",
+      "name": "simple_sentence",
+      "status": "uncertain",
+      "highlights": 0,
+      "pageIsDrawn": true,
+      "warning": "Le texte relu dans la zone n'est pas celui du passage.\n\nLa page 1 est ouverte, sans surlignage.",
+      "ok": true
+    },
+    {
+      "refusal": "zone",
+      "name": "two_lines",
+      "status": "uncertain",
+      "highlights": 0,
+      "pageIsDrawn": true,
+      "warning": "Le texte relu dans la zone n'est pas celui du passage.\n\nLa page 1 est ouverte, sans surlignage.",
+      "ok": true
+    },
+    {
+      "refusal": "zone",
+      "name": "repeated_text",
+      "status": "uncertain",
+      "highlights": 0,
+      "pageIsDrawn": true,
+      "warning": "Le texte relu dans la zone n'est pas celui du passage.\n\nLa page 1 est ouverte, sans surlignage.",
+      "ok": true
+    },
+    {
+      "refusal": "zone",
+      "name": "ligature",
+      "status": "uncertain",
+      "highlights": 0,
+      "pageIsDrawn": true,
+      "warning": "Le texte relu dans la zone n'est pas celui du passage.\n\nLa page 2 est ouverte, sans surlignage.",
+      "ok": true
+    },
+    {
+      "refusal": "zone",
+      "name": "hyphenated_word",
+      "status": "uncertain",
+      "highlights": 0,
+      "pageIsDrawn": true,
+      "warning": "Le texte relu dans la zone n'est pas celui du passage.\n\nLa page 1 est ouverte, sans surlignage.",
+      "ok": true
+    }
+  ]
+}

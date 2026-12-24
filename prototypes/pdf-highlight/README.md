@@ -23,9 +23,11 @@ Aucun décalage n'est ajusté à la main.
 
 ## Mesure, fixée avant le premier relevé
 
-**Vérité de référence, sans PyMuPDF.** `make_witnesses.py` recompile `fixture.tex` avec un seul changement : le passage attendu est en rouge. Affiché par PDF.js, ce PDF témoin montre quels pixels appartiennent au passage. Le témoin est rejeté si un pixel autre que le passage diffère de l'original, ou si le passage rouge ne recouvre pas exactement le passage noir.
+**Vérité de référence, sans PyMuPDF.** `make_witnesses.py` copie le PDF de test en ajoutant deux ordres de couleur dans le contenu de la page, pour que le passage attendu soit dessiné en blanc. L'encre qui disparaît à l'affichage dans PDF.js est donc exactement celle du passage. Effacer ne peut qu'éclaircir la page : le témoin est rejeté si un seul pixel est plus sombre que dans l'original, signe qu'une lettre a bougé.
 
-**Mesure.** `measure.ts` compare des captures réelles du navigateur : l'encre du passage d'un côté, le fond vert d'eau de l'autre. Un pixel compte comme de l'encre à partir de 64 niveaux sur 255. « px » désigne un pixel d'écran, « pt » un point PDF.
+> Deux témoins ont été écartés par ce contrôle avant tout relevé. Une recompilation LaTeX avec le passage en rouge déplaçait un peu les lettres, car `xcolor` découpe les lignes et pdfTeX arrondit alors autrement. Un passage rouge dans le PDF original se confondait avec le lissage coloré des polices. La tolérance ci-dessous n'a pas changé.
+
+**Mesure.** `measure.ts` compare des captures réelles du navigateur : l'encre du passage d'un côté, le fond vert d'eau de l'autre. Un pixel compte comme de l'encre à partir de 64 niveaux sur 255, sur le canal le plus sombre. « px » désigne un pixel d'écran, « pt » un point PDF.
 
 **Configurations.** Zooms 100 % et 160 %, densités 1 et 2, soit 4 par cas. 160 % donne une page de 979,2 × 1267,2 px, ce qui met les arrondis à l'épreuve.
 
@@ -44,7 +46,7 @@ Une seule valeur hors limite fait échouer le cas. Des positions volontairement 
 npm --prefix prototypes/pdf-highlight run measure
 ```
 
-Reconstruire les témoins demande Docker et l'image TeX Live du `Makefile` :
+Pour reconstruire les témoins :
 
 ```bash
 npm --prefix prototypes/pdf-highlight run witnesses
