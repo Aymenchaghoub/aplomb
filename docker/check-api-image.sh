@@ -9,8 +9,9 @@ set -euo pipefail
 image=${1:?usage: $0 IMAGE [TIMEOUT_SECONDS]}
 timeout=${2:-120}
 
-container=$(docker create --publish 127.0.0.1::8000 "$image")
+container=$(docker create --pull never --publish 127.0.0.1::8000 "$image")
 trap 'docker rm --force "$container" >/dev/null' EXIT
+# A failed start is reported by the loop below, with the logs.
 docker start "$container" >/dev/null || true
 
 deadline=$((SECONDS + timeout))
