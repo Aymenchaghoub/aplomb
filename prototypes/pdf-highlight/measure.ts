@@ -49,6 +49,8 @@ async function capture(page: Page, path: string, zoom: number) {
   });
 }
 
+const plainShots = new Map<string, Promise<Buffer>>();
+
 /** The open page twice more: without highlight, then with the passage erased. */
 async function compareWithWitness(
   page: Page,
@@ -61,11 +63,58 @@ async function compareWithWitness(
   lineCount: number,
 ) {
   const highlighted = await shoot(page);
-  await page.addStyleTag({ content: ".highlight { visibility: hidden }" });
-  const plain = await shoot(page);
+  // The page without highlight is the same for every passage it holds: one screenshot is enough.
+  const key = [doc, positions.documents[doc].passages[name].page, zoom, density].join();
+  if (!plainShots.has(key)) {
+    plainShots.set(
+      key,
+      page.addStyleTag({ content: ".highlight { visibility: hidden }" }).then(() => shoot(page)),
+    );
+  }
+  const plain = await plainShots.get(key)!;
   await page.route(`**/${doc}.pdf`, (route) => route.fulfill({ path: witnessPath }));
   await open(page, url, doc, name, zoom);
   return comparison.run({ plain, witness: await shoot(page), highlighted, pxPerPt: zoom * density, lineCount });
+}
+
+/** Same comparison, one line at a time, for lines so tight that their ink touches. */
+async function compareByLine(
+  page: Page,
+  url: string,
+  doc: string,
+  name: string,
+  zoom: number,
+  density: number,
+  witnessPath: string,
+  lineCount: number,
+) {
+  const highlights = page.locator(".highlight");
+  if ((await highlights.count()) !== lineCount) return { lines: [] as LineResult[], ok: false };
+  const numbers = Array.from({ length: lineCount }, (_, index) => index + 1);
+  const showOnly = (kept: number) =>
+    highlights.evaluateAll((boxes, kept) => {
+      boxes.forEach((box, index) => ((box as HTMLElement).style.visibility = index + 1 === kept ? "" : "hidden"));
+    }, kept);
+  const highlighted: Buffer[] = [];
+  for (const number of numbers) {
+    await showOnly(number);
+    highlighted.push(await shoot(page));
+  }
+  await showOnly(0);
+  const plain = await shoot(page);
+  const erase = async (path: string) => {
+    await page.route(`**/${doc}.pdf`, (route) => route.fulfill({ path }));
+    await open(page, url, doc, name, zoom);
+    return shoot(page);
+  };
+  const allErased = await erase(witnessPath);
+  const results = [];
+  for (const number of numbers) {
+    const witness = await erase(witnessPath.replace(".pdf", `-line${number}.pdf`));
+    const shots = { plain, witness, allErased, highlighted: highlighted[number - 1] };
+    results.push(await comparison.run({ ...shots, pxPerPt: zoom * density, lineCount: 1 }));
+  }
+  return { lines: results.flatMap(({ lines }) => lines), ok: results.every(({ ok }) => ok) };
 }
 
 async function measure(
@@ -188,12 +237,13 @@ async function measureSentences(browser: Browser, url: string): Promise<boolean>
 }
 
 async function measureCells(browser: Browser, url: string): Promise<boolean> {
-  const tools: Tools = { here: HERE, url, positions, open, capture, forge, compareWithWitness };
+  const tools: Tools = { here: HERE, url, positions, open, capture, forge, compareWithWitness, compareByLine };
   let passed = true;
   const documents = process.argv[3] ? [process.argv[3]] : Object.keys(positions.documents);
   for (const doc of documents) {
     const contexts = await Promise.all(
-      DENSITIES.flatMap((density) =>
+      // Each pair of zoom and density twice: the cases are shared between the two.
+      [...DENSITIES, ...DENSITIES].flatMap((density) =>
         ZOOMS.map(async (zoom) => {
           // One browser each: a single one takes its screenshots one after the other.
           const own = await chromium.launch();

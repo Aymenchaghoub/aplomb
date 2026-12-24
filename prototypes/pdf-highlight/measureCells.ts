@@ -21,6 +21,17 @@ type Configuration = { zoom: number; density: number; context: BrowserContext };
 type Run = { zoom: number; density: number; status: string; highlights: number; verdict: Verdict; lines: LineResult[] };
 type Row = { id: string; kind: Kind; verdict: Verdict; warning: string; wanted: Content; shown: Content; runs: Run[] };
 
+type Compare = (
+  page: Page,
+  url: string,
+  doc: string,
+  name: string,
+  zoom: number,
+  density: number,
+  witnessPath: string,
+  lineCount: number,
+) => Promise<{ lines: LineResult[]; ok: boolean }>;
+
 export type Tools = {
   here: string;
   url: string;
@@ -28,19 +39,11 @@ export type Tools = {
   open: (page: Page, url: string, doc: string, name: string, zoom: number) => Promise<string>;
   capture: (page: Page, path: string, zoom: number) => Promise<void>;
   forge: (page: Page, doc: string, name: string, forged: Passage) => Promise<void>;
-  compareWithWitness: (
-    page: Page,
-    url: string,
-    doc: string,
-    name: string,
-    zoom: number,
-    density: number,
-    witnessPath: string,
-    lineCount: number,
-  ) => Promise<{ lines: LineResult[]; ok: boolean }>;
+  compareWithWitness: Compare;
+  compareByLine: Compare;
 };
 
-const PAGES_PER_CONFIGURATION = 3;
+const PAGES_PER_BROWSER = 2;
 
 // The spaces around these signs are typographic blanks: README.md, fixed before measuring.
 const comparable = (text: string) => normalize(text).replace(/ ?([·×]) ?/g, "$1");
@@ -110,7 +113,8 @@ async function measureCase(tools: Tools, doc: string, item: Case, configuration:
     await tools.capture(page, path, zoom);
     if (item.kind === "value" || item.kind === "passage") {
       const witness = `${here}/local/witnesses/${doc}/${item.id}.pdf`;
-      result = await tools.compareWithWitness(page, url, doc, item.id, zoom, density, witness, item.lineCount);
+      const compare = item.lineCount > 1 ? tools.compareByLine : tools.compareWithWitness;
+      result = await compare(page, url, doc, item.id, zoom, density, witness, item.lineCount);
     }
   } else if (zoom === 1) await page.screenshot({ path });
   await page.close();
@@ -126,18 +130,21 @@ export async function measureDocument(tools: Tools, doc: string, configurations:
   const invented = Object.keys(located).filter((id) => isCell(id) && !cases.some((item) => item.id === id));
   if (invented.length) console.log("Positions absentes de l'annotation :", invented.join(", "));
 
+  // A position that extraction does not report under the annotated columns is a failure, with no run.
+  const pairs = [...new Set(configurations.map(({ zoom, density }) => `${zoom} ${density}`))];
   const perConfiguration = await Promise.all(
-    configurations.map(async (configuration) => {
+    pairs.map(async (pair) => {
       const rows: (Awaited<ReturnType<typeof measureCase>> | null)[] = cases.map(() => null);
-      const queue = [...cases.entries()];
-      const work = async () => {
+      // Sentences first: they take the longest.
+      const queue = [...cases.entries()].filter(([, { id }]) => located[id]).reverse();
+      const browsers = configurations.filter(({ zoom, density }) => `${zoom} ${density}` === pair);
+      const work = async (configuration: Configuration) => {
         for (let next = queue.shift(); next; next = queue.shift()) {
-          const [index, item] = next;
-          // A position that extraction does not report under the annotated columns is a failure.
-          if (located[item.id]) rows[index] = await measureCase(tools, doc, item, configuration);
+          rows[next[0]] = await measureCase(tools, doc, next[1], configuration);
         }
       };
-      await Promise.all(Array.from({ length: PAGES_PER_CONFIGURATION }, work));
+      const workers = Array.from({ length: PAGES_PER_BROWSER }, () => browsers).flat();
+      await Promise.all(workers.map(work));
       return rows;
     }),
   );

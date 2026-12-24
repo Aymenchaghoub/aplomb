@@ -3,7 +3,10 @@ import { availableParallelism } from "node:os";
 import { isMainThread, parentPort, Worker } from "node:worker_threads";
 import { PNG } from "pngjs";
 
-type Shots = { plain: Uint8Array; witness: Uint8Array; highlighted: Uint8Array; pxPerPt: number; lineCount: number };
+type Shots = {
+  /** Whole passage erased. Only needed when `witness` erases one of its lines. */
+  allErased?: Uint8Array;
+  plain: Uint8Array; witness: Uint8Array; highlighted: Uint8Array; pxPerPt: number; lineCount: number };
 export type Comparison = { lines: LineResult[]; ok: boolean };
 
 const INK = 64; // out of 255, on the darkest channel: subpixel antialiasing colours the edges
@@ -46,6 +49,7 @@ function compare(shots: Shots) {
   const [before, after, erased] = [plain.data, highlighted.data, witness.data];
   const plainInk = new Uint8Array(width * height);
   const witnessInk = new Uint8Array(width * height);
+  let foreignMask = witnessInk;
   const fillMask = new Uint8Array(width * height);
   // Erasing text can only lighten a pixel. A glyph that moved would darken some. No margin.
   let darker = 0;
@@ -66,6 +70,14 @@ function compare(shots: Shots) {
     if (isDarker) darker++;
     if (changed && multiplied) fillMask[index] = 1;
   }
+  if (shots.allErased) {
+    // Another line of the same passage is not foreign ink.
+    const erasedAll = PNG.sync.read(Buffer.from(shots.allErased)).data;
+    foreignMask = new Uint8Array(width * height);
+    for (let index = 0; index < width * height; index++) {
+      if ([0, 1, 2].some((c) => 255 - erasedAll[index * 4 + c] >= INK)) foreignMask[index] = 1;
+    }
+  }
   if (darker) throw new Error(`Witness rejected: ${darker} darker pixels`);
   const isPassage = (index: number) => plainInk[index] === 1 && witnessInk[index] === 0;
   const isFill = (index: number) => fillMask[index] === 1;
@@ -81,7 +93,7 @@ function compare(shots: Shots) {
     for (let y = box.top; y < box.bottom; y++) {
       for (let x = box.left; x < box.right; x++) {
         const index = y * width + x;
-        foreignInk += witnessInk[index];
+        foreignInk += foreignMask[index];
       }
     }
     const side = [text.left - box.left, box.right - text.right];

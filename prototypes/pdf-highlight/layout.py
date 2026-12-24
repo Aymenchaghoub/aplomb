@@ -145,6 +145,8 @@ def find_rules(page: pymupdf.Page) -> list[pymupdf.Rect]:
         for item in drawing["items"]:
             if item[0] == "l":
                 rect = pymupdf.Rect(item[1], item[2]).normalize()
+                half = (drawing["width"] or 0) / 2
+                rect = rect + (0, -half, 0, half)
             elif item[0] == "re":
                 rect = pymupdf.Rect(item[1])
             else:
@@ -225,6 +227,10 @@ def read_table(page: pymupdf.Page, caption: str) -> dict:
     if len(full) < 3:
         raise UncertainError("Filets du tableau introuvables")
     top, header_rule, bottom = full[0], full[1], full[-1]
+    # Another table of the same width would lend its rows to these headers.
+    captions = re.finditer(r"^(?:Table|Figure) [0-9]+:", raw(stream), re.M)
+    if any(top.y0 < stream[match.start()].box.y0 < bottom.y1 for match in captions):
+        raise UncertainError("Une autre légende se trouve entre les filets du tableau")
     partial = [r for r in rules if top.y0 < r.y0 < header_rule.y0]
 
     inside = [c for c in printed if top.x0 - 1 < c.box.x0 and c.box.x1 < top.x1 + 1]
@@ -317,6 +323,8 @@ def read_table(page: pymupdf.Page, caption: str) -> dict:
                 cell["reason"] = "Plusieurs valeurs dans la cellule"
             elif found and found[0].problem:
                 cell["reason"] = found[0].problem
+            elif found and any(found[0].box.intersects(rule) for rule in rules):
+                cell["reason"] = "La zone touche un filet du tableau"
             elif i in crossing or 0 in crossing:
                 cell["reason"] = "Colonnes qui se chevauchent"
             cell["reason"] = row_problem or cell["reason"]

@@ -122,6 +122,15 @@ def write_annotated(source: Path, annotation: Path, target: Path) -> None:
     truth = json.loads(annotation.read_text(encoding="utf-8"))
     for name, case in truth["passages"].items():
         write(source, target / f"{name}.pdf", case["page"], occurrence(case["raw_text"], only=True))
+        # Tight lines touch each other: one more witness per line tells which ink is whose.
+        lines = case["raw_text"].split("\n")
+        for number, line in enumerate(lines if len(lines) > 1 else [], 1):
+            write(
+                source,
+                target / f"{name}-line{number}.pdf",
+                case["page"],
+                occurrence(line, only=True),
+            )
     count = len(truth["passages"])
     for number, row in enumerate(truth["table"]["rows"], 1):
         for index, value in enumerate(row["cells"]):
@@ -150,7 +159,7 @@ def main() -> None:
     # Rebuilt for each measurement and never versioned.
     local = HERE / "local"
     write_annotated(fixture, HERE / "annotations" / "fixture.json", local / "witnesses" / "fixture")
-    if (local / "attention.pdf").exists():
+    if (local / "attention.pdf").exists() and (local / "annotations" / "attention.json").exists():
         write_annotated(
             local / "attention.pdf",
             local / "annotations" / "attention.json",
