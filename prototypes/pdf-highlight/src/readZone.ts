@@ -4,8 +4,8 @@
 // letters with a substitute font. The operator list gives the exact advance of each glyph, the
 // same way PDF.js draws it. Spaces and line ends come from getTextContent.
 import { OPS, Util, type PDFPageProxy } from "pdfjs-dist";
+import type { Rect } from "./positions.ts";
 
-export type Rect = [number, number, number, number];
 
 type Glyph = { unicode: string; width: number; isSpace: boolean };
 // `x` is the middle of the glyph and `y` its baseline, both in PDF coordinates.

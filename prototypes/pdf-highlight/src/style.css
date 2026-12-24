@@ -32,6 +32,10 @@ label {
   display: block;
 }
 
+select {
+  width: 100%;
+}
+
 dt {
   margin-top: 8px;
   font-weight: 700;

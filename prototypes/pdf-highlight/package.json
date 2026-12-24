@@ -2,15 +2,17 @@
   "name": "pdf-highlight-prototype",
   "private": true,
   "type": "module",
-  "description": "Throwaway prototype for issue #9, never merged",
+  "description": "Throwaway prototype for issues #9 and #10, never merged",
   "engines": {
     "node": ">=22.13"
   },
   "scripts": {
     "start": "npm ci --no-audit --no-fund && uv run --script extract.py && vite --open",
-    "measure": "uv run --script extract.py && node measure.ts",
-    "witnesses": "uv run --script make_witnesses.py",
-    "typecheck": "tsc --noEmit"
+    "measure": "uv run --script extract.py && node measure.ts sentences",
+    "witnesses": "uv run --script make_witnesses.py --sentences",
+    "typecheck": "tsc --noEmit",
+    "measure:firefox": "uv run --script extract.py && node measure.ts sentences firefox",
+    "measure:cells": "uv run --script extract.py && uv run --script make_witnesses.py && node measure.ts cells"
   },
   "dependencies": {
     "pdfjs-dist": "6.5.438",
