@@ -35,7 +35,7 @@ Règles :
 - Preuves contradictoires : montrer les deux passages. Exemple réel : 41,8 et 41,0 BLEU en anglais-français dans le même article.
 - « Non trouvée » ne signifie ni nul, ni faux. Cet état vient uniquement d'une abstention déclarée par la rédaction.
 - « Retirée » signifie qu'un contrôle d'Aplomb a échoué. Ce n'est jamais une absence de preuve dans l'article.
-- « Non contrôlé » signifie qu'Aplomb n'a pas pu contrôler le chiffre, car la structure du tableau est ambiguë. Ce n'est ni un retrait, ni une preuve non trouvée.
+- « Non contrôlé » signifie qu'Aplomb n'a pas pu contrôler le chiffre, car la structure du tableau est ambiguë ou la lecture du chiffre est douteuse. Ce n'est ni un retrait, ni une preuve non trouvée.
 - Le plomb posé garantit l'emplacement du passage. Aplomb n'écrit jamais « vérifié » ni « étayé » à propos d'une affirmation.
 - Retrouver un chiffre dans une phrase ne prouve pas qu'il est attribué au bon modèle ou à la bonne condition.
 

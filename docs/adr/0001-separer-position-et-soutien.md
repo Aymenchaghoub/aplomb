@@ -37,7 +37,7 @@ Une structure ambiguë rend donc toujours la position incertaine. L'inverse est 
 | En-tête coupé par un filet pleine largeur | Ambiguë | Incertaine | Le bas de l'en-tête serait lu comme une ligne de données |
 | Ligne du tableau coupée en deux | Ambiguë | Incertaine | Elle donnerait de fausses cases vides |
 
-Le prototype ne détecte pas les deux derniers cas, ni l'appel de note sans lien collé à un nombre, décrit plus bas. L'import doit signaler les deux premiers comme une structure ambiguë et le troisième comme une position incertaine. Chacun a un **test obligatoire à l'étape 3**.
+Le prototype ne détecte pas les deux derniers cas, ni l'appel de note sans lien collé à un nombre, décrit plus bas. L'import doit signaler les deux premiers comme une structure ambiguë et le troisième comme une position incertaine et une lecture douteuse. Chacun a un **test obligatoire à l'étape 3**.
 
 L'[ADR 0004](0004-controler-les-affirmations-par-type.md) dit ce que chaque incertitude change pour un chiffre rédigé.
 
@@ -59,7 +59,7 @@ La couche texte d'un PDF peut perdre un exposant : page 8 d'*Attention Is All Yo
 
 - Chaque passage garde deux textes : le **texte brut** extrait, jamais modifié, et le **texte restitué** affiché.
 - Un nombre n'est restitué en puissance (« 10^18 ») que si la taille et la hauteur des caractères le montrent et que le contexte est clairement mathématique.
-- Un appel de note ou tout cas ambigu n'est pas transformé. La position devient incertaine.
+- Un appel de note ou tout cas ambigu n'est pas transformé. La position devient incertaine et la **lecture du chiffre est douteuse** : on ne sait pas quels caractères appartiennent au nombre.
 - Un appel de note sans lien, collé à un nombre, est un cas ambigu. Après « = », « × » ou « · », le prototype le prendrait pour un exposant.
 
 ## Considered Options
