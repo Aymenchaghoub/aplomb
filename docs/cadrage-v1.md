@@ -1,0 +1,64 @@
+# Cadrage de la V1 d'Aplomb
+
+Statut : figé le 24 décembre 2026.
+
+Ce document rassemble ce que les ADR ne disent pas : périmètre, étapes et idées reportées. En cas de contradiction, les [ADR](adr/), ce cadrage, l'[identité visuelle](design/identite-visuelle.md) et le [protocole du pilote](evaluation/protocole-pilote.md) l'emportent sur `docs/audit/`.
+
+## Périmètre
+
+- Un étudiant lit un article de ML hors de sa spécialité. Questions et réponses en français, passages en anglais.
+- Application locale, mono-utilisateur, un article lu à la fois, bibliothèque conservée sur la machine.
+- Import depuis arXiv seulement. Sans version dans l'identifiant, la dernière est importée et affichée. Une version retirée sans PDF donne une explication, sans repli silencieux.
+- API FastAPI conservée.
+- React, TypeScript, Vite et PDF.js. Streamlit est gelé, puis supprimé à la fin de l'étape 4.
+- Glossaire français-anglais relu et sourcé : environ 40 termes courants, plus ceux des articles du pilote. Aucune explication générée.
+- Rédaction en option, avec Ollama en local. Une API est possible, désactivée par défaut.
+- Docker Compose sur `127.0.0.1`. Aucun déploiement ni publication automatique.
+- Aplomb n'affiche aucun score de confiance ni jugement de fiabilité sur un article.
+
+## Étapes
+
+| Étape | Contenu | Terminée quand |
+|---|---|---|
+| 1. CI | Inspecter les images déjà sur GHCR, retirer la publication, archiver l'ancien projet, avertir en haut du README, ajouter les licences | Rien n'est publié. La CI construit et teste seulement l'image de l'API. L'image Streamlit n'est plus construite, son code reste gelé jusqu'à l'étape 4 |
+| 2. Prototype | Surlignage d'une phrase simple, d'un passage sur deux lignes, d'un texte répété, d'une cellule et d'un exposant | Les trois premiers cas sont exacts à deux zooms. Cellule et exposant sont exacts ou signalés incertains |
+| 3. Import | Bon article, bonne version, passages localisés, fiche d'identité. Le paquet `app` devient `aplomb` | Un réimport ne crée pas de doublon, un échec ne casse pas l'existant |
+| 4. Lecture | Passages proches, glossaire, repères de lecture, copie de la référence. Encodeur provisoire : `multilingual-e5-small` | Sans réseau ni LLM après l'import, au clavier, recherche en moins de 2 s sur la machine de l'auteur, en CPU, article importé et encodeur chargé. README testé sur une installation propre, Streamlit supprimé |
+| 5. Pilote, recherche | Choix de l'encodeur, un étudiant observé | Critères du protocole |
+| 6. Pilote, rédaction | Affirmations contrôlées, abstention déclarée, vue en volume, un étudiant observé | Critères du protocole. Sinon, la V1 sort en lecture seule |
+
+Détail de l'étape 1 :
+
+- Faux benchmark (CSV, script, notebook 03) dans `archive/benchmark-synthetique/`. Notebooks 01 et 02 archivés à part. `make benchmark` est retiré.
+- `ui_ux_design_system.md` dans `archive/ancienne-interface/`.
+- Avertissement court en haut du README : projet en refonte sous le nom Aplomb, ancien benchmark synthétique retiré, fonctionnalités décrites non garanties. La réécriture complète se fait à l'étape 4.
+
+## CI
+
+- Aucun contrôle obligatoire ne dépend d'arXiv ni d'un LLM.
+- Le PDF de test est écrit pour le projet et versionné avec sa source. Son tableau reproduit le cas ByteNet.
+- Les cas ByteNet, abstention, sortie invalide et retrait total utilisent des sorties de rédaction enregistrées. Ils testent les contrôles, pas le modèle.
+- Des tests unitaires ciblés sont permis pour les fonctions pures : lecture des nombres (en chiffres et en lettres, avec l'exception de « un » et « one » fixée par l'[ADR 0004](adr/0004-controler-les-affirmations-par-type.md)), unités et normalisation du texte.
+
+### Encodeur dans la CI
+
+1. Une tâche obligatoire restaure l'encodeur depuis le cache de GitHub Actions. La clé contient le modèle, sa révision figée et la liste des fichiers.
+2. Si le cache est absent, elle télécharge seulement les poids `safetensors`, le tokenizer et la configuration à cette révision, soit environ 493 Mo.
+3. Elle contrôle les empreintes SHA-256 attendues, puis lance les tests avec `HF_HUB_OFFLINE=1`.
+4. Un téléchargement impossible ou une empreinte différente fait échouer la tâche. Un test ignoré la fait aussi échouer.
+
+Les autres tests utilisent de faux vecteurs, clairement nommés comme tels. Seule limite : sans cache, cette tâche dépend de Hugging Face.
+
+## Hors V1
+
+- Fusion entre recherche dense et BM25, sauf échec du seuil de l'étape 5.
+- Version publiée, correction ou rétractation, avec [Crossref et Retraction Watch](https://www.crossref.org/documentation/retrieve-metadata/retraction-watch/).
+- Export de la référence en RIS ou BibTeX, pour [Zotero](https://www.zotero.org/).
+- Export des questions posées à la rédaction, pour déclarer un usage de l'IA.
+- Référence au format IEEE.
+
+## Points ouverts
+
+- Modèle de rédaction, à choisir à l'étape 6.
+- Participation de l'étudiant, à confirmer.
+- Mémoire et durées réelles des encodeurs, à mesurer.
