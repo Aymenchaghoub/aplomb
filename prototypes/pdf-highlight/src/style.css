@@ -1,0 +1,74 @@
+/* PROTOTYPE, throwaway. Only the highlight follows docs/design/identite-visuelle.md. */
+body {
+  margin: 0;
+  font: 14px/1.4 system-ui, sans-serif;
+  color: #10312f;
+  background: #c9ddd7;
+}
+
+header,
+.state {
+  box-sizing: border-box;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 360px;
+  padding: 12px;
+}
+
+.state {
+  top: 420px;
+  bottom: 0;
+  overflow: auto;
+}
+
+h1,
+h2 {
+  margin: 0 0 8px;
+  font-size: 16px;
+}
+
+label {
+  display: block;
+}
+
+dt {
+  margin-top: 8px;
+  font-weight: 700;
+}
+
+dd {
+  margin: 0;
+}
+
+.text {
+  white-space: pre-line;
+}
+
+[role="alert"] {
+  padding: 8px;
+  border: 2px solid #10312f;
+  background: #ffffff;
+}
+
+[role="alert"] p {
+  margin: 0;
+}
+
+.page {
+  position: absolute;
+  top: 0;
+  left: 360px;
+  background: #ffffff;
+}
+
+canvas {
+  display: block;
+}
+
+.highlight {
+  position: absolute;
+  background: #bfe3da;
+  mix-blend-mode: multiply;
+  outline: 1.5px dotted #1d6b64;
+}
