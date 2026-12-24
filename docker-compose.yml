@@ -24,7 +24,6 @@ services:
       CHROMA_PORT: "8000"
     volumes:
       - ./data:/app/data
-      - ./results:/app/results
 
   frontend:
     build:

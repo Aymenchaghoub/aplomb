@@ -1,4 +1,4 @@
-"""Evaluation utilities (RAGAS, benchmarks)."""
+"""Evaluation utilities (RAGAS)."""
 
 from __future__ import annotations
 
