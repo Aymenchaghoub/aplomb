@@ -80,7 +80,7 @@ docker compose up --build
 ## Development Commands
 
 ```bash
-docker run --rm -d -p 127.0.0.1:8000:8000 chromadb/chroma:0.5.23  # required: no test is skipped
+docker run --rm -d -p 127.0.0.1:8000:8000 chromadb/chroma:0.5.23  # the tests need Chroma: a skipped test fails the run
 uv run pytest tests/ -v
 uv run ruff check .
 uv run ruff format --check .
