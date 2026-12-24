@@ -11,7 +11,7 @@ const ZOOMS = [1, 1.6];
 const DENSITIES = [1, 2];
 
 const INK = 64; // out of 255, on the darkest channel: subpixel antialiasing colours the edges
-const PROXIMITY = [0xbf, 0xe3, 0xda];
+const HIGHLIGHT_COLOUR = [0xbf, 0xe3, 0xda];
 const TOLERANCE = { outsidePx: 1, foreignInk: 0, sidePt: 1, verticalPt: 3, roundingPx: 1 };
 
 type Rect = [number, number, number, number];
@@ -52,7 +52,7 @@ function compare(plain: PNG, witness: PNG, highlighted: PNG, pxPerPt: number, li
     [0, 1, 2].some((c) => 255 - channel(image, index, c) >= INK);
   const isPassage = (index: number) => isInk(plain, index) && !isInk(witness, index);
   const isFill = (index: number) =>
-    PROXIMITY.every((value, c) => Math.abs(channel(highlighted, index, c) - value) <= 2);
+    HIGHLIGHT_COLOUR.every((value, c) => Math.abs(channel(highlighted, index, c) - value) <= 2);
 
   // Erasing text can only lighten a pixel. A glyph that moved would darken some. No margin.
   let darker = 0;
@@ -121,8 +121,8 @@ async function measure(
     await page.route("**/positions.json", (route) => route.fulfill({ json: { ...positions, passages } }));
   }
   const status = await open(page, url, name, zoom);
+  const highlights = await page.locator(".highlight").count();
   if (status !== "reliable") {
-    const highlights = await page.locator(".highlight").count();
     await page.close();
     return { status, highlights, lines: [] as LineResult[], ok: false };
   }
@@ -146,7 +146,7 @@ async function measure(
   const witness = await shoot(page);
   await page.close();
   const lineCount = positions.passages[name].raw_text.split("\n").length;
-  return { status, highlights: lineCount, ...compare(plain, witness, highlighted, zoom * density, lineCount) };
+  return { status, highlights, ...compare(plain, witness, highlighted, zoom * density, lineCount) };
 }
 
 async function measureAll(browser: Browser, url: string) {
