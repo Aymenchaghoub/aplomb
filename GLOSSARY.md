@@ -41,7 +41,7 @@ Un **Passage** relié à une **Affirmation**. Sans **Affirmation**, il n'y a pas
 _Avoid_: Source, citation, passage proche
 
 **Chiffre retrouvé**:
-Le statut d'une **Affirmation** dont le chiffre figure bien dans la cellule ou le **Passage** cité. Seule la valeur compte : « huit », « eight » et « 8 » sont équivalents. Dans un **Passage**, il ne dit pas que le chiffre est attribué au bon modèle ou à la bonne condition. Dans un tableau, il exige une **Structure reconnue**, mais reste possible avec une **Position incertaine**.
+Le statut d'une **Affirmation** dont le chiffre figure bien dans la cellule ou le **Passage** cité. Seule la valeur compte : « huit », « eight » et « 8 » sont équivalents. Dans un **Passage**, il ne dit pas que le chiffre est attribué au bon modèle ou à la bonne condition. Dans un tableau, il exige une **Structure reconnue**, mais reste possible avec une **Position incertaine**. Une **Lecture douteuse** l'exclut toujours.
 _Avoid_: Chiffre vérifié, affirmation étayée
 
 **Chiffre non contrôlé**:

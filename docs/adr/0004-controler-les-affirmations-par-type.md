@@ -27,6 +27,8 @@ Une valeur absente du passage cité est retirée dans tous les cas. Sinon :
 | Structure non reconnue ou ambiguë : ligne, colonne ou groupe incertain, valeur sous plusieurs colonnes | Impossible | Le chiffre n'est pas affiché. Message : « Un chiffre n'a pas pu être contrôlé : lis-le directement dans le tableau. » Un bouton ouvre la page |
 | Lecture du chiffre douteuse, par exemple un appel de note collé au nombre, même si la structure est reconnue | Impossible | Le même : chiffre non affiché, même message, même bouton |
 
+Quand la lecture est douteuse, une valeur n'est absente que si elle ne correspond à **aucune lecture possible**. Face à « 28,41 », où le 1 est peut-être un appel de note, 28,4 et 28,41 sont tous deux non contrôlés, et 23,75 est retiré.
+
 Les deux derniers cas donnent un **chiffre non contrôlé**. Ce n'est ni une affirmation retirée, ni une preuve non trouvée, et il est compté à part. Il ne devient pas non plus « À vérifier dans le passage » : ce statut afficherait un chiffre peut-être mal attribué ou mal lu, ce que la V1 s'interdit.
 
 « À vérifier dans le passage » reste réservé aux affirmations sans nombre reconnu et aux cas de nombres en lettres décrits plus bas.
@@ -83,6 +85,7 @@ La valeur fausse d'une affirmation retirée n'est jamais montrée, seulement gar
 
 - « Transformer (big), EN-DE, 23.75 » doit échouer. La CI le teste avec une sortie de rédaction enregistrée, comme l'abstention, la sortie invalide et le retrait total. Ces tests portent sur les contrôles, pas sur le modèle.
 - « Transformer (big), EN-DE, 23.75 » dans un tableau de structure ambiguë, où 23.75 figure bien : la valeur ne s'affiche pas, le message de contrôle impossible la remplace et le cas est compté comme non contrôlé, pas comme retiré. La CI le teste aussi avec une sortie de rédaction enregistrée.
+- Un score suivi d'un appel de note collé, dans un tableau de structure reconnue : même résultat et même test.
 - Une valeur calculée par le modèle, comme un écart entre deux scores, est retirée : elle ne figure pas dans le passage.
 - Un tableau mal reconstruit sans que le doute soit détecté fait retirer des affirmations exactes. Le taux de retrait mesure aussi l'extraction.
 - Un chiffre exact n'est pas affiché si la structure du tableau est ambiguë ou si sa lecture est douteuse. C'est le prix pour ne jamais afficher un chiffre mal attribué ou mal lu.

@@ -30,7 +30,7 @@ Règles :
 
 - Sans affirmation rédigée, il n'y a ni preuve, ni orange, ni plomb : seulement des passages proches.
 - Le plomb touche une page uniquement si la position du passage est vérifiée.
-- Position incertaine : ouvrir la page avec un avertissement, sans surlignage ni plomb posé. Un chiffre de tableau garde son statut « retrouvé » si la structure du tableau est reconnue.
+- Position incertaine : ouvrir la page avec un avertissement, sans surlignage ni plomb posé. Un chiffre de tableau garde son statut « retrouvé » si la structure du tableau est reconnue et si sa lecture n'est pas douteuse.
 - Preuve partielle : un état par affirmation, jamais un état global optimiste.
 - Preuves contradictoires : montrer les deux passages. Exemple réel : 41,8 et 41,0 BLEU en anglais-français dans le même article.
 - « Non trouvée » ne signifie ni nul, ni faux. Cet état vient uniquement d'une abstention déclarée par la rédaction.
