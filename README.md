@@ -73,7 +73,7 @@ docker compose up --build
 - End-to-end quality depends on external services and model availability (Hugging Face inference and embedding downloads).
 - Chunk quality and retrieval quality are sensitive to strategy and hyperparameters (`chunk_size`, overlap, `k`).
 - Sentence chunking depends on local NLTK resources and may require first-run tokenizer downloads.
-- RAGAS evaluation can be slow and expensive. When RAGAS fails, no score is shown.
+- RAGAS evaluation can be slow and expensive. Its scores have not been validated.
 
 ## Development Commands
 

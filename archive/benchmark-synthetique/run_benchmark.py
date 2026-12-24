@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from app.evaluation.test_dataset import load_test_questions
+from test_dataset import load_test_questions
 
 DEFAULT_QA_PAIRS: list[dict[str, str]] = [
     {

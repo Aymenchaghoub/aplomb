@@ -62,7 +62,7 @@ class RAGASEvaluator:
         dataset = Dataset.from_dict(dataset_dict)
         metrics = [faithfulness, answer_relevancy, context_precision, context_recall]
 
-        # No substitute scores: if RAGAS fails, the caller gets the error.
+        # No substitute scores: if the RAGAS run fails, the caller gets the error.
         result = evaluate(
             dataset=dataset,
             metrics=metrics,
