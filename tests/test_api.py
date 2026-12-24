@@ -112,3 +112,12 @@ def test_api_chat(monkeypatch):
     data = resp.json()
     assert data["answer"] == "Answer"
     assert len(data["sources"]) == 1
+
+
+def test_health_answers_without_chroma(monkeypatch) -> None:
+    monkeypatch.setenv("CHROMA_HOST", "chroma.invalid")
+
+    response = client.get("/health")
+
+    assert response.status_code == 200
+    assert response.json() == {"status": "ok"}
