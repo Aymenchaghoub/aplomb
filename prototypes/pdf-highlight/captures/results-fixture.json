@@ -1,0 +1,1842 @@
+{
+  "browser": "Chromium 161.0.8219.4",
+  "tolerance": {
+    "outsidePx": 1,
+    "foreignInk": 0,
+    "sidePt": 1,
+    "verticalPt": 3,
+    "roundingPx": 1
+  },
+  "counts": {
+    "cellules": {
+      "total": 20,
+      "exactes": 20,
+      "incertaines": 0,
+      "fausses": 0
+    },
+    "valeurs": {
+      "total": 17,
+      "exactes": 17,
+      "incertaines": 0,
+      "fausses": 0
+    },
+    "casesVides": {
+      "total": 3,
+      "exactes": 3,
+      "incertaines": 0,
+      "fausses": 0
+    },
+    "fusionnees": {
+      "total": 0,
+      "exactes": 0,
+      "incertaines": 0,
+      "fausses": 0
+    },
+    "passages": {
+      "total": 1,
+      "exactes": 1,
+      "incertaines": 0,
+      "fausses": 0
+    },
+    "appelsDeNote": {
+      "total": 0,
+      "exactes": 0,
+      "incertaines": 0,
+      "fausses": 0
+    }
+  },
+  "cases": [
+    {
+      "id": "r1c1",
+      "kind": "value",
+      "verdict": "exacte",
+      "warning": "",
+      "wanted": {
+        "text": "25.92",
+        "row": "Ostrea [1]",
+        "column": "EN-DE",
+        "group": "BLEU"
+      },
+      "shown": {
+        "text": "25.92",
+        "row": "Ostrea [1]",
+        "column": "EN-DE",
+        "group": "BLEU"
+      },
+      "runs": [
+        {
+          "zoom": 1,
+          "density": 1,
+          "status": "reliable",
+          "highlights": 1,
+          "verdict": "exacte",
+          "lines": [
+            {
+              "left": 0,
+              "right": 0,
+              "top": 1,
+              "bottom": 2,
+              "foreignInk": 0,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "zoom": 1.6,
+          "density": 1,
+          "status": "reliable",
+          "highlights": 1,
+          "verdict": "exacte",
+          "lines": [
+            {
+              "left": 0,
+              "right": 0,
+              "top": 1,
+              "bottom": 3,
+              "foreignInk": 0,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "zoom": 1,
+          "density": 2,
+          "status": "reliable",
+          "highlights": 1,
+          "verdict": "exacte",
+          "lines": [
+            {
+              "left": 1,
+              "right": 0,
+              "top": 1,
+              "bottom": 4,
+              "foreignInk": 0,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "zoom": 1.6,
+          "density": 2,
+          "status": "reliable",
+          "highlights": 1,
+          "verdict": "exacte",
+          "lines": [
+            {
+              "left": 2,
+              "right": 1,
+              "top": 3,
+              "bottom": 6,
+              "foreignInk": 0,
+              "ok": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r1c2",
+      "kind": "value",
+      "verdict": "exacte",
+      "warning": "",
+      "wanted": {
+        "text": "39.46",
+        "row": "Ostrea [1]",
+        "column": "EN-FR",
+        "group": "BLEU"
+      },
+      "shown": {
+        "text": "39.46",
+        "row": "Ostrea [1]",
+        "column": "EN-FR",
+        "group": "BLEU"
+      },
+      "runs": [
+        {
+          "zoom": 1,
+          "density": 1,
+          "status": "reliable",
+          "highlights": 1,
+          "verdict": "exacte",
+          "lines": [
+            {
+              "left": 0,
+              "right": 0,
+              "top": 1,
+              "bottom": 2,
+              "foreignInk": 0,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "zoom": 1.6,
+          "density": 1,
+          "status": "reliable",
+          "highlights": 1,
+          "verdict": "exacte",
+          "lines": [
+            {
+              "left": 0,
+              "right": 0,
+              "top": 1,
+              "bottom": 3,
+              "foreignInk": 0,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "zoom": 1,
+          "density": 2,
+          "status": "reliable",
+          "highlights": 1,
+          "verdict": "exacte",
+          "lines": [
+            {
+              "left": 0,
+              "right": 1,
+              "top": 1,
+              "bottom": 4,
+              "foreignInk": 0,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "zoom": 1.6,
+          "density": 2,
+          "status": "reliable",
+          "highlights": 1,
+          "verdict": "exacte",
+          "lines": [
+            {
+              "left": 2,
+              "right": 2,
+              "top": 3,
+              "bottom": 6,
+              "foreignInk": 0,
+              "ok": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r1c3",
+      "kind": "value",
+      "verdict": "exacte",
+      "warning": "",
+      "wanted": {
+        "text": "1.9 · 10^19",
+        "row": "Ostrea [1]",
+        "column": "EN-DE",
+        "group": "Training cost (FLOPs)"
+      },
+      "shown": {
+        "text": "1.9 · 10^19",
+        "row": "Ostrea [1]",
+        "column": "EN-DE",
+        "group": "Training cost (FLOPs)"
+      },
+      "runs": [
+        {
+          "zoom": 1,
+          "density": 1,
+          "status": "reliable",
+          "highlights": 1,
+          "verdict": "exacte",
+          "lines": [
+            {
+              "left": 1,
+              "right": 0,
+              "top": 1,
+              "bottom": 2,
+              "foreignInk": 0,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "zoom": 1.6,
+          "density": 1,
+          "status": "reliable",
+          "highlights": 1,
+          "verdict": "exacte",
+          "lines": [
+            {
+              "left": 1,
+              "right": 0,
+              "top": 1,
+              "bottom": 3,
+              "foreignInk": 0,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "zoom": 1,
+          "density": 2,
+          "status": "reliable",
+          "highlights": 1,
+          "verdict": "exacte",
+          "lines": [
+            {
+              "left": 1,
+              "right": 0,
+              "top": 3,
+              "bottom": 4,
+              "foreignInk": 0,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "zoom": 1.6,
+          "density": 2,
+          "status": "reliable",
+          "highlights": 1,
+          "verdict": "exacte",
+          "lines": [
+            {
+              "left": 1,
+              "right": 0,
+              "top": 2,
+              "bottom": 6,
+              "foreignInk": 0,
+              "ok": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r1c4",
+      "kind": "value",
+      "verdict": "exacte",
+      "warning": "",
+      "wanted": {
+        "text": "1.1 · 10^20",
+        "row": "Ostrea [1]",
+        "column": "EN-FR",
+        "group": "Training cost (FLOPs)"
+      },
+      "shown": {
+        "text": "1.1 · 10^20",
+        "row": "Ostrea [1]",
+        "column": "EN-FR",
+        "group": "Training cost (FLOPs)"
+      },
+      "runs": [
+        {
+          "zoom": 1,
+          "density": 1,
+          "status": "reliable",
+          "highlights": 1,
+          "verdict": "exacte",
+          "lines": [
+            {
+              "left": 1,
+              "right": 0,
+              "top": 1,
+              "bottom": 2,
+              "foreignInk": 0,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "zoom": 1.6,
+          "density": 1,
+          "status": "reliable",
+          "highlights": 1,
+          "verdict": "exacte",
+          "lines": [
+            {
+              "left": 1,
+              "right": 0,
+              "top": 1,
+              "bottom": 3,
+              "foreignInk": 0,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "zoom": 1,
+          "density": 2,
+          "status": "reliable",
+          "highlights": 1,
+          "verdict": "exacte",
+          "lines": [
+            {
+              "left": 0,
+              "right": 1,
+              "top": 2,
+              "bottom": 4,
+              "foreignInk": 0,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "zoom": 1.6,
+          "density": 2,
+          "status": "reliable",
+          "highlights": 1,
+          "verdict": "exacte",
+          "lines": [
+            {
+              "left": 2,
+              "right": 0,
+              "top": 2,
+              "bottom": 6,
+              "foreignInk": 0,
+              "ok": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r2c1",
+      "kind": "value",
+      "verdict": "exacte",
+      "warning": "",
+      "wanted": {
+        "text": "26.41",
+        "row": "Fennimore [2]",
+        "column": "EN-DE",
+        "group": "BLEU"
+      },
+      "shown": {
+        "text": "26.41",
+        "row": "Fennimore [2]",
+        "column": "EN-DE",
+        "group": "BLEU"
+      },
+      "runs": [
+        {
+          "zoom": 1,
+          "density": 1,
+          "status": "reliable",
+          "highlights": 1,
+          "verdict": "exacte",
+          "lines": [
+            {
+              "left": 0,
+              "right": 1,
+              "top": 0,
+              "bottom": 3,
+              "foreignInk": 0,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "zoom": 1.6,
+          "density": 1,
+          "status": "reliable",
+          "highlights": 1,
+          "verdict": "exacte",
+          "lines": [
+            {
+              "left": 0,
+              "right": 1,
+              "top": 2,
+              "bottom": 2,
+              "foreignInk": 0,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "zoom": 1,
+          "density": 2,
+          "status": "reliable",
+          "highlights": 1,
+          "verdict": "exacte",
+          "lines": [
+            {
+              "left": 1,
+              "right": 1,
+              "top": 1,
+              "bottom": 4,
+              "foreignInk": 0,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "zoom": 1.6,
+          "density": 2,
+          "status": "reliable",
+          "highlights": 1,
+          "verdict": "exacte",
+          "lines": [
+            {
+              "left": 2,
+              "right": 2,
+              "top": 3,
+              "bottom": 6,
+              "foreignInk": 0,
+              "ok": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r2c2",
+      "kind": "value",
+      "verdict": "exacte",
+      "warning": "",
+      "wanted": {
+        "text": "40.08",
+        "row": "Fennimore [2]",
+        "column": "EN-FR",
+        "group": "BLEU"
+      },
+      "shown": {
+        "text": "40.08",
+        "row": "Fennimore [2]",
+        "column": "EN-FR",
+        "group": "BLEU"
+      },
+      "runs": [
+        {
+          "zoom": 1,
+          "density": 1,
+          "status": "reliable",
+          "highlights": 1,
+          "verdict": "exacte",
+          "lines": [
+            {
+              "left": 1,
+              "right": 0,
+              "top": 0,
+              "bottom": 3,
+              "foreignInk": 0,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "zoom": 1.6,
+          "density": 1,
+          "status": "reliable",
+          "highlights": 1,
+          "verdict": "exacte",
+          "lines": [
+            {
+              "left": 0,
+              "right": 0,
+              "top": 2,
+              "bottom": 2,
+              "foreignInk": 0,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "zoom": 1,
+          "density": 2,
+          "status": "reliable",
+          "highlights": 1,
+          "verdict": "exacte",
+          "lines": [
+            {
+              "left": 0,
+              "right": 1,
+              "top": 1,
+              "bottom": 4,
+              "foreignInk": 0,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "zoom": 1.6,
+          "density": 2,
+          "status": "reliable",
+          "highlights": 1,
+          "verdict": "exacte",
+          "lines": [
+            {
+              "left": 1,
+              "right": 2,
+              "top": 3,
+              "bottom": 6,
+              "foreignInk": 0,
+              "ok": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r2c3",
+      "kind": "value",
+      "verdict": "exacte",
+      "warning": "",
+      "wanted": {
+        "text": "8.7 · 10^18",
+        "row": "Fennimore [2]",
+        "column": "EN-DE",
+        "group": "Training cost (FLOPs)"
+      },
+      "shown": {
+        "text": "8.7 · 10^18",
+        "row": "Fennimore [2]",
+        "column": "EN-DE",
+        "group": "Training cost (FLOPs)"
+      },
+      "runs": [
+        {
+          "zoom": 1,
+          "density": 1,
+          "status": "reliable",
+          "highlights": 1,
+          "verdict": "exacte",
+          "lines": [
+            {
+              "left": 0,
+              "right": 0,
+              "top": 1,
+              "bottom": 3,
+              "foreignInk": 0,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "zoom": 1.6,
+          "density": 1,
+          "status": "reliable",
+          "highlights": 1,
+          "verdict": "exacte",
+          "lines": [
+            {
+              "left": 0,
+              "right": 0,
+              "top": 1,
+              "bottom": 2,
+              "foreignInk": 0,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "zoom": 1,
+          "density": 2,
+          "status": "reliable",
+          "highlights": 1,
+          "verdict": "exacte",
+          "lines": [
+            {
+              "left": 0,
+              "right": 0,
+              "top": 3,
+              "bottom": 4,
+              "foreignInk": 0,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "zoom": 1.6,
+          "density": 2,
+          "status": "reliable",
+          "highlights": 1,
+          "verdict": "exacte",
+          "lines": [
+            {
+              "left": 0,
+              "right": 0,
+              "top": 3,
+              "bottom": 6,
+              "foreignInk": 0,
+              "ok": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r2c4",
+      "kind": "value",
+      "verdict": "exacte",
+      "warning": "",
+      "wanted": {
+        "text": "6.4 · 10^19",
+        "row": "Fennimore [2]",
+        "column": "EN-FR",
+        "group": "Training cost (FLOPs)"
+      },
+      "shown": {
+        "text": "6.4 · 10^19",
+        "row": "Fennimore [2]",
+        "column": "EN-FR",
+        "group": "Training cost (FLOPs)"
+      },
+      "runs": [
+        {
+          "zoom": 1,
+          "density": 1,
+          "status": "reliable",
+          "highlights": 1,
+          "verdict": "exacte",
+          "lines": [
+            {
+              "left": 0,
+              "right": 0,
+              "top": 1,
+              "bottom": 3,
+              "foreignInk": 0,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "zoom": 1.6,
+          "density": 1,
+          "status": "reliable",
+          "highlights": 1,
+          "verdict": "exacte",
+          "lines": [
+            {
+              "left": 0,
+              "right": 0,
+              "top": 1,
+              "bottom": 2,
+              "foreignInk": 0,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "zoom": 1,
+          "density": 2,
+          "status": "reliable",
+          "highlights": 1,
+          "verdict": "exacte",
+          "lines": [
+            {
+              "left": -1,
+              "right": 1,
+              "top": 3,
+              "bottom": 4,
+              "foreignInk": 0,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "zoom": 1.6,
+          "density": 2,
+          "status": "reliable",
+          "highlights": 1,
+          "verdict": "exacte",
+          "lines": [
+            {
+              "left": 1,
+              "right": 0,
+              "top": 3,
+              "bottom": 6,
+              "foreignInk": 0,
+              "ok": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r3c1",
+      "kind": "value",
+      "verdict": "exacte",
+      "warning": "",
+      "wanted": {
+        "text": "27.35",
+        "row": "MarlNet [3]",
+        "column": "EN-DE",
+        "group": "BLEU"
+      },
+      "shown": {
+        "text": "27.35",
+        "row": "MarlNet [3]",
+        "column": "EN-DE",
+        "group": "BLEU"
+      },
+      "runs": [
+        {
+          "zoom": 1,
+          "density": 1,
+          "status": "reliable",
+          "highlights": 1,
+          "verdict": "exacte",
+          "lines": [
+            {
+              "left": 0,
+              "right": 0,
+              "top": 0,
+              "bottom": 2,
+              "foreignInk": 0,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "zoom": 1.6,
+          "density": 1,
+          "status": "reliable",
+          "highlights": 1,
+          "verdict": "exacte",
+          "lines": [
+            {
+              "left": 0,
+              "right": 0,
+              "top": 2,
+              "bottom": 2,
+              "foreignInk": 0,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "zoom": 1,
+          "density": 2,
+          "status": "reliable",
+          "highlights": 1,
+          "verdict": "exacte",
+          "lines": [
+            {
+              "left": 1,
+              "right": 0,
+              "top": 1,
+              "bottom": 2,
+              "foreignInk": 0,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "zoom": 1.6,
+          "density": 2,
+          "status": "reliable",
+          "highlights": 1,
+          "verdict": "exacte",
+          "lines": [
+            {
+              "left": 2,
+              "right": 1,
+              "top": 3,
+              "bottom": 6,
+              "foreignInk": 0,
+              "ok": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r3c2",
+      "kind": "empty",
+      "verdict": "exacte",
+      "warning": "",
+      "wanted": {
+        "text": "",
+        "row": "MarlNet [3]",
+        "column": "EN-FR",
+        "group": "BLEU"
+      },
+      "shown": {
+        "text": "",
+        "row": "MarlNet [3]",
+        "column": "EN-FR",
+        "group": "BLEU"
+      },
+      "runs": [
+        {
+          "zoom": 1,
+          "density": 1,
+          "status": "empty",
+          "highlights": 0,
+          "verdict": "exacte",
+          "lines": []
+        },
+        {
+          "zoom": 1.6,
+          "density": 1,
+          "status": "empty",
+          "highlights": 0,
+          "verdict": "exacte",
+          "lines": []
+        },
+        {
+          "zoom": 1,
+          "density": 2,
+          "status": "empty",
+          "highlights": 0,
+          "verdict": "exacte",
+          "lines": []
+        },
+        {
+          "zoom": 1.6,
+          "density": 2,
+          "status": "empty",
+          "highlights": 0,
+          "verdict": "exacte",
+          "lines": []
+        }
+      ]
+    },
+    {
+      "id": "r3c3",
+      "kind": "empty",
+      "verdict": "exacte",
+      "warning": "",
+      "wanted": {
+        "text": "",
+        "row": "MarlNet [3]",
+        "column": "EN-DE",
+        "group": "Training cost (FLOPs)"
+      },
+      "shown": {
+        "text": "",
+        "row": "MarlNet [3]",
+        "column": "EN-DE",
+        "group": "Training cost (FLOPs)"
+      },
+      "runs": [
+        {
+          "zoom": 1,
+          "density": 1,
+          "status": "empty",
+          "highlights": 0,
+          "verdict": "exacte",
+          "lines": []
+        },
+        {
+          "zoom": 1.6,
+          "density": 1,
+          "status": "empty",
+          "highlights": 0,
+          "verdict": "exacte",
+          "lines": []
+        },
+        {
+          "zoom": 1,
+          "density": 2,
+          "status": "empty",
+          "highlights": 0,
+          "verdict": "exacte",
+          "lines": []
+        },
+        {
+          "zoom": 1.6,
+          "density": 2,
+          "status": "empty",
+          "highlights": 0,
+          "verdict": "exacte",
+          "lines": []
+        }
+      ]
+    },
+    {
+      "id": "r3c4",
+      "kind": "empty",
+      "verdict": "exacte",
+      "warning": "",
+      "wanted": {
+        "text": "",
+        "row": "MarlNet [3]",
+        "column": "EN-FR",
+        "group": "Training cost (FLOPs)"
+      },
+      "shown": {
+        "text": "",
+        "row": "MarlNet [3]",
+        "column": "EN-FR",
+        "group": "Training cost (FLOPs)"
+      },
+      "runs": [
+        {
+          "zoom": 1,
+          "density": 1,
+          "status": "empty",
+          "highlights": 0,
+          "verdict": "exacte",
+          "lines": []
+        },
+        {
+          "zoom": 1.6,
+          "density": 1,
+          "status": "empty",
+          "highlights": 0,
+          "verdict": "exacte",
+          "lines": []
+        },
+        {
+          "zoom": 1,
+          "density": 2,
+          "status": "empty",
+          "highlights": 0,
+          "verdict": "exacte",
+          "lines": []
+        },
+        {
+          "zoom": 1.6,
+          "density": 2,
+          "status": "empty",
+          "highlights": 0,
+          "verdict": "exacte",
+          "lines": []
+        }
+      ]
+    },
+    {
+      "id": "r4c1",
+      "kind": "value",
+      "verdict": "exacte",
+      "warning": "",
+      "wanted": {
+        "text": "27.53",
+        "row": "Quillon (base)",
+        "column": "EN-DE",
+        "group": "BLEU"
+      },
+      "shown": {
+        "text": "27.53",
+        "row": "Quillon (base)",
+        "column": "EN-DE",
+        "group": "BLEU"
+      },
+      "runs": [
+        {
+          "zoom": 1,
+          "density": 1,
+          "status": "reliable",
+          "highlights": 1,
+          "verdict": "exacte",
+          "lines": [
+            {
+              "left": 0,
+              "right": 0,
+              "top": 1,
+              "bottom": 2,
+              "foreignInk": 0,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "zoom": 1.6,
+          "density": 1,
+          "status": "reliable",
+          "highlights": 1,
+          "verdict": "exacte",
+          "lines": [
+            {
+              "left": 0,
+              "right": 0,
+              "top": 2,
+              "bottom": 2,
+              "foreignInk": 0,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "zoom": 1,
+          "density": 2,
+          "status": "reliable",
+          "highlights": 1,
+          "verdict": "exacte",
+          "lines": [
+            {
+              "left": 1,
+              "right": 0,
+              "top": 3,
+              "bottom": 2,
+              "foreignInk": 0,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "zoom": 1.6,
+          "density": 2,
+          "status": "reliable",
+          "highlights": 1,
+          "verdict": "exacte",
+          "lines": [
+            {
+              "left": 2,
+              "right": 1,
+              "top": 4,
+              "bottom": 5,
+              "foreignInk": 0,
+              "ok": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r4c2",
+      "kind": "value",
+      "verdict": "exacte",
+      "warning": "",
+      "wanted": {
+        "text": "40.71",
+        "row": "Quillon (base)",
+        "column": "EN-FR",
+        "group": "BLEU"
+      },
+      "shown": {
+        "text": "40.71",
+        "row": "Quillon (base)",
+        "column": "EN-FR",
+        "group": "BLEU"
+      },
+      "runs": [
+        {
+          "zoom": 1,
+          "density": 1,
+          "status": "reliable",
+          "highlights": 1,
+          "verdict": "exacte",
+          "lines": [
+            {
+              "left": 1,
+              "right": 1,
+              "top": 1,
+              "bottom": 2,
+              "foreignInk": 0,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "zoom": 1.6,
+          "density": 1,
+          "status": "reliable",
+          "highlights": 1,
+          "verdict": "exacte",
+          "lines": [
+            {
+              "left": 0,
+              "right": 1,
+              "top": 2,
+              "bottom": 2,
+              "foreignInk": 0,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "zoom": 1,
+          "density": 2,
+          "status": "reliable",
+          "highlights": 1,
+          "verdict": "exacte",
+          "lines": [
+            {
+              "left": 0,
+              "right": 2,
+              "top": 3,
+              "bottom": 2,
+              "foreignInk": 0,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "zoom": 1.6,
+          "density": 2,
+          "status": "reliable",
+          "highlights": 1,
+          "verdict": "exacte",
+          "lines": [
+            {
+              "left": 1,
+              "right": 3,
+              "top": 4,
+              "bottom": 5,
+              "foreignInk": 0,
+              "ok": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r4c3",
+      "kind": "value",
+      "verdict": "exacte",
+      "warning": "",
+      "wanted": {
+        "text": "3.2 · 10^17",
+        "row": "Quillon (base)",
+        "column": "EN-DE",
+        "group": "Training cost (FLOPs)"
+      },
+      "shown": {
+        "text": "3.2 · 10^17",
+        "row": "Quillon (base)",
+        "column": "EN-DE",
+        "group": "Training cost (FLOPs)"
+      },
+      "runs": [
+        {
+          "zoom": 1,
+          "density": 1,
+          "status": "reliable",
+          "highlights": 1,
+          "verdict": "exacte",
+          "lines": [
+            {
+              "left": 0,
+              "right": 0,
+              "top": 1,
+              "bottom": 2,
+              "foreignInk": 0,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "zoom": 1.6,
+          "density": 1,
+          "status": "reliable",
+          "highlights": 1,
+          "verdict": "exacte",
+          "lines": [
+            {
+              "left": 0,
+              "right": 0,
+              "top": 1,
+              "bottom": 2,
+              "foreignInk": 0,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "zoom": 1,
+          "density": 2,
+          "status": "reliable",
+          "highlights": 1,
+          "verdict": "exacte",
+          "lines": [
+            {
+              "left": 0,
+              "right": 0,
+              "top": 2,
+              "bottom": 2,
+              "foreignInk": 0,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "zoom": 1.6,
+          "density": 2,
+          "status": "reliable",
+          "highlights": 1,
+          "verdict": "exacte",
+          "lines": [
+            {
+              "left": 0,
+              "right": -1,
+              "top": 3,
+              "bottom": 5,
+              "foreignInk": 0,
+              "ok": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r4c4",
+      "kind": "value",
+      "verdict": "exacte",
+      "warning": "",
+      "wanted": {
+        "text": "9.6 · 10^17",
+        "row": "Quillon (base)",
+        "column": "EN-FR",
+        "group": "Training cost (FLOPs)"
+      },
+      "shown": {
+        "text": "9.6 · 10^17",
+        "row": "Quillon (base)",
+        "column": "EN-FR",
+        "group": "Training cost (FLOPs)"
+      },
+      "runs": [
+        {
+          "zoom": 1,
+          "density": 1,
+          "status": "reliable",
+          "highlights": 1,
+          "verdict": "exacte",
+          "lines": [
+            {
+              "left": 0,
+              "right": 0,
+              "top": 1,
+              "bottom": 2,
+              "foreignInk": 0,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "zoom": 1.6,
+          "density": 1,
+          "status": "reliable",
+          "highlights": 1,
+          "verdict": "exacte",
+          "lines": [
+            {
+              "left": 0,
+              "right": 0,
+              "top": 1,
+              "bottom": 2,
+              "foreignInk": 0,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "zoom": 1,
+          "density": 2,
+          "status": "reliable",
+          "highlights": 1,
+          "verdict": "exacte",
+          "lines": [
+            {
+              "left": -1,
+              "right": 1,
+              "top": 2,
+              "bottom": 2,
+              "foreignInk": 0,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "zoom": 1.6,
+          "density": 2,
+          "status": "reliable",
+          "highlights": 1,
+          "verdict": "exacte",
+          "lines": [
+            {
+              "left": 1,
+              "right": -1,
+              "top": 3,
+              "bottom": 5,
+              "foreignInk": 0,
+              "ok": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r5c1",
+      "kind": "value",
+      "verdict": "exacte",
+      "warning": "",
+      "wanted": {
+        "text": "28.16",
+        "row": "Quillon (large)",
+        "column": "EN-DE",
+        "group": "BLEU"
+      },
+      "shown": {
+        "text": "28.16",
+        "row": "Quillon (large)",
+        "column": "EN-DE",
+        "group": "BLEU"
+      },
+      "runs": [
+        {
+          "zoom": 1,
+          "density": 1,
+          "status": "reliable",
+          "highlights": 1,
+          "verdict": "exacte",
+          "lines": [
+            {
+              "left": 0,
+              "right": 0,
+              "top": 1,
+              "bottom": 2,
+              "foreignInk": 0,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "zoom": 1.6,
+          "density": 1,
+          "status": "reliable",
+          "highlights": 1,
+          "verdict": "exacte",
+          "lines": [
+            {
+              "left": 0,
+              "right": 0,
+              "top": 2,
+              "bottom": 2,
+              "foreignInk": 0,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "zoom": 1,
+          "density": 2,
+          "status": "reliable",
+          "highlights": 1,
+          "verdict": "exacte",
+          "lines": [
+            {
+              "left": 1,
+              "right": 0,
+              "top": 3,
+              "bottom": 2,
+              "foreignInk": 0,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "zoom": 1.6,
+          "density": 2,
+          "status": "reliable",
+          "highlights": 1,
+          "verdict": "exacte",
+          "lines": [
+            {
+              "left": 2,
+              "right": 1,
+              "top": 4,
+              "bottom": 5,
+              "foreignInk": 0,
+              "ok": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r5c2",
+      "kind": "value",
+      "verdict": "exacte",
+      "warning": "",
+      "wanted": {
+        "text": "41.24",
+        "row": "Quillon (large)",
+        "column": "EN-FR",
+        "group": "BLEU"
+      },
+      "shown": {
+        "text": "41.24",
+        "row": "Quillon (large)",
+        "column": "EN-FR",
+        "group": "BLEU"
+      },
+      "runs": [
+        {
+          "zoom": 1,
+          "density": 1,
+          "status": "reliable",
+          "highlights": 1,
+          "verdict": "exacte",
+          "lines": [
+            {
+              "left": 1,
+              "right": 0,
+              "top": 1,
+              "bottom": 2,
+              "foreignInk": 0,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "zoom": 1.6,
+          "density": 1,
+          "status": "reliable",
+          "highlights": 1,
+          "verdict": "exacte",
+          "lines": [
+            {
+              "left": 0,
+              "right": 0,
+              "top": 2,
+              "bottom": 3,
+              "foreignInk": 0,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "zoom": 1,
+          "density": 2,
+          "status": "reliable",
+          "highlights": 1,
+          "verdict": "exacte",
+          "lines": [
+            {
+              "left": 0,
+              "right": 1,
+              "top": 3,
+              "bottom": 3,
+              "foreignInk": 0,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "zoom": 1.6,
+          "density": 2,
+          "status": "reliable",
+          "highlights": 1,
+          "verdict": "exacte",
+          "lines": [
+            {
+              "left": 1,
+              "right": 1,
+              "top": 4,
+              "bottom": 6,
+              "foreignInk": 0,
+              "ok": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r5c3",
+      "kind": "value",
+      "verdict": "exacte",
+      "warning": "",
+      "wanted": {
+        "text": "2.5 · 10^18",
+        "row": "Quillon (large)",
+        "column": "EN-DE",
+        "group": "Training cost (FLOPs)"
+      },
+      "shown": {
+        "text": "2.5 · 10^18",
+        "row": "Quillon (large)",
+        "column": "EN-DE",
+        "group": "Training cost (FLOPs)"
+      },
+      "runs": [
+        {
+          "zoom": 1,
+          "density": 1,
+          "status": "reliable",
+          "highlights": 1,
+          "verdict": "exacte",
+          "lines": [
+            {
+              "left": 0,
+              "right": 0,
+              "top": 1,
+              "bottom": 2,
+              "foreignInk": 0,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "zoom": 1.6,
+          "density": 1,
+          "status": "reliable",
+          "highlights": 1,
+          "verdict": "exacte",
+          "lines": [
+            {
+              "left": 0,
+              "right": 0,
+              "top": 1,
+              "bottom": 2,
+              "foreignInk": 0,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "zoom": 1,
+          "density": 2,
+          "status": "reliable",
+          "highlights": 1,
+          "verdict": "exacte",
+          "lines": [
+            {
+              "left": 0,
+              "right": 0,
+              "top": 2,
+              "bottom": 2,
+              "foreignInk": 0,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "zoom": 1.6,
+          "density": 2,
+          "status": "reliable",
+          "highlights": 1,
+          "verdict": "exacte",
+          "lines": [
+            {
+              "left": 0,
+              "right": 0,
+              "top": 3,
+              "bottom": 5,
+              "foreignInk": 0,
+              "ok": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r5c4",
+      "kind": "value",
+      "verdict": "exacte",
+      "warning": "",
+      "wanted": {
+        "text": "7.8 · 10^18",
+        "row": "Quillon (large)",
+        "column": "EN-FR",
+        "group": "Training cost (FLOPs)"
+      },
+      "shown": {
+        "text": "7.8 · 10^18",
+        "row": "Quillon (large)",
+        "column": "EN-FR",
+        "group": "Training cost (FLOPs)"
+      },
+      "runs": [
+        {
+          "zoom": 1,
+          "density": 1,
+          "status": "reliable",
+          "highlights": 1,
+          "verdict": "exacte",
+          "lines": [
+            {
+              "left": 0,
+              "right": 0,
+              "top": 1,
+              "bottom": 2,
+              "foreignInk": 0,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "zoom": 1.6,
+          "density": 1,
+          "status": "reliable",
+          "highlights": 1,
+          "verdict": "exacte",
+          "lines": [
+            {
+              "left": 0,
+              "right": 0,
+              "top": 1,
+              "bottom": 2,
+              "foreignInk": 0,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "zoom": 1,
+          "density": 2,
+          "status": "reliable",
+          "highlights": 1,
+          "verdict": "exacte",
+          "lines": [
+            {
+              "left": 0,
+              "right": 1,
+              "top": 2,
+              "bottom": 2,
+              "foreignInk": 0,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "zoom": 1.6,
+          "density": 2,
+          "status": "reliable",
+          "highlights": 1,
+          "verdict": "exacte",
+          "lines": [
+            {
+              "left": 1,
+              "right": 0,
+              "top": 3,
+              "bottom": 5,
+              "foreignInk": 0,
+              "ok": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "exponent",
+      "kind": "passage",
+      "verdict": "exacte",
+      "warning": "",
+      "wanted": {
+        "text": "3.2 × 10^17 operations",
+        "row": "",
+        "column": "",
+        "group": ""
+      },
+      "shown": {
+        "text": "3.2 × 10^17 operations",
+        "row": "",
+        "column": "",
+        "group": ""
+      },
+      "runs": [
+        {
+          "zoom": 1,
+          "density": 1,
+          "status": "reliable",
+          "highlights": 1,
+          "verdict": "exacte",
+          "lines": [
+            {
+              "left": 0,
+              "right": 0,
+              "top": 0,
+              "bottom": 0,
+              "foreignInk": 0,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "zoom": 1.6,
+          "density": 1,
+          "status": "reliable",
+          "highlights": 1,
+          "verdict": "exacte",
+          "lines": [
+            {
+              "left": 0,
+              "right": 1,
+              "top": 1,
+              "bottom": 1,
+              "foreignInk": 0,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "zoom": 1,
+          "density": 2,
+          "status": "reliable",
+          "highlights": 1,
+          "verdict": "exacte",
+          "lines": [
+            {
+              "left": 1,
+              "right": -1,
+              "top": 1,
+              "bottom": 0,
+              "foreignInk": 0,
+              "ok": true
+            }
+          ]
+        },
+        {
+          "zoom": 1.6,
+          "density": 2,
+          "status": "reliable",
+          "highlights": 1,
+          "verdict": "exacte",
+          "lines": [
+            {
+              "left": 0,
+              "right": 2,
+              "top": 2,
+              "bottom": 1,
+              "foreignInk": 0,
+              "ok": true
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "traps": [
+    {
+      "label": "Zone de la ligne du dessus, texte de la bonne cellule",
+      "refusedByPage": true,
+      "caught": true
+    },
+    {
+      "label": "Valeur de la ligne du dessus, intitulé de la bonne ligne",
+      "refusedByPage": true,
+      "caught": true
+    },
+    {
+      "label": "Zone d'intitulé prise sur la ligne du dessus",
+      "refusedByPage": true,
+      "caught": true
+    },
+    {
+      "label": "Bonne valeur, autre colonne EN-DE",
+      "refusedByPage": true,
+      "caught": true
+    },
+    {
+      "label": "Bonne valeur, autre groupe et son filet",
+      "refusedByPage": true,
+      "caught": true
+    },
+    {
+      "label": "Bonne valeur, autre colonne EN-DE et son groupe",
+      "refusedByPage": true,
+      "caught": true
+    },
+    {
+      "label": "Zone décalée de 3 pt à droite",
+      "refusedByPage": true,
+      "caught": true
+    },
+    {
+      "label": "Zone décalée de 3 pt vers le haut",
+      "refusedByPage": true,
+      "caught": true
+    },
+    {
+      "label": "Zone décalée de 3 pt vers le bas",
+      "refusedByPage": false,
+      "caught": true
+    },
+    {
+      "label": "Zone trop courte de 3 pt",
+      "refusedByPage": true,
+      "caught": true
+    }
+  ]
+}
