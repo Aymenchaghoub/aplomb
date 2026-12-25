@@ -237,6 +237,27 @@ class TestTable:
         page.table(150, [*MODELS, ("Alder", "24.0", "35.0")])
         assert {label for label, _ in values(only_table(page))} == {"Birch"}
 
+    def test_rules_without_a_caption_never_hide_the_text(self):
+        """The rule under a running head and those of an algorithm once looked like one table."""
+        page = Page()
+        for y in (120, 200, 220):
+            page.rule(y)
+        page.write(105, 150, "A sentence printed between two rules must stay in the search.")
+        page.write(105, 214, "Repeat the update of every node until the colours are stable.")
+        texts = [passage["text"] for passage in read(page)]
+        assert "A sentence printed between two rules must stay in the search." in texts
+
+    def test_the_rule_under_a_running_head_is_not_a_table(self):
+        page = Page()
+        page.write(100, 36, "Published as a test paper")
+        page.rule(39)
+        page.write(105, 130, "A sentence printed over a table must stay in the search too.")
+        bottom = page.table(200, [("Model", "Score"), ("Small", "12.5"), ("Large", "14.5")])
+        page.write(100, bottom + 16, "Table 1: Scores invented for this test.")
+        passages = read(page)
+        assert any(p["text"].startswith("A sentence printed over") for p in passages)
+        assert only_table(page)["rows"][0]["label"] == "Small"
+
     def test_a_sentence_that_starts_with_table_is_not_a_caption(self):
         page = Page()
         page.write(72, 140, "Table 1 compares invented models and every one of them is fictional.")
