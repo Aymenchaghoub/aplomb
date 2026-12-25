@@ -55,6 +55,7 @@ Les données d'articles visibles sur les maquettes sont des exemples non vérifi
 ## Réponse, étape 6
 
 - « Rédiger une réponse » est une action séparée, visible seulement si un modèle est disponible.
+- La limite reste toujours visible : « Aplomb contrôle les chiffres, pas le sens : une phrase peut être fausse. » Le nom du modèle est dans un détail dépliable. Si la rédaction se fait sur une autre machine, c'est écrit aussi.
 - L'affirmation choisie affiche sa provenance en texte : ligne, mesure, condition, tableau ou section, page. Une information inconnue est omise, jamais inventée.
 - Pour un chiffre de tableau, l'affirmation est une ligne recopiée par Aplomb : tableau, ligne, colonne, valeur. Les mots du modèle ne sont pas affichés.
 - Statuts : « Chiffre retrouvé dans le tableau », « Chiffre retrouvé dans le passage », « Deux valeurs dans l'article », « À vérifier dans le passage ». Preuve non trouvée : plomb vide.

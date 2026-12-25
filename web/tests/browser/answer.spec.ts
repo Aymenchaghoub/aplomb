@@ -5,6 +5,8 @@ import { type APIRequestContext, expect, type Page, test } from "@playwright/tes
 const SCORES = "Quels sont les scores BLEU et le coût ?";
 const LIMITS = "Quelles limites les auteurs reconnaissent-ils ?";
 
+const LIMIT = "Aplomb contrôle les chiffres, pas le sens\u00a0: une phrase peut être fausse.";
+
 const claims = (page: Page) => page.locator(".claim");
 const main = (page: Page, rank: number) => page.locator(".claim__main").nth(rank);
 const thread = (page: Page) => page.locator(".thread__line");
@@ -70,6 +72,20 @@ test("writing is off until the reader turns it on, and says it is experimental",
   await page.getByRole("button", { name: "Activer la rédaction" }).click();
   await expect(page.getByRole("button", { name: "Rédiger une réponse" })).toBeVisible();
   await expect(page.locator(".answer__note")).toContainText("Expérimental.");
+  await expect(page.locator(".answer__note")).toContainText(LIMIT);
+});
+
+test("the limit is always in view, the name of the model is one click away", async ({ page }) => {
+  await write(page, SCORES);
+  await expect(page.locator(".answer__note")).toHaveText(LIMIT);
+  const detail = page.locator(".answer__model");
+  await expect(detail.locator("p")).toBeHidden();
+  await detail.getByText("Comment elle est écrite").click();
+  const { model } = await (await page.request.get("/api/writing")).json();
+  expect(model).toBeTruthy();
+  await expect(detail.locator("p")).toContainText(model);
+  await expect(page.locator(".answer__note")).toBeInViewport();
+  expect(await violations(page)).toEqual([]);
 });
 
 test("each claim has its status, and the thread goes to its own figure", async ({ page }) => {

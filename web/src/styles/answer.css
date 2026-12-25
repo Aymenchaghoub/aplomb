@@ -34,6 +34,7 @@
 }
 
 .answer__note,
+.answer__model,
 .claim__limit {
   color: var(--texte-second);
 }
@@ -147,6 +148,12 @@
 
 .origin dd {
   overflow-wrap: anywhere;
+}
+
+.answer__model summary {
+  min-height: 44px;
+  padding: 0.6rem 0;
+  cursor: pointer;
 }
 
 .unconfirmed summary {

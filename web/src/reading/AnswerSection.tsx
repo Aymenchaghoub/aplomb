@@ -227,6 +227,8 @@ type Props = {
   onUnfold: () => void;
 };
 
+const LIMIT = "Aplomb contrôle les chiffres, pas le sens\u00a0: une phrase peut être fausse.";
+
 const PROGRESS: Record<string, string> = {
   waiting: "En attente du modèle…",
   reading: "Le modèle lit les passages…",
@@ -279,11 +281,14 @@ export function AnswerSection(props: Props) {
       )}
       {answer && (
         <>
-          <p className="answer__note">
-            Écrite par {answer.model} à partir des passages proches. Aplomb a contrôlé les chiffres,
-            pas le sens&nbsp;: une phrase peut être fausse. Les lignes de tableau, elles, sont
-            recopiées par Aplomb.
-          </p>
+          <p className="answer__note">{LIMIT}</p>
+          <details className="answer__model">
+            <summary>Comment elle est écrite</summary>
+            <p>
+              Le modèle {answer.model} l’a écrite à partir des passages proches. Les lignes de
+              tableau, elles, sont recopiées par Aplomb.
+            </p>
+          </details>
           {answer.state === "not_found" && <NotFound part={null} />}
           {claims.length > 0 && (
             <ol className="answer__claims">
@@ -316,12 +321,21 @@ export function AnswerSection(props: Props) {
       {!progress && status.state === "ready" && (
         <>
           {!answer && !failure && (
-            <p className="answer__note">
-              Expérimental. {status.model} écrit{" "}
-              {status.is_local ? "sur ta machine" : "sur l’autre machine que tu as réglée"}, à
-              partir des passages proches. Compte 30 à 60 secondes sans carte graphique, parfois
-              deux minutes si la machine est occupée.
-            </p>
+            <>
+              <p className="answer__note">
+                Expérimental. {LIMIT}
+                {!status.is_local &&
+                  " Ta question et des passages partent vers l’autre machine que tu as réglée."}
+              </p>
+              <details className="answer__model">
+                <summary>Comment elle est écrite</summary>
+                <p>
+                  Le modèle {status.model} l’écrit{" "}
+                  {status.is_local ? "sur ta machine" : "sur l’autre machine"}, à partir des
+                  passages proches. Compte 30 à 60 secondes, parfois deux minutes.
+                </p>
+              </details>
+            </>
           )}
           <button
             type="button"
