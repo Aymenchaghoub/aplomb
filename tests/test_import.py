@@ -480,3 +480,19 @@ class TestDelete:
         for part in ("", "/pdf", "/passages", "/identity"):
             answer = app.http.get(f"/api/articles/{article_id}{part}")
             assert answer.headers["cache-control"] == "no-store"
+
+
+@pytest.mark.parametrize("pdf, state", [(None, "done"), (b"%PDF-1.4 broken", "failed")])
+def test_the_end_of_an_import_is_told_when_nothing_is_left(settings, monkeypatch, pdf, state):
+    delete = Path.unlink
+
+    def slow(path: Path, missing_ok: bool = False) -> None:
+        if path.parent == settings.import_dir:
+            time.sleep(0.5)
+        delete(path, missing_ok=missing_ok)
+
+    monkeypatch.setattr(Path, "unlink", slow)
+    paper = Paper() if pdf is None else Paper(pdf=pdf)
+    with running(settings, FakeArxiv(paper)) as app:
+        assert app.run("2401.00001")["state"] == state
+        assert list(settings.import_dir.iterdir()) == []
