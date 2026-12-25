@@ -99,6 +99,7 @@ class Passage:
         table = self.table
         return {
             "problem": table.problem,
+            "words": table.words,
             "rect": self._place(table.box),
             "stub": table.stub,
             "columns": [

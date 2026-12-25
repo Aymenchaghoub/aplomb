@@ -54,6 +54,7 @@ class Table:
     columns: list[Column] = field(default_factory=list)
     rows: list[Row] = field(default_factory=list)
     problem: str = ""
+    words: str = ""  # what is printed in a table that is not understood, line by line
 
 
 class AmbiguousError(Exception):
@@ -271,7 +272,27 @@ def read_table(box: Box, rules: list[Box], chars: list[Char]) -> Table:
     except AmbiguousError as error:
         table.problem = str(error)
         table.columns, table.rows = [], []
+        table.words = _words(box, printed)
     return table
+
+
+def _words(box: Box, printed: list[Char]) -> str:
+    """The printed text, without any claim on its rows or on its columns."""
+    lines: dict[int, list[Char]] = {}
+    for char in printed:
+        x, y = (char.box[0] + char.box[2]) / 2, (char.box[1] + char.box[3]) / 2
+        if box[0] <= x <= box[2] and box[1] <= y <= box[3]:
+            lines.setdefault(round(char.baseline), []).append(char)
+    text = ""
+    for _, line in sorted(lines.items()):
+        right = None
+        for char in sorted(line, key=lambda char: char.box[0]):
+            if right is not None and char.box[0] - right > 0.15 * char.size:
+                text += " "
+            text += char.text
+            right = char.box[2]
+        text += "\n"
+    return text.strip()
 
 
 def _read(table: Table, rules: list[Box], printed: list[Char], stream: dict[int, Char]) -> None:

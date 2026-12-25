@@ -1,0 +1,279 @@
+"""What the control lets through. Recorded outputs of a writer, against invented PDF pages.
+
+These tests are about the control, not about any model. Names and scores are invented, except the
+error of the audit, which attributed the score of ByteNet to the Transformer (ADR 0004).
+"""
+
+from __future__ import annotations
+
+import pymupdf
+import pytest
+
+from aplomb.control import NOT_IN_PASSAGE, NOT_IN_TABLE, Claim, check
+from aplomb.pdf.passages import read_passages
+from tests.support.pages import SIZE, Page
+
+ROWS = [
+    ("Model", "EN-DE", "EN-FR"),
+    ("ByteNet [18]", "23.75", ""),
+    ("Transformer (base)", "27.3", "38.1"),
+    ("Transformer (big)", "28.4", "41.8"),
+]
+
+
+@pytest.fixture(autouse=True)
+def small_glyph_heights():
+    pymupdf.TOOLS.set_small_glyph_heights(True)
+
+
+def passages_of(page: Page) -> list[dict]:
+    return [passage.as_dict() for passage in read_passages(page.pdf)]
+
+
+def table_page(caption: str = "Table 2: BLEU scores.", rows: list = ROWS) -> list[dict]:
+    page = Page()
+    page.write(100, 140, caption)
+    page.table(150, rows)
+    return [passage for passage in passages_of(page) if passage["table"]]
+
+
+def ambiguous_page() -> list[dict]:
+    """A rule cuts the header: nothing says where it ends."""
+    page = Page()
+    page.write(100, 140, "Table 2: BLEU scores.")
+    page.rule(150)
+    page.row(164, "Model", "BLEU", "BLEU")
+    page.rule(169)
+    page.row(183, "", "EN-DE", "EN-FR")
+    page.rule(188)
+    for i, row in enumerate(ROWS[1:]):
+        page.row(202 + 14 * i, *row)
+    page.rule(236)
+    return [passage for passage in passages_of(page) if passage["table"]]
+
+
+def marked_page() -> list[dict]:
+    """The best score is followed by a small raised 1, the call of a note."""
+    page = Page()
+    page.write(100, 140, "Table 2: BLEU scores.")
+    page.rule(150)
+    page.row(164, *ROWS[0])
+    page.rule(169)
+    page.row(183, *ROWS[1])
+    page.row(197, "Transformer (big)", "28.4")
+    page.write(220 + pymupdf.get_text_length("28.4", "helv", SIZE), 193, "1", size=6)
+    page.row(197, "", "", "41.8")
+    page.rule(202)
+    return [passage for passage in passages_of(page) if passage["table"]]
+
+
+def text_page(text: str) -> list[dict]:
+    page = Page()
+    page.write(72, 200, text, size=8)
+    return passages_of(page)[-1:]
+
+
+def table_claim(sentence: str, row: str, column: str, value: str, **more) -> Claim:
+    return Claim(sentence, 1, row=row, column=column, value=value, **more)
+
+
+class TestTable:
+    def test_the_right_cell_is_found(self):
+        claim = table_claim(
+            "Le Transformer (big) obtient un score BLEU de 28,4 en anglais-allemand.",
+            "Transformer (big)",
+            "EN-DE",
+            "28,4",
+        )
+        result = check(claim, table_page())
+        assert result.status == "table"
+        assert result.provenance["row"] == "Transformer (big)"
+        assert result.provenance["column"] == "EN-DE"
+        assert result.provenance["table"] == "Tableau 2"
+        assert result.provenance["page"] == 1
+        assert result.provenance["unit_is_missing"]
+        assert len(result.rects) == 1
+
+    def test_the_error_of_the_audit_is_withdrawn(self):
+        """23.75 is in the table, but it is the score of ByteNet."""
+        claim = table_claim(
+            "Le Transformer (big) obtient 23,75.", "Transformer (big)", "EN-DE", "23.75"
+        )
+        assert check(claim, table_page()).status == "withdrawn"
+
+    def test_a_right_cell_does_not_hide_a_wrong_sentence(self):
+        claim = table_claim("Le Transformer (big) obtient 23,75.", "ByteNet", "EN-DE", "23,75")
+        assert check(claim, table_page()).status == "withdrawn"
+        claim = table_claim(
+            "Le Transformer (big) obtient 41,8 en anglais-allemand.",
+            "Transformer (big)",
+            "EN-FR",
+            "41,8",
+        )
+        assert check(claim, table_page()).status == "withdrawn"
+
+    def test_the_type_is_decided_by_the_code(self):
+        """The writer says nothing about the table: the figure still goes through its check."""
+        claim = Claim("Le Transformer (big) obtient 23,75.", 1)
+        assert check(claim, table_page()).status == "withdrawn"
+
+    @pytest.mark.parametrize(
+        ("row", "column", "value"),
+        [
+            ("Transformer (huge)", "EN-DE", "28,4"),
+            ("Transformer (big)", "EN-RO", "28,4"),
+            ("Transformer (big)", "EN-DE", "28,5"),
+            ("Transformer (big)", "EN-DE", "28"),
+            ("ByteNet", "EN-FR", "23,75"),
+        ],
+    )
+    def test_any_difference_withdraws_the_claim(self, row: str, column: str, value: str):
+        claim = table_claim(f"Ce modèle obtient {value}.", row, column, value)
+        assert check(claim, table_page()).status == "withdrawn"
+
+    def test_a_computed_figure_is_withdrawn(self):
+        claim = table_claim(
+            "Le grand modèle dépasse le petit de 1,1 point.", "Transformer (big)", "EN-DE", "1,1"
+        )
+        assert check(claim, table_page()).status == "withdrawn"
+
+    def test_a_second_figure_must_come_from_the_table_too(self):
+        claim = table_claim(
+            "Entraîné 9 jours, il obtient 28,4.", "Transformer (big)", "EN-DE", "28,4"
+        )
+        assert check(claim, table_page()).status == "withdrawn"
+
+    def test_an_ambiguous_table_shows_no_figure(self):
+        passages = ambiguous_page()
+        assert passages[0]["table"]["problem"]
+        claim = table_claim(
+            "Le Transformer (big) obtient 23,75.", "Transformer (big)", "EN-DE", "23,75"
+        )
+        result = check(claim, passages)
+        assert result.status == "uncheckable"
+        assert result.message == NOT_IN_TABLE
+        assert "23" not in f"{result.sentence}{result.message}{result.provenance}"
+
+    def test_an_absent_value_is_withdrawn_even_in_an_ambiguous_table(self):
+        claim = table_claim("Il obtient 30,2.", "Transformer (big)", "EN-DE", "30,2")
+        assert check(claim, ambiguous_page()).status == "withdrawn"
+
+    @pytest.mark.parametrize(
+        ("value", "status"),
+        [("28,4", "uncheckable"), ("28,41", "uncheckable"), ("30,2", "withdrawn")],
+    )
+    def test_a_note_mark_glued_to_a_score(self, value: str, status: str):
+        passages = marked_page()
+        assert not passages[0]["table"]["problem"]
+        claim = table_claim(f"Il obtient {value}.", "Transformer (big)", "EN-DE", value)
+        assert check(claim, passages).status == status
+
+
+class TestUnits:
+    ROWS = (
+        ("Model", "Memory", "Accuracy (%)"),
+        ("Alder", "21 GB", "66.0"),
+        ("Birch", "41 GB", "71.5"),
+    )
+
+    def claim(self, sentence: str, column: str, value: str):
+        passages = table_page("Table 1: Invented costs.", list(self.ROWS))
+        return check(table_claim(sentence, "Alder", column, value), passages)
+
+    def test_the_same_unit(self):
+        assert self.claim("Alder occupe 21 Go.", "Memory", "21").status == "table"
+        assert self.claim("Alder atteint 66 %.", "Accuracy (%)", "66").status == "table"
+
+    def test_another_unit_is_withdrawn(self):
+        assert self.claim("Alder occupe 21 Mo.", "Memory", "21").status == "withdrawn"
+
+    def test_a_forgotten_unit_is_given_by_the_table(self):
+        result = self.claim("Alder atteint 66.", "Accuracy (%)", "66")
+        assert (result.provenance["unit"], result.provenance["unit_from"]) == ("%", "header")
+
+    def test_the_unit_of_the_caption(self):
+        passages = table_page("Table 2: Accuracy (in percent).")
+        claim = table_claim("Il atteint 28,4 %.", "Transformer (big)", "EN-DE", "28,4")
+        assert check(claim, passages).provenance["unit_from"] == "caption"
+
+    def test_a_unit_the_table_does_not_give_is_withdrawn(self):
+        claim = table_claim("Il atteint 28,4 %.", "Transformer (big)", "EN-DE", "28,4")
+        assert check(claim, table_page()).status == "withdrawn"
+
+
+class TestText:
+    TEXT = "We trained Alder on 8 GPUs for 3.5 days, with two heads and one layer."
+
+    def status(self, sentence: str, text: str = TEXT) -> str:
+        return check(Claim(sentence, 1), text_page(text)).status
+
+    def test_figures_of_the_passage(self):
+        assert self.status("Alder est entraîné 3,5 jours sur huit GPU.") == "text"
+        assert self.status("Alder a deux têtes.") == "text"
+
+    @pytest.mark.parametrize(
+        "sentence",
+        [
+            "Alder est entraîné 3,6 jours.",
+            "Alder est entraîné 3,5 heures.",
+            "Alder est entraîné 3,5 jours sur 16 GPU.",
+            "Alder dépasse GPT-4.",
+            "Le tableau 3 montre qu’Alder a deux têtes.",
+            "Alder est entraîné moins de 3,5 jours.",
+        ],
+    )
+    def test_anything_else_is_withdrawn(self, sentence: str):
+        assert self.status(sentence) == "withdrawn"
+
+    def test_a_sentence_without_figure_stays_to_be_checked(self):
+        assert self.status("Alder est entraîné sur plusieurs cartes.") == "to_check"
+        assert self.status("Alder a une couche.") == "to_check"
+
+    def test_one_written_as_a_digit_stays_to_be_checked(self):
+        assert self.status("Alder a 1 couche.") == "to_check"
+
+    def test_a_citation_or_a_place_never_supports_a_figure(self):
+        text = "Birch [28] is described in Section 6 and in Oak et al. (2017)."
+        assert self.status("Birch obtient 28.", text) == "withdrawn"
+        assert self.status("Birch a 6 couches.", text) == "withdrawn"
+        assert self.status("Birch a 2017 exemples.", text) == "withdrawn"
+
+    def test_a_doubtful_figure_is_not_shown(self):
+        page = Page()
+        text = "The best model of this invented test reaches a score of 28.4"
+        page.write(72, 200, text)
+        width = pymupdf.get_text_length(text, "helv", SIZE)
+        page.write(72 + width, 196, "1", size=6)
+        page.write(72 + width + 6, 200, "points on the held-out part.")
+        passages = [p for p in passages_of(page) if "best model" in p["text"]]
+        for value in ("28,4", "28,41"):
+            result = check(Claim(f"Le modèle obtient {value}.", 1), passages)
+            assert (result.status, result.message) == ("uncheckable", NOT_IN_PASSAGE)
+            assert result.sentence == ""
+        assert check(Claim("Le modèle obtient 30,2.", 1), passages).status == "withdrawn"
+
+    def test_the_place_is_given_when_the_figure_is_printed_once(self):
+        passages = text_page(self.TEXT)
+        result = check(Claim("Alder est entraîné 3,5 jours.", 1), passages)
+        assert len(result.rects) == 1
+        assert result.place_is_sure
+
+
+class TestSentence:
+    @pytest.mark.parametrize(
+        "sentence",
+        [
+            "",
+            "Voir https://example.org pour la suite.",
+            "<b>Alder</b> est rapide.",
+            "Alder est **rapide**.",
+            "Alder est rapide. " * 40,
+        ],
+    )
+    def test_what_is_not_a_plain_sentence_is_withdrawn(self, sentence: str):
+        assert check(Claim(sentence, 1), text_page(TestText.TEXT)).status == "withdrawn"
+
+    @pytest.mark.parametrize("passage", [0, 2, -1])
+    def test_a_passage_that_was_not_given(self, passage: int):
+        claim = Claim("Alder est rapide.", passage)
+        assert check(claim, text_page(TestText.TEXT)).status == "withdrawn"
