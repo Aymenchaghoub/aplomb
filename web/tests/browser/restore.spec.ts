@@ -59,7 +59,10 @@ for (const damage of ["empty", "older"]) {
     copyFileSync(file("aplomb.sqlite3"), file("older"));
     await read(page, "2401.00010");
     const address = page.url();
-    const saved = page.waitForResponse((r) => r.url().endsWith("/page") && r.ok());
+    // Page 1 is saved on opening: only the page that was reached counts.
+    const saved = page.waitForResponse(
+      (r) => r.url().endsWith("/page") && r.ok() && r.request().postDataJSON().page > 1,
+    );
     await page.locator('[data-page="3"]').scrollIntoViewIfNeeded();
     await saved;
     await stop();
