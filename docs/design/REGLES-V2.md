@@ -7,7 +7,7 @@ Les données d'articles visibles sur les maquettes sont des exemples non vérifi
 ## Identité
 
 - **Literata** : titres, questions, affirmations. **Familjen Grotesk** : commandes, explications, statuts. Les deux polices sont hébergées localement.
-- L'orange clair signale la preuve ou l'action principale, rien d'autre. Un passage proche est en vert d'eau avec un contour pointillé.
+- L'orange clair signale la preuve ou l'action principale, rien d'autre. Sur la page, seul le chiffre est en orange plein. Le passage qui l'entoure a un fond très clair et un trait dans la marge : orange pour une preuve, vert pour un passage proche.
 - Grandes surfaces vertes pour l'accueil et la bibliothèque, surfaces claires pour la lecture.
 - Ni coche, ni vert de validation, ni score de confiance.
 
@@ -57,8 +57,11 @@ Les données d'articles visibles sur les maquettes sont des exemples non vérifi
 
 ## Fil et rail, étape 6
 
-- Le fil part de l'affirmation, suit le rail, puis descend à côté du chiffre, jamais dessus.
-- S'il devait traverser du texte, il descend dans la marge et un trait horizontal le relie au chiffre.
+- Le rail est une fine règle graduée, fixe au-dessus du PDF, avec un petit chariot. Le fil part de l'élément choisi, suit le rail, puis descend jusqu'au plomb. Il ne passe jamais sur du texte.
+- Chiffre d'un tableau : le fil descend à côté du chiffre. Si la place est prise, il descend dans la marge, et un trait horizontal le relie au chiffre, seulement si ce trait ne barre rien.
+- Chiffre d'un paragraphe : le fil descend tout droit dans la marge, à la hauteur de la ligne, sans trait. Entre deux colonnes, il reste à côté de la sienne. Si la place est prise, il passe de l'autre côté.
+- « Où est ce chiffre ? » utilise aussi le fil, pour l'endroit choisi. Le panneau garde « Il ne dit pas si ce nombre est juste ». Un passage proche n'a ni fil, ni orange.
+- Le fil suit le défilement et le zoom. Il disparaît si sa cible sort de l'écran.
 - Fil continu : chiffre retrouvé. Fil en tirets : à vérifier. Plomb vide : preuve non trouvée.
 - Environ 0,6 seconde, interruptible, sans mouvement si l'utilisateur réduit les animations.
 - Le fil s'atténue après s'être posé. L'affirmation et le chiffre restent bien visibles.
