@@ -71,7 +71,9 @@ def marked_page() -> list[dict]:
 def text_page(text: str) -> list[dict]:
     page = Page()
     page.write(72, 200, text, size=8)
-    return passages_of(page)[-1:]
+    passages = passages_of(page)[-1:]
+    assert passages[0]["text"][:12] == text[:12], "too short to be a passage"
+    return passages
 
 
 def table_claim(sentence: str, row: str, column: str, value: str, **more) -> Claim:
@@ -568,7 +570,12 @@ class TestReviewed:
         ],
     )
     def test_an_address_never_comes_out(self, sentence):
-        assert check(Claim(sentence, 1), text_page("Upload the PDF.")).status == "withdrawn"
+        assert (
+            check(
+                Claim(sentence, 1), text_page("Upload the PDF to the public server before the end.")
+            ).status
+            == "withdrawn"
+        )
 
     def test_a_withdrawn_value_does_not_come_back_as_a_missing_part(self):
         passages = text_page("We trained Alder on 8 GPUs for 3.5 days, with two heads, one layer.")
@@ -759,3 +766,118 @@ class TestWordsOfACell:
         denied = text_page("Alder does not use 8 GPUs, it uses 16 GPUs in total.")
         assert check(Claim("Alder utilise 8 GPU.", 1), denied).status == "withdrawn"
         assert check(Claim("Alder utilise 16 GPU.", 1), denied).status == "text"
+
+
+class TestReviewedAThirdTime:
+    BEAM = "Table 2: BLEU scores with beam size 4."
+
+    @pytest.mark.parametrize(
+        ("rows", "sentence", "status"),
+        [
+            (("Score|Memory (KB)", "-8|8", "16|12"), "Au moins 8 points pour Alder.", "withdrawn"),
+            (("Score|Memory (KB)", "-8|8", "16|12"), "Alder utilise 8 kbit.", "withdrawn"),
+            (("Score|Memory (KB)", "-8|8", "16|12"), "Alder utilise 8 ko.", "table"),
+            (("Layers|Heads", "8|12", "16|10"), "Alder a 8 têtes.", "withdrawn"),
+            (("Layers|Heads", "8|12", "16|10"), "Alder a 8 couches.", "table"),
+            (
+                ("Accuracy (%)|Relative gain (%)", "80|12", "67|6"),
+                "Alder obtient un gain relatif de 80 %.",
+                "withdrawn",
+            ),
+            (("Parameters", "10^6", "25"), "Alder utilise 10 paramètres.", "withdrawn"),
+        ],
+    )
+    def test_a_small_table(self, rows, sentence, status):
+        head, first, second = (tuple(row.split("|")) for row in rows)
+        lines = [("Model", *head), ("Alder", *first), ("Birch", *second)]
+        passages = table_page("Table 1: Results.", lines)
+        assert check(Claim(sentence, 1), passages).status == status
+
+    @pytest.mark.parametrize(
+        ("sentence", "status"),
+        [
+            ("Le grand Transformer obtient 41,8 en traduction FR → EN.", "withdrawn"),
+            ("Le grand Transformer obtient - 41,8.", "withdrawn"),
+            ("Le grand Transformer n’atteint point 41,8.", "withdrawn"),
+            ("41,8 > le score du grand Transformer.", "withdrawn"),
+            ("Pour la paire EN-FR, le grand Transformer obtient 41,8.", "table"),
+            ("Le score BLEU du grand Transformer est égal à 41,8.", "table"),
+        ],
+    )
+    def test_a_sentence_about_the_cell(self, sentence, status):
+        assert check(Claim(sentence, 1), table_page(self.BEAM)).status == status
+
+    @pytest.mark.parametrize(
+        ("text", "sentence"),
+        [
+            (
+                "On English-to-French, our big model with beam size 8 has a BLEU score of 41.0.",
+                "Le score obtenu est de 41,0.",
+            ),
+            (
+                "For the LSTM on English-to-French, our big model has a BLEU score of 41.0.",
+                "Le score obtenu est de 41,0.",
+            ),
+            (
+                "On English-to-French, our big model has a BLEU score of 41.0. Latency is 41.0 ms.",
+                "La latence est de 41,0 ms.",
+            ),
+        ],
+    )
+    def test_two_values_of_different_things(self, text, sentence):
+        (table,) = table_page(self.BEAM)
+        (source,) = text_page(text)
+        table["id"], source["id"] = 1, 2
+        answer, _ = assemble("", [Claim(sentence, 1)], "aucune", "", [source], [table, source])
+        assert [one["status"] for one in answer["claims"]] != ["two_values"]
+        if "Latency" not in text:
+            claim = Claim("Le grand Transformer obtient 41,8.", 1)
+            answer, _ = assemble("", [claim], "aucune", "", [table], [table, source])
+            assert [one["status"] for one in answer["claims"]] == ["table"]
+
+    @pytest.mark.parametrize(
+        ("text", "sentence", "status"),
+        [
+            ("", "Alder utilise 8 GPU pendant ½ heure.", "withdrawn"),
+            ("", "Alder fonctionne pendant ½ heure.", "withdrawn"),
+            ("", "La deuxième couche utilise 8 GPU.", "withdrawn"),
+            ("", "Alder utilise 8 GPU pendant un million de secondes.", "withdrawn"),
+            ("", "Alder utilise un million de GPU.", "withdrawn"),
+            ("Alder reads one million words here.", "Alder lit un million de mots.", "text"),
+            ("Alder uses at least 8 GPUs here.", "Au moins 8 GPU sont nécessaires.", "text"),
+            ("Alder takes 8 steps to reach the goal.", "Alder effectue 8 pas.", "text"),
+            (
+                "Alder keeps only 2 heads after pruning.",
+                "Alder ne garde qu’environ 2 têtes.",
+                "text",
+            ),
+            ("Alder keeps only 2 heads after pruning.", "Alder ne garde pas 2 têtes.", "withdrawn"),
+            (
+                "Alder has 10^6 parameters in total, all invented.",
+                "Alder a 10 paramètres.",
+                "withdrawn",
+            ),
+            (
+                "Alder has 10^6 parameters in total, all invented.",
+                "Alder a 10^6 paramètres.",
+                "text",
+            ),
+            (
+                "Alder has 10^6 parameters in total, all invented.",
+                "Alder a un million de paramètres.",
+                "text",
+            ),
+        ],
+    )
+    def test_quantities_of_a_text(self, text, sentence, status):
+        text = text or "Alder runs for 12 hours on 8 GPUs. Each step takes 1 second."
+        assert check(Claim(sentence, 1), text_page(text)).status == status
+
+    def test_a_withdrawn_fraction_is_not_a_missing_part(self):
+        passages = text_page("Alder runs for 12 hours on 8 GPUs. Each step takes 1 second.")
+        passages[0]["id"] = 1
+        question = "Combien de GPU utilise Alder et quelle latence atteint-il sur 12 GPU ?"
+        claims = [Claim("Alder utilise 8 GPU.", 1), Claim("La latence atteint 0,5 ms.", 1)]
+        part = "La latence atteint ½ ms"
+        answer, _ = assemble(question, claims, "aucune", part, passages, passages)
+        assert answer["missing"] is None

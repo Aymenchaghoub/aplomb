@@ -192,6 +192,8 @@ def _clean(sentence: str) -> str:
         raise Withdrawn("La phrase est vide ou trop longue")
     if ADDRESS.search(sentence):
         raise Withdrawn("La phrase contient un lien ou de la mise en forme")
+    if re.search(r"(?:^|[^\d\s)]\s)[-–]\s+\d|[<>≤≥≠≈~](?!\s*\d)", sentence):
+        raise Withdrawn("Un signe de la phrase peut changer la valeur")
     if len(sentence.split()) < 3:
         raise Withdrawn("Ce n’est pas une phrase")
     if re.search(r"\b(?:passages?|la question|abstention)\b", sentence, re.I):
@@ -605,24 +607,27 @@ def _languages(text: str) -> list[str]:
         if match := re.search(rf"\b(?:{words})", text, re.I):
             found[code] = match.start()
     codes = "|".join(_LANGUAGES)
-    if match := re.search(rf"\b({codes})\W?(?:to\W)?({codes})\b", text, re.I):
+    link = r"\s*(?:→|->|[-–/]|\bto\b|\bvers\b)\s*"
+    if match := re.search(rf"\b({codes}){link}({codes})\b", text, re.I):
         for index in (1, 2):
             found.setdefault(match[index].lower(), match.start(index))
     return sorted(found, key=found.__getitem__)
 
 
 def _check_measure(sentence: str, column: dict, table: dict) -> None:
-    """« Le coût » cannot be said of the column of the scores when the table has a cost."""
-    own = _label_words(f"{column['name']} {column['group'] or ''}")
-    every = {
-        word
-        for other in table["columns"]
-        for word in _label_words(f"{other['name']} {other['group'] or ''}")
-    }
+    """« Le coût » or « un gain » cannot be said of the scores when another column has it."""
+    own = _header_words(column)
+    others = set().union(*map(_header_words, table["columns"])) - own
+    others -= wording.NEUTRAL | set(_LANGUAGES)  # « EN-DE » is not the French « de »
+    others -= set().union(*(_label_words(row["label"]) for row in table["rows"]))
     for word in re.findall(r"\w+", sentence.lower()):
-        meant = next((m for said, m in _MEASURED.items() if re.fullmatch(said, word)), set())
-        if meant & every and not meant & own:
+        meant = wording.meanings(word, _MEASURED)
+        if (word in others and word not in own) or (meant & others and not meant & own):
             raise Withdrawn(f"« {word} » est la mesure d’une autre colonne")
+
+
+def _header_words(column: dict) -> set[str]:
+    return _label_words(f"{column['name']} {column['group'] or ''}")
 
 
 def _label_words(text: str, is_french: bool = False) -> set[str]:
@@ -667,8 +672,8 @@ def _only_unit(text: str) -> str:
     """A unit written alone, such as « (in percent) » or « (FLOPs) ». Two units settle nothing."""
     found = set()
     for part in re.findall(r"\(([^()]*)\)|\bin ([\w%]+)|\b(percentage)\b", text, re.I):
-        words = " ".join(part).lower().strip().removeprefix("in ").strip()
-        if unit := "%" if words == "percentage" else unit_named(words):
+        words = " ".join(part).strip().removeprefix("in ").strip()
+        if unit := "%" if words.lower() == "percentage" else unit_named(words):
             found.add(unit)
     if text.strip().endswith("%"):
         found.add("%")
@@ -761,7 +766,8 @@ def table_value(sentence: str, passage: dict, article: list[dict]) -> dict | Non
 
     The place in the table comes from the passage itself, never from the writer.
     """
-    said = {figure.value for figure in figures(sentence, "fr") if figure.kind == "value"}
+    values = [figure for figure in figures(sentence, "fr") if figure.kind == "value"]
+    printed = [figure.value for figure in figures(passage["text"], "en")]
     found = []
     for source in article:
         table = source["table"]
@@ -779,10 +785,18 @@ def table_value(sentence: str, passage: dict, article: list[dict]) -> dict | Non
                 )
                 try:
                     text = other_value(place, source, [passage])
-                    if not text or figures(text["value"], "en")[0].value not in said:
+                    if not text:
+                        continue
+                    (told,) = figures(text["value"], "en")
+                    if printed.count(told.value) > 1 or not any(
+                        one.value == told.value and one.unit in ("", told.unit) for one in values
+                    ):
                         continue
                     _names_no_other(sentence, place, row, cell["column"], table)
-                    if wording.absent_name(sentence, _all_texts(source)):
+                    texts = _all_texts(source)
+                    if wording.absent_name(sentence, texts) or wording.stranger(
+                        sentence, values, texts, _MEASURED
+                    ):
                         continue
                 except (Withdrawn, Uncheckable):
                     continue
@@ -845,12 +859,15 @@ def _is_direct(
     if (_words(sentence[:end]) | _words(after)) & _CONDITIONS - given:
         return False
     *context, main = re.split(r"[,;:]\s", sentence[:end])
-    value = {squash(figure.text) for figure in figures(main, "en")}
-    pieces = {squash(piece) for figure in figures(main, "en") for piece in figure.text.split(".")}
-    languages = {word for word in _words(main) if _languages(word)}
+    # « On the WMT 2014 task »: a dataset and its year.
+    before = re.sub(r"\b[Oo]n (?:the )?[A-Z][\w-]* (?:19|20)\d\d\b", "", " ".join(context))
+    value = set(map(squash, figure.text.split(".")))
+    languages = {word for word in _words(sentence) if _languages(word)}
     measure = {_measure_of(header, table, caption) or ""}
-    known = given | _USUAL | value | pieces | languages | measure
-    return len(context) <= 1 and distinctive <= _words(main) <= known
+    known = given | _USUAL | languages | measure
+    if len(context) > 1 or not _words(before) <= known:
+        return False
+    return distinctive <= _words(main) <= known | value
 
 
 def _is_ours(sentence: str, label: str, own: set[str], distinctive: set[str]) -> bool:

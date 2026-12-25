@@ -32,6 +32,7 @@ La bonne cellule ne suffit pas : la phrase peut parler d'autre chose. Une cellul
 - nomme la mesure d'une autre colonne, par exemple « le coût » pour un score ;
 - donne une autre unité que l'article ;
 - est négative, compare ou parle d'une différence : « n'atteint pas 41,8 », « dépasse 41,8 », « gagne 41,8 points » ;
+- contient un signe qui peut changer la valeur, comme « > » ou un tiret isolé devant le nombre ;
 - emploie un mot qui n'est ni un mot usuel pour donner une valeur, ni un mot du tableau, par exemple « échoue », « perd » ou « avant ».
 
 La dernière règle est une liste de mots permis, pas de mots interdits. Elle retire aussi des phrases justes : c'est le prix choisi.
@@ -46,7 +47,7 @@ Une phrase sur un passage de texte ne peut pas suivre la même règle, car son v
 - elle présente comme une différence un chiffre qui n'en est pas une ;
 - elle contient une quantité que le passage n'a pas, même sans chiffre : « la moitié », « une douzaine », « la 2e couche », « ½ », « 4h30 ».
 
-Une phrase fausse écrite autrement peut encore passer. Le statut « Chiffre retrouvé dans le passage » dit donc seulement que la valeur est dans le passage : à qui elle se rapporte reste à vérifier.
+Trois relectures ont cherché des phrases fausses acceptées. Chacune en a trouvé de nouvelles : la liste n'est donc pas complète. Une phrase fausse écrite autrement peut encore passer. Le statut « Chiffre retrouvé dans le passage » dit donc seulement que la valeur est dans le passage : à qui elle se rapporte reste à vérifier.
 
 ### Deux valeurs dans l'article
 

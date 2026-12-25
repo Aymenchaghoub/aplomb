@@ -15,8 +15,11 @@ _FRENCH_ORDINALS = (
     "deuxième troisième quatrième cinquième sixième septième huitième neuvième dixième".split()
 )
 
+# « Ne… que » limits, it does not deny. « Pas » is also a step: « 8 pas », « un pas ».
 _NOT = re.compile(
-    r"\b(?:pas|jamais|aucune?|guère|ni|nullement|rien)\b|\bplus\s+(?=\d|les?\b|la\b)", re.I
+    r"\bn(?:e\s|[’'])(?!\w+\s(?:\w+\s)?qu(?:e\b|[’']))|\b(?:jamais|aucune?|nullement|ni)\b"
+    r"|(?<!\d\s)(?<!un\s)(?<!le\s)(?<!les\s)(?<!des\s)(?<!de\s)(?<!par\s)\bpas\b",
+    re.I,
 )
 _NOT_IN_ENGLISH = re.compile(
     r"\b(?:not(?! only)|never|cannot|neither|nor|without|none|fails?|failed|no (?:more|less|fewer"
@@ -30,7 +33,7 @@ _CHANGE = (
     r"|réduction|diminu|progress|supérieure?s?\b|inférieure?s?\b)\w*"
 )
 _CHANGE_BEFORE = re.compile(
-    rf"\b(?:{_CHANGE}\s+(?:(?:le|la|les|son|sa|ses)\s+\w+\s+)?(?:de\s+|d[’'])"
+    rf"\b(?:{_CHANGE}\s+(?:(?:(?:le|la|les|son|sa|ses)\s+)?\w+\s+)?(?:de\s+|d[’'])"
     r"|(?:gagn|perd[srua])\w*\s+(?:\w+\s+){0,2}"
     r"|(?:dépass|surpass|devanc|bat)\w*\s+(?:(?!avec|en|par|score)\w+\s+){1,8}?(?:de\s+|d[’']))$",
     re.I,
@@ -71,6 +74,8 @@ _SHORT_WORDS = frozenset(
 def ranked(rank: int, text: str) -> bool:
     """« 6e » is written « 6th » or « sixth » in the article."""
     spelled = ORDINALS[rank - 1] if 1 <= rank <= len(ORDINALS) else "(?!)"
+    if rank == 2:  # « 1 second » and « per second » are durations
+        spelled = r"(?<!\d\s)(?<!per\s)(?<!one\s)(?<!each\s)(?<!every\s)second(?!s)"
     return bool(re.search(rf"(?<![\w.])(?:{rank}(?:st|nd|rd|th)|{spelled}(?:ly)?)\b", text, re.I))
 
 
@@ -109,6 +114,12 @@ def unknown_unit(sentence: str, figure: Figure, texts: list[str]) -> str:
 
 def is_negative(sentence: str) -> bool:
     return bool(_NOT.search(sentence))
+
+
+def meanings(word: str, measures: dict) -> set[str]:
+    """What a French word of a sentence may be in an English table."""
+    found = set(next((m for w, m in _MEANINGS.items() if re.fullmatch(w, word)), "").split())
+    return found | next((m for w, m in measures.items() if re.fullmatch(w, word)), set())
 
 
 def is_denied(text: str, figure: Figure) -> bool:
@@ -190,7 +201,7 @@ def own_names(article: list[dict]) -> list[str]:
 
 # A cell gives one value. A sentence about it may use these words, and those of its table: any
 # other one, such as « perd », « échoue » or « avant », may turn the value into something else.
-_NEUTRAL = frozenset(
+NEUTRAL = frozenset(
     "le la les l un une des du de d et est sont a ont avec pour par que qui en au aux à dans sur "
     "ce cet cette ces il elle ils elles son sa ses leur leurs se s y dont selon c été ici soit "
     "ainsi également aussi lorsque quand chaque celui celle "
@@ -198,13 +209,14 @@ _NEUTRAL = frozenset(
     "tableau article auteurs version configuration variante système systèmes méthode approche "
     "mesure mesures métrique réseau architecture total performance performances qualité "
     "données jeu ensemble corpus évaluation référence texte taux nombre niveau point points "
+    "paire égal égale "
     "vers depuis partir après pendant traduction traductions calcul calculs environ exactement "
     "avoir être obtenir atteindre".split()
 )
 _NEUTRAL_VERBS = re.compile(
     r"(?:obten|obtien|attei[gn]|donn|affich|réalis|présent|compt|utilis|occup|demand|nécessit"
     r"|mesur|vaut|valent|élèv|arriv|produi|enregistr|rapport|indiqu|contien|prend|prenn|pris"
-    r"|possèd|comport|parvien|requi|évalu|consomm|trouv)\w*"
+    r"|possèd|comport|parvien|requi|évalu|consomm|trouv|effectu)\w*"
 )
 # What a table says in English, for a French sentence.
 _MEANINGS = {
@@ -256,15 +268,13 @@ def stranger(sentence: str, values: list[Figure], texts: list[str], measures: di
         rest = f"{rest[: figure.start]} {rest[figure.end :]}"
     for match in re.finditer(r"[^\W\d_]+(?:-?\d\w*)?", rest):
         word = match[0].lower()
-        if len(word) < 2 or word in _NEUTRAL or word in known or _NEUTRAL_VERBS.fullmatch(word):
+        if len(word) < 2 or word in NEUTRAL or word in known or _NEUTRAL_VERBS.fullmatch(word):
             continue
         if len(word) > 3 and squash(word) in glued:
             continue
         if len(word) > 5 and any(squash(other)[:5] == squash(word)[:5] for other in known):
             continue  # « complexité » and « complexity »
-        meant = set(next((m for w, m in _MEANINGS.items() if re.fullmatch(w, word)), "").split())
-        meant |= next((m for w, m in measures.items() if re.fullmatch(w, word)), set())
-        if not meant & known:
+        if not meanings(word, measures) & known:
             return match[0]
     return ""
 
@@ -277,7 +287,7 @@ _PRONOUNS = frozenset(
 def subject_name(sentence: str) -> str:
     """« Birch utilise… »: a first word without an article, before a verb, is a proper name."""
     found = re.match(r"([^\W\d_][\w-]*) (?:est|a|ont|sont|\w+) ", sentence)
-    if not found or found[1].lower() in _PRONOUNS | _NEUTRAL:
+    if not found or found[1].lower() in _PRONOUNS | NEUTRAL:
         return ""
     verb = sentence.split()[1].lower()
     is_verb = verb in {"est", "a", "sont", "ont", "était"} or _NEUTRAL_VERBS.fullmatch(verb)

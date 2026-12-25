@@ -263,6 +263,7 @@ _SHAPES = {
     "fr": rf"\d{{1,3}}(?:{_SPACE}\d{{3}})+(?:[.,]\d+)?|\d+(?:[.,]\d+)?",
     "en": r"\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?|\.\d+",
 }
+_RAISED = re.compile(rf"\^[{MINUS}]?\d+|[⁻]?[⁰¹²³⁴-⁹]+")
 _ORDINAL = re.compile(r"(?:st|nd|rd|th|er|re|e|ème|ère|nde)\b")
 
 
@@ -331,7 +332,7 @@ def names(text: str) -> list[str]:
 
 def word_key(word: str) -> str:
     """To compare two words with digits. « 8² » is not « 82 »."""
-    return squash(word) if all(c.isdigit() == c.isdecimal() for c in word) else word.lower()
+    return word.lower() if any(c.isnumeric() and not c.isdecimal() for c in word) else squash(word)
 
 
 def words_with_digits(text: str) -> set[str]:
@@ -384,7 +385,7 @@ def figures(text: str, language: str) -> list[Figure]:
 def _digits(text: str, language: str) -> list[Figure]:
     sign = rf"(?<![\d\w)\]])[{MINUS}+]"
     if language == "fr":  # « − 41,8 » and « moins 41,8 », but neither « 8 − 4 » nor « au moins 8 »
-        sign += r"|(?<!\d\s)(?<=\s)−\s|(?<!au )(?<!ou )(?<!du )(?i:moins)\s"
+        sign += r"|(?<!\d\s)(?<=\s)−\s|(?<!(?i:au|ou|du)\s)(?i:moins)\s"
     pattern = re.compile(
         rf"(?<![\w.])(?P<sign>{sign})?(?P<number>{_SHAPES[language]})"
         rf"(?P<fraction>/\d+(?![\d/]))?{_POWER}?(?P<exponent>e[{MINUS}+]?\d+)?"
@@ -399,7 +400,13 @@ def _digits(text: str, language: str) -> list[Figure]:
             continue  # a piece of a name
         if _ORDINAL.match(text, end):
             continue
+        if raised := _RAISED.match(text, end):
+            if match["number"] != "10" or match["power"] or match["exponent"]:
+                continue  # « 8² » is not 8
+            end = raised.end()
         value = _value(match, language)
+        if raised:
+            value = value.scaleb(int(_plain(raised[0].lstrip("^"))) - 1)
         multiplier = _MULTIPLIER.match(text, end)
         if multiplier:
             value *= MULTIPLIERS[multiplier["many"]]
@@ -453,12 +460,13 @@ def _letters(text: str, language: str) -> list[Figure]:
 
 
 def _lettered(text: str, start: int, end: int, value: Decimal, language: str) -> Figure | None:
-    if text[start:end].lower() in _ARTICLES:
+    multiplier = _MULTIPLIER.match(text, end)
+    if text[start:end].lower() in _ARTICLES and not (multiplier and len(multiplier["many"]) > 1):
         unit, after = _unit_after(text, end, language)
         is_short = len(text[end:after].strip()) == 1 and unit not in {"%", "€", "$"}
         if not unit or unit == "fois" or is_short or "/" in unit:
             return None
-    elif multiplier := _MULTIPLIER.match(text, end):
+    elif multiplier:
         value *= MULTIPLIERS[multiplier["many"]]
         end = multiplier.end()
     unit, end = _unit_after(text, end, language)
