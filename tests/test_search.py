@@ -9,7 +9,8 @@ import threading
 import pymupdf
 import pytest
 
-from aplomb.encoder import Encoder, ModelStore
+from aplomb import encoder as encoders
+from aplomb.encoder import Encoder, ModelStore, Reranker
 from aplomb.search import texts_of
 from tests.support.app import App, running
 from tests.support.fake_arxiv import FakeArxiv, Paper
@@ -262,3 +263,18 @@ class TestDownload:
     def test_the_page_never_receives_a_local_path(self, app):
         app.get_encoder()
         assert str(app.settings.data_dir) not in json.dumps(app.http.get("/api/encoder").json())
+
+
+def test_the_second_reading_never_mixes_two_texts(tmp_path, monkeypatch):
+    """The network is compressed: beside other texts, the same text would get another score."""
+    for name, content in FILES.items():
+        (tmp_path / name).write_bytes(content)
+    sizes = []
+    run = encoders._run
+    monkeypatch.setattr(
+        encoders, "_run", lambda session, batch: sizes.append(len(batch)) or run(session, batch)
+    )
+    texts = ["limites", "porte corpus", "allemand " * 40, "une autre porte", "coût"]
+    scores = Reranker(tmp_path, TINY).scores("limites de la porte", texts)
+    assert len(scores) == len(texts)
+    assert sizes == [1] * len(texts)
