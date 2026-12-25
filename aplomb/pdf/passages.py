@@ -209,17 +209,45 @@ def _read_page(page: pymupdf.Page) -> _Page:
     pieces = read_lines(page)
     chars = [char for line in pieces for char in line]
     lines = _visual_lines(pieces)
-    captions = [line.box for line in lines if _is_caption(line)]
-    tables = [read_table(box, rules, chars) for box, rules in find_frames(page, captions)]
+    captions = [line for line in lines if _is_caption(line)]
+    rules = find_rules(page)
+    height = page.rect.height
+    heads = [_under(rule) for rule in rules if _is_under_a_head(rule, lines, height)]
+    frames = find_frames(page, [line.box for line in captions] + heads)
+    # Without a caption beside it, a frame may be an algorithm: its text must not disappear.
+    names = [line.box for line in captions if _names_a_table(line.text)]
+    frames = [frame for frame in frames if any(_is_beside(frame[0], name) for name in names)]
     return _Page(
         number=page.number + 1,
         lines=lines,
         chars=chars,
-        tables=tables,
-        rules=find_rules(page),
-        height=page.rect.height,
+        tables=[read_table(box, inside, chars) for box, inside in frames],
+        rules=rules,
+        height=height,
         transform=~page.transformation_matrix,
     )
+
+
+def _names_a_table(text: str) -> bool:
+    return re.match("table", text, re.I) is not None
+
+
+def _is_beside(table: Box, caption: Box) -> bool:
+    """A caption may have several lines: its first one can be far above the table."""
+    is_close = caption[1] - table[3] < 40 and table[1] - caption[3] < 120
+    return is_close and overlap(table, caption) > 0
+
+
+def _is_under_a_head(rule: Box, lines: list[_Line], height: float) -> bool:
+    """The rule printed under a running head never belongs to a table."""
+    return any(
+        line.box[3] < 0.1 * height and 0 <= rule[1] - line.box[3] < 8 and not _is_caption(line)
+        for line in lines
+    )
+
+
+def _under(rule: Box) -> Box:
+    return (rule[0], rule[1] + 0.1, rule[2], rule[3] + 0.2)
 
 
 def _running_titles(pages: list[_Page]) -> set[str]:
@@ -418,7 +446,7 @@ def read_passages(
                 )
                 passage.transform = page.transform
                 _check_place(passage, part, page)
-                if kind == "caption" and re.match("table", text, re.I):
+                if kind == "caption" and _names_a_table(text):
                     passage.table = _claim(tables, group, page)
                     passage.kind = "table"
                 passages.append(passage)
