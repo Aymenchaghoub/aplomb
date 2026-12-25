@@ -1,0 +1,673 @@
+{
+  "statut": "provisoires, à valider par Aymen",
+  "articles": [
+    {
+      "id": "cgcnn",
+      "arxiv": "1710.10324v3",
+      "sha256": "e9b5693d1a5b4daa25f7bf61c8f97d5f55657669581a8208e2e8637b226d0970"
+    },
+    {
+      "id": "carleo",
+      "arxiv": "1606.02318v1",
+      "sha256": "8ecbfe48c3c8b99f5cd511a6873a9d1e72cece656c03a50b5e90d4fc8562c6f4"
+    },
+    {
+      "id": "pulsar",
+      "arxiv": "1304.6875v1",
+      "sha256": "ff6401665f0b9c38d80240144c4c86350be95eb2b41d41913fce939996ac5b83"
+    }
+  ],
+  "questions": [
+    {
+      "id": "cgcnn-1",
+      "article": "cgcnn",
+      "type": "tableau",
+      "question": "Quelle est l'erreur moyenne du réseau convolutif sur graphes de cristaux pour chacune des huit propriétés prédites ?",
+      "attendus": [
+        {
+          "page": 3,
+          "debut": "Figure 2(b)(c) shows the performance of"
+        },
+        {
+          "page": 4,
+          "debut": "atom. Recently, 1585 new crystals with"
+        },
+        {
+          "page": 4,
+          "debut": "In addition to predicting continuous properties,"
+        }
+      ],
+      "indispensables": [
+        "énergie de formation : 0,039 eV/atome sur le jeu de test (éq. 5)",
+        "modules de compression et de cisaillement : 0,077 et 0,114 log(GPa), sur 1585 nouveaux cristaux",
+        "métal ou semi-conducteur : exactitude 0,90, AUC 0,95"
+      ],
+      "remarque": "Réponse partielle : le passage 24 n'est que la légende du tableau I, ses valeurs manquent dans le texte extrait. Erreurs absentes pour l'énergie absolue, la bande interdite, l'énergie de Fermi et le coefficient de Poisson. 22 (validation) et 26 (qualitatif) écartés."
+    },
+    {
+      "id": "cgcnn-2",
+      "article": "cgcnn",
+      "type": "méthode",
+      "question": "Comment un cristal est-il transformé en graphe, c'est-à-dire que représentent les nœuds et les arêtes ?",
+      "attendus": [
+        {
+          "page": 1,
+          "debut": "The main idea in our approach"
+        },
+        {
+          "page": 1,
+          "debut": "FIG. 1. Illustration of the crystal"
+        },
+        {
+          "page": 2,
+          "debut": "(a), a crystal graph G is"
+        },
+        {
+          "page": 7,
+          "debut": "The connectivity between atoms in a"
+        },
+        {
+          "page": 7,
+          "debut": "It is worth noting that by"
+        },
+        {
+          "page": 7,
+          "debut": "Atom and bond properties are encoded"
+        }
+      ],
+      "indispensables": [
+        "nœuds : atomes de la maille",
+        "arêtes : liaisons entre atomes, plusieurs possibles entre deux nœuds",
+        "un vecteur de caractéristiques par nœud et par arête"
+      ],
+      "remarque": "8 et 9 suffisent ; 75 à 77 précisent le choix des voisins et l'encodage."
+    },
+    {
+      "id": "cgcnn-3",
+      "article": "cgcnn",
+      "type": "méthode",
+      "question": "Comment la couche de convolution met-elle à jour le vecteur d'un atome à partir de ses voisins ?",
+      "attendus": [
+        {
+          "page": 2,
+          "debut": "The convolutional neural networks built on"
+        },
+        {
+          "page": 2,
+          "debut": "After R convolutions, the network automatically"
+        },
+        {
+          "page": 3,
+          "debut": "where ⊕denotes concatenation of atom and"
+        },
+        {
+          "page": 3,
+          "debut": "where ⊙denotes element-wise multiplication and σ"
+        }
+      ],
+      "indispensables": [
+        "mise à jour itérative par convolution avec les atomes et liaisons voisins",
+        "concaténation des vecteurs d'atomes et de liaisons",
+        "porte sigmoïde qui distingue les voisins, et ajout du vecteur précédent"
+      ],
+      "remarque": "Les équations 4 et 5 manquent dans le texte extrait ; seules leurs explications restent."
+    },
+    {
+      "id": "cgcnn-4",
+      "article": "cgcnn",
+      "type": "condition",
+      "question": "De quelle base de données viennent les cristaux et les propriétés calculées par DFT qui servent à entraîner le modèle ?",
+      "attendus": [
+        {
+          "page": 1,
+          "debut": "In this letter, we present a"
+        },
+        {
+          "page": 2,
+          "debut": "FIG. 2. The performance of CGCNN"
+        },
+        {
+          "page": 2,
+          "debut": "To demonstrate the generality of the"
+        },
+        {
+          "page": 3,
+          "debut": "less than 60 atoms(Figure S2). Considering"
+        },
+        {
+          "page": 3,
+          "debut": "After establishing the generality of CGCNN"
+        }
+      ],
+      "indispensables": [
+        "Materials Project",
+        "la plupart des cristaux proviennent à l'origine de l'ICSD"
+      ],
+      "remarque": "18 décrit la base (46744 matériaux) sans la nommer. 34 utilise une autre base pour les pérovskites, sans la nommer. 27 ne cite Materials Project qu'en passant."
+    },
+    {
+      "id": "cgcnn-5",
+      "article": "cgcnn",
+      "type": "limite",
+      "question": "Comment la précision du réseau de graphes de cristaux se compare-t-elle à celle des méthodes qui utilisent des vecteurs de caractéristiques construits à la main ?",
+      "attendus": [
+        {
+          "page": 3,
+          "debut": "Recently, Jong et al.[25] developed a"
+        }
+      ],
+      "indispensables": [
+        "comparaison avec l'apprentissage statistique de Jong et al., fondé sur des descripteurs",
+        "RMSE CGCNN : 0,105 (compression) et 0,127 (cisaillement) log(GPa)",
+        "RMSE de l'autre méthode : 0,0750 et 0,1378 log(GPa), donc similaire"
+      ],
+      "remarque": "Seule comparaison chiffrée, limitée aux propriétés élastiques."
+    },
+    {
+      "id": "cgcnn-6",
+      "article": "cgcnn",
+      "type": "explication",
+      "question": "Pourquoi peut-on extraire du modèle la contribution de chaque environnement chimique local aux propriétés globales d'un cristal, comme dans l'exemple des pérovskites ?",
+      "attendus": [
+        {
+          "page": 4,
+          "debut": "are needed to learn the complex"
+        },
+        {
+          "page": 4,
+          "debut": "i to a scalar ˜vi and"
+        },
+        {
+          "page": 4,
+          "debut": "The resulting MAE on 3787 test"
+        },
+        {
+          "page": 9,
+          "debut": "To get better interpretability, we directly"
+        }
+      ],
+      "indispensables": [
+        "convolution et agrégation séparées",
+        "vecteur final de chaque atome ramené à un scalaire",
+        "agrégation linéaire (somme) vers la propriété, sans couches L2"
+      ],
+      "remarque": "2, 5 et 34 annoncent ou illustrent l'extraction sans l'expliquer."
+    },
+    {
+      "id": "carleo-1",
+      "article": "carleo",
+      "type": "tableau",
+      "question": "Quelle erreur relative sur l'énergie de l'état fondamental le réseau de neurones atteint-il pour les modèles de spins à une dimension ?",
+      "attendus": [
+        {
+          "page": 4,
+          "debut": "Figure 3. Finding the many-body ground-state"
+        },
+        {
+          "page": 4,
+          "debut": "accuracy which is compatible with a"
+        }
+      ],
+      "indispensables": [
+        "environ une partie par million au point critique h = 1 (Ising)",
+        "même précision pour Heisenberg 1D avec α = 4",
+        "l'erreur baisse quand α augmente"
+      ],
+      "remarque": "Les courbes de la figure 3 ne sont pas dans le texte. 25 définit l'erreur relative mais s'arrête avant le résultat."
+    },
+    {
+      "id": "carleo-2",
+      "article": "carleo",
+      "type": "méthode",
+      "question": "Quelle architecture de réseau de neurones est utilisée pour représenter la fonction d'onde des spins ?",
+      "attendus": [
+        {
+          "page": 2,
+          "debut": "Figure 1. Artificial Neural network encoding"
+        },
+        {
+          "page": 2,
+          "debut": "Neural-Network Quantum States — Consider a"
+        },
+        {
+          "page": 2,
+          "debut": "mann machines (RBM) architectures, and apply"
+        },
+        {
+          "page": 2,
+          "debut": "where hi = {−1, 1} is"
+        },
+        {
+          "page": 5,
+          "debut": "Outlook — Variational quantum states based"
+        }
+      ],
+      "indispensables": [
+        "machine de Boltzmann restreinte (RBM)",
+        "une couche visible de N spins et une seule couche cachée de M neurones",
+        "aucune connexion à l'intérieur d'une couche"
+      ],
+      "remarque": ""
+    },
+    {
+      "id": "carleo-3",
+      "article": "carleo",
+      "type": "méthode",
+      "question": "Comment les paramètres du réseau sont-ils optimisés par apprentissage par renforcement pour trouver l'état fondamental ?",
+      "attendus": [
+        {
+          "page": 2,
+          "debut": "tic framework for reinforcement learning of"
+        },
+        {
+          "page": 3,
+          "debut": "equation H |Ψ⟩= E |Ψ⟩, either"
+        },
+        {
+          "page": 3,
+          "debut": "Ground State — To demonstrate the"
+        },
+        {
+          "page": 8,
+          "debut": "In the first part of our"
+        },
+        {
+          "page": 8,
+          "debut": "and a scaling parameter γ(p). Since"
+        },
+        {
+          "page": 8,
+          "debut": "Initially the network weights W are"
+        },
+        {
+          "page": 9,
+          "debut": "In our stochastic procedure, we generate"
+        }
+      ],
+      "indispensables": [
+        "minimisation de l'énergie moyenne par rapport aux poids",
+        "échantillonnage Monte Carlo de |Ψ|² à chaque itération",
+        "gradient estimé puis mise à jour par reconfiguration stochastique"
+      ],
+      "remarque": "Formules de mise à jour absentes du texte extrait (83, 84). 100 et 101 (coût, solveur linéaire) écartés : détail numérique."
+    },
+    {
+      "id": "carleo-4",
+      "article": "carleo",
+      "type": "condition",
+      "question": "Sur quels modèles de spins en interaction et quelles tailles de réseau, en une et deux dimensions, la méthode est-elle testée ?",
+      "attendus": [
+        {
+          "page": 2,
+          "debut": "tic framework for reinforcement learning of"
+        },
+        {
+          "page": 3,
+          "debut": "Figure 2. Neural Network representation of"
+        },
+        {
+          "page": 3,
+          "debut": "To validate our scheme, we consider"
+        },
+        {
+          "page": 3,
+          "debut": "In the following, we consider the"
+        },
+        {
+          "page": 4,
+          "debut": "Figure 3. Finding the many-body ground-state"
+        },
+        {
+          "page": 4,
+          "debut": "We next study the AFH model"
+        },
+        {
+          "page": 5,
+          "debut": "Figure 4. Describing the many-body unitary"
+        },
+        {
+          "page": 5,
+          "debut": "transverse field, hi, and then let"
+        },
+        {
+          "page": 9,
+          "debut": "Figure 5. Convergence properties of the"
+        },
+        {
+          "page": 9,
+          "debut": "Figure 6. Convergence properties of the"
+        }
+      ],
+      "indispensables": [
+        "Ising en champ transverse (1D)",
+        "Heisenberg antiferromagnétique (1D et 2D)",
+        "chaînes de 80 spins et réseau carré 10 × 10",
+        "chaînes de 40 spins dans le supplément"
+      ],
+      "remarque": "19 et 26 donnent les tailles principales ; 34 et 35 portent sur les tests de dynamique."
+    },
+    {
+      "id": "carleo-5",
+      "article": "carleo",
+      "type": "limite",
+      "question": "Comment la précision des états quantiques neuronaux se compare-t-elle à celle des autres méthodes variationnelles sur le modèle de spins en deux dimensions ?",
+      "attendus": [
+        {
+          "page": 4,
+          "debut": "Figure 3. Finding the many-body ground-state"
+        },
+        {
+          "page": 4,
+          "debut": "We next study the AFH model"
+        },
+        {
+          "page": 4,
+          "debut": "den unit density (α ∼4) we"
+        }
+      ],
+      "indispensables": [
+        "comparaison avec EPS et PEPS sur le modèle de Heisenberg 2D",
+        "niveau équivalent dès α ≈ 4",
+        "meilleurs résultats variationnels connus sur réseau fini quand α augmente"
+      ],
+      "remarque": ""
+    },
+    {
+      "id": "carleo-6",
+      "article": "carleo",
+      "type": "explication",
+      "question": "Pourquoi augmenter le nombre de neurones cachés améliore-t-il la description de la fonction d'onde à N corps ?",
+      "attendus": [
+        {
+          "page": 2,
+          "debut": "The mathematical foundations for the ability"
+        }
+      ],
+      "indispensables": [
+        "théorèmes de représentabilité : un réseau peut approcher une fonction assez régulière",
+        "qualité améliorable en augmentant M, rôle analogue à la dimension de liaison des MPS",
+        "corrélations non locales induites par les neurones cachés"
+      ],
+      "remarque": "Explication brève. 26, 27, 29, 86, 92, 94 et 95 constatent l'amélioration sans l'expliquer."
+    },
+    {
+      "id": "pulsar-1",
+      "article": "pulsar",
+      "type": "tableau",
+      "question": "Quelle valeur de décroissance de la période orbitale est mesurée pour le système binaire du pulsar, et avec quelle incertitude ?",
+      "attendus": [
+        {
+          "page": 4,
+          "debut": "Radio observations Since April 2011 we"
+        },
+        {
+          "page": 11,
+          "debut": "This produces more conservative estimates of"
+        },
+        {
+          "page": 13,
+          "debut": ". . . . . −0.00069(14)"
+        }
+      ],
+      "indispensables": [
+        "−2,73 × 10^−13 s/s",
+        "incertitude ± 0,45 × 10^−13 (68,27 %)"
+      ],
+      "remarque": "63 est le tableau 1 : −0,273(45) × 10^−12, même valeur. 19 donne la prédiction de la relativité générale, pas la mesure."
+    },
+    {
+      "id": "pulsar-2",
+      "article": "pulsar",
+      "type": "méthode",
+      "question": "Comment la masse de la naine blanche compagnon est-elle déterminée à partir des observations ?",
+      "attendus": [
+        {
+          "page": 3,
+          "debut": "Modeling of the Balmer-series lines in"
+        },
+        {
+          "page": 3,
+          "debut": "Mass of the white dwarf The"
+        },
+        {
+          "page": 3,
+          "debut": "In the most widely accepted scenario,"
+        },
+        {
+          "page": 4,
+          "debut": "for finer coverage (Fig. 2). For"
+        },
+        {
+          "page": 4,
+          "debut": "If we assume that GR is"
+        },
+        {
+          "page": 9,
+          "debut": "Details of the Balmer lines in"
+        },
+        {
+          "page": 10,
+          "debut": "Past a critical envelope mass, the"
+        },
+        {
+          "page": 10,
+          "debut": "For these reasons we have adopted"
+        },
+        {
+          "page": 15,
+          "debut": "Figure 2. Mass Measurement of the"
+        },
+        {
+          "page": 22,
+          "debut": "Average spectrum and atmospheric parameters We"
+        }
+      ],
+      "indispensables": [
+        "modélisation des raies de Balmer : température et gravité de surface",
+        "relation masse-rayon théorique à température finie",
+        "modèles à enveloppe d'hydrogène épaisse",
+        "0,165 à 0,185 masse solaire (99,73 %)"
+      ],
+      "remarque": "22 donne une autre voie : rapport des masses et décroissance orbitale, en supposant la relativité générale. 163 (figure du supplément) est un cas limite écarté."
+    },
+    {
+      "id": "pulsar-3",
+      "article": "pulsar",
+      "type": "méthode",
+      "question": "Comment la masse du pulsar est-elle déduite des mesures faites sur le système binaire ?",
+      "attendus": [
+        {
+          "page": 3,
+          "debut": "In December 2011 we obtained phase-resolved"
+        },
+        {
+          "page": 4,
+          "debut": "Pulsar mass The derived WD mass"
+        },
+        {
+          "page": 4,
+          "debut": "If we assume that GR is"
+        },
+        {
+          "page": 16,
+          "debut": "Figure 3. System Masses and Orbital-Inclination"
+        },
+        {
+          "page": 16,
+          "debut": "The lateral panels depict the one-dimensional"
+        }
+      ],
+      "indispensables": [
+        "rapport des masses q = 11,70 ± 0,13 tiré des vitesses radiales",
+        "multiplié par la masse de la naine blanche",
+        "1,97 à 2,05 masses solaires (68,27 %)"
+      ],
+      "remarque": "22 donne une autre voie, moins précise, qui suppose la relativité générale : 2,07 masses solaires. 47 et 81 mesurent la vitesse de la naine blanche sans parler de la masse du pulsar."
+    },
+    {
+      "id": "pulsar-4",
+      "article": "pulsar",
+      "type": "condition",
+      "question": "Quels télescopes ont servi à observer la naine blanche et à chronométrer le pulsar ?",
+      "attendus": [
+        {
+          "page": 2,
+          "debut": "PSR J0348+0432 & optical observations of"
+        },
+        {
+          "page": 3,
+          "debut": "In December 2011 we obtained phase-resolved"
+        },
+        {
+          "page": 3,
+          "debut": "Modeling of the Balmer-series lines in"
+        },
+        {
+          "page": 4,
+          "debut": "Radio observations Since April 2011 we"
+        },
+        {
+          "page": 10,
+          "debut": "Radio-timing analysis The Arecibo observing setup"
+        },
+        {
+          "page": 11,
+          "debut": "ing of the pulse profiles, which"
+        },
+        {
+          "page": 11,
+          "debut": "We use the tempo2 timing package"
+        },
+        {
+          "page": 21,
+          "debut": "VLT spectral observations and analysis We"
+        },
+        {
+          "page": 24,
+          "debut": "Photometry A photometric campaign on the"
+        },
+        {
+          "page": 25,
+          "debut": "Radio observations The observing setup for"
+        },
+        {
+          "page": 26,
+          "debut": "In order to verify the Arecibo"
+        },
+        {
+          "page": 26,
+          "debut": "Apart from the polarimetry, the Effelsberg"
+        },
+        {
+          "page": 26,
+          "debut": "Timing analysis The combined timing dataset"
+        },
+        {
+          "page": 40,
+          "debut": "Figure 6: Post-fit residuals from the"
+        },
+        {
+          "page": 54,
+          "debut": "VSD, TRM and ULTRACAM are supported"
+        }
+      ],
+      "indispensables": [
+        "naine blanche : VLT (FORS2), Apache Point, William Herschel (ULTRACAM)",
+        "pulsar : Arecibo, Effelsberg, Green Bank (GBT)"
+      ],
+      "remarque": "Réponse dispersée : 12, 13, 14 et 20 suffisent, les autres la répètent en partie."
+    },
+    {
+      "id": "pulsar-5",
+      "article": "pulsar",
+      "type": "limite",
+      "question": "En quoi le test de la relativité générale avec ce pulsar massif diffère-t-il de ceux faits avec d'autres pulsars binaires moins massifs ?",
+      "attendus": [
+        {
+          "page": 2,
+          "debut": "Many physically motivated extensions to general"
+        },
+        {
+          "page": 5,
+          "debut": "PSR J0348+0432 as a testbed for"
+        },
+        {
+          "page": 5,
+          "debut": "Because the magnitude of strong-field effects"
+        },
+        {
+          "page": 6,
+          "debut": "for NSs up to 1.47 M⊙has"
+        },
+        {
+          "page": 6,
+          "debut": "Fig. 4b illustrates how PSR J0348+0432"
+        },
+        {
+          "page": 7,
+          "debut": "So far, the best constraints on"
+        },
+        {
+          "page": 17,
+          "debut": "Figure 4. Probing Strong Field Gravity"
+        },
+        {
+          "page": 31,
+          "debut": "To illustrate how PSR J0348+0432 probes"
+        },
+        {
+          "page": 31,
+          "debut": "Constraints on the phase evolution of"
+        },
+        {
+          "page": 48,
+          "debut": "Fractional binding energies of neutron stars"
+        }
+      ],
+      "indispensables": [
+        "premier pulsar d'environ 2 masses solaires sur une orbite relativiste",
+        "énergie de liaison bien au-delà de la plage déjà testée",
+        "régime de champ fort non linéaire, auquel les tests moins massifs sont insensibles"
+      ],
+      "remarque": "10, 11, 25 et 27 donnent le contexte théorique sans comparer ce test aux autres : cas limites écartés."
+    },
+    {
+      "id": "pulsar-6",
+      "article": "pulsar",
+      "type": "explication",
+      "question": "Pourquoi la décroissance orbitale de ce système justifie-t-elle l'emploi de modèles d'ondes fondés sur la relativité générale dans les détecteurs d'ondes gravitationnelles au sol ?",
+      "attendus": [
+        {
+          "page": 2,
+          "debut": "Many physically motivated extensions to general"
+        },
+        {
+          "page": 7,
+          "debut": "If the gravitational interaction between two"
+        },
+        {
+          "page": 7,
+          "debut": "So far, the best constraints on"
+        },
+        {
+          "page": 18,
+          "debut": "Figure 5. Constraints on the Phase"
+        },
+        {
+          "page": 31,
+          "debut": "Constraints on the phase evolution of"
+        },
+        {
+          "page": 32,
+          "debut": "However, such an assumption seems unphysical"
+        }
+      ],
+      "indispensables": [
+        "décroissance conforme à la relativité générale, donc rayonnement dipolaire fortement limité",
+        "écart de phase d'au plus 0,5 cycle environ par rapport au modèle",
+        "écart trop faible pour gêner la détection par LIGO/VIRGO"
+      ],
+      "remarque": "36 et 143 portent l'essentiel. 28 donne la limite sans parler des modèles d'ondes ; 38 signale une exception (champs à courte portée)."
+    }
+  ]
+}

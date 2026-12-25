@@ -1,0 +1,115 @@
+{
+  "statut": "provisoires, à valider par Aymen",
+  "articles": [
+    {
+      "id": "cgcnn",
+      "arxiv": "1710.10324v3",
+      "sha256": "e9b5693d1a5b4daa25f7bf61c8f97d5f55657669581a8208e2e8637b226d0970",
+      "references": [
+        [
+          {
+            "page": 5,
+            "debut": "[1] A. Seko, A. Togo, H."
+          },
+          {
+            "page": 6,
+            "debut": "[38] N. Srivastava, G. E. Hinton,"
+          }
+        ]
+      ],
+      "notes": [
+        {
+          "page": 5,
+          "debut": "[12] See Supplemental Material for further"
+        }
+      ]
+    },
+    {
+      "id": "carleo",
+      "arxiv": "1606.02318v1",
+      "sha256": "8ecbfe48c3c8b99f5cd511a6873a9d1e72cece656c03a50b5e90d4fc8562c6f4",
+      "references": [
+        [
+          {
+            "page": 6,
+            "debut": "∗gcarleo@ethz.ch [1] Ceperley, D. & Alder,"
+          },
+          {
+            "page": 7,
+            "debut": "MINRES-QLP for Symmetric and Hermitian Linear"
+          }
+        ]
+      ],
+      "notes": []
+    },
+    {
+      "id": "pulsar",
+      "arxiv": "1304.6875v1",
+      "sha256": "ff6401665f0b9c38d80240144c4c86350be95eb2b41d41913fce939996ac5b83",
+      "references": [
+        [
+          {
+            "page": 48,
+            "debut": "3. T. Damour, G. Esposito-Far`ese, Phys."
+          },
+          {
+            "page": 48,
+            "debut": "5. C. M. Will, Theory and"
+          }
+        ],
+        [
+          {
+            "page": 49,
+            "debut": "10. M. van Kerkwijk, C. G."
+          },
+          {
+            "page": 54,
+            "debut": "112. T. M. Tauris, E. P."
+          }
+        ]
+      ],
+      "notes": [
+        {
+          "page": 53,
+          "debut": "93. The effect of a variable"
+        }
+      ]
+    },
+    {
+      "id": "resnet",
+      "arxiv": "1512.03385v1",
+      "sha256": "1e0651b6810ecba34a3dbc5b5b0209226f889004607c1f203540a48d64e5a93a",
+      "references": [
+        [
+          {
+            "page": 9,
+            "debut": "[1] Y. Bengio, P. Simard, and"
+          },
+          {
+            "page": 9,
+            "debut": "1999. [50] M. D. Zeiler and"
+          }
+        ]
+      ],
+      "notes": []
+    },
+    {
+      "id": "elmo",
+      "arxiv": "1802.05365v2",
+      "sha256": "d3859b3adb02783a2b6cad951e5554b485cad1df53b737e08c93e8925e014632",
+      "references": [
+        [
+          {
+            "page": 9,
+            "debut": "Jimmy Ba, Ryan Kiros, and Geoffrey"
+          },
+          {
+            "page": 11,
+            "debut": "Peng Zhou, Zhenyu Qi, Suncong Zheng,"
+          }
+        ]
+      ],
+      "notes": []
+    }
+  ]
+}
