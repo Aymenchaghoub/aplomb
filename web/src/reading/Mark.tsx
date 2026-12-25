@@ -43,80 +43,46 @@ const place = ({ left, top, right, bottom }: Zone, margin = 0) => ({
   height: bottom - top + 2 * margin,
 });
 
-/**
- * The proof of a claim: the passage in orange without an outline, and each figure in a frame.
- * The thread comes down beside the first figure, or beside the passage when there is none.
- */
-export function ProofMark({
-  passage,
-  figures,
-  page,
-  scale,
-}: {
+type Props = {
   passage: Passage;
-  figures: Box[];
+  /** Found again, or looked for by the reader: the only thing in full orange. */
+  figures?: Box[];
+  /** The passage a claim relies on. A near passage has nothing orange. */
+  isProof?: boolean;
   page: PDFPageProxy;
   scale: number;
-}) {
+};
+
+/**
+ * What is shown on the page: the passage, very pale with a stroke in the margin, then the figures.
+ * The thread comes down to the first figure, or to a proof without any.
+ */
+export function Mark({ passage, figures = [], isProof = false, page, scale }: Props) {
   const lines = passage.rects.map((rect) => onScreen(page, scale, rect));
   const frames = figures.map((rect) => onScreen(page, scale, rect));
+  const table = passage.table && !passage.table.problem ? passage.table.rect : null;
+  const parts = [...blocks(lines), ...(table ? [onScreen(page, scale, table)] : [])];
   return (
-    <div className="proof-mark" aria-hidden="true">
+    <div className="mark" data-proof={isProof || undefined} aria-hidden="true">
       {lines.map((line, rank) => (
         <i
           key={`${line.left} ${line.top}`}
-          className="proof-mark__line"
-          data-lead={(!frames.length && rank === 0) || undefined}
+          className="mark__line"
+          data-lead={(isProof && !frames.length && rank === 0) || undefined}
           style={place(line, 1)}
         />
+      ))}
+      {parts.map((zone) => (
+        <i key={`${zone.left} ${zone.top}`} className="mark__block" style={place(zone, 5)} />
       ))}
       {frames.map((frame, rank) => (
         <i
           key={`${frame.left} ${frame.top}`}
-          className="proof-mark__figure"
+          className="mark__figure"
           data-lead={rank === 0 || undefined}
           style={place(frame, 1)}
         />
       ))}
-    </div>
-  );
-}
-
-/**
- * A near passage: pale green and a dotted outline. It is not a proof, so it is never orange.
- * The number the reader looks for has a solid frame.
- */
-export function NearMark({
-  passage,
-  figures = [],
-  page,
-  scale,
-}: {
-  passage: Passage;
-  figures?: Box[];
-  page: PDFPageProxy;
-  scale: number;
-}) {
-  const lines = passage.rects.map((rect) => onScreen(page, scale, rect));
-  const table = passage.table && !passage.table.problem ? passage.table.rect : null;
-  const outlines = [...blocks(lines), ...(table ? [onScreen(page, scale, table)] : [])];
-  return (
-    <div className="near-mark" aria-hidden="true">
-      {lines.map((line) => (
-        <i key={`${line.left} ${line.top}`} className="near-mark__line" style={place(line, 1)} />
-      ))}
-      {outlines.map((zone) => (
-        <i key={`${zone.left} ${zone.top}`} className="near-mark__outline" style={place(zone, 5)} />
-      ))}
-      {figures
-        .map((rect) => onScreen(page, scale, rect))
-        .map((zone) => (
-          <i
-            key={`${zone.left} ${zone.top}`}
-            className="near-mark__figure"
-            style={place(zone, 2)}
-          />
-        ))}
     </div>
   );
 }

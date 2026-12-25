@@ -6,7 +6,7 @@ import { IdentityDialog } from "../components/IdentityDialog";
 import { type PdfHandle, PdfView, WrongFileError } from "../components/PdfView";
 import { Shell, Wordmark } from "../components/Shell";
 import { AskPanel } from "../reading/AskPanel";
-import { NearMark, ProofMark } from "../reading/NearMark";
+import { Mark } from "../reading/Mark";
 import { Thread } from "../reading/Thread";
 import type { Target } from "../reading/target";
 import { Unfolded } from "../reading/Unfolded";
@@ -194,8 +194,10 @@ export function ReaderPage({ id }: { id: number }) {
   }
   if (!article) return null;
   const chosenPage = target?.passage.page;
-  const proofPage =
-    target?.kind === "proof" && isPlaced ? pdf.current?.page(target.passage.page) : undefined;
+  const marked = target?.kind === "unsure" ? null : target;
+  // A thread leads to a proof, or to the figure the reader looks for. Never to a near passage.
+  const isLed = marked && (marked.kind === "proof" || !!marked.figures?.length);
+  const ledPage = isLed && isPlaced ? pdf.current?.page(marked.passage.page) : undefined;
 
   return (
     <div className="reader">
@@ -266,7 +268,7 @@ export function ReaderPage({ id }: { id: number }) {
             {isPlaced &&
               (target?.kind === "proof"
                 ? `Preuve surlignée, page ${chosenPage}.`
-                : `Passage entouré, page ${chosenPage}.`)}
+                : `Passage surligné, page ${chosenPage}.`)}
           </p>
           <p className="reader__doubt" role="status">
             {target?.kind === "unsure" && (
@@ -282,6 +284,7 @@ export function ReaderPage({ id }: { id: number }) {
               </>
             )}
           </p>
+          <div className="ruler" aria-hidden="true" />
           <PdfView
             ref={pdf}
             articleId={article.id}
@@ -294,33 +297,32 @@ export function ReaderPage({ id }: { id: number }) {
             onError={refuse}
             onOpen={() => setIsPdfOpen(true)}
             overlay={(sheet, scale) =>
-              target && isPlaced && sheet.pageNumber === chosenPage ? (
-                target.kind === "proof" ? (
-                  <ProofMark {...target} page={sheet} scale={scale} />
-                ) : (
-                  <NearMark
-                    passage={target.passage}
-                    figures={target.kind === "near" ? target.figures : undefined}
-                    page={sheet}
-                    scale={scale}
-                  />
-                )
+              marked && isPlaced && sheet.pageNumber === chosenPage ? (
+                <Mark
+                  passage={marked.passage}
+                  figures={marked.figures}
+                  isProof={marked.kind === "proof"}
+                  page={sheet}
+                  scale={scale}
+                />
               ) : null
             }
           />
         </div>
-        {target?.kind === "proof" && proofPage && (
+        {marked && ledPage && (
           <Thread
-            key={target.key}
+            key={`${marked.passage.id} ${marked.figures?.[0]}`}
             body={body}
-            page={proofPage}
+            page={ledPage}
+            previous={pdf.current?.page(ledPage.pageNumber - 1)}
             scale={(scale * 96) / 72}
-            isDashed={target.isDashed}
+            isCell={marked.passage.kind === "table" && !!marked.figures?.length}
+            isDashed={marked.kind === "proof" && marked.isDashed}
           />
         )}
       </main>
-      {isUnfolded && target?.kind === "proof" && proofPage && (
-        <Unfolded target={target} page={proofPage} onClose={() => setIsUnfolded(false)} />
+      {isUnfolded && target?.kind === "proof" && ledPage && (
+        <Unfolded target={target} page={ledPage} onClose={() => setIsUnfolded(false)} />
       )}
       {isSheetOpen && <IdentityDialog id={article.id} onClose={() => setIsSheetOpen(false)} />}
     </div>

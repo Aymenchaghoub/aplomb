@@ -197,26 +197,50 @@
   overflow-wrap: anywhere;
 }
 
-.proof-mark {
+/* The passage is very pale, with a stroke in the margin. Only the figure is in full orange. */
+.mark {
+  --tint: var(--proche);
+  --stroke: var(--plan);
   position: absolute;
   inset: 0;
   pointer-events: none;
+  mix-blend-mode: multiply;
 }
 
-.proof-mark i {
+.mark[data-proof] {
+  --tint: var(--preuve-pale);
+  --stroke: var(--fil-clair);
+}
+
+.mark i {
   position: absolute;
 }
 
-.proof-mark__line {
-  background: var(--preuve);
-  mix-blend-mode: multiply;
+.mark__line {
+  background: var(--tint);
 }
 
-.proof-mark__figure {
+.mark__block {
+  border-left: 3px solid var(--stroke);
+}
+
+.mark__figure {
   border-radius: 2px;
   background: var(--preuve);
   box-shadow: 0 0 0 2px var(--fil-clair);
-  mix-blend-mode: multiply;
+}
+
+/* A fixed ruler above the page. The carriage of the thread runs along it. */
+.ruler {
+  flex: none;
+  height: 16px;
+  border-bottom: 1px solid var(--plan);
+  background:
+    repeating-linear-gradient(90deg, var(--plan) 0 1px, transparent 1px 50px) 0 100% / 100% 9px
+    no-repeat,
+    repeating-linear-gradient(90deg, var(--plan) 0 1px, transparent 1px 10px) 0 100% / 100% 4px
+    no-repeat,
+    var(--voile);
 }
 
 .thread {
@@ -248,6 +272,12 @@
   stroke-width: 6;
   stroke-dasharray: 1;
   animation: draw 0.6s ease-in-out backwards;
+}
+
+.thread .thread__carriage {
+  fill: var(--fond);
+  stroke: #fff;
+  stroke-width: 1.5;
 }
 
 .thread .thread__plumb {
@@ -361,11 +391,12 @@
 
 .strip i {
   position: absolute;
-  background: var(--preuve);
+  background: var(--preuve-pale);
   mix-blend-mode: multiply;
 }
 
 .strip i[data-framed] {
+  background: var(--preuve);
   box-shadow: 0 0 0 2px var(--fil-clair);
 }
 

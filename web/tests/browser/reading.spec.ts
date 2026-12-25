@@ -3,7 +3,7 @@ import { expect, type Page, test } from "@playwright/test";
 
 const question = (page: Page) => page.getByLabel("Ta question sur cet article");
 const cards = (page: Page) => page.locator(".passage");
-const outline = (page: Page) => page.locator(".near-mark__outline");
+const outline = (page: Page) => page.locator(".mark__block");
 
 /** The tests share one library, where the first one imports the article and gets the model. */
 async function open(page: Page) {
@@ -53,7 +53,7 @@ test("a number is found without any model, in its cell and in its sentence", asy
   await cell.click();
   await expect(cell).toHaveAttribute("aria-current", "true");
   await expect(page.locator(".fold [aria-current]")).toHaveCount(1);
-  const frame = page.locator(".near-mark__figure");
+  const frame = page.locator(".mark__figure");
   await expect(frame).toHaveCount(1);
   await expect(frame).toBeInViewport({ ratio: 1 });
   // With the title of the table and the names of its columns.
@@ -68,6 +68,15 @@ test("a number is found without any model, in its cell and in its sentence", asy
   expect(Math.abs(inside.x + inside.width / 2 - around.x - around.width / 2)).toBeLessThan(4);
   expect(Math.abs(inside.y + inside.height / 2 - around.y - around.height / 2)).toBeLessThan(6);
   expect(await violations(page)).toEqual([]);
+
+  // The thread leads to the place that was chosen, on the ruler then down to its line.
+  const plumb = page.locator(".thread__plumb");
+  await expect(plumb).toHaveCount(1);
+  await expect(page.locator(".thread__carriage")).toHaveCount(1);
+  const [weight, row] = await Promise.all([plumb.boundingBox(), frame.boundingBox()]);
+  if (!weight || !row) throw new Error("no thread");
+  expect(Math.abs(weight.y + weight.height / 2 - row.y - row.height / 2)).toBeLessThan(16);
+  await expect(page.getByText("Il ne dit pas si ce nombre est juste.")).toBeVisible();
 
   // In letters, the passage is outlined, and no digit is framed.
   await field.fill("12");
@@ -180,7 +189,9 @@ test("a French question brings English passages, and the chosen one is outlined"
   await expect(outline(page)).toHaveCount(1);
   await expect(outline(page)).toBeInViewport({ ratio: 1 });
   await expect(page.getByLabel("Page", { exact: true })).toHaveValue("3");
-  await expect(page.getByText("Passage entouré, page 3.")).toBeAttached();
+  await expect(page.getByText("Passage surligné, page 3.")).toBeAttached();
+  // A near passage is not a proof: no thread, and nothing orange.
+  await expect(page.locator(".thread, .mark__figure, .mark[data-proof]")).toHaveCount(0);
   expect(await violations(page)).toEqual([]);
 
   // The outline surrounds the very words of the passage.
