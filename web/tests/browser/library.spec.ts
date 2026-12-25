@@ -24,8 +24,11 @@ test("search by author, without accents, and sort", async ({ page }) => {
 
   await field(page).fill("");
   await page.getByLabel("Trier par").selectOption("Titre");
-  const titles = await page.locator(".slab__link strong").allTextContents();
-  expect(titles).toEqual([...titles].sort((a, b) => a.localeCompare(b, "fr")));
+  await expect(slabs(page)).toHaveCount(100);
+  await expect(async () => {
+    const titles = await page.locator(".slab__link strong").allTextContents();
+    expect(titles).toEqual([...titles].sort((a, b) => a.localeCompare(b, "fr")));
+  }).toPass({ timeout: 5000 });
 });
 
 test("a clear message when nothing matches", async ({ page }) => {
@@ -73,6 +76,7 @@ test("the filter and the place are kept on return", async ({ page }) => {
 
 test("deletion asks first, then erases the article", async ({ page }) => {
   await field(page).fill("Study 57");
+  await expect(slabs(page)).toHaveCount(1);
   const options = page.getByRole("button", { name: /^Options de/ });
   await options.click();
   await page.getByRole("button", { name: "Supprimer" }).click();

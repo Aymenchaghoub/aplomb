@@ -66,12 +66,19 @@ const OFFLINE: Failure = {
   message: "Aplomb ne répond plus. Vérifie qu’il est toujours lancé, puis recharge la page.",
 };
 
-async function call<T>(method: string, path: string, body?: unknown, signal?: AbortSignal) {
+async function call<T>(
+  method: string,
+  path: string,
+  body?: unknown,
+  signal?: AbortSignal,
+  keepalive = false,
+) {
   let response: Response;
   try {
     response = await fetch(`/api${path}`, {
       method,
       signal,
+      keepalive,
       headers: body === undefined ? undefined : { "Content-Type": "application/json" },
       body: body === undefined ? undefined : JSON.stringify(body),
     });
@@ -99,8 +106,9 @@ export const api = {
     call<Sheet>("GET", `/articles/${id}/identity`, undefined, signal),
   refreshIdentity: (id: number) => call<Sheet>("POST", `/articles/${id}/identity`),
   deleteArticle: (id: number) => call<void>("DELETE", `/articles/${id}`),
+  /** The answer may arrive after the page is closed: the browser still sends the request. */
   rememberPage: (id: number, page: number) =>
-    call<Article>("PUT", `/articles/${id}/page`, { page }),
+    call<Article>("PUT", `/articles/${id}/page`, { page }, undefined, true),
   startImport: (reference: string) => call<ImportJob>("POST", "/imports", { reference }),
   importStatus: (id: string, signal?: AbortSignal) =>
     call<ImportJob>("GET", `/imports/${id}`, undefined, signal),
