@@ -22,7 +22,7 @@ Tout tourne sur ta machine, sans compte. Une fois l'article et les modèles tél
 | Recherche, 24 questions jugées par une personne | Un passage affiché répond vraiment : **10 sur 24**. Au moins en partie : **17 sur 24**. Le reste n'est pas jugé, ce qui n'est pas un échec |
 | Recherche, 41 autres questions, **provisoire** | Un bon passage parmi les cinq premiers : 35 sur 41, d'après des annotations d'agents d'IA |
 | Recherche, questions de réglage | 17 sur 24, dans 3 articles. À part, car elles ont servi à essayer des réglages |
-| Écart entre articles | De 2 questions sur 6 à 6 sur 6 selon l'article |
+| Écart entre articles, **provisoire** | De 2 questions sur 6 à 6 sur 6 selon l'article |
 | Six questions de départ | Bon endroit proposé dans 32 cas sur 39, dans 8 articles : 29 par les titres, 3 par le retour à la recherche. Pour les limites de l'article, 4 sur 6 |
 | Rédaction, désactivée | 1 réponse sur 12 jugée utile et bien appuyée, pour un seuil fixé à 8 |
 
