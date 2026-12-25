@@ -19,6 +19,11 @@ log = logging.getLogger(__name__)
 SHOWN = 5
 CANDIDATES = 20  # read a second time with the question: about half a second
 FEWEST_WORDS = 8
+FIGURES = 0.25  # share of the words of a paragraph that hold a digit, when it is a table
+LONGEST_CAPTION = 200  # as a reminder: the whole caption has its own text
+# To change with what `texts_of` gives: the articles already imported are then indexed again.
+INDEX = "titles"
+_NUMBER = re.compile(r"^(?:[A-Z]|\d+)?(?:\.\d+)*\.?\s+")
 
 
 def searchable(passage: dict) -> bool:
@@ -30,11 +35,45 @@ def searchable(passage: dict) -> bool:
     return passage["kind"] != "reference" and is_sentence
 
 
-def texts_of(passage: dict, encoder: Encoder) -> Iterator[str]:
+def contexts(passages: Mapping[int, dict]) -> dict[int, str]:
+    """What each passage does not say about itself: the title of its section, without its number.
+
+    When a table is not understood, its content is a paragraph of figures beside its caption:
+    this paragraph gets the caption instead.
+    """
+    owners = list(passages)
+    found = {}
+    for place, owner in enumerate(owners):
+        near = [passages[one] for one in owners[place + 1 : place + 2] + owners[:place][-1:]]
+        caption = _caption(passages[owner], near)
+        found[owner] = caption or _NUMBER.sub("", passages[owner]["section"] or "")
+    return found
+
+
+def _caption(passage: dict, near: list[dict]) -> str:
+    words = passage["text"].split()
+    figures = sum(any(c.isdigit() for c in word) for word in words)
+    if passage["kind"] != "paragraph" or figures < FIGURES * len(words):
+        return ""
+    for one in near:
+        understood = one["table"] and one["table"]["rows"]
+        if one["kind"] == "table" and one["page"] == passage["page"] and not understood:
+            return one["text"][:LONGEST_CAPTION]
+    return ""
+
+
+def texts_of(passage: dict, encoder: Encoder, context: str = "") -> Iterator[str]:
     """What is compared with the question. A long passage gives several texts, never a cut one.
 
-    A table is found by its caption, and by its caption with some of its rows.
+    Each one starts with its context, unless it would then be too long.
     """
+    for text in _parts(passage, encoder):
+        whole = f"{context}. {text}"
+        yield whole if context and encoder.fits(whole) else text
+
+
+def _parts(passage: dict, encoder: Encoder) -> Iterator[str]:
+    """A table is found by its caption, and by its caption with some of its rows."""
     yield from _split(passage["text"], encoder)
     table = passage["table"]
     if not table or not table["rows"]:
@@ -45,7 +84,7 @@ def texts_of(passage: dict, encoder: Encoder) -> Iterator[str]:
     ]
     caption = passage["text"]
     if not encoder.fits(f"{caption}\n{caption}"):
-        caption = passage["text"][:200]  # a reminder: the whole caption has its own text
+        caption = passage["text"][:LONGEST_CAPTION]
     block = caption
     for row in table["rows"]:
         cells = ", ".join(
@@ -100,14 +139,31 @@ def read_again(
     reranker: Reranker,
 ) -> list[int]:
     """Put the first passages in a better order, by reading the question beside each of them."""
+    context = contexts(passages)
     owners, texts = [], []
     for owner in order[:CANDIDATES]:
-        for text in texts_of(passages[owner], encoder):
+        for text in texts_of(passages[owner], encoder, context[owner]):
             owners.append(owner)
             texts.append(text)
     if not texts:
         return order
     return in_order(best_scores(owners, reranker.scores(question, texts))) + order[CANDIDATES:]
+
+
+def to_index(passages: Mapping[int, dict], encoder: Encoder) -> tuple[list[int], list[str]]:
+    """The texts of an article, and the passage each of them comes from."""
+    context = contexts(passages)
+    owners, texts = [], []
+    for owner, passage in passages.items():
+        if searchable(passage):
+            for text in texts_of(passage, encoder, context[owner]):
+                owners.append(owner)
+                texts.append(text)
+    return owners, texts
+
+
+def _index_key(encoder: Encoder) -> str:
+    return f"{encoder.model.key}+{INDEX}"
 
 
 class Searcher:
@@ -141,18 +197,14 @@ class Searcher:
             log.exception("article %s not indexed", article_id)
 
     def _index(self, article_id: int, encoder: Encoder) -> None:
-        key = encoder.model.key
+        key = _index_key(encoder)
         if self._library.is_indexed(article_id, key):
             return  # without waiting for the article being indexed
         with self._turn:
             if self._library.is_indexed(article_id, key):
                 return
-            owners, texts = [], []
-            for passage in self._library.passages(article_id):
-                if searchable(passage):
-                    for text in texts_of(passage, encoder):
-                        owners.append(passage["id"])
-                        texts.append(text)
+            passages = {one["id"]: one for one in self._library.passages(article_id)}
+            owners, texts = to_index(passages, encoder)
             vectors = encoder.passages(texts, self._stopping) if texts else []
             rows = [
                 (owner, vector.tobytes()) for owner, vector in zip(owners, vectors, strict=True)
@@ -173,7 +225,7 @@ class Searcher:
         except Cancelled as error:
             raise AplombError("stopping", "Aplomb est en train de s’arrêter.") from error
         self._library.remember_question(article_id, question)
-        rows = self._library.vectors(article_id, encoder.model.key)
+        rows = self._library.vectors(article_id, _index_key(encoder))
         if not rows:
             return []
         matrix = np.stack([np.frombuffer(vector, dtype=np.float32) for _, vector in rows])

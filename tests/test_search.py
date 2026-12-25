@@ -11,7 +11,7 @@ import pytest
 
 from aplomb import encoder as encoders
 from aplomb.encoder import Encoder, ModelStore, Reranker
-from aplomb.search import texts_of
+from aplomb.search import contexts, texts_of
 from tests.support.app import App, running
 from tests.support.fake_arxiv import FakeArxiv, Paper
 from tests.support.pages import Page
@@ -114,6 +114,74 @@ class TestSearch:
         assert answer.status_code == 200
         answer = app.http.post(f"/api/articles/{article}/search", json={"question": "a " * 900})
         assert answer.json()["code"] == "question_too_long"
+
+
+def passage(text: str, **fields) -> dict:
+    return {"text": text, "kind": "paragraph", "page": 1, "section": None, "table": None} | fields
+
+
+class TestContext:
+    """What a passage does not say about itself: its section, or the caption of its table."""
+
+    def test_a_passage_is_found_by_the_title_of_its_section(self, settings, hub):
+        page = Page()
+        page.write(100, 100, "1 Punctuation", size=14, bold=True)
+        page.write(100, 130, "They are copied slowly by the people of this second small village.")
+        page.write(100, 200, "2 Something else", size=14, bold=True)
+        page.write(100, 230, "Nobody knows why the river of this place turns to the left side.")
+        with running(settings, FakeArxiv(Paper(pdf=page.pdf.tobytes())), hub) as app:
+            app.get_encoder()
+            found = app.search(app.run("2401.00001")["article_id"], "ponctuation")
+        assert found[0]["section"] == "1 Punctuation"
+        assert found[0]["text"].startswith("They are copied")  # the title is not added to the text
+
+    @pytest.mark.parametrize(
+        "section, title",
+        [
+            (None, ""),
+            ("Abstract", "Abstract"),
+            ("4 Limitations", "Limitations"),
+            ("3.2.1 Attention", "Attention"),
+            ("A.2 More results", "More results"),
+            ("Broader impact", "Broader impact"),
+        ],
+    )
+    def test_the_number_of_the_section_is_left_out(self, section, title):
+        assert contexts({7: passage("Some text.", section=section)}) == {7: title}
+
+    def test_the_content_of_a_table_not_understood_gets_its_caption(self):
+        body = "Horizon 2048 Epochs 10 Minibatch 64 Discount 0.99"
+        caption = passage("Table 3: Settings", kind="table", section="A Settings")
+        found = contexts({1: passage(body, section="A Settings"), 2: caption})
+        assert found[1] == "Table 3: Settings"
+        assert contexts({1: caption, 2: passage(body)})[2] == "Table 3: Settings"
+
+    @pytest.mark.parametrize(
+        "body, caption",
+        [
+            ("Table 3 gives the settings used in all the 7 tasks.", {}),  # a sentence
+            ("Horizon 2048 Epochs 10 Minibatch 64", {"page": 2}),
+            ("Horizon 2048 Epochs 10 Minibatch 64", {"table": {"columns": [], "rows": [{}]}}),
+            ("Horizon 2048 Epochs 10 Minibatch 64", {"kind": "caption"}),
+        ],
+    )
+    def test_no_other_passage_gets_a_caption(self, body, caption):
+        near = passage("Table 3: Settings", **{"kind": "table"} | caption)
+        assert contexts({1: passage(body, section="2 Tasks"), 2: near})[1] == "Tasks"
+
+    def test_the_context_never_makes_a_text_too_long(self, encoder):
+        text = " ".join(["word"] * 505)
+        parts = list(texts_of(passage(text), encoder, "A title of six words here"))
+        assert parts == [text]
+
+    def test_an_index_made_without_the_titles_is_made_again(self, app, article):
+        before = app.search(article, LIMITS)
+        with sqlite3.connect(app.settings.database) as database:
+            database.execute("UPDATE vectors SET encoder = ?", (TINY.key,))
+        assert app.search(article, LIMITS) == before
+        with sqlite3.connect(app.settings.database) as database:
+            keys = {key for (key,) in database.execute("SELECT DISTINCT encoder FROM vectors")}
+        assert len(keys) == 1 and TINY.key not in keys
 
 
 class TestNothingIsCut:

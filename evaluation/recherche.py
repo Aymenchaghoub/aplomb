@@ -28,7 +28,7 @@ import numpy as np
 
 from aplomb.encoder import E5_SMALL, Encoder, Model, Reranker
 from aplomb.pdf.reading import read
-from aplomb.search import SHOWN, best_scores, in_order, read_again, searchable, texts_of
+from aplomb.search import SHOWN, best_scores, in_order, read_again, to_index
 
 HERE = Path(__file__).parent
 QUESTIONS = HERE / "questions.json"
@@ -121,12 +121,7 @@ def measure(name: str, file: Path, pdfs: Path, models: Path) -> dict:
     rows, index_times, answer_times = [], {}, []
     for article in data["articles"]:
         passages = passages_of(article, pdfs)
-        owners, texts = [], []
-        for i, passage in enumerate(passages):
-            if searchable(passage):
-                for text in texts_of(passage, splitter):
-                    owners.append(i)
-                    texts.append(text)
+        owners, texts = to_index(dict(enumerate(passages)), splitter)
         start = time.perf_counter()
         scores: Callable[[str], np.ndarray]
         if encoder:

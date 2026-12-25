@@ -20,7 +20,7 @@ import numpy as np
 from aplomb.answer import INSTRUCTIONS, InvalidOutputError, assemble, parse, prompt, shape
 from aplomb.encoder import E5_SMALL, Encoder, Reranker
 from aplomb.ollama import Ollama, WriterError
-from aplomb.search import SHOWN, best_scores, in_order, read_again, searchable, texts_of
+from aplomb.search import SHOWN, best_scores, in_order, read_again, to_index
 from evaluation.recherche import find, passages_of
 
 TITLES = {
@@ -48,12 +48,7 @@ def main() -> None:
         passages = [
             {**passage, "id": i} for i, passage in enumerate(passages_of(article, options.pdf))
         ]
-        owners, texts = [], []
-        for passage in passages:
-            if searchable(passage):
-                for text in texts_of(passage, encoder):
-                    owners.append(passage["id"])
-                    texts.append(text)
+        owners, texts = to_index(dict(enumerate(passages)), encoder)
         matrix = encoder.passages(texts)
         for one in data["questions"]:
             if one["article"] != article["id"] or (options.only and one["id"] not in options.only):
