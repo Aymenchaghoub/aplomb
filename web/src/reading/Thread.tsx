@@ -61,6 +61,9 @@ function measure(body: HTMLElement, text: Printed, isCell: boolean): Shape | nul
     x > view.left + 4 && x < view.right - 4 && y > view.top + 4 && y < view.bottom - 4;
   if (!isSeen((figure.left + figure.right) / 2, (figure.top + figure.bottom) / 2)) return null;
 
+  // Zoomed far out, a third page is seen above: the thread would cross it without knowing its text.
+  const third = sheetElement?.previousElementSibling?.previousElementSibling;
+  if (third && third.getBoundingClientRect().bottom > view.top) return null;
   const previous = sheetElement?.previousElementSibling?.getBoundingClientRect();
   const printed = previous
     ? [

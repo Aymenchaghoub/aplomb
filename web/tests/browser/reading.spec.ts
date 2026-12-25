@@ -397,6 +397,21 @@ test("on a small screen, a passage opens the page at a readable size", async ({ 
   await expect(cards(page).first()).toBeVisible();
 });
 
+test("on a small screen, the thread stays with the article", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open(page);
+  await page.getByRole("heading", { name: "Où est ce chiffre ?" }).click();
+  await page.getByLabel("Nombre à retrouver").fill("27,53");
+  await page.keyboard.press("Enter");
+  await page.locator(".places .passage").filter({ hasText: "Table" }).first().click();
+  const plumb = page.locator(".thread__plumb");
+  await expect(plumb).toBeVisible();
+  await page.getByRole("button", { name: "Questions", exact: true }).click();
+  await expect(plumb).toBeHidden();
+  await page.getByRole("button", { name: "Article", exact: true }).click();
+  await expect(plumb).toBeVisible();
+});
+
 for (const width of [320, 360, 390]) {
   test(`at ${width} pixels, the bar and the tools take one line each`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });

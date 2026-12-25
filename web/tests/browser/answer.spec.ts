@@ -279,6 +279,14 @@ test("the thread runs along the ruler, follows the reading, and leaves with its 
     })
     .toBeLessThan(18);
 
+  // Out of the view, the figure takes its thread away. It comes back with it.
+  const { height } = await box(pdf);
+  await pdf.evaluate((element, far) => element.scrollBy(0, -far), height);
+  await expect(thread(page)).toHaveCount(0);
+  await expect(framed(page)).toHaveCount(1);
+  await pdf.evaluate((element, far) => element.scrollBy(0, far), height);
+  await expect(thread(page)).toHaveCount(1);
+
   await page.getByLabel("Page", { exact: true }).fill("1");
   await page.keyboard.press("Enter");
   await expect(thread(page)).toHaveCount(0);
