@@ -84,6 +84,8 @@ _QUANTITIES = {
     r"milliers?": r"thousand|\d,\d{3}|\b\d{4,}\b|\d[kK]\b",
     r"(?:des|de|quelques|plusieurs) millions?": r"million|\dM\b|\d,\d{3},\d{3}|10\^[678]\b",
     r"(?:des|de|quelques|plusieurs) milliards?": r"billion|\dB\b|10\^(?:9|1\d)\b",
+    r"(?:des|de|quelques|plusieurs) billions?": r"trillion|\dT\b|10\^1[2-4]\b",
+    r"(?:des|de|quelques|plusieurs) trillions?": r"quintillion|10\^(?:1[89]|20)\b",
     r"dixièmes?": r"tenth|0\.\d",
     r"centièmes?": r"hundredth|0\.\d\d",
     r"millièmes?": r"thousandth|0\.\d{3}",
@@ -101,12 +103,26 @@ _SHORT_WORDS = frozenset(
 )
 
 
-def ranked(rank: int, text: str) -> bool:
-    """« 6e » is written « 6th » or « sixth » in the article."""
+def ranked(rank: int, text: str, after: str = "") -> bool:
+    """« 6e » is written « 6th » or « sixth » in the article, and of the same thing.
+
+    ``after`` follows the rank in the French sentence: « 2e couche » is not « second model ».
+    """
     spelled = ORDINALS[rank - 1] if 1 <= rank <= len(ORDINALS) else "(?!)"
     if rank == 2:  # « 1 second » and « per second » are durations
         spelled = r"(?<!\d\s)(?<!per\s)(?<!one\s)(?<!each\s)(?<!every\s)second(?!s)"
-    return bool(re.search(rf"(?<![\w.])(?:{rank}(?:st|nd|rd|th)|{spelled}(?:ly)?)\b", text, re.I))
+    if rank == 1:
+        spelled += "|initial"
+    written = rf"(?<![\w.])(?:{rank}(?:st|nd|rd|th)|(?:{spelled})(?:ly)?)\b"
+    noun = re.match(r"s?\s+([^\W\d_]{3,})", after)
+    if not noun or noun[1].lower() in NEUTRAL - {"modèle", "modèles"}:
+        return bool(re.search(written, text, re.I))
+    names = "|".join(meanings(noun[1].lower(), {})) or f"{squash(noun[1])[:4]}\\w*"
+    in_figures = "one|1" if rank == 1 else str(rank)
+    return bool(
+        re.search(rf"{written}(?:\W+\w+){{0,2}}?\W+(?:{names})\b", text, re.I)
+        or re.search(rf"\b(?:{names})\s+(?:{in_figures})\b(?!\.\d)", text, re.I)
+    )
 
 
 def absent_quantity(sentence: str, texts: list[str]) -> str:
@@ -116,17 +132,16 @@ def absent_quantity(sentence: str, texts: list[str]) -> str:
         said = re.search(rf"\b(?:{french})\b", sentence, re.I)
         if said and not re.search(english, text, re.I):
             return said[0]
-    if (said := re.search(r"\bpremi(?:er|ère)s?\b", sentence, re.I)) and not re.search(
-        r"\b(?:first|1st|initial\w*|one)\b", text, re.I
-    ):
-        return said[0]
+    for said in re.finditer(r"\bpremi(?:er|ère)(?=s?\b)", sentence, re.I):
+        if not ranked(1, text, sentence[said.end() :]):
+            return said[0]
     # « La seconde couche » is a rank, « une seconde » is a duration.
     if said := re.search(
-        r"\b(?:le|la|sa|son|ce|cette|au|du)\s+seconde?\s+(?!pour|par|avec|dans|sur)[^\W\d_]{3,}",
+        r"\b(?:le|la|sa|son|ce|cette|au|du)\s+seconde?(?=\s+(?!pour|par|avec|dans|sur)[^\W\d_]{3,})",
         sentence,
         re.I,
     ):
-        if not ranked(2, text):
+        if not ranked(2, text, sentence[said.end() :]):
             return said[0]
     # « Huit dizaines » is eighty, whatever the article says of eight.
     if said := re.search(r"\b(?:dizaines?|douzaines?|centaines?|milliers?)\b", sentence, re.I):
@@ -137,7 +152,7 @@ def absent_quantity(sentence: str, texts: list[str]) -> str:
         if word in _FRENCH_ORDINALS:
             if word == "dixième" and re.search(_QUANTITIES["dixièmes?"], text, re.I):
                 continue
-            if not ranked(_FRENCH_ORDINALS.index(word) + 2, text):
+            if not ranked(_FRENCH_ORDINALS.index(word) + 2, text, sentence[match.end() :]):
                 return word
         elif word not in {"centième", "millième", "énième"}:
             return word

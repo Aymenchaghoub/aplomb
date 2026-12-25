@@ -103,6 +103,10 @@ MIGRATIONS = [
     """
     CREATE TABLE erased (sha256 TEXT PRIMARY KEY);
     """,
+    # The control changed again: a unit or a second value kept until now may be a wrong one.
+    """
+    DELETE FROM answers;
+    """,
 ]
 
 

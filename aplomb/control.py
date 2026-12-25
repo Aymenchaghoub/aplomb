@@ -226,7 +226,7 @@ def _check(
 ) -> Checked:
     found = figures(sentence, "fr")
     _check_names(sentence, passage, question)
-    _check_unread(unread(sentence, found), passage)
+    _check_unread(unread(sentence, found), sentence, passage)
     if word := wording.absent_quantity(sentence, _all_texts(passage)):
         raise Withdrawn(f"« {word} » n’est pas dans le passage")
     values = [figure for figure in found if figure.kind == "value"]
@@ -266,14 +266,15 @@ def _check_names(sentence: str, passage: dict, question: str) -> None:
             raise Withdrawn(f"« {name} » n’est pas dans le passage")
 
 
-def _check_unread(words: list[str], passage: dict) -> None:
+def _check_unread(words: list[str], sentence: str, passage: dict) -> None:
     """« 4h30 » is not read as a figure: it is refused, unless the passage has the same word."""
     known = {word for text in _all_texts(passage) for word in words_with_digits(text)}
     for word in words:
         if word_key(word) in known:
             continue
         rank = re.fullmatch(r"(\d+)(?:er|re|ère|e|ème|nd|nde)", word)
-        if rank and wording.ranked(int(rank[1]), passage["text"]):
+        after = sentence[sentence.index(word) + len(word) :] if word in sentence else ""
+        if rank and wording.ranked(int(rank[1]), passage["text"], after):
             continue
         raise Withdrawn(f"« {word} » n’est pas dans le passage")
 
@@ -796,7 +797,7 @@ _MEASURE_WORDS = set(_MEASURES) | set().union(*_MEASURED.values())
 
 def _is_for(column: dict, table: dict, caption: str) -> bool:
     """« Accuracy (in percent) and parameter count »: the unit is only the one of the accuracy."""
-    for match in re.finditer(r"\(([^()]*)\)", caption):
+    for match in re.finditer(r"\([^()]*\)|\bin [\w%]+|\bpercentage\b", caption, re.I):
         if _only_unit(match[0]):
             before = set(re.findall(r"\w+", caption[: match.start()].lower())[-2:])
             named = [one for one in table["columns"] if _header_words(one) & before]
@@ -1018,7 +1019,7 @@ def _is_direct(
 ) -> bool:
     """« On this task, our big model has a score of 41.0 »: nothing else may come in between."""
     figure = _measured(sentence, header, table, caption)
-    if figure is None:
+    if figure is None or not _has_condition_of(caption, sentence):
         return False
     end = figure.end
     own = _words(f"{row['label']} {header['name']} {header['group'] or ''}")
@@ -1041,6 +1042,24 @@ def _is_direct(
     if not _is_plain_end(sentence[end:], known):
         return False
     return distinctive <= _words(main) <= known
+
+
+# What a caption may say of the way the values were obtained. The text must say it too.
+_SETTINGS = frozenset(
+    "dev development validation ensemble ensembles single averaged average without".split()
+)
+
+
+def _has_condition_of(caption: str, sentence: str) -> bool:
+    """« BLEU on newstest2013 »: a sentence that names no test set may be about another one."""
+    caption = re.sub(r"^\s*Table\s+[\w.]*\w[.:]?|\[[\d,\s]+\]", " ", caption, flags=re.I)
+    if not set(re.findall(r"\d+", caption)) <= set(re.findall(r"\d+", sentence)):
+        return False
+    said = _words(sentence)
+    names = re.findall(r"\b[Oo]n (?:the )?([A-Z][\w-]*)", caption)
+    if any(not _languages(name) and not _words(name) <= said for name in names):
+        return False
+    return _words(caption) & _SETTINGS <= said
 
 
 def _is_other_year(year: str, caption: str) -> bool:

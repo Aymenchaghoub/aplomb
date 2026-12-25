@@ -110,7 +110,7 @@ _UNIT_WORDS = {
     }.items()
     for word in words.split("|")
 }
-# « M » and « B » are read as in English: a billion is a « milliard ».
+# « M » and « B » are read as in English: an English billion is a « milliard ».
 MULTIPLIERS = {
     "k": 10**3,
     "K": 10**3,
@@ -127,6 +127,13 @@ MULTIPLIERS = {
     "billions": 10**9,
     "trillion": 10**12,
     "trillions": 10**12,
+}
+# The same word is a thousand or a million times more in French.
+_FRENCH_MULTIPLIERS = MULTIPLIERS | {
+    "billion": 10**12,
+    "billions": 10**12,
+    "trillion": 10**18,
+    "trillions": 10**18,
 }
 _FRENCH_UNITS = (
     "zéro un deux trois quatre cinq six sept huit neuf dix onze douze treize quatorze quinze seize"
@@ -426,7 +433,7 @@ def _digits(text: str, language: str) -> list[Figure]:
             value = value.scaleb(int(_plain(raised[0].lstrip("^"))) - 1)
         multiplier = _MULTIPLIER.match(text, end)
         if multiplier:
-            value *= MULTIPLIERS[multiplier["many"]]
+            value *= _times(multiplier["many"], language)
             end = multiplier.end()
         name, end = _unit_after(text, end, language)
         if not name and end < len(text) and (text[end].isalpha() or text[end] == "_"):
@@ -434,6 +441,10 @@ def _digits(text: str, language: str) -> list[Figure]:
         found.append(_figure(text, start, end, value, name))
         at = max(at, end)
     return found
+
+
+def _times(word: str, language: str) -> int:
+    return (_FRENCH_MULTIPLIERS if language == "fr" else MULTIPLIERS)[word]
 
 
 def _value(match: re.Match, language: str) -> Decimal:
@@ -484,7 +495,7 @@ def _lettered(text: str, start: int, end: int, value: Decimal, language: str) ->
         if not unit or unit == "fois" or is_short or "/" in unit:
             return None
     elif multiplier:
-        value *= MULTIPLIERS[multiplier["many"]]
+        value *= _times(multiplier["many"], language)
         end = multiplier.end()
     unit, end = _unit_after(text, end, language)
     return _figure(text, start, end, value, unit)
