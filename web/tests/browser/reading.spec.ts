@@ -272,10 +272,19 @@ test("the six reading marks, the former questions, and forgetting one", async ({
   await expect(outline(page)).toBeInViewport({ ratio: 1 });
   expect(await violations(page)).toEqual([]);
 
-  // The usual search is one click away, and only a search is kept in the former questions.
+  // Reading a mark is not a question: only a search is kept.
+  await page.reload();
+  await expect(marks).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Oublier la question : Quelles limites les auteurs" }),
+  ).toHaveCount(0);
+  await marks
+    .getByRole("button", { name: "Quelles limites les auteurs reconnaissent-ils ?" })
+    .click();
   await places.getByRole("button", { name: "Chercher dans tout l’article" }).click();
   await expect(cards(page).first()).toBeVisible();
   await expect(places).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Chercher", exact: true })).toBeFocused();
 
   await page.reload();
   const former = page.getByRole("region", { name: "Tes dernières questions" });
@@ -312,6 +321,7 @@ test("a mark without any section says so, and falls back to the search", async (
   await open(page);
   await page.getByRole("button", { name: "Sur quelles données la méthode" }).click();
   await expect(page.getByText("Aplomb n’a reconnu aucune section")).toBeVisible();
+  await expect(page.locator(".ask__status")).toContainText("Aucune section reconnue.");
   await expect(cards(page).first()).toBeVisible();
   await expect(page.getByRole("region", { name: "Où lire dans l’article" })).toHaveCount(0);
 });

@@ -21,7 +21,7 @@ Tout tourne sur ta machine, sans compte. Une fois l'article et les modèles tél
 |---|---|
 | Recherche | Un bon passage parmi les cinq premiers pour 69 questions sur 89, dans 14 articles. Près d'une question sur quatre échoue |
 | Écart entre articles | De 2 questions sur 6 à 6 sur 6 selon l'article |
-| Six questions de départ | Bon endroit proposé dans 32 cas sur 39, dans 8 articles. Pour les limites de l'article, 4 sur 6 |
+| Six questions de départ | Bon endroit proposé dans 32 cas sur 39, dans 8 articles : 29 par les titres, 3 par le retour à la recherche. Pour les limites de l'article, 4 sur 6 |
 | Rédaction, désactivée | 1 réponse sur 12 jugée utile et bien appuyée, pour un seuil fixé à 8 |
 
 - Toutes les annotations viennent d'agents d'IA. Elles sont **provisoires, à valider par Aymen**. Aucun étudiant n'a été observé.
