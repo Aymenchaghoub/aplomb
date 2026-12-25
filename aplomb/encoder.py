@@ -191,14 +191,12 @@ class Reranker:
         self._session = _session(folder / "rerank.onnx")
 
     def scores(self, question: str, texts: Sequence[str]) -> list[float]:
-        encodings = [self._tokenizer.encode(question, text) for text in texts]
-        order = sorted(range(len(texts)), key=lambda i: len(encodings[i].ids))
-        found: dict[int, float] = {}
-        for start in range(0, len(order), BATCH // 2):
-            batch = order[start : start + BATCH // 2]
-            output, _ = _run(self._session, [encodings[i] for i in batch])
-            found |= dict(zip(batch, map(float, output.reshape(len(batch), -1)[:, 0]), strict=True))
-        return [found[i] for i in range(len(texts))]
+        """One text at a time: the network is compressed, and its rounding depends on the batch."""
+        found = []
+        for text in texts:
+            output, _ = _run(self._session, [self._tokenizer.encode(question, text)])
+            found.append(float(output.reshape(-1)[0]))
+        return found
 
 
 class ModelStore:
