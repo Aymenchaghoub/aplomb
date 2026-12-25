@@ -1,0 +1,341 @@
+{
+  "statut": "provisoires, à valider par Aymen",
+  "articles": [
+    {
+      "id": "gcn",
+      "arxiv": "1609.02907v4",
+      "sha256": "a654f884db04a317b0f2414a83f2ba32a9f8442d29bcf1cb5f73f7af78a98070"
+    },
+    {
+      "id": "ppo",
+      "arxiv": "1707.06347v2",
+      "sha256": "e78feadadbdbb0b601b3c2bcc81404722cd431a489b307545f9b7bea1e8c4f5b"
+    },
+    {
+      "id": "qlora",
+      "arxiv": "2305.14314v1",
+      "sha256": "33a4e757c19d6ea8d3cca8958fce8fe405e290272e135c99ee66065c775d5bd1"
+    }
+  ],
+  "questions": [
+    {
+      "id": "gcn-6",
+      "article": "gcn",
+      "type": "tableau",
+      "question": "De combien de points le GCN dépasse-t-il la meilleure méthode concurrente sur les réseaux de citations ?",
+      "attendus": [
+        {
+          "page": 7,
+          "debut": "Table 2: Summary of results in"
+        },
+        {
+          "page": 7,
+          "debut": "Method Citeseer Cora Pubmed NELL ManiReg"
+        }
+      ],
+      "indispensables": [
+        "Citeseer : +1,2 point (70,3 % contre 69,1 % pour ICA)",
+        "Cora : +5,8 points (81,5 % contre 75,7 % pour Planetoid*)",
+        "Pubmed : +1,8 point (79,0 % contre 77,2 % pour Planetoid*)"
+      ],
+      "remarque": "Les écarts ne sont pas écrits dans l’article : ils se calculent depuis le tableau 2, sur les découpages standard (en découpages aléatoires, le GCN tombe à 67,9 % sur Citeseer, sous ICA)."
+    },
+    {
+      "id": "gcn-7",
+      "article": "gcn",
+      "type": "methode",
+      "question": "Combien de nœuds étiquetés par classe sont utilisés pour entraîner le modèle ?",
+      "attendus": [
+        {
+          "page": 6,
+          "debut": "Citation networks We consider three citation"
+        },
+        {
+          "page": 6,
+          "debut": "NELL NELL is a dataset extracted"
+        }
+      ],
+      "indispensables": [
+        "20 nœuds étiquetés par classe sur les réseaux de citations (Citeseer, Cora, Pubmed)",
+        "un seul exemple étiqueté par classe sur NELL"
+      ],
+      "remarque": "La question ne précise pas le jeu de données : 20 par classe est la réponse principale ; les passages 128 et 132 donnent aussi 1 par classe, mais pour l’exemple jouet du club de karaté en annexe."
+    },
+    {
+      "id": "gcn-8",
+      "article": "gcn",
+      "type": "limite",
+      "question": "Est-ce que le modèle accepte des graphes orientés ou des arêtes qui portent des attributs ?",
+      "attendus": [
+        {
+          "page": 8,
+          "debut": "Directed edges and edge features Our"
+        },
+        {
+          "page": 6,
+          "debut": "NELL NELL is a dataset extracted"
+        }
+      ],
+      "indispensables": [
+        "non, pas nativement : limité aux graphes non orientés (pondérés ou non), sans attributs d’arêtes",
+        "contournement possible : convertir le graphe orienté en graphe biparti non orienté, avec des nœuds supplémentaires représentant les arêtes (cas de NELL)"
+      ],
+      "remarque": "Le passage 66 suffit seul ; le 44 ne détaille que le contournement appliqué à NELL."
+    },
+    {
+      "id": "gcn-9",
+      "article": "gcn",
+      "type": "explication",
+      "question": "Ça veut dire quoi « semi-supervisé » ici, et à quoi servent les nœuds sans étiquette ?",
+      "attendus": [
+        {
+          "page": 1,
+          "debut": "We consider the problem of classifying"
+        },
+        {
+          "page": 1,
+          "debut": "In this work, we encode the"
+        },
+        {
+          "page": 6,
+          "debut": "Citation networks We consider three citation"
+        }
+      ],
+      "indispensables": [
+        "seul un petit sous-ensemble des nœuds a une étiquette, et il faut classer les autres",
+        "la perte supervisée n’est calculée que sur les nœuds étiquetés",
+        "les nœuds sans étiquette participent par leurs attributs et leurs liens dans le graphe (matrice d’adjacence), et le modèle en apprend aussi une représentation"
+      ],
+      "remarque": "Le rôle des nœuds sans étiquette n’est jamais énoncé en une phrase : il se déduit des passages 4 et 43 ; le passage 29 (perte sur les seuls exemples étiquetés) est un appui possible, non retenu."
+    },
+    {
+      "id": "ppo-6",
+      "article": "ppo",
+      "type": "tableau",
+      "question": "Sur combien de jeux Atari PPO fait-il mieux que les autres algorithmes comparés ?",
+      "attendus": [
+        {
+          "page": 8,
+          "debut": "Table 2: Number of games “won”"
+        }
+      ],
+      "indispensables": [
+        "30 jeux (sur 49) selon la récompense moyenne sur tout l’entraînement",
+        "19 jeux selon la récompense moyenne sur les 100 derniers épisodes (ACER en gagne 28)",
+        "comparaison avec A2C et ACER"
+      ],
+      "remarque": "La réponse dépend de la métrique (30 ou 19) ; le total de 49 jeux vient de [51], et le tableau 6 [77] donne les scores finaux par jeu sans compter les victoires."
+    },
+    {
+      "id": "ppo-7",
+      "article": "ppo",
+      "type": "methode",
+      "question": "Combien d’époques et quelle taille de minibatch utilisent-ils pour les tâches de robotique simulée ?",
+      "attendus": [
+        {
+          "page": 10,
+          "debut": "Hyperparameter Value Horizon (T) 2048 Adam"
+        }
+      ],
+      "indispensables": [
+        "10 époques",
+        "minibatch de 64"
+      ],
+      "remarque": "L’article appelle « simulated robotics tasks » les 7 tâches MuJoCo [36] ; les valeurs sont dans [69] et leur légende dans [70], mais les humanoïdes Roboschool utilisent 15 époques et un minibatch de 4096 [71] : décider si [71] est aussi accepté."
+    },
+    {
+      "id": "ppo-8",
+      "article": "ppo",
+      "type": "limite",
+      "question": "Les mêmes hyperparamètres servent-ils pour toutes les tâches, ou faut-il les régler à chaque fois ?",
+      "attendus": [
+        {
+          "page": 10,
+          "debut": "Hyperparameter Value Horizon (T) 2048 Adam"
+        },
+        {
+          "page": 10,
+          "debut": "Hyperparameter Value Horizon (T) 512 Adam"
+        },
+        {
+          "page": 10,
+          "debut": "Hyperparameter Value Horizon (T) 128 Adam"
+        },
+        {
+          "page": 10,
+          "debut": "Table 3: PPO hyperparameters used for"
+        },
+        {
+          "page": 10,
+          "debut": "Table 4: PPO hyperparameters used for"
+        },
+        {
+          "page": 10,
+          "debut": "Table 5: PPO hyperparameters used in"
+        },
+        {
+          "page": 6,
+          "debut": "Because we are searching over hyperparameters"
+        },
+        {
+          "page": 7,
+          "debut": "A2C [Mni+16], A2C with trust region"
+        }
+      ],
+      "indispensables": [
+        "non : un réglage différent par famille de tâches (MuJoCo, Roboschool, Atari)",
+        "par exemple 10, 15 et 3 époques, ou des minibatchs de 64, 4096 et 32 × 8",
+        "mêmes réglages pour les 7 tâches MuJoCo (ϵ = 0,2)"
+      ],
+      "remarque": "Réponse à reconstituer à partir des tableaux 3 à 5, jamais énoncée telle quelle ; [2] parle de robustesse sans réglage comme d’un objectif, pas d’un résultat."
+    },
+    {
+      "id": "ppo-9",
+      "article": "ppo",
+      "type": "explication",
+      "question": "Pourquoi est-ce risqué de réutiliser plusieurs fois les mêmes données avec un policy gradient classique ?",
+      "attendus": [
+        {
+          "page": 2,
+          "debut": "While it is appealing to perform"
+        }
+      ],
+      "indispensables": [
+        "mises à jour de la politique trop grandes, destructrices",
+        "pratique mal justifiée en théorie"
+      ],
+      "remarque": "[14] donne une raison voisine (mise à jour excessive sans contrainte), mais pour l’objectif L^CPI et non pour le policy gradient classique : à accepter ou non."
+    },
+    {
+      "id": "qlora-6",
+      "article": "qlora",
+      "type": "tableau",
+      "question": "Quel écart de score y a-t-il entre QLoRA en 4 bits et un finetuning classique en 16 bits ?",
+      "attendus": [
+        {
+          "page": 7,
+          "debut": "For our second setup, since full"
+        },
+        {
+          "page": 8,
+          "debut": "Table 4: Mean 5-shot MMLU test"
+        },
+        {
+          "page": 7,
+          "debut": "Summary Our results consistently show that"
+        },
+        {
+          "page": 7,
+          "debut": "The first focuses on a comparison"
+        },
+        {
+          "page": 7,
+          "debut": "Table 3: Experiments comparing 16-bit BrainFloat"
+        },
+        {
+          "page": 7,
+          "debut": "In line with previous work on"
+        },
+        {
+          "page": 15,
+          "debut": "We have shown evidence that our"
+        }
+      ],
+      "indispensables": [
+        "pas d’écart notable : QLoRA 4 bits (NF4) égale le finetuning 16 bits",
+        "avec FP4 au lieu de NF4, retard d’environ 1 point de pourcentage (MMLU, face à LoRA 16 bits)"
+      ],
+      "remarque": "Les lignes chiffrées des tableaux 3 [56] et 4 [65] manquent dans le texte extrait (légendes seules), et [144] précise que l’égalité avec le finetuning complet 16 bits n’est pas établie à 33B et 65B ; les passages [64], [8], [149], [1], [4] et [10] ne font qu’affirmer l’absence de dégradation."
+    },
+    {
+      "id": "qlora-7",
+      "article": "qlora",
+      "type": "methode",
+      "question": "Comment se déroule l’évaluation des chatbots par des humains, et combien d’annotateurs comparent chaque réponse ?",
+      "attendus": [
+        {
+          "page": 9,
+          "debut": "Human Evaluation While recent work indicates"
+        },
+        {
+          "page": 24,
+          "debut": "We conduct a human evaluation with"
+        },
+        {
+          "page": 9,
+          "debut": "Elo Rating With both human and"
+        },
+        {
+          "page": 2,
+          "debut": "Furthermore, we also provide a extensive"
+        }
+      ],
+      "indispensables": [
+        "annotateurs recrutés sur Amazon Mechanical Turk, sur le benchmark Vicuna",
+        "2 annotateurs pour les comparaisons à ChatGPT",
+        "3 annotateurs pour les comparaisons par paires entre systèmes"
+      ],
+      "remarque": "[77] renvoie aux protocoles automatisés décrits en [75] (note sur dix) et [76] (meilleure réponse ou égalité), non retenus car ils ne parlent que de GPT-4 : à ajouter si l’on veut le détail du barème."
+    },
+    {
+      "id": "qlora-8",
+      "article": "qlora",
+      "type": "limite",
+      "question": "Sur quels types de questions Guanaco se trompe-t-il le plus souvent ?",
+      "attendus": [
+        {
+          "page": 13,
+          "debut": "Math Guanaco’s biggest weakness is mathematics,"
+        },
+        {
+          "page": 13,
+          "debut": "$528 + $30 = $558 However"
+        },
+        {
+          "page": 11,
+          "debut": "Guanaco: The capital of Zambia is"
+        },
+        {
+          "page": 13,
+          "debut": "However, these inferences are unreliable, and"
+        }
+      ],
+      "indispensables": [
+        "les mathématiques, sa plus grande faiblesse",
+        "surtout quand il ne décompose pas le calcul étape par étape",
+        "les questions factuelles obscures, où il se trompe avec assurance"
+      ],
+      "remarque": "L’article ne donne aucune fréquence d’erreur, seulement une analyse qualitative d’exemples ; le troisième indispensable et [128] (théorie de l’esprit) sont secondaires par rapport aux mathématiques."
+    },
+    {
+      "id": "qlora-9",
+      "article": "qlora",
+      "type": "explication",
+      "question": "C’est quoi la double quantification, et combien de mémoire fait-elle gagner concrètement ?",
+      "attendus": [
+        {
+          "page": 2,
+          "debut": "QLORA introduces multiple innovations designed to"
+        },
+        {
+          "page": 5,
+          "debut": "2 are positive, we subtract the"
+        },
+        {
+          "page": 5,
+          "debut": "Double Quantization We introduce Double Quantization"
+        },
+        {
+          "page": 1,
+          "debut": "We present QLORA, an efficient finetuning"
+        }
+      ],
+      "indispensables": [
+        "quantifier les constantes de quantification elles-mêmes",
+        "gain d’environ 0,37 bit par paramètre (0,5 à 0,127 bit)",
+        "environ 3 Go pour un modèle de 65B"
+      ],
+      "remarque": "La description de la seconde quantification est morcelée par l’extraction entre [34] et [37] ; ces fragments, non autosuffisants, n’ont pas été retenus."
+    }
+  ]
+}
