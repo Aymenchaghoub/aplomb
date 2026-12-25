@@ -104,8 +104,10 @@ Relevé du 25 décembre 2026 dans l'image construite avec `docker/Dockerfile.api
 | orjson | 3.11.7 | MPL-2.0 AND (Apache-2.0 OR MIT) | Expression SPDX |
 | overrides | 7.7.0 | Apache License, Version 2.0 | Champ License |
 | packaging | 24.2 | Apache Software License; BSD License | Classifieur |
+| packaging | 26.4 | Apache-2.0 OR BSD-2-Clause | Expression SPDX |
 | pandas | 2.3.3 | BSD License | Classifieur |
 | pillow | 11.3.0 | MIT-CMU | Expression SPDX |
+| pip | 24.0 | MIT | Champ License |
 | pluggy | 1.6.0 | MIT | Champ License |
 | posthog | 7.9.12 | MIT | Champ License |
 | propcache | 0.4.1 | Apache-2.0 | Champ License |
@@ -122,7 +124,7 @@ Relevé du 25 décembre 2026 dans l'image construite avec `docker/Dockerfile.api
 | pyproject_hooks | 1.2.0 | MIT License | Classifieur |
 | pytest | 9.0.2 | MIT | Expression SPDX |
 | pytest-asyncio | 1.3.0 | Apache-2.0 | Expression SPDX |
-| python-dateutil | 2.9.0.post0 | Dual License | Champ License |
+| python-dateutil | 2.9.0.post0 | Dual License (BSD License; Apache Software License) | Champ License et classifieurs |
 | python-dotenv | 1.2.2 | BSD-3-Clause | Champ License |
 | pytz | 2026.1.post1 | MIT | Champ License |
 | PyYAML | 6.0.3 | MIT | Champ License |
@@ -140,11 +142,12 @@ Relevé du 25 décembre 2026 dans l'image construite avec `docker/Dockerfile.api
 | scikit-learn | 1.8.0 | BSD-3-Clause | Expression SPDX |
 | scipy | 1.17.1 | BSD License | Classifieur |
 | sentence-transformers | 5.3.0 | Apache 2.0 | Champ License |
+| setuptools | 79.0.1 | « Permission is hereby granted, free of charge, to any person obtaining a copy, of this software and associated documentation files (the "Software"), to » | Début du fichier livré |
 | sgmllib3k | 1.0.0 | BSD License | Champ License |
 | shellingham | 1.5.4 | ISC License | Champ License |
 | six | 1.17.0 | MIT | Champ License |
 | smmap | 5.0.3 | BSD-3-Clause | Champ License |
-| sniffio | 1.3.1 | MIT OR Apache-2.0 | Champ License |
+| sniffio | 1.3.1 | MIT OR Apache-2.0 (MIT License; Apache Software License) | Champ License et classifieurs |
 | SQLAlchemy | 2.0.48 | MIT | Champ License |
 | starlette | 0.46.2 | BSD-3-Clause | Expression SPDX |
 | streamlit | 1.40.2 | Apache License 2.0 | Champ License |
@@ -166,11 +169,12 @@ Relevé du 25 décembre 2026 dans l'image construite avec `docker/Dockerfile.api
 | urllib3 | 2.6.3 | MIT | Expression SPDX |
 | uuid_utils | 0.14.1 | BSD-3-Clause | Expression SPDX |
 | uvicorn | 0.30.6 | BSD-3-Clause | Expression SPDX |
-| uvloop | 0.22.1 | MIT License | Champ License |
+| uvloop | 0.22.1 | MIT License (Apache Software License; MIT License) | Champ License et classifieurs |
 | watchdog | 6.0.0 | Apache-2.0 | Champ License |
 | watchfiles | 1.1.1 | MIT | Champ License |
 | websocket-client | 1.9.0 | Apache-2.0 | Champ License |
 | websockets | 16.0 | BSD-3-Clause | Expression SPDX |
+| wheel | 0.46.3 | MIT | Expression SPDX |
 | wrapt | 1.17.3 | BSD | Champ License |
 | xxhash | 3.6.0 | BSD | Champ License |
 | yarl | 1.23.0 | Apache-2.0 | Champ License |

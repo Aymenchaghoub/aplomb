@@ -13,7 +13,7 @@ Relevé du 25 décembre 2026. Aplomb est publié sous [AGPL 3.0](../../LICENSE),
 | Point | État | Source |
 |---|---|---|
 | Le paquet se déclare `Apache-2.0 AND CNRI-Python` | Confirmé | Métadonnées du paquet installé |
-| Une partie du code vient de CNRI, sous la licence de Python 1.6 | Confirmé | `LICENSE.txt` du paquet, en-têtes de `_main.py` et `_regex_core.py` |
+| Le code dérive du module `re` de CPython (© Secret Labs AB), sous la licence CNRI de Python 1.6 | Confirmé | `LICENSE.txt` du paquet, en-têtes de `_main.py` et `_regex_core.py` |
 | Python 1.6 est classé non compatible avec la GPL | Confirmé | [Documentation Python, « History and License »](https://docs.python.org/3/license.html) |
 | L'incompatibilité vaut aussi pour l'AGPL 3.0 | Déduit | Même famille de licences. La page de la FSF n'a pas pu être consultée |
 
@@ -39,10 +39,10 @@ Le fichier `ThirdPartyNotices.txt` cite MKL, mais aucun code MKL n'a été trouv
 
 ## Paquets Python
 
-- [Image de l'API](paquets-api.md) : 172 paquets.
+- [Image de l'API](paquets-api.md) : 176 paquets, dont 172 dans l'environnement du projet et 4 dans le Python de base.
 - [Image de l'interface](paquets-interface.md) : 39 paquets.
 
-La licence est celle que le paquet déclare. Elle n'est pas corrigée ni complétée. Quand il ne déclare rien, le début de son fichier de licence est cité. Sans fichier, la licence serait marquée « Inconnue » : aucun paquet n'est dans ce cas.
+La licence est celle que le paquet déclare. Elle n'est pas corrigée ni complétée. Quand il ne déclare rien, ou quand il recopie un texte entier au lieu d'un nom, le début de son fichier de licence est cité. Sans fichier, la licence serait marquée « Inconnue » : aucun paquet n'est dans ce cas.
 
 La licence déclarée ne couvre pas toujours le code tiers inclus dans un paquet. C'est ainsi que MKL n'apparaît pas dans la ligne de `torch`. Seuls ces points ont été contrôlés :
 
