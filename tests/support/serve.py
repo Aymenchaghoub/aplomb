@@ -15,6 +15,7 @@ from aplomb.config import Settings
 from aplomb.library import Library
 from tests.support.fake_arxiv import FakeArxiv, Paper, scanned, stamped
 from tests.support.pile import fill
+from tests.support.tiny_encoder import TINY, FakeHub
 
 
 def papers() -> list[Paper]:
@@ -42,7 +43,7 @@ def main() -> None:
         library = Library(settings)
         fill(library, options.articles)
         library.close()
-    app = create_app(settings, FakeArxiv(*papers()))
+    app = create_app(settings, FakeArxiv(*papers()), model=TINY, model_transport=FakeHub(slow=1))
     uvicorn.run(app, host="127.0.0.1", port=options.port, log_level="warning")
 
 

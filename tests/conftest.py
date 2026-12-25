@@ -8,6 +8,7 @@ import pytest
 from aplomb.config import Settings
 from tests.support.app import App, running
 from tests.support.fake_arxiv import FakeArxiv, Paper
+from tests.support.tiny_encoder import FakeHub
 
 
 def _not_checked(reporter: pytest.TerminalReporter) -> list[pytest.TestReport]:
@@ -39,6 +40,11 @@ def settings(tmp_path: Path) -> Settings:
 
 
 @pytest.fixture
-def app(settings: Settings, arxiv: FakeArxiv) -> Iterator[App]:
-    with running(settings, arxiv) as app:
+def hub() -> FakeHub:
+    return FakeHub()
+
+
+@pytest.fixture
+def app(settings: Settings, arxiv: FakeArxiv, hub: FakeHub) -> Iterator[App]:
+    with running(settings, arxiv, hub) as app:
         yield app

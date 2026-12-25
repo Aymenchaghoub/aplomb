@@ -180,6 +180,34 @@ class Library:
             )
             return [{"id": row["id"], **json.loads(row["content"])} for row in rows]
 
+    def is_indexed(self, article_id: int, encoder: str) -> bool:
+        return bool(self._vectors(article_id, encoder, "1", "LIMIT 1"))
+
+    def vectors(self, article_id: int, encoder: str) -> list[tuple[int, bytes]]:
+        return self._vectors(article_id, encoder, "vectors.passage_id, vectors.vector")
+
+    def _vectors(self, article_id: int, encoder: str, columns: str, end: str = "") -> list:
+        with self._row(article_id) as (connection, _):
+            rows = connection.execute(
+                f"SELECT {columns} FROM vectors JOIN passages ON passages.id = passage_id"
+                f" WHERE article_id = ? AND encoder = ? ORDER BY vectors.id {end}",
+                (article_id, encoder),
+            )
+            return [tuple(row) for row in rows]
+
+    def save_vectors(self, article_id: int, encoder: str, rows: list[tuple[int, bytes]]) -> None:
+        """All the vectors of an article at once, instead of those of any other encoder."""
+        with self._row(article_id) as (connection, _):
+            connection.execute(
+                "DELETE FROM vectors WHERE passage_id IN"
+                " (SELECT id FROM passages WHERE article_id = ?)",
+                (article_id,),
+            )
+            connection.executemany(
+                "INSERT INTO vectors (passage_id, encoder, vector) VALUES (?, ?, ?)",
+                ((passage_id, encoder, vector) for passage_id, vector in rows),
+            )
+
     def identity(self, article_id: int) -> dict:
         """What arXiv and the PDF say about the article, each with its date of consultation."""
         with self._row(article_id) as (_, row):

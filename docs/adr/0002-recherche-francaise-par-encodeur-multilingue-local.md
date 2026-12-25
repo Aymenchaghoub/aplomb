@@ -29,7 +29,20 @@ Règle de choix : garder e5-small, sauf si GTE place un passage attendu dans les
 
 ## Consequences
 
-- Une commande de préparation explicite télécharge l'encodeur une seule fois dans un volume, à sa révision figée. Après cette préparation et l'import, la lecture marche sans réseau. Si l'encodeur manque, une erreur claire indique la commande à lancer.
-- PyTorch est installé en version CPU.
+- L'application télécharge l'encodeur une seule fois, quand le lecteur le demande, à sa révision figée. La taille et la source sont annoncées avant. Chaque fichier est comparé à une empreinte SHA-256 écrite dans le code, à la réception puis au chargement. Ensuite, la recherche marche sans réseau. Sans l'encodeur, l'import et la lecture restent possibles.
+- L'encodeur tourne avec `onnxruntime` et `tokenizers`, à partir du fichier ONNX publié par l'auteur du modèle dans la même révision. PyTorch et `transformers` ne sont plus nécessaires.
 - Changer d'encodeur impose de reconstruire tous les index.
-- La taille des passages se vérifie avec le tokenizer de l'encodeur, préfixe compris. Pendant l'audit, 22 passages sur 23 dépassaient la limite de MiniLM et étaient tronqués en silence.
+- La taille des passages se vérifie avec le tokenizer de l'encodeur, préfixe compris. Un texte trop long est partagé en plusieurs textes, jamais coupé. Un tableau est comparé par sa légende, puis par sa légende suivie de ses lignes. Pendant l'audit, 22 passages sur 23 dépassaient la limite de MiniLM et étaient tronqués en silence.
+- Les références, les liens, les formules isolées et les étiquettes de figure ne sont pas proposés par la recherche. Ils restent lisibles dans le PDF.
+
+## Mesures
+
+Relevées le 25 décembre 2026 sur un AMD Ryzen 7 7735U, en CPU, avec des articles déjà importés. Elles ne valent pas pour une autre machine et ne disent rien de la qualité de la recherche, jugée au [pilote](../evaluation/protocole-pilote.md).
+
+| Mesure | Valeur |
+|---|---|
+| Chargement de l'encodeur | 2 à 4 s |
+| Indexation de QLoRA (187 textes) | 6 s |
+| Calcul d'une question, encodeur chargé | 7 ms |
+| Mémoire du processus au repos | environ 870 Mo |
+| Mémoire maximale | environ 1 160 Mo |

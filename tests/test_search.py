@@ -1,0 +1,215 @@
+"""Find passages with a French question: what is found, what is refused, what is downloaded."""
+
+from __future__ import annotations
+
+import json
+import sqlite3
+import threading
+
+import pymupdf
+import pytest
+
+from aplomb.encoder import Encoder, ModelStore
+from aplomb.search import texts_of
+from tests.support.app import App, running
+from tests.support.fake_arxiv import FakeArxiv, Paper
+from tests.support.pages import Page
+from tests.support.tiny_encoder import FILES, TINY, FakeHub
+
+LIMITS = "Quelles limites les auteurs reconnaissent-ils ?"
+
+
+@pytest.fixture
+def article(app: App) -> int:
+    app.get_encoder()
+    return app.run("2401.00001")["article_id"]
+
+
+@pytest.fixture
+def encoder(tmp_path) -> Encoder:
+    for name, content in FILES.items():
+        (tmp_path / name).write_bytes(content)
+    return Encoder(tmp_path, TINY)
+
+
+class TestSearch:
+    def test_a_french_question_finds_the_english_passage(self, app, article):
+        found = app.search(article, "Quel est le rôle de la porte ?")
+        assert "gate" in found[0]["text"]
+        assert found[0]["page"] in (1, 2, 3)
+        assert found[0]["rects"]
+
+    def test_it_gives_the_five_closest_passages_and_no_answer(self, app, article):
+        found = app.search(article, LIMITS)
+        assert len(found) == 5
+        assert found[0]["section"] == "4 Limitations"
+        assert len({passage["id"] for passage in found}) == 5
+
+    def test_a_table_is_found_by_the_content_of_its_rows(self, app, article):
+        assert app.search(article, "score BLEU français allemand coût corpus")[0]["kind"] == "table"
+
+    def test_the_references_are_never_found(self, app, article):
+        found = app.search(article, "références")
+        assert all(passage["kind"] != "reference" for passage in found)
+
+    def test_only_the_open_article_is_searched(self, settings, hub):
+        page = Page()
+        page.write(100, 100, "The punctuation of this second invented article is copied slowly.")
+        arxiv = FakeArxiv(Paper(), Paper(arxiv_id="2401.00002", pdf=page.pdf.tobytes()))
+        with running(settings, arxiv, hub) as app:
+            app.get_encoder()
+            app.run("2401.00001")
+            second = app.run("2401.00002")["article_id"]
+            found = app.search(second, "ponctuation")
+        assert found
+        assert not any("Quillon" in passage["text"] for passage in found)
+        assert "second invented article" in found[0]["text"]
+
+    def test_an_article_without_any_sentence_gives_nothing(self, settings, hub):
+        with pymupdf.open() as pdf:
+            page = pdf.new_page()
+            for line in range(40):
+                page.insert_text((100, 60 + 16 * line), f"https://example.org/{line}")
+            arxiv = FakeArxiv(Paper(pdf=pdf.tobytes()))
+        with running(settings, arxiv, hub) as app:
+            app.get_encoder()
+            assert app.search(app.run("2401.00001")["article_id"], LIMITS) == []
+
+    def test_an_article_imported_before_the_model_is_indexed_too(self, app):
+        article = app.run("2401.00001")["article_id"]
+        app.get_encoder()
+        assert app.search(article, LIMITS)
+
+    def test_the_index_is_kept_after_a_restart_without_network(self, settings, arxiv, hub):
+        with running(settings, arxiv, hub) as app:
+            app.get_encoder()
+            article = app.run("2401.00001")["article_id"]
+            before = app.search(article, LIMITS)
+        with running(settings, arxiv, FakeHub(down=True)) as app:
+            assert app.search(article, LIMITS) == before
+
+    def test_deleting_an_article_deletes_its_index(self, app, article):
+        app.search(article, LIMITS)
+        app.http.delete(f"/api/articles/{article}")
+        with sqlite3.connect(app.settings.database) as database:
+            assert database.execute("SELECT count(*) FROM vectors").fetchone() == (0,)
+        answer = app.http.post(f"/api/articles/{article}/search", json={"question": LIMITS})
+        assert answer.status_code == 404
+
+    @pytest.mark.parametrize("question", ["", "   ", "a" * 2001])
+    def test_an_empty_or_huge_question_is_refused(self, app, article, question):
+        answer = app.http.post(f"/api/articles/{article}/search", json={"question": question})
+        assert answer.status_code == 422
+
+    def test_a_question_too_long_for_the_encoder_is_refused(self, app, article):
+        answer = app.http.post(
+            f"/api/articles/{article}/search", json={"question": "limites " * 240}
+        )
+        assert answer.status_code == 200
+        answer = app.http.post(f"/api/articles/{article}/search", json={"question": "a " * 900})
+        assert answer.json()["code"] == "question_too_long"
+
+
+class TestNothingIsCut:
+    """Every word of a passage is compared, however long the passage is."""
+
+    @pytest.mark.parametrize("words", [10, 509, 510, 511, 2000])
+    def test_a_long_passage_gives_several_texts(self, encoder, words):
+        text = " ".join(f"word{i}" for i in range(words))
+        texts = list(texts_of({"text": text, "table": None}, encoder))
+        assert " ".join(texts) == text
+        assert all(encoder.fits(part) for part in texts)
+
+    def test_a_long_table_repeats_its_caption_and_keeps_every_cell(self, encoder):
+        rows = [
+            {"label": f"row{i}", "cells": [{"column": 0, "text": f"{i}.5"}]} for i in range(400)
+        ]
+        table = {"columns": [{"group": "", "name": "score"}], "rows": rows}
+        caption = "Table 1: scores"
+        texts = list(texts_of({"text": caption, "table": table}, encoder))
+        assert texts[0] == caption
+        assert all(text.startswith(caption) and encoder.fits(text) for text in texts)
+        lines = [line for text in texts[1:] for line in text.split("\n")[1:]]
+        assert lines == [f"row{i}: score {i}.5" for i in range(400)]
+
+    def test_the_encoder_refuses_what_it_would_have_to_cut(self, encoder):
+        with pytest.raises(ValueError, match="tokens"):
+            encoder.passages(["word " * 600])
+
+    def test_the_order_and_the_neighbours_change_nothing(self, encoder):
+        texts = ["limites", "porte " * 300, "corpus français", "allemand"]
+        together = encoder.passages(texts)
+        for text, vector in zip(texts, together, strict=True):
+            assert vector == pytest.approx(encoder.passages([text])[0], abs=1e-6)
+
+
+class TestDownload:
+    def test_the_size_and_the_source_are_known_before(self, app, hub):
+        status = app.http.get("/api/encoder").json()
+        assert status["state"] == "absent"
+        assert status["total"] == sum(len(content) for content in FILES.values())
+        assert status["source"] == "huggingface.co"
+        assert hub.requests == []
+
+    def test_reading_works_without_the_model(self, app):
+        article = app.run("2401.00001")["article_id"]
+        assert app.http.get(f"/api/articles/{article}/pdf").status_code == 200
+        answer = app.http.post(f"/api/articles/{article}/search", json={"question": LIMITS})
+        assert answer.status_code == 503
+        assert answer.json()["code"] == "no_encoder"
+
+    def test_it_is_downloaded_once(self, settings, arxiv, hub):
+        with running(settings, arxiv, hub) as app:
+            assert app.get_encoder()["state"] == "ready"
+            count = len(hub.requests)
+            assert app.get_encoder()["state"] == "ready"
+        with running(settings, arxiv, hub) as app:
+            assert app.http.get("/api/encoder").json()["state"] == "ready"
+        assert len(hub.requests) == count
+
+    @pytest.mark.parametrize(
+        "change", [lambda c: c[:-1], lambda c: c + b" ", lambda c: b"x" * len(c)]
+    )
+    def test_an_incomplete_or_changed_file_is_refused(self, app, hub, change):
+        hub.files["model.onnx"] = change(hub.files["model.onnx"])
+        status = app.get_encoder()
+        assert status["state"] == "absent"
+        assert "pas le modèle attendu" in status["error"]
+        assert not any(path.is_file() for path in app.settings.model_dir.rglob("*"))
+
+    @pytest.mark.parametrize(
+        "storage", ["https://evil.example", "http://cdn.hf.co", "https://evilhf.co"]
+    )
+    def test_a_redirect_to_another_site_is_refused(self, app, hub, storage):
+        hub.storage = storage
+        assert app.get_encoder()["state"] == "absent"
+        assert all(url.startswith("https://huggingface.co/") for url in hub.requests)
+
+    def test_no_network_is_explained_and_can_be_tried_again(self, app, hub):
+        hub.down = True
+        assert "connexion" in app.get_encoder()["error"]
+        hub.down = False
+        assert app.get_encoder() | {"error": None, "state": "ready"} == app.get_encoder()
+
+    def test_it_can_be_cancelled(self, app, hub):
+        hub.hold = threading.Event()
+        app.http.post("/api/encoder")
+        threading.Timer(0.2, hub.hold.set).start()
+        status = app.http.delete("/api/encoder").json()
+        assert (status["state"], status["error"]) == ("absent", None)
+        assert not any(path.is_file() for path in app.settings.model_dir.rglob("*"))
+
+    def test_a_file_changed_on_disk_is_refused_before_its_use(self, settings, arxiv, hub):
+        with running(settings, arxiv, hub) as app:
+            app.get_encoder()
+        path = next(settings.model_dir.rglob("model.onnx"))
+        path.write_bytes(path.read_bytes()[:-1] + b"x")
+        store = ModelStore(settings.model_dir, TINY, hub)
+        with pytest.raises(Exception, match="ont été modifiés"):
+            store.encoder()
+        assert store.status()["state"] == "absent"
+        store.close()
+
+    def test_the_page_never_receives_a_local_path(self, app):
+        app.get_encoder()
+        assert str(app.settings.data_dir) not in json.dumps(app.http.get("/api/encoder").json())
