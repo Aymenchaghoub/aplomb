@@ -4,7 +4,7 @@ Statut : accepté, 24 décembre 2026. Complété le 25 décembre 2026 : les deux
 
 Ce document est une lecture technique, pas un avis juridique.
 
-Le dépôt est public et n'avait aucune licence. L'extraction repose sur PyMuPDF, distribué sous AGPL 3.0 ou licence commerciale. Aplomb est donc publié sous AGPL 3.0, ce qui permet de garder PyMuPDF sans acheter de licence.
+Le dépôt est public et n'avait aucune licence. L'extraction repose sur PyMuPDF (paquet `pymupdf-lite`), distribué sous AGPL 3.0 ou licence commerciale. Aplomb est donc publié sous AGPL 3.0, ce qui permet de garder PyMuPDF sans acheter de licence.
 
 ## Deux composants retirés
 

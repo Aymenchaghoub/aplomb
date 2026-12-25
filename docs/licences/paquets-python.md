@@ -29,7 +29,7 @@ Relevé du 25 décembre 2026 dans l'image construite avec `Dockerfile` et `uv.lo
 | protobuf | 5.29.6 | 3-Clause BSD License | Champ License |
 | pydantic | 2.12.5 | MIT | Expression SPDX |
 | pydantic_core | 2.41.5 | MIT | Expression SPDX |
-| PyMuPDF | 1.24.14 | GNU AFFERO GPL 3.0 | Champ License |
+| pymupdf-lite | 2.3 | « Dual Licensed - GNU AFFERO GPL 3.0 or Artifex Commercial License » | Début du fichier livré |
 | PyYAML | 6.0.3 | MIT | Champ License |
 | requests | 2.32.5 | Apache-2.0 | Champ License |
 | setuptools | 79.0.1 | « Permission is hereby granted, free of charge, to any person obtaining a copy, of this software and associated documentation files (the "Software"), to » | Début du fichier livré |
