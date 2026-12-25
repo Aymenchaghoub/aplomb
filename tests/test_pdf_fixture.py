@@ -8,7 +8,7 @@ import unicodedata
 from collections.abc import Iterator
 from pathlib import Path
 
-import fitz
+import pymupdf
 import pytest
 
 FIXTURE_DIR = Path(__file__).parent / "fixtures" / "pdf"
@@ -28,20 +28,36 @@ def _normalize(text: str) -> str:
     return " ".join(text.split())
 
 
-def _page(pdf: fitz.Document, case: dict) -> fitz.Page:
+def _page(pdf: pymupdf.Document, case: dict) -> pymupdf.Page:
     return pdf[case["page"] - 1]
 
 
-def _raw_text(page: fitz.Page) -> str:
-    return page.get_text("text", flags=fitz.TEXTFLAGS_TEXT | fitz.TEXT_PRESERVE_LIGATURES)
+def _raw_text(page: pymupdf.Page) -> str:
+    return page.get_text("text", flags=pymupdf.TEXTFLAGS_TEXT | pymupdf.TEXT_PRESERVE_LIGATURES)
 
 
-def _lines(page: fitz.Page) -> list[dict]:
+def _lines(page: pymupdf.Page) -> list[dict]:
     return [line for block in page.get_text("dict")["blocks"] for line in block.get("lines", [])]
 
 
-def _spans(page: fitz.Page) -> list[dict]:
-    return [span for line in _lines(page) for span in line["spans"] if span["text"].strip()]
+def _spans(page: pymupdf.Page) -> list[dict]:
+    """Printed spans, without the cuts around the spaces that MuPDF adds by itself.
+
+    Since MuPDF 1.25, « Quillon (base) » comes in three spans of the same font: the space is not
+    written in the PDF, and is marked as added.
+    """
+    spans: list[dict] = []
+    for line in _lines(page):
+        whole: list[dict] = []
+        for span in line["spans"]:
+            last = whole[-1] if whole else None
+            if last and all(last[key] == span[key] for key in ("font", "size", "flags")):
+                last["text"] += span["text"]
+                last["bbox"] = (*last["bbox"][:2], span["bbox"][2], last["bbox"][3])
+            else:
+                whole.append(dict(span))
+        spans += [span for span in whole if span["text"].strip()]
+    return spans
 
 
 def _find_span(spans: list[dict], text: str) -> dict:
@@ -59,23 +75,23 @@ def _same_line(spans: list[dict], reference: dict) -> list[dict]:
 
 
 @pytest.fixture(scope="module")
-def pdf() -> Iterator[fitz.Document]:
-    with fitz.open(FIXTURE_DIR / EXPECTED["pdf"]) as document:
+def pdf() -> Iterator[pymupdf.Document]:
+    with pymupdf.open(FIXTURE_DIR / EXPECTED["pdf"]) as document:
         yield document
 
 
-def test_page_count(pdf: fitz.Document) -> None:
+def test_page_count(pdf: pymupdf.Document) -> None:
     assert pdf.page_count == EXPECTED["page_count"]
 
 
-def test_fonts_are_embedded(pdf: fitz.Document) -> None:
+def test_fonts_are_embedded(pdf: pymupdf.Document) -> None:
     fonts = {font[3]: font[1] for page in pdf for font in page.get_fonts()}
     assert fonts
     assert [name for name, extension in fonts.items() if extension == "n/a"] == []
 
 
 @pytest.mark.parametrize("name", CASES)
-def test_text_is_at_the_expected_page_and_occurrence(pdf: fitz.Document, name: str) -> None:
+def test_text_is_at_the_expected_page_and_occurrence(pdf: pymupdf.Document, name: str) -> None:
     case = CASES[name]
     text = case["normalized_text"]
     assert _normalize(case["raw_text"]) == text
@@ -94,7 +110,7 @@ def test_simple_sentence_has_no_line_break() -> None:
 
 
 @pytest.mark.parametrize("name", ["two_lines", "hyphenated_word"])
-def test_line_break_is_visible_on_the_page(pdf: fitz.Document, name: str) -> None:
+def test_line_break_is_visible_on_the_page(pdf: pymupdf.Document, name: str) -> None:
     # PyMuPDF also emits "\n" at a wide gap inside a line, so the text alone proves nothing.
     case = CASES[name]
     first, second = case["raw_text"].split("\n")
@@ -112,7 +128,7 @@ def test_line_break_is_visible_on_the_page(pdf: fitz.Document, name: str) -> Non
     assert bottom["origin"][1] - top["origin"][1] > top["size"]
 
 
-def test_repeated_text_is_a_real_trap(pdf: fitz.Document) -> None:
+def test_repeated_text_is_a_real_trap(pdf: pymupdf.Document) -> None:
     # A search for the raw text must hit a wrong copy first.
     case = CASES["repeated_text"]
     assert case["occurrence"] > 1
@@ -134,7 +150,7 @@ def test_word_is_hyphenated_at_line_end() -> None:
     assert case["word"] in case["raw_text"].replace("-\n", "")
 
 
-def test_exponent_is_smaller_and_raised(pdf: fitz.Document) -> None:
+def test_exponent_is_smaller_and_raised(pdf: pymupdf.Document) -> None:
     case = CASES["superscript"]
     spans = _spans(_page(pdf, case))
     pairs = [
@@ -148,11 +164,11 @@ def test_exponent_is_smaller_and_raised(pdf: fitz.Document) -> None:
     base, exponent = pairs[0]
     assert exponent["size"] < 0.8 * base["size"]
     assert exponent["origin"][1] < base["origin"][1] - 2
-    assert exponent["flags"] & fitz.TEXT_FONT_SUPERSCRIPT
+    assert exponent["flags"] & pymupdf.TEXT_FONT_SUPERSCRIPT
 
 
 @pytest.mark.parametrize("name", ["table_cell", "table_neighbour_cell"])
-def test_cell_matches_its_row_and_column(pdf: fitz.Document, name: str) -> None:
+def test_cell_matches_its_row_and_column(pdf: pymupdf.Document, name: str) -> None:
     case = CASES[name]
     spans = _spans(_page(pdf, case))
 
@@ -177,7 +193,7 @@ def test_cell_matches_its_row_and_column(pdf: fitz.Document, name: str) -> None:
     assert sum(counts) == case["occurrence"]
 
 
-def test_confusable_rows_are_adjacent(pdf: fitz.Document) -> None:
+def test_confusable_rows_are_adjacent(pdf: pymupdf.Document) -> None:
     case, neighbour = CASES["table_cell"], CASES["table_neighbour_cell"]
     assert (case["page"], case["column"]) == (neighbour["page"], neighbour["column"])
     value, neighbour_value = case["normalized_text"], neighbour["normalized_text"]
@@ -191,7 +207,7 @@ def test_confusable_rows_are_adjacent(pdf: fitz.Document) -> None:
     assert abs(rows.index(case["row"]) - rows.index(neighbour["row"])) == 1
 
 
-def test_table_has_horizontal_rules_only(pdf: fitz.Document) -> None:
+def test_table_has_horizontal_rules_only(pdf: pymupdf.Document) -> None:
     lines = [drawing["rect"] for drawing in _page(pdf, CASES["table_cell"]).get_drawings()]
     assert len(lines) >= 3
     assert all(line.width > line.height for line in lines)

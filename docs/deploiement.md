@@ -92,24 +92,34 @@ Ouvre ensuite http://127.0.0.1:8400 sur l'autre machine.
 1. **Licence.** Aplomb est sous AGPL 3.0. Si d'autres l'utilisent par le réseau, tu dois leur proposer le code source de la version qui tourne, modifications comprises (article 13). C'est une lecture technique, pas un avis juridique.
 2. **Articles.** Un article arXiv garde la licence choisie par ses auteurs. La licence arXiv par défaut ne permet pas de redistribuer le PDF.
 3. **arXiv.** Les règles d'accès valent pour l'ensemble des personnes : une requête à la fois, trois secondes entre deux.
-4. **PDF. À régler avant toute ouverture à d'autres utilisateurs.** Le moteur de lecture est concerné par une faille connue : voir ci-dessous.
+4. **PDF.** Suis les nouvelles versions du moteur de lecture : voir ci-dessous.
 
 ### Le moteur qui lit les PDF
 
-Aplomb utilise PyMuPDF 1.24.14, qui embarque MuPDF 1.24.11. Passer à une version récente change la lecture de certains tableaux, et trois tests échouent : la mise à jour demande donc un travail à part.
+Aplomb utilise `pymupdf-lite` 2.3, qui embarque MuPDF 1.28.7. C'est le même moteur que dans le paquet complet `pymupdf`, sans les modèles de mise en page et leurs dépendances, qu'Aplomb n'utilise pas.
 
-**Vérifié le 25 décembre 2026 :**
+**Les failles publiées, vérifiées dans le code source de MuPDF 1.28.7 le 25 décembre 2026 :**
 
-- CVE-2026-3308 concerne les versions de MuPDF jusqu'à 1.27.0. Un PDF piégé peut écrire hors de la mémoire prévue, avec un risque d'exécution de code. Le calcul en cause est identique dans notre version.
-- Aplomb dessine des pages, et passe donc probablement par ce code.
-- Pour PyMuPDF lui-même, la base OSV ne signale rien sur la version 1.24.14.
-- Les autres failles de MuPDF dont le détail a été lu portent sur des fonctions qu'Aplomb n'utilise pas : codes-barres, écriture de PDF, EPUB, outils en ligne de commande.
-- Chaque PDF est lu dans un processus à part, limité à 2 Go de mémoire et à 180 secondes, mais isolé ni du réseau ni du disque.
+| Faille | Effet | Dans 1.28.7 |
+|---|---|---|
+| CVE-2026-3308 | Écriture hors de la mémoire prévue, par une image piégée | Corrigée (commit `a26f0142e`), puis renforcée |
+| CVE-2026-112036 | Mémoire libérée deux fois, jusqu'à 1.28.5 | Corrigée |
+| CVE-2026-25556 | Mémoire libérée deux fois, codes-barres | Corrigée |
+| CVE-2026-92413 | Arrêt du moteur, fichiers externes | Code absent : il a été ajouté après 1.28.7 |
 
-**Pas vérifié :**
+Les autres failles lues portent sur des fonctions qu'Aplomb n'utilise pas : écriture de PDF, EPUB, outils en ligne de commande, lecteur Windows.
 
-- Aucun PDF piégé n'a été essayé sur Aplomb.
-- CVE-2026-112036, annoncée jusqu'à MuPDF 1.28.5, n'a pas été étudiée. Une mise à jour ne réglera peut-être pas tout.
-- Les notes de version de MuPDF depuis 1.24 n'ont pas été lues.
+**Si une faille inconnue était utilisée**, voici ce qui la limite. Chaque PDF est lu dans un processus à part :
 
-Tant que ce point est ouvert, n'importe que des articles dont tu connais la source. Un PDF déposé sur arXiv vient de ses auteurs : arXiv n'est pas une garantie contre un fichier piégé.
+- 2 Go de mémoire et 180 secondes au plus. S'il plante, l'import échoue avec un message, et Aplomb continue ;
+- sous Linux, il ne peut ouvrir aucune connexion, aucun autre fichier que ce PDF, ni lancer de programme. C'est aussi vrai dans le conteneur Docker ;
+- si ta machine ne sait pas l'enfermer (Linux avant 5.13, ou autre système), la lecture a lieu quand même. Le journal d'Aplomb affiche alors `reading without confinement`.
+
+Des PDF fabriqués exprès le vérifient à chaque modification du code : dessin sans fin, page qui gonfle en mémoire, image aux dimensions démesurées. Cette dernière faisait planter l'ancien moteur.
+
+**Ce qui reste :**
+
+- Trois corrections de MuPDF postérieures à 1.28.7 ne sont dans aucune version publiée. Elles portent sur le chargement progressif, le partage entre fils d'exécution, qu'Aplomb n'utilise pas, et un dépassement jugé très improbable par ses auteurs.
+- Ton navigateur affiche aussi le PDF, avec PDF.js, sans exécuter les scripts du document.
+
+**Articles déjà importés.** Ils gardent la lecture faite à l'import, avec leurs marque-pages et leurs questions. Le nouveau moteur coupe moins de phrases autour des formules. Pour en profiter sur un ancien article, supprime-le et importe-le de nouveau : son marque-page et ses questions sont alors perdus.

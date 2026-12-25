@@ -171,16 +171,31 @@ def _visual_lines(lines: list[list[Char]]) -> list[_Line]:
     result: list[_Line] = []
     for chars in lines:
         line = _Line(chars)
-        last = result[-1] if result else None
-        if last and chars[0].block == last.chars[0].block:
-            shared = min(line.box[3], last.box[3]) - max(line.box[1], last.box[1])
-            height = min(line.box[3] - line.box[1], last.box[3] - last.box[1])
-            is_beside = line.box[0] > last.box[2] - 0.5 * last.size
-            if shared > 0.4 * height and is_beside:
-                result[-1] = _Line(last.chars + chars)
-                continue
-        result.append(line)
+        if result and _continues(result[-1], line):
+            result[-1] = _Line(result[-1].chars + chars)
+        else:
+            result.append(line)
     return result
+
+
+def _continues(last: _Line, line: _Line) -> bool:
+    """MuPDF starts a new line, and often a new block, around a fraction such as « 1/√dk ».
+
+    The lower part of a fraction, or an index under an exponent, starts under small characters:
+    a piece follows the line when it starts after its last character of the usual size.
+    """
+    printed = [char for char in last.chars if char.text.strip()]
+    end = max(char.box[2] for char in printed if char.size >= SMALL * last.size)
+    if line.box[0] < end - 0.5 * last.size:
+        return False
+    shared = min(line.box[3], last.box[3]) - max(line.box[1], last.box[1])
+    height = min(line.box[3] - line.box[1], last.box[3] - last.box[1])
+    is_level = shared > 0.4 * height
+    if line.chars[0].block == last.chars[0].block and is_level:
+        return True
+    is_short = line.box[2] - line.box[0] < 3 * last.size
+    is_near = line.box[0] - last.box[2] < last.size
+    return is_near and (is_level or (is_short and shared > 0))
 
 
 @dataclass
