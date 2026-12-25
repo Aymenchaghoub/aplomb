@@ -149,6 +149,44 @@ Sur les 26 articles lus avant et après, les textes et leur découpage sont iden
 
 **À prendre avec prudence :** la question `graphene-3` a été retirée avant la mesure, car l'article n'y répond pas. Les annotations viennent d'agents d'IA et restent **provisoires, à valider par Aymen**. Détail : [`bibliographies-1.json`](../../evaluation/resultats/bibliographies-1.json), [`bibliographies-2.json`](../../evaluation/resultats/bibliographies-2.json), [`recherche-sans-titre-1.json`](../../evaluation/resultats/recherche-sans-titre-1.json) et [`recherche-sans-titre-2.json`](../../evaluation/resultats/recherche-sans-titre-2.json).
 
+## Les six repères de lecture
+
+« Par où commencer ? » propose six questions connues d'avance. Aplomb montre maintenant les sections de l'article dont le titre convient, au lieu de lancer la recherche. Mesuré une seule fois, sur huit articles jamais utilisés pour régler ce choix. La règle et les annotations étaient [écrites avant](protocole-pilote.md).
+
+| Question | L'article répond | Bon endroit proposé, avec les sections | Avec la recherche seule |
+|---|---|---|---|
+| Problème | 8 | 8 | 2 |
+| Méthode | 7 | 5 | 4 |
+| Données | 6 | 5 | 5 |
+| Mesure des performances | 6 | 5 | 3 |
+| Résultats | 6 | 5 | 4 |
+| Limites | 6 | 4 | 1 |
+| **Total** | **39** | **32** | **19** |
+
+Aplomb a proposé des sections dans 31 cas sur 39, et un passage attendu s'y trouvait 29 fois. Dans les 8 autres cas, il est revenu à la recherche, qui a réussi 3 fois. Les sections couvrent 19 % du texte et 3 pages, en médiane.
+
+**Décision : gardé.** Les trois points de la règle sont respectés : 29 sur 31 pour 80 % demandés, 32 contre 19, et 19 % du texte pour un tiers au plus.
+
+**À prendre avec prudence :**
+
+- Une section est plus longue que cinq passages. Ce tableau ne dit donc pas que les sections sont plus précises, seulement que l'étudiant est envoyé au bon endroit.
+- Une paire est réussie dès qu'un seul passage attendu se trouve dans les sections. Pour « Résultats » de XGBoost, Aplomb propose à tort « Split Finding Algorithms », à cause du mot « finding » : un seul passage attendu sur huit s'y trouve. Cette erreur est laissée telle quelle, car la version publiée doit être celle qui a été mesurée.
+- Pour la méthode de l'article sur les haplotypes, les sections proposées couvrent 98 % du texte : elles n'aident pas à choisir.
+- Les annotations viennent d'un agent d'IA. Elles sont **provisoires, à valider par Aymen**.
+
+### Les sept échecs
+
+| Paire | Cause |
+|---|---|
+| Données de *Adversarial Examples* ; méthode, mesure et résultats du trou noir M87 | Aucun titre reconnu ne convient, et la recherche ne trouve pas non plus. Dans M87, seuls trois titres sont reconnus |
+| Limites de l'article sur les haplotypes | Pas de section de fin reconnue, et le bon passage est au rang 6 de la recherche |
+| Limites de *The Google Similarity Distance* | La conclusion est proposée, mais les réserves sont dispersées dans le texte |
+| Méthode de BEIR | « 9 Tasks », un morceau de figure ou de tableau, est pris pour un titre. La recherche seule réussissait |
+
+Quand l'article ne répond pas à la question, Aplomb propose quand même des sections 4 fois sur 9. Pour les limites de U-Net et de XGBoost, il montre la conclusion en précisant qu'aucun titre n'en parle directement. L'écran dit toujours que ce sont des endroits à lire, pas des réponses.
+
+Détail : [`reperes.json`](../../evaluation/resultats/reperes.json) et [`questions-reperes.json`](../../evaluation/questions-reperes.json).
+
 ## Ce que la recherche rate encore
 
 Les sept échecs du pilote restent des échecs. Sept autres viennent des nouveaux articles :
