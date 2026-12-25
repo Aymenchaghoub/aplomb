@@ -170,7 +170,11 @@ def find_open_frame(
     It starts right under its caption. Every line must fit in the width of the rule and be cut in
     columns, down to a clear gap. Anything else is left ambiguous.
     """
-    under = [r for r in _merge_pieces(rules) if 0 < r[1] - caption[3] < 60 and r[2] - r[0] > 80]
+    under = [
+        r
+        for r in _merge_pieces(rules)
+        if 0 < r[1] - caption[3] < 60 and r[2] - r[0] > 80 and overlap(r, caption) > 0
+    ]
     if not under:
         return None
     left, top, right, _ = under[0]

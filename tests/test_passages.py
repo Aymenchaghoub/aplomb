@@ -223,6 +223,24 @@ class TestTable:
         assert table["problem"]
         assert table["rows"] == []
 
+    def test_a_caption_never_takes_the_table_of_the_next_column(self):
+        """Two tables side by side, each with one rule. The left rule is a little higher."""
+        page = Page()
+        for left, top, name, rows in (
+            (60, 150, "Table 1: Left.", MODELS),
+            (330, 154, "Table 2: Right.", OTHERS),
+        ):
+            xs = (left + 5, left + 90, left + 150)
+            page.write(left, top, name)
+            page.row(top + 20, *rows[0], xs=xs)
+            page.rule(top + 25, left, left + 200)
+            page.row(top + 39, *rows[1], xs=xs)
+            page.row(top + 53, *rows[2], xs=xs)
+        for passage in read(page):
+            if passage["table"] and not passage["table"]["problem"]:
+                own = "Alder" if "Left" in passage["text"] else "Cedar"
+                assert passage["table"]["rows"][0]["label"] == own
+
     def test_a_row_cut_in_two_is_ambiguous(self):
         page = Page()
         page.write(100, 140, "Table 1: Invented scores.")

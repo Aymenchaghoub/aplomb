@@ -35,7 +35,7 @@ test("more than twenty authors: the first nineteen, then the last", () => {
 });
 
 test("the copy holds the extract, the page and the doubt about it", () => {
-  const passage = { text: "An invented sentence.", page: 3 } as Passage;
+  const passage = { text: "An invented sentence.", page: 3, numbers: [] as unknown } as Passage;
   const two = { ...article, authors: ["Ada Fictive", "Bruno Inventé"] };
   expect(quotation(two, passage, true)).toMatch(
     /^« An invented sentence\. » \(Fictive & Inventé, 2024, p\. 3\)\n\nFictive, A\./,

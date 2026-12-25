@@ -460,6 +460,11 @@ def _claim(tables: list[Table], caption: list[_Line], page: _Page) -> Table:
     above = [table for table in side if -2 < box[1] - table.box[3] < 40]
     below = [table for table in side if -2 < table.box[1] - box[3] < 40]
     free = [c for c in page.chars if not any(_holds(taken, c) for taken in page.claimed)]
+    free_rules = [
+        rule
+        for rule in page.rules
+        if not any(overlap(rule, t) > 0 and t[1] - 2 <= rule[1] <= t[3] + 2 for t in page.claimed)
+    ]
     is_above = bool(above) or is_tabular_beside(box, True, page.rules, free)
     is_below = bool(below) or is_tabular_beside(box, False, page.rules, free)
     if is_above and is_below:
@@ -468,7 +473,7 @@ def _claim(tables: list[Table], caption: list[_Line], page: _Page) -> Table:
         table = max(above, key=lambda t: t.box[3]) if above else min(below, key=lambda t: t.box[1])
         tables.remove(table)
     else:
-        frame = find_open_frame(page.rules, box, page.chars) if is_below else None
+        frame = find_open_frame(free_rules, box, page.chars) if is_below else None
         if not frame:
             return Table(box, problem="Les limites de ce tableau n’ont pas été trouvées")
         table = read_table(*frame, page.chars)

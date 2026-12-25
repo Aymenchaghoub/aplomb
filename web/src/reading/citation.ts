@@ -61,9 +61,17 @@ export function reference(article: Article): string {
   return `${start.replace(/^(.*?)\.\.( \()/, "$1.$2")} (arXiv:${version}). arXiv. https://arxiv.org/abs/${version}`;
 }
 
+/** A number whose reading is doubtful is not passed on as if it were sure. */
+function extract({ text, numbers }: Passage): string {
+  const letters = Array.from(text); // the server counts whole characters
+  for (const { end } of numbers.filter((n) => n.doubtful))
+    letters[end - 1] += " [lecture à vérifier]";
+  return letters.join("");
+}
+
 /** The English extract, its page and its reference. A position that is not confirmed says so. */
 export function quotation(article: Article, passage: Passage, isPlaced: boolean): string {
   const who = shortList(article.authors) || article.title;
   const page = `p. ${passage.page}${isPlaced ? "" : ", à vérifier"}`;
-  return `« ${passage.text} » (${who}, ${yearOf(article)}, ${page})\n\n${reference(article)}`;
+  return `« ${extract(passage)} » (${who}, ${yearOf(article)}, ${page})\n\n${reference(article)}`;
 }

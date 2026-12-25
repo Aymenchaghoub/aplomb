@@ -87,7 +87,7 @@ export function AskPanel({ article, chosen, isPlaced, onChoose }: Props) {
     } catch (error) {
       if (mine.signal.aborted) return;
       const reason = failureOf(error);
-      if (reason.code === "encoder_changed") encoder.reload();
+      if (reason.code === "encoder_changed" || reason.code === "no_encoder") encoder.reload();
       setFailure(reason);
     } finally {
       if (!mine.signal.aborted) setSearching(false);
@@ -157,6 +157,7 @@ export function AskPanel({ article, chosen, isPlaced, onChoose }: Props) {
           {found.passages.length ? (
             <>
               <h2 id={`${id}-near`}>Passages les plus proches</h2>
+              <p className="near__asked">Pour : « {found.question} »</p>
               <p className="near__note">Ils ne répondent peut-être pas à ta question.</p>
               <ol>
                 {found.passages.map((passage) => (

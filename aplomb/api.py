@@ -107,7 +107,17 @@ def create_app(
             return JSONResponse(
                 {"code": "forbidden", "message": "Aplomb répond seulement à sa propre page."}, 403
             )
+        known = request.headers.get("x-aplomb-library")
+        if known not in {None, app.state.library.name}:
+            return JSONResponse(
+                {
+                    "code": "other_library",
+                    "message": "Cette page vient d’une autre bibliothèque. Recharge-la.",
+                },
+                409,
+            )
         response = await call_next(request)
+        response.headers["X-Aplomb-Library"] = app.state.library.name
         response.headers["Content-Security-Policy"] = CONTENT_SECURITY_POLICY
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["Referrer-Policy"] = "no-referrer"

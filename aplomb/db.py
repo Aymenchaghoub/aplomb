@@ -57,12 +57,31 @@ MIGRATIONS = [
         UNIQUE (article_id, text)
     );
     """,
+    # A number given twice would let an old tab forget another question than the one it shows.
+    """
+    CREATE TABLE questions_kept (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        article_id INTEGER NOT NULL REFERENCES articles (id) ON DELETE CASCADE,
+        text TEXT NOT NULL,
+        asked_at TEXT NOT NULL,
+        UNIQUE (article_id, text)
+    );
+    INSERT INTO questions_kept SELECT id, article_id, text, asked_at FROM questions;
+    DROP TABLE questions;
+    ALTER TABLE questions_kept RENAME TO questions;
+    """,
+    # Two libraries may be served in turn at the same address, with the same article numbers.
+    """
+    CREATE TABLE library (name TEXT NOT NULL);
+    INSERT INTO library VALUES (lower(hex(randomblob(16))));
+    """,
 ]
 
 
 class Database:
     def __init__(self, path: Path) -> None:
         self.path = path
+        self.is_new = not path.exists()
         self._turn = threading.RLock()
         path.parent.mkdir(parents=True, exist_ok=True)
         with self.connect() as connection:

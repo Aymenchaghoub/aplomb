@@ -5,6 +5,7 @@ from __future__ import annotations
 import fcntl
 import hashlib
 import json
+import logging
 import os
 import shutil
 import sqlite3
@@ -18,6 +19,8 @@ from aplomb.config import Settings
 from aplomb.db import Database
 from aplomb.errors import AplombError, NotFoundError
 from aplomb.pdf.reading import Reading
+
+log = logging.getLogger(__name__)
 
 
 def _article(row: sqlite3.Row) -> dict:
@@ -61,6 +64,10 @@ class Library:
         # Whatever an interrupted import left behind belongs to no article.
         shutil.rmtree(settings.import_dir, ignore_errors=True)
         settings.import_dir.mkdir(parents=True)
+        with self.db.connect() as connection:
+            self.name: str = connection.execute("SELECT name FROM library").fetchone()[0]
+        if self.db.is_new:
+            self._set_aside()
         self._remove_orphans()
 
     def close(self) -> None:
@@ -69,6 +76,14 @@ class Library:
     def _pdf(self, sha256: str) -> Path:
         """The name comes from the content, never from arXiv or from the reader."""
         return self.settings.pdf_dir / f"{sha256}.pdf"
+
+    def _set_aside(self) -> None:
+        """PDFs without a database: it was lost or not restored. They are kept, out of the way."""
+        for path in self.settings.pdf_dir.glob("*.pdf"):
+            kept = self.settings.data_dir / "pdf-sans-bibliotheque"
+            kept.mkdir(exist_ok=True)
+            path.replace(kept / path.name)
+            log.warning("PDF without a library, moved to %s", kept.name)
 
     def _remove_orphans(self) -> None:
         with self.db.connect() as connection:
