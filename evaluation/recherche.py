@@ -1,6 +1,6 @@
 """Pilot, step 5: compare the encoders on the annotated questions (docs/evaluation).
 
-uv run python -m evaluation.recherche --pdf DIR --models DIR [--only NAME]
+uv run python -m evaluation.recherche --pdf DIR --models DIR [--questions FILE] [--only NAME]
 
 DIR of the PDFs holds one file per article, named by its SHA-256. DIR of the models holds one
 folder per encoder, with `tokenizer.json` and `model.onnx`. Both stay out of the repository.
@@ -26,15 +26,17 @@ from pathlib import Path
 
 import numpy as np
 
-from aplomb.encoder import E5_SMALL, Encoder, Model
+from aplomb.encoder import E5_SMALL, Encoder, Model, Reranker
 from aplomb.pdf.reading import read
-from aplomb.search import SHOWN, searchable, texts_of
+from aplomb.search import SHOWN, best_scores, in_order, read_again, searchable, texts_of
 
 HERE = Path(__file__).parent
 QUESTIONS = HERE / "questions.json"
-RESULTS = HERE / "resultats" / "recherche.json"
+RESULTS = HERE / "resultats"
 ENCODERS = {
     "e5-small": E5_SMALL,
+    # What the application does: the same encoder, then a second reading of the 20 first passages.
+    "e5-small+relecture": E5_SMALL,
     # Its card asks for no prefix, and takes the first token of the text.
     "gte": Model(
         name="Alibaba-NLP/gte-multilingual-base, ONNX by onnx-community",
@@ -106,20 +108,15 @@ def find(passages: list[dict], expected: dict) -> int:
     return found[0]
 
 
-def ranking(owners: list[int], scores: np.ndarray) -> list[int]:
-    best: dict[int, float] = {}
-    for owner, score in zip(owners, scores, strict=True):
-        best[owner] = max(best.get(owner, -math.inf), float(score))
-    return sorted(best, key=lambda owner: -best[owner])
-
-
-def measure(name: str, pdfs: Path, models: Path) -> dict:
-    data = json.loads(QUESTIONS.read_text(encoding="utf-8"))
+def measure(name: str, file: Path, pdfs: Path, models: Path) -> dict:
+    data = json.loads(file.read_text(encoding="utf-8"))
     before = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
-    encoder = None
+    encoder = reranker = None
     if name != "bm25":
         kind = FirstToken if name == "gte" else Encoder
-        encoder = kind(models / name, ENCODERS[name])
+        encoder = kind(models / name.split("+")[0], ENCODERS[name])
+    if name.endswith("+relecture"):
+        reranker = Reranker(models / "e5-small", E5_SMALL)
     splitter = encoder or _NoLimit()
     rows, index_times, answer_times = [], {}, []
     for article in data["articles"]:
@@ -143,7 +140,11 @@ def measure(name: str, pdfs: Path, models: Path) -> dict:
                 continue
             expected = {find(passages, one) for one in question["attendus"]}
             start = time.perf_counter()
-            order = ranking(owners, scores(question["question"]))
+            order = in_order(best_scores(owners, scores(question["question"])))
+            if reranker:
+                order = read_again(
+                    question["question"], order, dict(enumerate(passages)), encoder, reranker
+                )
             answer_times.append((time.perf_counter() - start) * 1000)
             ranks = [order.index(one) + 1 for one in expected if one in order]
             rows.append(
@@ -180,17 +181,24 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--pdf", type=Path, required=True)
     parser.add_argument("--models", type=Path, required=True)
+    parser.add_argument("--questions", type=Path, default=QUESTIONS)
     parser.add_argument("--only", choices=[*ENCODERS, "bm25"])
     options = parser.parse_args()
     if options.only:
-        print(json.dumps(measure(options.only, options.pdf, options.models), ensure_ascii=False))
+        print(
+            json.dumps(
+                measure(options.only, options.questions, options.pdf, options.models),
+                ensure_ascii=False,
+            )
+        )
         return
-    questions = json.loads(QUESTIONS.read_text(encoding="utf-8"))["questions"]
+    questions = json.loads(options.questions.read_text(encoding="utf-8"))["questions"]
     answerable = [q["id"] for q in questions if q["attendus"]]
     results = {}
     for name in [*ENCODERS, "bm25"]:
         command = [sys.executable, "-m", "evaluation.recherche", "--only", name]
         command += ["--pdf", str(options.pdf), "--models", str(options.models)]
+        command += ["--questions", str(options.questions)]
         output = subprocess.run(command, check=True, stdout=subprocess.PIPE).stdout
         results[name] = json.loads(output)
         ranks = {row["id"]: row["rang"] for row in results[name]["questions"]}
@@ -198,8 +206,10 @@ def main() -> None:
         results[name]["dans_les_5"] = f"{len(found)} sur {len(answerable)}"
         print(name, results[name]["dans_les_5"], {one: ranks[one] for one in answerable})
         print("  ", {k: v for k, v in results[name].items() if k != "questions"})
-    RESULTS.parent.mkdir(exist_ok=True)
-    RESULTS.write_text(json.dumps(results, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    RESULTS.mkdir(exist_ok=True)
+    (RESULTS / options.questions.name.replace("questions", "recherche")).write_text(
+        json.dumps(results, ensure_ascii=False, indent=1) + "\n", encoding="utf-8"
+    )
 
 
 if __name__ == "__main__":

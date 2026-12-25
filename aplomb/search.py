@@ -3,19 +3,21 @@
 from __future__ import annotations
 
 import logging
+import math
 import re
 import threading
-from collections.abc import Iterator
+from collections.abc import Iterable, Iterator, Mapping
 from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
 
-from aplomb.encoder import Encoder, ModelStore
+from aplomb.encoder import Encoder, ModelStore, Reranker
 from aplomb.errors import AplombError, Cancelled
 from aplomb.library import Library
 
 log = logging.getLogger(__name__)
 SHOWN = 5
+CANDIDATES = 20  # read a second time with the question: about half a second
 FEWEST_WORDS = 8
 
 
@@ -78,6 +80,36 @@ def _split(text: str, encoder: Encoder) -> Iterator[str]:
         yield from _split(half, encoder)
 
 
+def in_order(scores: dict[int, float]) -> list[int]:
+    return sorted(scores, key=lambda owner: -scores[owner])
+
+
+def best_scores(owners: list[int], scores: Iterable[float]) -> dict[int, float]:
+    """A passage is worth its best text."""
+    best: dict[int, float] = {}
+    for owner, score in zip(owners, scores, strict=True):
+        best[owner] = max(best.get(owner, -math.inf), float(score))
+    return best
+
+
+def read_again(
+    question: str,
+    order: list[int],
+    passages: Mapping[int, dict],
+    encoder: Encoder,
+    reranker: Reranker,
+) -> list[int]:
+    """Put the first passages in a better order, by reading the question beside each of them."""
+    owners, texts = [], []
+    for owner in order[:CANDIDATES]:
+        for text in texts_of(passages[owner], encoder):
+            owners.append(owner)
+            texts.append(text)
+    if not texts:
+        return order
+    return in_order(best_scores(owners, reranker.scores(question, texts))) + order[CANDIDATES:]
+
+
 class Searcher:
     def __init__(self, library: Library, store: ModelStore) -> None:
         self._library = library
@@ -128,7 +160,7 @@ class Searcher:
     def search(self, article_id: int, question: str) -> list[dict]:
         """The closest passages, the best one first. They may not answer the question."""
         self._library.article(article_id)
-        encoder = self._store.encoder()
+        encoder, reranker = self._store.models()
         question = " ".join(question.split())
         if encoder.length(encoder.model.query_prefix + question) > encoder.model.max_tokens:
             raise AplombError(
@@ -143,9 +175,8 @@ class Searcher:
         if not rows:
             return []
         matrix = np.stack([np.frombuffer(vector, dtype=np.float32) for _, vector in rows])
-        best: dict[int, float] = {}
-        for (owner, _), score in zip(rows, matrix @ encoder.question(question), strict=True):
-            best[owner] = max(best.get(owner, -1.0), float(score))
-        chosen = sorted(best, key=lambda owner: -best[owner])[:SHOWN]
         found = {passage["id"]: passage for passage in self._library.passages(article_id)}
-        return [found[owner] for owner in chosen if owner in found]
+        scores = best_scores([owner for owner, _ in rows], matrix @ encoder.question(question))
+        order = [owner for owner in in_order(scores) if owner in found]
+        order = read_again(question, order, found, encoder, reranker)
+        return [found[owner] for owner in order[:SHOWN]]
