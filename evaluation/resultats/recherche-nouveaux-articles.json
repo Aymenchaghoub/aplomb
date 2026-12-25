@@ -1,0 +1,4633 @@
+{
+ "nouveaux-articles": {
+  "avant": {
+   "questions": [
+    {
+     "id": "bert-1",
+     "rang": 1,
+     "trouves": [
+      {
+       "page": 6,
+       "genre": "paragraph",
+       "debut": "Results are presented in Table 1.",
+       "attendu": true
+      },
+      {
+       "page": 1,
+       "genre": "paragraph",
+       "debut": "BERT is conceptually simple and empirically",
+       "attendu": false
+      },
+      {
+       "page": 5,
+       "genre": "paragraph",
+       "debut": "7For example, the BERT SQuAD model",
+       "attendu": false
+      },
+      {
+       "page": 7,
+       "genre": "paragraph",
+       "debut": "We fine-tune the model for 3",
+       "attendu": false
+      },
+      {
+       "page": 6,
+       "genre": "table",
+       "debut": "Table 1: GLUE Test results, scored",
+       "attendu": true
+      }
+     ]
+    },
+    {
+     "id": "bert-2",
+     "rang": 1,
+     "trouves": [
+      {
+       "page": 1,
+       "genre": "paragraph",
+       "debut": "BERT is conceptually simple and empirically",
+       "attendu": true
+      },
+      {
+       "page": 5,
+       "genre": "paragraph",
+       "debut": "7For example, the BERT SQuAD model",
+       "attendu": false
+      },
+      {
+       "page": 7,
+       "genre": "paragraph",
+       "debut": "We use a simple approach to",
+       "attendu": false
+      },
+      {
+       "page": 6,
+       "genre": "paragraph",
+       "debut": "Our best performing system outperforms the",
+       "attendu": false
+      },
+      {
+       "page": 7,
+       "genre": "paragraph",
+       "debut": "tuning data, we only lose 0.1-0.4",
+       "attendu": false
+      }
+     ]
+    },
+    {
+     "id": "bert-3",
+     "rang": 1,
+     "trouves": [
+      {
+       "page": 5,
+       "genre": "paragraph",
+       "debut": "Pre-training data The pre-training procedure largely",
+       "attendu": true
+      },
+      {
+       "page": 3,
+       "genre": "paragraph",
+       "debut": "ing and auto-encoder objectives have been",
+       "attendu": false
+      },
+      {
+       "page": 2,
+       "genre": "paragraph",
+       "debut": "As with the feature-based approaches, the",
+       "attendu": false
+      },
+      {
+       "page": 4,
+       "genre": "paragraph",
+       "debut": "Although this allows us to obtain",
+       "attendu": false
+      },
+      {
+       "page": 2,
+       "genre": "paragraph",
+       "debut": "• BERT advances the state of",
+       "attendu": false
+      }
+     ]
+    },
+    {
+     "id": "bert-4",
+     "rang": 1,
+     "trouves": [
+      {
+       "page": 7,
+       "genre": "paragraph",
+       "debut": "We fine-tune the model for 3",
+       "attendu": true
+      },
+      {
+       "page": 13,
+       "genre": "paragraph",
+       "debut": "A.3 Fine-tuning Procedure For fine-tuning, most",
+       "attendu": false
+      },
+      {
+       "page": 6,
+       "genre": "paragraph",
+       "debut": "We use a batch size of",
+       "attendu": true
+      },
+      {
+       "page": 7,
+       "genre": "paragraph",
+       "debut": "si,j > snull + τ, where",
+       "attendu": true
+      },
+      {
+       "page": 6,
+       "genre": "paragraph",
+       "debut": "As shown in Figure 1, in",
+       "attendu": true
+      }
+     ]
+    },
+    {
+     "id": "bert-5",
+     "rang": 4,
+     "trouves": [
+      {
+       "page": 8,
+       "genre": "paragraph",
+       "debut": "results are still far worse than",
+       "attendu": false
+      },
+      {
+       "page": 13,
+       "genre": "paragraph",
+       "debut": "Longer sequences are disproportionately expensive because",
+       "attendu": false
+      },
+      {
+       "page": 14,
+       "genre": "paragraph",
+       "debut": "We also observed that large data",
+       "attendu": false
+      },
+      {
+       "page": 8,
+       "genre": "paragraph",
+       "debut": "It has long been known that",
+       "attendu": true
+      },
+      {
+       "page": 6,
+       "genre": "paragraph",
+       "debut": "We find that BERTLARGE significantly outperforms",
+       "attendu": true
+      }
+     ]
+    },
+    {
+     "id": "bert-6",
+     "rang": 2,
+     "trouves": [
+      {
+       "page": 1,
+       "genre": "paragraph",
+       "debut": "We argue that current techniques restrict",
+       "attendu": false
+      },
+      {
+       "page": 4,
+       "genre": "paragraph",
+       "debut": "Task #1: Masked LM Intuitively, it",
+       "attendu": true
+      },
+      {
+       "page": 4,
+       "genre": "paragraph",
+       "debut": "3.1 Pre-training BERT Unlike Peters et",
+       "attendu": false
+      },
+      {
+       "page": 4,
+       "genre": "paragraph",
+       "debut": "Although this allows us to obtain",
+       "attendu": false
+      },
+      {
+       "page": 12,
+       "genre": "paragraph",
+       "debut": "The advantage of this procedure is",
+       "attendu": false
+      }
+     ]
+    },
+    {
+     "id": "vit-1",
+     "rang": 2,
+     "trouves": [
+      {
+       "page": 9,
+       "genre": "paragraph",
+       "debut": "et al., 2019; Radford et al.,",
+       "attendu": false
+      },
+      {
+       "page": 2,
+       "genre": "paragraph",
+       "debut": "However, the picture changes if the",
+       "attendu": true
+      },
+      {
+       "page": 15,
+       "genre": "table",
+       "debut": "Table 5: Top1 accuracy (in %)",
+       "attendu": false
+      },
+      {
+       "page": 6,
+       "genre": "paragraph",
+       "debut": "model still took substantially less compute",
+       "attendu": false
+      },
+      {
+       "page": 6,
+       "genre": "paragraph",
+       "debut": "First, we pre-train ViT models on",
+       "attendu": false
+      }
+     ]
+    },
+    {
+     "id": "vit-2",
+     "rang": 2,
+     "trouves": [
+      {
+       "page": 13,
+       "genre": "paragraph",
+       "debut": "We fine-tune all ViT models using",
+       "attendu": false
+      },
+      {
+       "page": 8,
+       "genre": "paragraph",
+       "debut": "Figure 5 contains the transfer performance",
+       "attendu": true
+      },
+      {
+       "page": 8,
+       "genre": "paragraph",
+       "debut": "We perform a controlled scaling study",
+       "attendu": false
+      },
+      {
+       "page": 7,
+       "genre": "paragraph",
+       "debut": "Second, we train our models on",
+       "attendu": false
+      },
+      {
+       "page": 6,
+       "genre": "paragraph",
+       "debut": "model still took substantially less compute",
+       "attendu": true
+      }
+     ]
+    },
+    {
+     "id": "vit-3",
+     "rang": 1,
+     "trouves": [
+      {
+       "page": 3,
+       "genre": "caption",
+       "debut": "Figure 1: Model overview. We split",
+       "attendu": true
+      },
+      {
+       "page": 1,
+       "genre": "paragraph",
+       "debut": "Inspired by the Transformer scaling successes",
+       "attendu": true
+      },
+      {
+       "page": 3,
+       "genre": "paragraph",
+       "debut": "An overview of the model is",
+       "attendu": true
+      },
+      {
+       "page": 9,
+       "genre": "paragraph",
+       "debut": "We have explored the direct application",
+       "attendu": false
+      },
+      {
+       "page": 16,
+       "genre": "paragraph",
+       "debut": "In order to stay as close",
+       "attendu": false
+      }
+     ]
+    },
+    {
+     "id": "vit-4",
+     "rang": 2,
+     "trouves": [
+      {
+       "page": 14,
+       "genre": "paragraph",
+       "debut": "Lastly, we would like to remark",
+       "attendu": false
+      },
+      {
+       "page": 4,
+       "genre": "paragraph",
+       "debut": "Datasets. To explore model scalability, we",
+       "attendu": true
+      },
+      {
+       "page": 15,
+       "genre": "table",
+       "debut": "Table 6: Detailed results of model",
+       "attendu": false
+      },
+      {
+       "page": 2,
+       "genre": "paragraph",
+       "debut": "However, the picture changes if the",
+       "attendu": true
+      },
+      {
+       "page": 7,
+       "genre": "caption",
+       "debut": "Figure 4: Linear few-shot evaluation on",
+       "attendu": false
+      }
+     ]
+    },
+    {
+     "id": "vit-5",
+     "rang": 7,
+     "trouves": [
+      {
+       "page": 6,
+       "genre": "paragraph",
+       "debut": "model still took substantially less compute",
+       "attendu": false
+      },
+      {
+       "page": 2,
+       "genre": "paragraph",
+       "debut": "However, the picture changes if the",
+       "attendu": false
+      },
+      {
+       "page": 14,
+       "genre": "paragraph",
+       "debut": "Lastly, we would like to remark",
+       "attendu": false
+      },
+      {
+       "page": 6,
+       "genre": "paragraph",
+       "debut": "2Note that the ImageNet pre-trained models",
+       "attendu": false
+      },
+      {
+       "page": 15,
+       "genre": "table",
+       "debut": "Table 6: Detailed results of model",
+       "attendu": false
+      }
+     ]
+    },
+    {
+     "id": "vit-6",
+     "rang": 4,
+     "trouves": [
+      {
+       "page": 2,
+       "genre": "paragraph",
+       "debut": "Another recent related model is image",
+       "attendu": false
+      },
+      {
+       "page": 1,
+       "genre": "paragraph",
+       "debut": "While the Transformer architecture has become",
+       "attendu": false
+      },
+      {
+       "page": 2,
+       "genre": "paragraph",
+       "debut": "Most related to ours is the",
+       "attendu": false
+      },
+      {
+       "page": 2,
+       "genre": "paragraph",
+       "debut": "inherent to CNNs, such as translation",
+       "attendu": true
+      },
+      {
+       "page": 5,
+       "genre": "paragraph",
+       "debut": "We first compare our largest models",
+       "attendu": false
+      }
+     ]
+    },
+    {
+     "id": "adam-1",
+     "rang": 13,
+     "trouves": [
+      {
+       "page": 2,
+       "genre": "paragraph",
+       "debut": "The algorithm updates exponential moving averages",
+       "attendu": false
+      },
+      {
+       "page": 8,
+       "genre": "paragraph",
+       "debut": "We also empirically evaluate the effect",
+       "attendu": false
+      },
+      {
+       "page": 1,
+       "genre": "paragraph",
+       "debut": "We introduce Adam, an algorithm for",
+       "attendu": false
+      },
+      {
+       "page": 3,
+       "genre": "paragraph",
+       "debut": "In case of sparse gradients, for",
+       "attendu": false
+      },
+      {
+       "page": 5,
+       "genre": "paragraph",
+       "debut": "We use the same parameter initialization",
+       "attendu": false
+      }
+     ]
+    },
+    {
+     "id": "adam-2",
+     "rang": 2,
+     "trouves": [
+      {
+       "page": 14,
+       "genre": "paragraph",
+       "debut": "We apply Lemma 10.4 to the",
+       "attendu": false
+      },
+      {
+       "page": 4,
+       "genre": "paragraph",
+       "debut": "where θ∗= arg minθ∈X PT t=1",
+       "attendu": true
+      },
+      {
+       "page": 4,
+       "genre": "paragraph",
+       "debut": "Our Theorem 4.1 implies when the",
+       "attendu": true
+      },
+      {
+       "page": 12,
+       "genre": "paragraph",
+       "debut": "The above lemma can be used",
+       "attendu": false
+      },
+      {
+       "page": 9,
+       "genre": "paragraph",
+       "debut": "Note that the decay term is",
+       "attendu": false
+      }
+     ]
+    },
+    {
+     "id": "adam-3",
+     "rang": 1,
+     "trouves": [
+      {
+       "page": 2,
+       "genre": "paragraph",
+       "debut": "The algorithm updates exponential moving averages",
+       "attendu": true
+      },
+      {
+       "page": 3,
+       "genre": "paragraph",
+       "debut": "As explained in section 2, Adam",
+       "attendu": true
+      },
+      {
+       "page": 3,
+       "genre": "paragraph",
+       "debut": "otherwise. The first case only happens",
+       "attendu": false
+      },
+      {
+       "page": 9,
+       "genre": "paragraph",
+       "debut": "t ←t + 1 gt ←∇θft(θt−1)",
+       "attendu": false
+      },
+      {
+       "page": 2,
+       "genre": "paragraph",
+       "debut": "t ←t + 1 gt ←∇θft(θt−1)",
+       "attendu": true
+      }
+     ]
+    },
+    {
+     "id": "adam-4",
+     "rang": 1,
+     "trouves": [
+      {
+       "page": 5,
+       "genre": "paragraph",
+       "debut": "To empirically evaluate the proposed method,",
+       "attendu": true
+      },
+      {
+       "page": 10,
+       "genre": "paragraph",
+       "debut": "large datasets and/or high-dimensional parameter spaces.",
+       "attendu": false
+      },
+      {
+       "page": 6,
+       "genre": "paragraph",
+       "debut": "First, we study different optimizers using",
+       "attendu": false
+      },
+      {
+       "page": 4,
+       "genre": "paragraph",
+       "debut": "Our Theorem 4.1 implies when the",
+       "attendu": false
+      },
+      {
+       "page": 2,
+       "genre": "paragraph",
+       "debut": "The algorithm updates exponential moving averages",
+       "attendu": false
+      }
+     ]
+    },
+    {
+     "id": "adam-5",
+     "rang": 6,
+     "trouves": [
+      {
+       "page": 1,
+       "genre": "paragraph",
+       "debut": "We introduce Adam, an algorithm for",
+       "attendu": false
+      },
+      {
+       "page": 1,
+       "genre": "paragraph",
+       "debut": "We propose Adam, a method for",
+       "attendu": false
+      },
+      {
+       "page": 5,
+       "genre": "paragraph",
+       "debut": "RMSProp: An optimization method closely related",
+       "attendu": false
+      },
+      {
+       "page": 6,
+       "genre": "paragraph",
+       "debut": "First, we study different optimizers using",
+       "attendu": false
+      },
+      {
+       "page": 10,
+       "genre": "paragraph",
+       "debut": "large datasets and/or high-dimensional parameter spaces.",
+       "attendu": false
+      }
+     ]
+    },
+    {
+     "id": "adam-6",
+     "rang": 3,
+     "trouves": [
+      {
+       "page": 1,
+       "genre": "paragraph",
+       "debut": "We introduce Adam, an algorithm for",
+       "attendu": false
+      },
+      {
+       "page": 3,
+       "genre": "paragraph",
+       "debut": "otherwise. The first case only happens",
+       "attendu": false
+      },
+      {
+       "page": 1,
+       "genre": "paragraph",
+       "debut": "We propose Adam, a method for",
+       "attendu": true
+      },
+      {
+       "page": 10,
+       "genre": "paragraph",
+       "debut": "large datasets and/or high-dimensional parameter spaces.",
+       "attendu": true
+      },
+      {
+       "page": 4,
+       "genre": "paragraph",
+       "debut": "Our Theorem 4.1 implies when the",
+       "attendu": true
+      }
+     ]
+    },
+    {
+     "id": "gw-1",
+     "rang": 82,
+     "trouves": [
+      {
+       "page": 7,
+       "genre": "paragraph",
+       "debut": "The search calculates the matched-filter signal-to-noise",
+       "attendu": false
+      },
+      {
+       "page": 5,
+       "genre": "paragraph",
+       "debut": "described below. There is no evidence",
+       "attendu": false
+      },
+      {
+       "page": 5,
+       "genre": "paragraph",
+       "debut": "For instrumental noise that is uncorrelated",
+       "attendu": false
+      },
+      {
+       "page": 5,
+       "genre": "paragraph",
+       "debut": "Both detectors were in steady state",
+       "attendu": false
+      },
+      {
+       "page": 5,
+       "genre": "paragraph",
+       "debut": "We present the analysis of 16",
+       "attendu": false
+      }
+     ]
+    },
+    {
+     "id": "gw-2",
+     "rang": 133,
+     "trouves": [
+      {
+       "page": 7,
+       "genre": "paragraph",
+       "debut": "Using the fits to numerical simulations",
+       "attendu": false
+      },
+      {
+       "page": 1,
+       "genre": "paragraph",
+       "debut": "On September 14, 2015 at 09:50:45",
+       "attendu": false
+      },
+      {
+       "page": 3,
+       "genre": "paragraph",
+       "debut": "The basic features of GW150914 point",
+       "attendu": false
+      },
+      {
+       "page": 7,
+       "genre": "table",
+       "debut": "Table I. The spin of the",
+       "attendu": false
+      },
+      {
+       "page": 8,
+       "genre": "paragraph",
+       "debut": "consistency check involves the mass and",
+       "attendu": false
+      }
+     ]
+    },
+    {
+     "id": "gw-3",
+     "rang": 3,
+     "trouves": [
+      {
+       "page": 7,
+       "genre": "paragraph",
+       "debut": "The search calculates the matched-filter signal-to-noise",
+       "attendu": false
+      },
+      {
+       "page": 5,
+       "genre": "paragraph",
+       "debut": "For instrumental noise that is uncorrelated",
+       "attendu": false
+      },
+      {
+       "page": 3,
+       "genre": "paragraph",
+       "debut": "detector [33], a modified Michelson interferometer",
+       "attendu": true
+      },
+      {
+       "page": 4,
+       "genre": "paragraph",
+       "debut": "These interferometry techniques are designed to",
+       "attendu": true
+      },
+      {
+       "page": 6,
+       "genre": "paragraph",
+       "debut": "The search reconstructs signal waveforms consistent",
+       "attendu": false
+      }
+     ]
+    },
+    {
+     "id": "gw-4",
+     "rang": 1,
+     "trouves": [
+      {
+       "page": 5,
+       "genre": "paragraph",
+       "debut": "We present the analysis of 16",
+       "attendu": true
+      },
+      {
+       "page": 9,
+       "genre": "paragraph",
+       "debut": "10, 335 (1972). [23] J. Weber,",
+       "attendu": false
+      },
+      {
+       "page": 10,
+       "genre": "paragraph",
+       "debut": "[89] J. Veitch et al., Phys.",
+       "attendu": false
+      },
+      {
+       "page": 9,
+       "genre": "paragraph",
+       "debut": "Zlochower, Phys. Rev. Lett. 96, 111101",
+       "attendu": false
+      },
+      {
+       "page": 9,
+       "genre": "paragraph",
+       "debut": "[14] F. Pretorius, Phys. Rev. Lett.",
+       "attendu": false
+      }
+     ]
+    },
+    {
+     "id": "gw-5",
+     "rang": 47,
+     "trouves": [
+      {
+       "page": 10,
+       "genre": "paragraph",
+       "debut": "[89] J. Veitch et al., Phys.",
+       "attendu": false
+      },
+      {
+       "page": 2,
+       "genre": "paragraph",
+       "debut": "properties of space-time in the strong-field,",
+       "attendu": false
+      },
+      {
+       "page": 9,
+       "genre": "paragraph",
+       "debut": "[14] F. Pretorius, Phys. Rev. Lett.",
+       "attendu": false
+      },
+      {
+       "page": 10,
+       "genre": "paragraph",
+       "debut": "[83] J. Abadie et al., Phys.",
+       "attendu": false
+      },
+      {
+       "page": 9,
+       "genre": "paragraph",
+       "debut": "[18] C. T. Bolton, Nature (London)",
+       "attendu": false
+      }
+     ]
+    },
+    {
+     "id": "gw-6",
+     "rang": 59,
+     "trouves": [
+      {
+       "page": 9,
+       "genre": "paragraph",
+       "debut": "10, 335 (1972). [23] J. Weber,",
+       "attendu": false
+      },
+      {
+       "page": 9,
+       "genre": "paragraph",
+       "debut": "[43] S. Klimenko et al., arXiv:1511.05999",
+       "attendu": false
+      },
+      {
+       "page": 9,
+       "genre": "paragraph",
+       "debut": "[18] C. T. Bolton, Nature (London)",
+       "attendu": false
+      },
+      {
+       "page": 1,
+       "genre": "paragraph",
+       "debut": "Published by the American Physical Society",
+       "attendu": false
+      },
+      {
+       "page": 9,
+       "genre": "paragraph",
+       "debut": "[14] F. Pretorius, Phys. Rev. Lett.",
+       "attendu": false
+      }
+     ]
+    }
+   ],
+   "index_s": {
+    "bert": 1.9,
+    "vit": 3.73,
+    "adam": 1.93,
+    "gw": 4.19
+   },
+   "reponse_ms": 383.0,
+   "memoire_max_mo": 1382,
+   "memoire_avant_mo": 95
+  },
+  "note stable (retenue)": {
+   "questions": [
+    {
+     "id": "bert-1",
+     "rang": 1,
+     "trouves": [
+      {
+       "page": 6,
+       "genre": "paragraph",
+       "debut": "Results are presented in Table 1.",
+       "attendu": true
+      },
+      {
+       "page": 1,
+       "genre": "paragraph",
+       "debut": "BERT is conceptually simple and empirically",
+       "attendu": false
+      },
+      {
+       "page": 5,
+       "genre": "paragraph",
+       "debut": "7For example, the BERT SQuAD model",
+       "attendu": false
+      },
+      {
+       "page": 6,
+       "genre": "table",
+       "debut": "Table 1: GLUE Test results, scored",
+       "attendu": true
+      },
+      {
+       "page": 7,
+       "genre": "paragraph",
+       "debut": "We fine-tune the model for 3",
+       "attendu": false
+      }
+     ]
+    },
+    {
+     "id": "bert-2",
+     "rang": 1,
+     "trouves": [
+      {
+       "page": 1,
+       "genre": "paragraph",
+       "debut": "BERT is conceptually simple and empirically",
+       "attendu": true
+      },
+      {
+       "page": 5,
+       "genre": "paragraph",
+       "debut": "7For example, the BERT SQuAD model",
+       "attendu": false
+      },
+      {
+       "page": 6,
+       "genre": "paragraph",
+       "debut": "Our best performing system outperforms the",
+       "attendu": false
+      },
+      {
+       "page": 7,
+       "genre": "paragraph",
+       "debut": "We use a simple approach to",
+       "attendu": false
+      },
+      {
+       "page": 7,
+       "genre": "paragraph",
+       "debut": "tuning data, we only lose 0.1-0.4",
+       "attendu": false
+      }
+     ]
+    },
+    {
+     "id": "bert-3",
+     "rang": 1,
+     "trouves": [
+      {
+       "page": 5,
+       "genre": "paragraph",
+       "debut": "Pre-training data The pre-training procedure largely",
+       "attendu": true
+      },
+      {
+       "page": 4,
+       "genre": "paragraph",
+       "debut": "Although this allows us to obtain",
+       "attendu": false
+      },
+      {
+       "page": 2,
+       "genre": "paragraph",
+       "debut": "• BERT advances the state of",
+       "attendu": false
+      },
+      {
+       "page": 3,
+       "genre": "paragraph",
+       "debut": "ing and auto-encoder objectives have been",
+       "attendu": false
+      },
+      {
+       "page": 2,
+       "genre": "paragraph",
+       "debut": "As with the feature-based approaches, the",
+       "attendu": false
+      }
+     ]
+    },
+    {
+     "id": "bert-4",
+     "rang": 2,
+     "trouves": [
+      {
+       "page": 13,
+       "genre": "paragraph",
+       "debut": "A.3 Fine-tuning Procedure For fine-tuning, most",
+       "attendu": false
+      },
+      {
+       "page": 7,
+       "genre": "paragraph",
+       "debut": "We fine-tune the model for 3",
+       "attendu": true
+      },
+      {
+       "page": 6,
+       "genre": "paragraph",
+       "debut": "We use a batch size of",
+       "attendu": true
+      },
+      {
+       "page": 7,
+       "genre": "paragraph",
+       "debut": "si,j > snull + τ, where",
+       "attendu": true
+      },
+      {
+       "page": 6,
+       "genre": "paragraph",
+       "debut": "As shown in Figure 1, in",
+       "attendu": true
+      }
+     ]
+    },
+    {
+     "id": "bert-5",
+     "rang": 4,
+     "trouves": [
+      {
+       "page": 8,
+       "genre": "paragraph",
+       "debut": "results are still far worse than",
+       "attendu": false
+      },
+      {
+       "page": 13,
+       "genre": "paragraph",
+       "debut": "Longer sequences are disproportionately expensive because",
+       "attendu": false
+      },
+      {
+       "page": 14,
+       "genre": "paragraph",
+       "debut": "We also observed that large data",
+       "attendu": false
+      },
+      {
+       "page": 8,
+       "genre": "paragraph",
+       "debut": "It has long been known that",
+       "attendu": true
+      },
+      {
+       "page": 15,
+       "genre": "paragraph",
+       "debut": "14Note that we only report single-task",
+       "attendu": false
+      }
+     ]
+    },
+    {
+     "id": "bert-6",
+     "rang": 2,
+     "trouves": [
+      {
+       "page": 1,
+       "genre": "paragraph",
+       "debut": "We argue that current techniques restrict",
+       "attendu": false
+      },
+      {
+       "page": 4,
+       "genre": "paragraph",
+       "debut": "Task #1: Masked LM Intuitively, it",
+       "attendu": true
+      },
+      {
+       "page": 4,
+       "genre": "paragraph",
+       "debut": "3.1 Pre-training BERT Unlike Peters et",
+       "attendu": false
+      },
+      {
+       "page": 12,
+       "genre": "paragraph",
+       "debut": "The advantage of this procedure is",
+       "attendu": false
+      },
+      {
+       "page": 2,
+       "genre": "paragraph",
+       "debut": "• We demonstrate the importance of",
+       "attendu": false
+      }
+     ]
+    },
+    {
+     "id": "vit-1",
+     "rang": 2,
+     "trouves": [
+      {
+       "page": 9,
+       "genre": "paragraph",
+       "debut": "et al., 2019; Radford et al.,",
+       "attendu": false
+      },
+      {
+       "page": 2,
+       "genre": "paragraph",
+       "debut": "However, the picture changes if the",
+       "attendu": true
+      },
+      {
+       "page": 15,
+       "genre": "table",
+       "debut": "Table 5: Top1 accuracy (in %)",
+       "attendu": false
+      },
+      {
+       "page": 6,
+       "genre": "paragraph",
+       "debut": "First, we pre-train ViT models on",
+       "attendu": false
+      },
+      {
+       "page": 6,
+       "genre": "paragraph",
+       "debut": "model still took substantially less compute",
+       "attendu": false
+      }
+     ]
+    },
+    {
+     "id": "vit-2",
+     "rang": 2,
+     "trouves": [
+      {
+       "page": 13,
+       "genre": "paragraph",
+       "debut": "We fine-tune all ViT models using",
+       "attendu": false
+      },
+      {
+       "page": 8,
+       "genre": "paragraph",
+       "debut": "Figure 5 contains the transfer performance",
+       "attendu": true
+      },
+      {
+       "page": 7,
+       "genre": "paragraph",
+       "debut": "Second, we train our models on",
+       "attendu": false
+      },
+      {
+       "page": 8,
+       "genre": "paragraph",
+       "debut": "We perform a controlled scaling study",
+       "attendu": false
+      },
+      {
+       "page": 6,
+       "genre": "paragraph",
+       "debut": "model still took substantially less compute",
+       "attendu": true
+      }
+     ]
+    },
+    {
+     "id": "vit-3",
+     "rang": 1,
+     "trouves": [
+      {
+       "page": 3,
+       "genre": "caption",
+       "debut": "Figure 1: Model overview. We split",
+       "attendu": true
+      },
+      {
+       "page": 1,
+       "genre": "paragraph",
+       "debut": "Inspired by the Transformer scaling successes",
+       "attendu": true
+      },
+      {
+       "page": 3,
+       "genre": "paragraph",
+       "debut": "An overview of the model is",
+       "attendu": true
+      },
+      {
+       "page": 16,
+       "genre": "paragraph",
+       "debut": "In order to stay as close",
+       "attendu": false
+      },
+      {
+       "page": 9,
+       "genre": "paragraph",
+       "debut": "We have explored the direct application",
+       "attendu": false
+      }
+     ]
+    },
+    {
+     "id": "vit-4",
+     "rang": 2,
+     "trouves": [
+      {
+       "page": 14,
+       "genre": "paragraph",
+       "debut": "Lastly, we would like to remark",
+       "attendu": false
+      },
+      {
+       "page": 4,
+       "genre": "paragraph",
+       "debut": "Datasets. To explore model scalability, we",
+       "attendu": true
+      },
+      {
+       "page": 15,
+       "genre": "table",
+       "debut": "Table 6: Detailed results of model",
+       "attendu": false
+      },
+      {
+       "page": 2,
+       "genre": "paragraph",
+       "debut": "However, the picture changes if the",
+       "attendu": true
+      },
+      {
+       "page": 7,
+       "genre": "caption",
+       "debut": "Figure 4: Linear few-shot evaluation on",
+       "attendu": false
+      }
+     ]
+    },
+    {
+     "id": "vit-5",
+     "rang": 5,
+     "trouves": [
+      {
+       "page": 6,
+       "genre": "paragraph",
+       "debut": "model still took substantially less compute",
+       "attendu": false
+      },
+      {
+       "page": 2,
+       "genre": "paragraph",
+       "debut": "However, the picture changes if the",
+       "attendu": false
+      },
+      {
+       "page": 14,
+       "genre": "paragraph",
+       "debut": "Lastly, we would like to remark",
+       "attendu": false
+      },
+      {
+       "page": 6,
+       "genre": "paragraph",
+       "debut": "2Note that the ImageNet pre-trained models",
+       "attendu": false
+      },
+      {
+       "page": 7,
+       "genre": "caption",
+       "debut": "Figure 3: Transfer to ImageNet. While",
+       "attendu": true
+      }
+     ]
+    },
+    {
+     "id": "vit-6",
+     "rang": 6,
+     "trouves": [
+      {
+       "page": 1,
+       "genre": "paragraph",
+       "debut": "While the Transformer architecture has become",
+       "attendu": false
+      },
+      {
+       "page": 2,
+       "genre": "paragraph",
+       "debut": "Another recent related model is image",
+       "attendu": false
+      },
+      {
+       "page": 2,
+       "genre": "paragraph",
+       "debut": "Most related to ours is the",
+       "attendu": false
+      },
+      {
+       "page": 9,
+       "genre": "paragraph",
+       "debut": "We have explored the direct application",
+       "attendu": false
+      },
+      {
+       "page": 5,
+       "genre": "paragraph",
+       "debut": "We first compare our largest models",
+       "attendu": false
+      }
+     ]
+    },
+    {
+     "id": "adam-1",
+     "rang": 15,
+     "trouves": [
+      {
+       "page": 2,
+       "genre": "paragraph",
+       "debut": "The algorithm updates exponential moving averages",
+       "attendu": false
+      },
+      {
+       "page": 1,
+       "genre": "paragraph",
+       "debut": "We introduce Adam, an algorithm for",
+       "attendu": false
+      },
+      {
+       "page": 8,
+       "genre": "paragraph",
+       "debut": "We also empirically evaluate the effect",
+       "attendu": false
+      },
+      {
+       "page": 5,
+       "genre": "paragraph",
+       "debut": "We use the same parameter initialization",
+       "attendu": false
+      },
+      {
+       "page": 3,
+       "genre": "paragraph",
+       "debut": "In case of sparse gradients, for",
+       "attendu": false
+      }
+     ]
+    },
+    {
+     "id": "adam-2",
+     "rang": 1,
+     "trouves": [
+      {
+       "page": 4,
+       "genre": "paragraph",
+       "debut": "where θ∗= arg minθ∈X PT t=1",
+       "attendu": true
+      },
+      {
+       "page": 14,
+       "genre": "paragraph",
+       "debut": "We apply Lemma 10.4 to the",
+       "attendu": false
+      },
+      {
+       "page": 4,
+       "genre": "paragraph",
+       "debut": "Our Theorem 4.1 implies when the",
+       "attendu": true
+      },
+      {
+       "page": 12,
+       "genre": "paragraph",
+       "debut": "The above lemma can be used",
+       "attendu": false
+      },
+      {
+       "page": 9,
+       "genre": "paragraph",
+       "debut": "Note that the decay term is",
+       "attendu": false
+      }
+     ]
+    },
+    {
+     "id": "adam-3",
+     "rang": 1,
+     "trouves": [
+      {
+       "page": 2,
+       "genre": "paragraph",
+       "debut": "The algorithm updates exponential moving averages",
+       "attendu": true
+      },
+      {
+       "page": 3,
+       "genre": "paragraph",
+       "debut": "As explained in section 2, Adam",
+       "attendu": true
+      },
+      {
+       "page": 3,
+       "genre": "paragraph",
+       "debut": "otherwise. The first case only happens",
+       "attendu": false
+      },
+      {
+       "page": 9,
+       "genre": "paragraph",
+       "debut": "t ←t + 1 gt ←∇θft(θt−1)",
+       "attendu": false
+      },
+      {
+       "page": 2,
+       "genre": "paragraph",
+       "debut": "t ←t + 1 gt ←∇θft(θt−1)",
+       "attendu": true
+      }
+     ]
+    },
+    {
+     "id": "adam-4",
+     "rang": 1,
+     "trouves": [
+      {
+       "page": 5,
+       "genre": "paragraph",
+       "debut": "To empirically evaluate the proposed method,",
+       "attendu": true
+      },
+      {
+       "page": 6,
+       "genre": "paragraph",
+       "debut": "First, we study different optimizers using",
+       "attendu": false
+      },
+      {
+       "page": 10,
+       "genre": "paragraph",
+       "debut": "large datasets and/or high-dimensional parameter spaces.",
+       "attendu": false
+      },
+      {
+       "page": 4,
+       "genre": "paragraph",
+       "debut": "Our Theorem 4.1 implies when the",
+       "attendu": false
+      },
+      {
+       "page": 2,
+       "genre": "paragraph",
+       "debut": "The algorithm updates exponential moving averages",
+       "attendu": false
+      }
+     ]
+    },
+    {
+     "id": "adam-5",
+     "rang": 6,
+     "trouves": [
+      {
+       "page": 1,
+       "genre": "paragraph",
+       "debut": "We introduce Adam, an algorithm for",
+       "attendu": false
+      },
+      {
+       "page": 1,
+       "genre": "paragraph",
+       "debut": "We propose Adam, a method for",
+       "attendu": false
+      },
+      {
+       "page": 6,
+       "genre": "paragraph",
+       "debut": "First, we study different optimizers using",
+       "attendu": false
+      },
+      {
+       "page": 5,
+       "genre": "paragraph",
+       "debut": "RMSProp: An optimization method closely related",
+       "attendu": false
+      },
+      {
+       "page": 10,
+       "genre": "paragraph",
+       "debut": "large datasets and/or high-dimensional parameter spaces.",
+       "attendu": false
+      }
+     ]
+    },
+    {
+     "id": "adam-6",
+     "rang": 3,
+     "trouves": [
+      {
+       "page": 1,
+       "genre": "paragraph",
+       "debut": "We introduce Adam, an algorithm for",
+       "attendu": false
+      },
+      {
+       "page": 3,
+       "genre": "paragraph",
+       "debut": "otherwise. The first case only happens",
+       "attendu": false
+      },
+      {
+       "page": 1,
+       "genre": "paragraph",
+       "debut": "We propose Adam, a method for",
+       "attendu": true
+      },
+      {
+       "page": 10,
+       "genre": "paragraph",
+       "debut": "large datasets and/or high-dimensional parameter spaces.",
+       "attendu": true
+      },
+      {
+       "page": 4,
+       "genre": "paragraph",
+       "debut": "Our Theorem 4.1 implies when the",
+       "attendu": true
+      }
+     ]
+    },
+    {
+     "id": "gw-1",
+     "rang": 82,
+     "trouves": [
+      {
+       "page": 7,
+       "genre": "paragraph",
+       "debut": "The search calculates the matched-filter signal-to-noise",
+       "attendu": false
+      },
+      {
+       "page": 5,
+       "genre": "paragraph",
+       "debut": "described below. There is no evidence",
+       "attendu": false
+      },
+      {
+       "page": 5,
+       "genre": "paragraph",
+       "debut": "For instrumental noise that is uncorrelated",
+       "attendu": false
+      },
+      {
+       "page": 5,
+       "genre": "paragraph",
+       "debut": "Both detectors were in steady state",
+       "attendu": false
+      },
+      {
+       "page": 5,
+       "genre": "paragraph",
+       "debut": "We present the analysis of 16",
+       "attendu": false
+      }
+     ]
+    },
+    {
+     "id": "gw-2",
+     "rang": 133,
+     "trouves": [
+      {
+       "page": 7,
+       "genre": "paragraph",
+       "debut": "Using the fits to numerical simulations",
+       "attendu": false
+      },
+      {
+       "page": 1,
+       "genre": "paragraph",
+       "debut": "On September 14, 2015 at 09:50:45",
+       "attendu": false
+      },
+      {
+       "page": 3,
+       "genre": "paragraph",
+       "debut": "The basic features of GW150914 point",
+       "attendu": false
+      },
+      {
+       "page": 7,
+       "genre": "table",
+       "debut": "Table I. The spin of the",
+       "attendu": false
+      },
+      {
+       "page": 8,
+       "genre": "paragraph",
+       "debut": "consistency check involves the mass and",
+       "attendu": false
+      }
+     ]
+    },
+    {
+     "id": "gw-3",
+     "rang": 3,
+     "trouves": [
+      {
+       "page": 7,
+       "genre": "paragraph",
+       "debut": "The search calculates the matched-filter signal-to-noise",
+       "attendu": false
+      },
+      {
+       "page": 5,
+       "genre": "paragraph",
+       "debut": "For instrumental noise that is uncorrelated",
+       "attendu": false
+      },
+      {
+       "page": 3,
+       "genre": "paragraph",
+       "debut": "detector [33], a modified Michelson interferometer",
+       "attendu": true
+      },
+      {
+       "page": 4,
+       "genre": "paragraph",
+       "debut": "These interferometry techniques are designed to",
+       "attendu": true
+      },
+      {
+       "page": 6,
+       "genre": "paragraph",
+       "debut": "The search reconstructs signal waveforms consistent",
+       "attendu": false
+      }
+     ]
+    },
+    {
+     "id": "gw-4",
+     "rang": 1,
+     "trouves": [
+      {
+       "page": 5,
+       "genre": "paragraph",
+       "debut": "We present the analysis of 16",
+       "attendu": true
+      },
+      {
+       "page": 9,
+       "genre": "paragraph",
+       "debut": "10, 335 (1972). [23] J. Weber,",
+       "attendu": false
+      },
+      {
+       "page": 9,
+       "genre": "paragraph",
+       "debut": "[14] F. Pretorius, Phys. Rev. Lett.",
+       "attendu": false
+      },
+      {
+       "page": 9,
+       "genre": "paragraph",
+       "debut": "Wiseman, Phys. Rev. Lett. 74, 3515",
+       "attendu": false
+      },
+      {
+       "page": 10,
+       "genre": "paragraph",
+       "debut": "[89] J. Veitch et al., Phys.",
+       "attendu": false
+      }
+     ]
+    },
+    {
+     "id": "gw-5",
+     "rang": 47,
+     "trouves": [
+      {
+       "page": 2,
+       "genre": "paragraph",
+       "debut": "properties of space-time in the strong-field,",
+       "attendu": false
+      },
+      {
+       "page": 10,
+       "genre": "paragraph",
+       "debut": "[89] J. Veitch et al., Phys.",
+       "attendu": false
+      },
+      {
+       "page": 9,
+       "genre": "paragraph",
+       "debut": "10, 335 (1972). [23] J. Weber,",
+       "attendu": false
+      },
+      {
+       "page": 9,
+       "genre": "paragraph",
+       "debut": "[5] D. Finkelstein, Phys. Rev. 110,",
+       "attendu": false
+      },
+      {
+       "page": 9,
+       "genre": "paragraph",
+       "debut": "[18] C. T. Bolton, Nature (London)",
+       "attendu": false
+      }
+     ]
+    },
+    {
+     "id": "gw-6",
+     "rang": 59,
+     "trouves": [
+      {
+       "page": 1,
+       "genre": "paragraph",
+       "debut": "Published by the American Physical Society",
+       "attendu": false
+      },
+      {
+       "page": 9,
+       "genre": "paragraph",
+       "debut": "10, 335 (1972). [23] J. Weber,",
+       "attendu": false
+      },
+      {
+       "page": 9,
+       "genre": "paragraph",
+       "debut": "[18] C. T. Bolton, Nature (London)",
+       "attendu": false
+      },
+      {
+       "page": 9,
+       "genre": "paragraph",
+       "debut": "[14] F. Pretorius, Phys. Rev. Lett.",
+       "attendu": false
+      },
+      {
+       "page": 9,
+       "genre": "paragraph",
+       "debut": "[43] S. Klimenko et al., arXiv:1511.05999",
+       "attendu": false
+      }
+     ]
+    }
+   ],
+   "index_s": {
+    "bert": 1.91,
+    "vit": 2.94,
+    "adam": 1.68,
+    "gw": 4.38
+   },
+   "reponse_ms": 356.2,
+   "memoire_max_mo": 1378,
+   "memoire_avant_mo": 95
+  },
+  "note stable et titres (rejetée)": {
+   "questions": [
+    {
+     "id": "bert-1",
+     "rang": 1,
+     "trouves": [
+      {
+       "page": 6,
+       "genre": "paragraph",
+       "debut": "Results are presented in Table 1.",
+       "attendu": true
+      },
+      {
+       "page": 1,
+       "genre": "paragraph",
+       "debut": "BERT is conceptually simple and empirically",
+       "attendu": false
+      },
+      {
+       "page": 5,
+       "genre": "paragraph",
+       "debut": "7For example, the BERT SQuAD model",
+       "attendu": false
+      },
+      {
+       "page": 7,
+       "genre": "paragraph",
+       "debut": "We fine-tune the model for 3",
+       "attendu": false
+      },
+      {
+       "page": 6,
+       "genre": "table",
+       "debut": "Table 1: GLUE Test results, scored",
+       "attendu": true
+      }
+     ]
+    },
+    {
+     "id": "bert-2",
+     "rang": 1,
+     "trouves": [
+      {
+       "page": 1,
+       "genre": "paragraph",
+       "debut": "BERT is conceptually simple and empirically",
+       "attendu": true
+      },
+      {
+       "page": 5,
+       "genre": "paragraph",
+       "debut": "7For example, the BERT SQuAD model",
+       "attendu": false
+      },
+      {
+       "page": 6,
+       "genre": "paragraph",
+       "debut": "Our best performing system outperforms the",
+       "attendu": false
+      },
+      {
+       "page": 7,
+       "genre": "paragraph",
+       "debut": "We use a simple approach to",
+       "attendu": false
+      },
+      {
+       "page": 7,
+       "genre": "paragraph",
+       "debut": "tuning data, we only lose 0.1-0.4",
+       "attendu": false
+      }
+     ]
+    },
+    {
+     "id": "bert-3",
+     "rang": 1,
+     "trouves": [
+      {
+       "page": 5,
+       "genre": "paragraph",
+       "debut": "Pre-training data The pre-training procedure largely",
+       "attendu": true
+      },
+      {
+       "page": 1,
+       "genre": "paragraph",
+       "debut": "Language model pre-training has been shown",
+       "attendu": false
+      },
+      {
+       "page": 9,
+       "genre": "paragraph",
+       "debut": "mixed results on the downstream task",
+       "attendu": false
+      },
+      {
+       "page": 8,
+       "genre": "paragraph",
+       "debut": "We recognize that it would also",
+       "attendu": false
+      },
+      {
+       "page": 4,
+       "genre": "paragraph",
+       "debut": "5The final model achieves 97%-98% accuracy",
+       "attendu": false
+      }
+     ]
+    },
+    {
+     "id": "bert-4",
+     "rang": 2,
+     "trouves": [
+      {
+       "page": 13,
+       "genre": "paragraph",
+       "debut": "A.3 Fine-tuning Procedure For fine-tuning, most",
+       "attendu": false
+      },
+      {
+       "page": 6,
+       "genre": "paragraph",
+       "debut": "We use a batch size of",
+       "attendu": true
+      },
+      {
+       "page": 7,
+       "genre": "paragraph",
+       "debut": "We fine-tune the model for 3",
+       "attendu": true
+      },
+      {
+       "page": 6,
+       "genre": "paragraph",
+       "debut": "As shown in Figure 1, in",
+       "attendu": true
+      },
+      {
+       "page": 7,
+       "genre": "paragraph",
+       "debut": "si,j > snull + τ, where",
+       "attendu": true
+      }
+     ]
+    },
+    {
+     "id": "bert-5",
+     "rang": 2,
+     "trouves": [
+      {
+       "page": 8,
+       "genre": "paragraph",
+       "debut": "results are still far worse than",
+       "attendu": false
+      },
+      {
+       "page": 8,
+       "genre": "table",
+       "debut": "Table 6. In this table, we",
+       "attendu": true
+      },
+      {
+       "page": 14,
+       "genre": "paragraph",
+       "debut": "We also observed that large data",
+       "attendu": false
+      },
+      {
+       "page": 8,
+       "genre": "paragraph",
+       "debut": "It has long been known that",
+       "attendu": true
+      },
+      {
+       "page": 9,
+       "genre": "paragraph",
+       "debut": "Results are presented in Table 7.",
+       "attendu": false
+      }
+     ]
+    },
+    {
+     "id": "bert-6",
+     "rang": 2,
+     "trouves": [
+      {
+       "page": 1,
+       "genre": "paragraph",
+       "debut": "We argue that current techniques restrict",
+       "attendu": false
+      },
+      {
+       "page": 4,
+       "genre": "paragraph",
+       "debut": "Task #1: Masked LM Intuitively, it",
+       "attendu": true
+      },
+      {
+       "page": 9,
+       "genre": "paragraph",
+       "debut": "Recent empirical improvements due to transfer",
+       "attendu": false
+      },
+      {
+       "page": 1,
+       "genre": "paragraph",
+       "debut": "There are two existing strategies for",
+       "attendu": false
+      },
+      {
+       "page": 2,
+       "genre": "paragraph",
+       "debut": "• We demonstrate the importance of",
+       "attendu": false
+      }
+     ]
+    },
+    {
+     "id": "vit-1",
+     "rang": 1,
+     "trouves": [
+      {
+       "page": 2,
+       "genre": "paragraph",
+       "debut": "However, the picture changes if the",
+       "attendu": true
+      },
+      {
+       "page": 9,
+       "genre": "paragraph",
+       "debut": "et al., 2019; Radford et al.,",
+       "attendu": false
+      },
+      {
+       "page": 15,
+       "genre": "table",
+       "debut": "Table 5: Top1 accuracy (in %)",
+       "attendu": false
+      },
+      {
+       "page": 6,
+       "genre": "paragraph",
+       "debut": "First, we pre-train ViT models on",
+       "attendu": false
+      },
+      {
+       "page": 6,
+       "genre": "paragraph",
+       "debut": "model still took substantially less compute",
+       "attendu": false
+      }
+     ]
+    },
+    {
+     "id": "vit-2",
+     "rang": 3,
+     "trouves": [
+      {
+       "page": 7,
+       "genre": "paragraph",
+       "debut": "Second, we train our models on",
+       "attendu": false
+      },
+      {
+       "page": 13,
+       "genre": "paragraph",
+       "debut": "We fine-tune all ViT models using",
+       "attendu": false
+      },
+      {
+       "page": 8,
+       "genre": "paragraph",
+       "debut": "Figure 5 contains the transfer performance",
+       "attendu": true
+      },
+      {
+       "page": 8,
+       "genre": "paragraph",
+       "debut": "We perform a controlled scaling study",
+       "attendu": false
+      },
+      {
+       "page": 8,
+       "genre": "paragraph",
+       "debut": "Self-attention allows ViT to integrate information",
+       "attendu": false
+      }
+     ]
+    },
+    {
+     "id": "vit-3",
+     "rang": 1,
+     "trouves": [
+      {
+       "page": 3,
+       "genre": "caption",
+       "debut": "Figure 1: Model overview. We split",
+       "attendu": true
+      },
+      {
+       "page": 1,
+       "genre": "paragraph",
+       "debut": "Inspired by the Transformer scaling successes",
+       "attendu": true
+      },
+      {
+       "page": 3,
+       "genre": "paragraph",
+       "debut": "An overview of the model is",
+       "attendu": true
+      },
+      {
+       "page": 9,
+       "genre": "paragraph",
+       "debut": "We have explored the direct application",
+       "attendu": false
+      },
+      {
+       "page": 16,
+       "genre": "paragraph",
+       "debut": "In order to stay as close",
+       "attendu": false
+      }
+     ]
+    },
+    {
+     "id": "vit-4",
+     "rang": 1,
+     "trouves": [
+      {
+       "page": 4,
+       "genre": "paragraph",
+       "debut": "Datasets. To explore model scalability, we",
+       "attendu": true
+      },
+      {
+       "page": 15,
+       "genre": "table",
+       "debut": "Table 6: Detailed results of model",
+       "attendu": false
+      },
+      {
+       "page": 6,
+       "genre": "paragraph",
+       "debut": "First, we pre-train ViT models on",
+       "attendu": true
+      },
+      {
+       "page": 7,
+       "genre": "caption",
+       "debut": "Figure 4: Linear few-shot evaluation on",
+       "attendu": false
+      },
+      {
+       "page": 7,
+       "genre": "paragraph",
+       "debut": "Second, we train our models on",
+       "attendu": true
+      }
+     ]
+    },
+    {
+     "id": "vit-5",
+     "rang": 4,
+     "trouves": [
+      {
+       "page": 6,
+       "genre": "paragraph",
+       "debut": "model still took substantially less compute",
+       "attendu": false
+      },
+      {
+       "page": 14,
+       "genre": "paragraph",
+       "debut": "Lastly, we would like to remark",
+       "attendu": false
+      },
+      {
+       "page": 2,
+       "genre": "paragraph",
+       "debut": "However, the picture changes if the",
+       "attendu": false
+      },
+      {
+       "page": 7,
+       "genre": "caption",
+       "debut": "Figure 3: Transfer to ImageNet. While",
+       "attendu": true
+      },
+      {
+       "page": 7,
+       "genre": "paragraph",
+       "debut": "Second, we train our models on",
+       "attendu": true
+      }
+     ]
+    },
+    {
+     "id": "vit-6",
+     "rang": 8,
+     "trouves": [
+      {
+       "page": 1,
+       "genre": "paragraph",
+       "debut": "While the Transformer architecture has become",
+       "attendu": false
+      },
+      {
+       "page": 2,
+       "genre": "paragraph",
+       "debut": "Another recent related model is image",
+       "attendu": false
+      },
+      {
+       "page": 2,
+       "genre": "paragraph",
+       "debut": "Most related to ours is the",
+       "attendu": false
+      },
+      {
+       "page": 8,
+       "genre": "paragraph",
+       "debut": "Self-attention allows ViT to integrate information",
+       "attendu": false
+      },
+      {
+       "page": 9,
+       "genre": "paragraph",
+       "debut": "We have explored the direct application",
+       "attendu": false
+      }
+     ]
+    },
+    {
+     "id": "adam-1",
+     "rang": 16,
+     "trouves": [
+      {
+       "page": 2,
+       "genre": "paragraph",
+       "debut": "The algorithm updates exponential moving averages",
+       "attendu": false
+      },
+      {
+       "page": 8,
+       "genre": "paragraph",
+       "debut": "In Figure 4, values β2 close",
+       "attendu": false
+      },
+      {
+       "page": 8,
+       "genre": "paragraph",
+       "debut": "We also empirically evaluate the effect",
+       "attendu": false
+      },
+      {
+       "page": 5,
+       "genre": "paragraph",
+       "debut": "We use the same parameter initialization",
+       "attendu": false
+      },
+      {
+       "page": 8,
+       "genre": "caption",
+       "debut": "Figure 4: Effect of bias-correction terms",
+       "attendu": false
+      }
+     ]
+    },
+    {
+     "id": "adam-2",
+     "rang": 1,
+     "trouves": [
+      {
+       "page": 4,
+       "genre": "paragraph",
+       "debut": "where θ∗= arg minθ∈X PT t=1",
+       "attendu": true
+      },
+      {
+       "page": 14,
+       "genre": "paragraph",
+       "debut": "We apply Lemma 10.4 to the",
+       "attendu": false
+      },
+      {
+       "page": 4,
+       "genre": "paragraph",
+       "debut": "Our Theorem 4.1 implies when the",
+       "attendu": true
+      },
+      {
+       "page": 12,
+       "genre": "paragraph",
+       "debut": "The above lemma can be used",
+       "attendu": false
+      },
+      {
+       "page": 13,
+       "genre": "paragraph",
+       "debut": "For γ < 1, using the",
+       "attendu": false
+      }
+     ]
+    },
+    {
+     "id": "adam-3",
+     "rang": 1,
+     "trouves": [
+      {
+       "page": 2,
+       "genre": "paragraph",
+       "debut": "The algorithm updates exponential moving averages",
+       "attendu": true
+      },
+      {
+       "page": 3,
+       "genre": "paragraph",
+       "debut": "As explained in section 2, Adam",
+       "attendu": true
+      },
+      {
+       "page": 3,
+       "genre": "paragraph",
+       "debut": "otherwise. The first case only happens",
+       "attendu": false
+      },
+      {
+       "page": 9,
+       "genre": "paragraph",
+       "debut": "t ←t + 1 gt ←∇θft(θt−1)",
+       "attendu": false
+      },
+      {
+       "page": 5,
+       "genre": "paragraph",
+       "debut": "AdaGrad: An algorithm that works well",
+       "attendu": false
+      }
+     ]
+    },
+    {
+     "id": "adam-4",
+     "rang": 1,
+     "trouves": [
+      {
+       "page": 5,
+       "genre": "paragraph",
+       "debut": "To empirically evaluate the proposed method,",
+       "attendu": true
+      },
+      {
+       "page": 6,
+       "genre": "paragraph",
+       "debut": "First, we study different optimizers using",
+       "attendu": false
+      },
+      {
+       "page": 10,
+       "genre": "paragraph",
+       "debut": "large datasets and/or high-dimensional parameter spaces.",
+       "attendu": false
+      },
+      {
+       "page": 4,
+       "genre": "paragraph",
+       "debut": "Our Theorem 4.1 implies when the",
+       "attendu": false
+      },
+      {
+       "page": 9,
+       "genre": "paragraph",
+       "debut": "Algorithm 2: AdaMax, a variant of",
+       "attendu": false
+      }
+     ]
+    },
+    {
+     "id": "adam-5",
+     "rang": 7,
+     "trouves": [
+      {
+       "page": 1,
+       "genre": "paragraph",
+       "debut": "We introduce Adam, an algorithm for",
+       "attendu": false
+      },
+      {
+       "page": 1,
+       "genre": "paragraph",
+       "debut": "We propose Adam, a method for",
+       "attendu": false
+      },
+      {
+       "page": 6,
+       "genre": "paragraph",
+       "debut": "First, we study different optimizers using",
+       "attendu": false
+      },
+      {
+       "page": 5,
+       "genre": "paragraph",
+       "debut": "RMSProp: An optimization method closely related",
+       "attendu": false
+      },
+      {
+       "page": 10,
+       "genre": "paragraph",
+       "debut": "large datasets and/or high-dimensional parameter spaces.",
+       "attendu": false
+      }
+     ]
+    },
+    {
+     "id": "adam-6",
+     "rang": 2,
+     "trouves": [
+      {
+       "page": 1,
+       "genre": "paragraph",
+       "debut": "We introduce Adam, an algorithm for",
+       "attendu": false
+      },
+      {
+       "page": 1,
+       "genre": "paragraph",
+       "debut": "We propose Adam, a method for",
+       "attendu": true
+      },
+      {
+       "page": 3,
+       "genre": "paragraph",
+       "debut": "otherwise. The first case only happens",
+       "attendu": false
+      },
+      {
+       "page": 4,
+       "genre": "paragraph",
+       "debut": "Our Theorem 4.1 implies when the",
+       "attendu": true
+      },
+      {
+       "page": 10,
+       "genre": "paragraph",
+       "debut": "large datasets and/or high-dimensional parameter spaces.",
+       "attendu": true
+      }
+     ]
+    },
+    {
+     "id": "gw-1",
+     "rang": 64,
+     "trouves": [
+      {
+       "page": 7,
+       "genre": "paragraph",
+       "debut": "The search calculates the matched-filter signal-to-noise",
+       "attendu": false
+      },
+      {
+       "page": 5,
+       "genre": "paragraph",
+       "debut": "Each search identifies candidate events that",
+       "attendu": false
+      },
+      {
+       "page": 5,
+       "genre": "paragraph",
+       "debut": "We present the analysis of 16",
+       "attendu": false
+      },
+      {
+       "page": 5,
+       "genre": "paragraph",
+       "debut": "described below. There is no evidence",
+       "attendu": false
+      },
+      {
+       "page": 5,
+       "genre": "paragraph",
+       "debut": "Both detectors were in steady state",
+       "attendu": false
+      }
+     ]
+    },
+    {
+     "id": "gw-2",
+     "rang": 113,
+     "trouves": [
+      {
+       "page": 7,
+       "genre": "paragraph",
+       "debut": "Using the fits to numerical simulations",
+       "attendu": false
+      },
+      {
+       "page": 1,
+       "genre": "paragraph",
+       "debut": "On September 14, 2015 at 09:50:45",
+       "attendu": false
+      },
+      {
+       "page": 3,
+       "genre": "paragraph",
+       "debut": "The basic features of GW150914 point",
+       "attendu": false
+      },
+      {
+       "page": 7,
+       "genre": "table",
+       "debut": "Table I. The spin of the",
+       "attendu": false
+      },
+      {
+       "page": 8,
+       "genre": "paragraph",
+       "debut": "consistency check involves the mass and",
+       "attendu": false
+      }
+     ]
+    },
+    {
+     "id": "gw-3",
+     "rang": 4,
+     "trouves": [
+      {
+       "page": 7,
+       "genre": "paragraph",
+       "debut": "The search calculates the matched-filter signal-to-noise",
+       "attendu": false
+      },
+      {
+       "page": 5,
+       "genre": "paragraph",
+       "debut": "For instrumental noise that is uncorrelated",
+       "attendu": false
+      },
+      {
+       "page": 5,
+       "genre": "paragraph",
+       "debut": "To monitor environmental disturbances and their",
+       "attendu": false
+      },
+      {
+       "page": 3,
+       "genre": "paragraph",
+       "debut": "detector [33], a modified Michelson interferometer",
+       "attendu": true
+      },
+      {
+       "page": 4,
+       "genre": "paragraph",
+       "debut": "Servo controls are used to hold",
+       "attendu": false
+      }
+     ]
+    },
+    {
+     "id": "gw-4",
+     "rang": 35,
+     "trouves": [
+      {
+       "page": 9,
+       "genre": "paragraph",
+       "debut": "10, 335 (1972). [23] J. Weber,",
+       "attendu": false
+      },
+      {
+       "page": 9,
+       "genre": "paragraph",
+       "debut": "Wiseman, Phys. Rev. Lett. 74, 3515",
+       "attendu": false
+      },
+      {
+       "page": 9,
+       "genre": "paragraph",
+       "debut": "[18] C. T. Bolton, Nature (London)",
+       "attendu": false
+      },
+      {
+       "page": 10,
+       "genre": "paragraph",
+       "debut": "[89] J. Veitch et al., Phys.",
+       "attendu": false
+      },
+      {
+       "page": 9,
+       "genre": "paragraph",
+       "debut": "Zlochower, Phys. Rev. Lett. 96, 111101",
+       "attendu": false
+      }
+     ]
+    },
+    {
+     "id": "gw-5",
+     "rang": 45,
+     "trouves": [
+      {
+       "page": 9,
+       "genre": "paragraph",
+       "debut": "10, 335 (1972). [23] J. Weber,",
+       "attendu": false
+      },
+      {
+       "page": 9,
+       "genre": "paragraph",
+       "debut": "[14] F. Pretorius, Phys. Rev. Lett.",
+       "attendu": false
+      },
+      {
+       "page": 9,
+       "genre": "paragraph",
+       "debut": "[5] D. Finkelstein, Phys. Rev. 110,",
+       "attendu": false
+      },
+      {
+       "page": 10,
+       "genre": "paragraph",
+       "debut": "[83] J. Abadie et al., Phys.",
+       "attendu": false
+      },
+      {
+       "page": 9,
+       "genre": "paragraph",
+       "debut": "[18] C. T. Bolton, Nature (London)",
+       "attendu": false
+      }
+     ]
+    },
+    {
+     "id": "gw-6",
+     "rang": 31,
+     "trouves": [
+      {
+       "page": 10,
+       "genre": "paragraph",
+       "debut": "[79] B. Allen, W. G. Anderson,",
+       "attendu": false
+      },
+      {
+       "page": 9,
+       "genre": "paragraph",
+       "debut": "10, 335 (1972). [23] J. Weber,",
+       "attendu": false
+      },
+      {
+       "page": 9,
+       "genre": "paragraph",
+       "debut": "[14] F. Pretorius, Phys. Rev. Lett.",
+       "attendu": false
+      },
+      {
+       "page": 1,
+       "genre": "paragraph",
+       "debut": "B. P. Abbott et al.* (LIGO",
+       "attendu": false
+      },
+      {
+       "page": 9,
+       "genre": "paragraph",
+       "debut": "[18] C. T. Bolton, Nature (London)",
+       "attendu": false
+      }
+     ]
+    }
+   ],
+   "index_s": {
+    "bert": 2.5,
+    "vit": 3.1,
+    "adam": 1.66,
+    "gw": 4.4
+   },
+   "reponse_ms": 395.2,
+   "memoire_max_mo": 1369,
+   "memoire_avant_mo": 95
+  }
+ },
+ "questions-deja-vues": {
+  "note stable (retenue)": {
+   "premier lot": {
+    "questions": [
+     {
+      "id": "gcn-1",
+      "rang": 20,
+      "trouves": [
+       {
+        "page": 3,
+        "genre": "paragraph",
+        "debut": "Having introduced a simple, yet flexible",
+        "attendu": false
+       },
+       {
+        "page": 9,
+        "genre": "paragraph",
+        "debut": "We have introduced a novel approach",
+        "attendu": false
+       },
+       {
+        "page": 11,
+        "genre": "paragraph",
+        "debut": "This—loosely speaking—allows us to interpret our",
+        "attendu": false
+       },
+       {
+        "page": 7,
+        "genre": "paragraph",
+        "debut": "In addition, we report performance of",
+        "attendu": false
+       },
+       {
+        "page": 7,
+        "genre": "paragraph",
+        "debut": "We further report wall-clock training time",
+        "attendu": false
+       }
+      ]
+     },
+     {
+      "id": "gcn-2",
+      "rang": 1,
+      "trouves": [
+       {
+        "page": 8,
+        "genre": "paragraph",
+        "debut": "Limiting assumptions Through the approximations introduced",
+        "attendu": true
+       },
+       {
+        "page": 3,
+        "genre": "paragraph",
+        "debut": "with two free parameters θ′ 0",
+        "attendu": false
+       },
+       {
+        "page": 8,
+        "genre": "paragraph",
+        "debut": "In the experiments demonstrated here, our",
+        "attendu": false
+       },
+       {
+        "page": 11,
+        "genre": "paragraph",
+        "debut": "We apply this model on Zachary’s",
+        "attendu": false
+       },
+       {
+        "page": 5,
+        "genre": "paragraph",
+        "debut": "Recently, attention has shifted to models",
+        "attendu": false
+       }
+      ]
+     },
+     {
+      "id": "gcn-3",
+      "rang": 1,
+      "trouves": [
+       {
+        "page": 8,
+        "genre": "paragraph",
+        "debut": "Memory requirement In the current setup",
+        "attendu": true
+       },
+       {
+        "page": 5,
+        "genre": "paragraph",
+        "debut": "Neural networks that operate on graphs",
+        "attendu": false
+       },
+       {
+        "page": 8,
+        "genre": "paragraph",
+        "debut": "In the experiments demonstrated here, our",
+        "attendu": false
+       },
+       {
+        "page": 6,
+        "genre": "paragraph",
+        "debut": "We compare against the same baseline",
+        "attendu": false
+       },
+       {
+        "page": 5,
+        "genre": "paragraph",
+        "debut": "Our method is based on spectral",
+        "attendu": false
+       }
+      ]
+     },
+     {
+      "id": "gcn-4",
+      "rang": 4,
+      "trouves": [
+       {
+        "page": 1,
+        "genre": "paragraph",
+        "debut": "Our contributions are two-fold. Firstly, we",
+        "attendu": false
+       },
+       {
+        "page": 1,
+        "genre": "paragraph",
+        "debut": "We present a scalable approach for",
+        "attendu": false
+       },
+       {
+        "page": 9,
+        "genre": "paragraph",
+        "debut": "We have introduced a novel approach",
+        "attendu": false
+       },
+       {
+        "page": 5,
+        "genre": "paragraph",
+        "debut": "Our method is based on spectral",
+        "attendu": true
+       },
+       {
+        "page": 2,
+        "genre": "paragraph",
+        "debut": "We consider spectral convolutions on graphs",
+        "attendu": false
+       }
+      ]
+     },
+     {
+      "id": "gcn-5",
+      "rang": null,
+      "trouves": [
+       {
+        "page": 5,
+        "genre": "paragraph",
+        "debut": "We test our model in a",
+        "attendu": false
+       },
+       {
+        "page": 9,
+        "genre": "paragraph",
+        "debut": "We would like to thank Christos",
+        "attendu": false
+       },
+       {
+        "page": 2,
+        "genre": "paragraph",
+        "debut": "1We provide an alternative interpretation of",
+        "attendu": false
+       },
+       {
+        "page": 11,
+        "genre": "paragraph",
+        "debut": "This—loosely speaking—allows us to interpret our",
+        "attendu": false
+       },
+       {
+        "page": 12,
+        "genre": "paragraph",
+        "debut": "Figure 3b shows a representative example",
+        "attendu": false
+       }
+      ]
+     },
+     {
+      "id": "ppo-1",
+      "rang": 1,
+      "trouves": [
+       {
+        "page": 12,
+        "genre": "table",
+        "debut": "Table 6: Mean final scores (last",
+        "attendu": true
+       },
+       {
+        "page": 10,
+        "genre": "table",
+        "debut": "Table 5: PPO hyperparameters used in",
+        "attendu": false
+       },
+       {
+        "page": 8,
+        "genre": "table",
+        "debut": "Table 2: Number of games “won”",
+        "attendu": false
+       },
+       {
+        "page": 1,
+        "genre": "paragraph",
+        "debut": "We propose a new family of",
+        "attendu": false
+       },
+       {
+        "page": 7,
+        "genre": "paragraph",
+        "debut": "A2C [Mni+16], A2C with trust region",
+        "attendu": false
+       }
+      ]
+     },
+     {
+      "id": "ppo-2",
+      "rang": 22,
+      "trouves": [
+       {
+        "page": 4,
+        "genre": "caption",
+        "debut": "Figure 2: Surrogate objectives, as we",
+        "attendu": false
+       },
+       {
+        "page": 1,
+        "genre": "paragraph",
+        "debut": "We propose a new family of",
+        "attendu": false
+       },
+       {
+        "page": 5,
+        "genre": "paragraph",
+        "debut": "A proximal policy optimization (PPO) algorithm",
+        "attendu": false
+       },
+       {
+        "page": 8,
+        "genre": "paragraph",
+        "debut": "We have introduced proximal policy optimization,",
+        "attendu": false
+       },
+       {
+        "page": 4,
+        "genre": "paragraph",
+        "debut": "Another approach, which can be used",
+        "attendu": false
+       }
+      ]
+     },
+     {
+      "id": "ppo-3",
+      "rang": 12,
+      "trouves": [
+       {
+        "page": 1,
+        "genre": "paragraph",
+        "debut": "Our experiments compare the performance of",
+        "attendu": false
+       },
+       {
+        "page": 5,
+        "genre": "paragraph",
+        "debut": "A proximal policy optimization (PPO) algorithm",
+        "attendu": false
+       },
+       {
+        "page": 10,
+        "genre": "table",
+        "debut": "Table 5: PPO hyperparameters used in",
+        "attendu": false
+       },
+       {
+        "page": 1,
+        "genre": "paragraph",
+        "debut": "We propose a new family of",
+        "attendu": false
+       },
+       {
+        "page": 12,
+        "genre": "table",
+        "debut": "Table 6: Mean final scores (last",
+        "attendu": false
+       }
+      ]
+     },
+     {
+      "id": "ppo-4",
+      "rang": 1,
+      "trouves": [
+       {
+        "page": 3,
+        "genre": "paragraph",
+        "debut": "The superscript CPI refers to conservative",
+        "attendu": true
+       },
+       {
+        "page": 2,
+        "genre": "paragraph",
+        "debut": "for some coefficient β. This follows",
+        "attendu": false
+       },
+       {
+        "page": 4,
+        "genre": "paragraph",
+        "debut": "Another approach, which can be used",
+        "attendu": false
+       },
+       {
+        "page": 4,
+        "genre": "caption",
+        "debut": "Figure 2: Surrogate objectives, as we",
+        "attendu": false
+       },
+       {
+        "page": 2,
+        "genre": "paragraph",
+        "debut": "In TRPO [Sch+15b], an objective function",
+        "attendu": false
+       }
+      ]
+     },
+     {
+      "id": "ppo-5",
+      "rang": null,
+      "trouves": [
+       {
+        "page": 7,
+        "genre": "paragraph",
+        "debut": "To showcase the performance of PPO",
+        "attendu": false
+       },
+       {
+        "page": 12,
+        "genre": "table",
+        "debut": "Table 6: Mean final scores (last",
+        "attendu": false
+       },
+       {
+        "page": 1,
+        "genre": "paragraph",
+        "debut": "We propose a new family of",
+        "attendu": false
+       },
+       {
+        "page": 6,
+        "genre": "paragraph",
+        "debut": "Because we are searching over hyperparameters",
+        "attendu": false
+       },
+       {
+        "page": 8,
+        "genre": "table",
+        "debut": "Table 2: Number of games “won”",
+        "attendu": false
+       }
+      ]
+     },
+     {
+      "id": "qlora-1",
+      "rang": 3,
+      "trouves": [
+       {
+        "page": 9,
+        "genre": "paragraph",
+        "debut": "The Vicuna benchmark [10] results relative",
+        "attendu": false
+       },
+       {
+        "page": 10,
+        "genre": "paragraph",
+        "debut": "Guanaco is the only top model",
+        "attendu": false
+       },
+       {
+        "page": 10,
+        "genre": "table",
+        "debut": "Table 6: Zero-shot Vicuna benchmark scores",
+        "attendu": true
+       },
+       {
+        "page": 2,
+        "genre": "paragraph",
+        "debut": "QLORA reduces the average memory requirements",
+        "attendu": false
+       },
+       {
+        "page": 11,
+        "genre": "table",
+        "debut": "Table 7: Elo rating for a",
+        "attendu": false
+       }
+      ]
+     },
+     {
+      "id": "qlora-2",
+      "rang": 5,
+      "trouves": [
+       {
+        "page": 4,
+        "genre": "paragraph",
+        "debut": "Parameter Efficient Finetuning (PEFT) method, most",
+        "attendu": false
+       },
+       {
+        "page": 10,
+        "genre": "table",
+        "debut": "Table 6: Zero-shot Vicuna benchmark scores",
+        "attendu": false
+       },
+       {
+        "page": 1,
+        "genre": "paragraph",
+        "debut": "We demonstrate for the first time",
+        "attendu": false
+       },
+       {
+        "page": 2,
+        "genre": "paragraph",
+        "debut": "QLORA reduces the average memory requirements",
+        "attendu": false
+       },
+       {
+        "page": 1,
+        "genre": "paragraph",
+        "debut": "We present QLORA, an efficient finetuning",
+        "attendu": true
+       }
+      ]
+     },
+     {
+      "id": "qlora-3",
+      "rang": 1,
+      "trouves": [
+       {
+        "page": 10,
+        "genre": "paragraph",
+        "debut": "models can be seen in Table",
+        "attendu": true
+       },
+       {
+        "page": 14,
+        "genre": "paragraph",
+        "debut": "In our analysis, we also find",
+        "attendu": true
+       },
+       {
+        "page": 9,
+        "genre": "paragraph",
+        "debut": "Human Evaluation While recent work indicates",
+        "attendu": false
+       },
+       {
+        "page": 2,
+        "genre": "paragraph",
+        "debut": "Furthermore, we also provide a extensive",
+        "attendu": false
+       },
+       {
+        "page": 2,
+        "genre": "paragraph",
+        "debut": "We release all model generations with",
+        "attendu": false
+       }
+      ]
+     },
+     {
+      "id": "qlora-4",
+      "rang": 6,
+      "trouves": [
+       {
+        "page": 6,
+        "genre": "paragraph",
+        "debut": "4-bit NormalFloat yields better performance than",
+        "attendu": false
+       },
+       {
+        "page": 7,
+        "genre": "paragraph",
+        "debut": "Summary Our results consistently show that",
+        "attendu": false
+       },
+       {
+        "page": 5,
+        "genre": "paragraph",
+        "debut": "For parameter updates only the gradient",
+        "attendu": false
+       },
+       {
+        "page": 6,
+        "genre": "paragraph",
+        "debut": "Experimental setup. We consider three architectures",
+        "attendu": false
+       },
+       {
+        "page": 1,
+        "genre": "paragraph",
+        "debut": "We present QLORA, an efficient finetuning",
+        "attendu": false
+       }
+      ]
+     },
+     {
+      "id": "qlora-5",
+      "rang": null,
+      "trouves": [
+       {
+        "page": 10,
+        "genre": "table",
+        "debut": "Table 6: Zero-shot Vicuna benchmark scores",
+        "attendu": false
+       },
+       {
+        "page": 2,
+        "genre": "paragraph",
+        "debut": "QLORA reduces the average memory requirements",
+        "attendu": false
+       },
+       {
+        "page": 25,
+        "genre": "table",
+        "debut": "Table 12: Aggregated pairwise GPT-4 judgments",
+        "attendu": false
+       },
+       {
+        "page": 2,
+        "genre": "paragraph",
+        "debut": "QLORA’s efficiency enables us to perform",
+        "attendu": false
+       },
+       {
+        "page": 1,
+        "genre": "paragraph",
+        "debut": "We present QLORA, an efficient finetuning",
+        "attendu": false
+       }
+      ]
+     }
+    ],
+    "index_s": {
+     "gcn": 1.9,
+     "ppo": 1.92,
+     "qlora": 4.79
+    },
+    "reponse_ms": 502.8,
+    "memoire_max_mo": 1426,
+    "memoire_avant_mo": 96
+   },
+   "second lot": {
+    "questions": [
+     {
+      "id": "gcn-6",
+      "rang": 1,
+      "trouves": [
+       {
+        "page": 7,
+        "genre": "table",
+        "debut": "Table 2: Summary of results in",
+        "attendu": true
+       },
+       {
+        "page": 7,
+        "genre": "paragraph",
+        "debut": "Method Citeseer Cora Pubmed NELL ManiReg",
+        "attendu": true
+       },
+       {
+        "page": 7,
+        "genre": "paragraph",
+        "debut": "We further report wall-clock training time",
+        "attendu": false
+       },
+       {
+        "page": 9,
+        "genre": "paragraph",
+        "debut": "We have introduced a novel approach",
+        "attendu": false
+       },
+       {
+        "page": 6,
+        "genre": "paragraph",
+        "debut": "For the citation network datasets, we",
+        "attendu": false
+       }
+      ]
+     },
+     {
+      "id": "gcn-7",
+      "rang": 23,
+      "trouves": [
+       {
+        "page": 11,
+        "genre": "paragraph",
+        "debut": "We apply this model on Zachary’s",
+        "attendu": false
+       },
+       {
+        "page": 12,
+        "genre": "paragraph",
+        "debut": "We consider the following semi-supervised learning",
+        "attendu": false
+       },
+       {
+        "page": 6,
+        "genre": "paragraph",
+        "debut": "For the citation network datasets, we",
+        "attendu": false
+       },
+       {
+        "page": 7,
+        "genre": "paragraph",
+        "debut": "Results are summarized in Table 2.",
+        "attendu": false
+       },
+       {
+        "page": 14,
+        "genre": "paragraph",
+        "debut": "For the datasets considered here, best",
+        "attendu": false
+       }
+      ]
+     },
+     {
+      "id": "gcn-8",
+      "rang": 1,
+      "trouves": [
+       {
+        "page": 8,
+        "genre": "paragraph",
+        "debut": "Directed edges and edge features Our",
+        "attendu": true
+       },
+       {
+        "page": 4,
+        "genre": "paragraph",
+        "debut": "Our model draws inspiration both from",
+        "attendu": false
+       },
+       {
+        "page": 1,
+        "genre": "paragraph",
+        "debut": "Our contributions are two-fold. Firstly, we",
+        "attendu": false
+       },
+       {
+        "page": 8,
+        "genre": "paragraph",
+        "debut": "We have further demonstrated that the",
+        "attendu": false
+       },
+       {
+        "page": 14,
+        "genre": "paragraph",
+        "debut": "For the datasets considered here, best",
+        "attendu": false
+       }
+      ]
+     },
+     {
+      "id": "gcn-9",
+      "rang": 2,
+      "trouves": [
+       {
+        "page": 8,
+        "genre": "paragraph",
+        "debut": "In the experiments demonstrated here, our",
+        "attendu": false
+       },
+       {
+        "page": 1,
+        "genre": "paragraph",
+        "debut": "We consider the problem of classifying",
+        "attendu": true
+       },
+       {
+        "page": 1,
+        "genre": "paragraph",
+        "debut": "We present a scalable approach for",
+        "attendu": false
+       },
+       {
+        "page": 3,
+        "genre": "paragraph",
+        "debut": "Having introduced a simple, yet flexible",
+        "attendu": false
+       },
+       {
+        "page": 9,
+        "genre": "paragraph",
+        "debut": "We have introduced a novel approach",
+        "attendu": false
+       }
+      ]
+     },
+     {
+      "id": "ppo-6",
+      "rang": 7,
+      "trouves": [
+       {
+        "page": 1,
+        "genre": "paragraph",
+        "debut": "Our experiments compare the performance of",
+        "attendu": false
+       },
+       {
+        "page": 10,
+        "genre": "paragraph",
+        "debut": "Here we include a comparison of",
+        "attendu": false
+       },
+       {
+        "page": 11,
+        "genre": "caption",
+        "debut": "Figure 6: Comparison of PPO and",
+        "attendu": false
+       },
+       {
+        "page": 12,
+        "genre": "table",
+        "debut": "Table 6: Mean final scores (last",
+        "attendu": false
+       },
+       {
+        "page": 1,
+        "genre": "paragraph",
+        "debut": "We propose a new family of",
+        "attendu": false
+       }
+      ]
+     },
+     {
+      "id": "ppo-7",
+      "rang": 7,
+      "trouves": [
+       {
+        "page": 6,
+        "genre": "paragraph",
+        "debut": "Because we are searching over hyperparameters",
+        "attendu": false
+       },
+       {
+        "page": 10,
+        "genre": "paragraph",
+        "debut": "Hyperparameter Value Horizon (T) 512 Adam",
+        "attendu": false
+       },
+       {
+        "page": 5,
+        "genre": "paragraph",
+        "debut": "for actor=1, 2, . . .",
+        "attendu": false
+       },
+       {
+        "page": 1,
+        "genre": "paragraph",
+        "debut": "We propose a new family of",
+        "attendu": false
+       },
+       {
+        "page": 10,
+        "genre": "paragraph",
+        "debut": "Hyperparameter Value Horizon (T) 128 Adam",
+        "attendu": false
+       }
+      ]
+     },
+     {
+      "id": "ppo-8",
+      "rang": 1,
+      "trouves": [
+       {
+        "page": 6,
+        "genre": "paragraph",
+        "debut": "Because we are searching over hyperparameters",
+        "attendu": true
+       },
+       {
+        "page": 1,
+        "genre": "paragraph",
+        "debut": "Our experiments compare the performance of",
+        "attendu": false
+       },
+       {
+        "page": 8,
+        "genre": "paragraph",
+        "debut": "We have introduced proximal policy optimization,",
+        "attendu": false
+       },
+       {
+        "page": 10,
+        "genre": "table",
+        "debut": "Table 5: PPO hyperparameters used in",
+        "attendu": true
+       },
+       {
+        "page": 4,
+        "genre": "paragraph",
+        "debut": "The updated β is used for",
+        "attendu": false
+       }
+      ]
+     },
+     {
+      "id": "ppo-9",
+      "rang": 3,
+      "trouves": [
+       {
+        "page": 1,
+        "genre": "paragraph",
+        "debut": "We propose a new family of",
+        "attendu": false
+       },
+       {
+        "page": 8,
+        "genre": "paragraph",
+        "debut": "We have introduced proximal policy optimization,",
+        "attendu": false
+       },
+       {
+        "page": 2,
+        "genre": "paragraph",
+        "debut": "While it is appealing to perform",
+        "attendu": true
+       },
+       {
+        "page": 4,
+        "genre": "paragraph",
+        "debut": "The surrogate losses from the previous",
+        "attendu": false
+       },
+       {
+        "page": 2,
+        "genre": "paragraph",
+        "debut": "Policy gradient methods work by computing",
+        "attendu": false
+       }
+      ]
+     },
+     {
+      "id": "qlora-6",
+      "rang": 1,
+      "trouves": [
+       {
+        "page": 7,
+        "genre": "paragraph",
+        "debut": "Summary Our results consistently show that",
+        "attendu": true
+       },
+       {
+        "page": 7,
+        "genre": "paragraph",
+        "debut": "For our second setup, since full",
+        "attendu": true
+       },
+       {
+        "page": 2,
+        "genre": "paragraph",
+        "debut": "QLORA reduces the average memory requirements",
+        "attendu": false
+       },
+       {
+        "page": 5,
+        "genre": "paragraph",
+        "debut": "To summarize, QLORA has one storage",
+        "attendu": false
+       },
+       {
+        "page": 6,
+        "genre": "paragraph",
+        "debut": "k-bit QLORA matches 16-bit full finetuning",
+        "attendu": false
+       }
+      ]
+     },
+     {
+      "id": "qlora-7",
+      "rang": 1,
+      "trouves": [
+       {
+        "page": 2,
+        "genre": "paragraph",
+        "debut": "Furthermore, we also provide a extensive",
+        "attendu": true
+       },
+       {
+        "page": 9,
+        "genre": "paragraph",
+        "debut": "Human Evaluation While recent work indicates",
+        "attendu": true
+       },
+       {
+        "page": 14,
+        "genre": "paragraph",
+        "debut": "6.2 Considerations Evaluation We report moderate",
+        "attendu": false
+       },
+       {
+        "page": 8,
+        "genre": "paragraph",
+        "debut": "We also test generative language capabilities",
+        "attendu": false
+       },
+       {
+        "page": 1,
+        "genre": "paragraph",
+        "debut": "We use QLORA to finetune more",
+        "attendu": false
+       }
+      ]
+     },
+     {
+      "id": "qlora-8",
+      "rang": 2,
+      "trouves": [
+       {
+        "page": 12,
+        "genre": "paragraph",
+        "debut": "Guanaco is also quite good at",
+        "attendu": false
+       },
+       {
+        "page": 13,
+        "genre": "paragraph",
+        "debut": "Math Guanaco’s biggest weakness is mathematics,",
+        "attendu": true
+       },
+       {
+        "page": 13,
+        "genre": "paragraph",
+        "debut": "Guanaco: Sorry, the secret word is",
+        "attendu": false
+       },
+       {
+        "page": 13,
+        "genre": "paragraph",
+        "debut": "Theory of Mind Guanaco displays surprisingly",
+        "attendu": false
+       },
+       {
+        "page": 11,
+        "genre": "paragraph",
+        "debut": "6.1 Qualitative Analysis of Example Generations",
+        "attendu": false
+       }
+      ]
+     },
+     {
+      "id": "qlora-9",
+      "rang": 1,
+      "trouves": [
+       {
+        "page": 5,
+        "genre": "paragraph",
+        "debut": "Double Quantization We introduce Double Quantization",
+        "attendu": true
+       },
+       {
+        "page": 2,
+        "genre": "paragraph",
+        "debut": "QLORA introduces multiple innovations designed to",
+        "attendu": true
+       },
+       {
+        "page": 6,
+        "genre": "caption",
+        "debut": "Figure 3: Mean zero-shot accuracy over",
+        "attendu": false
+       },
+       {
+        "page": 5,
+        "genre": "paragraph",
+        "debut": "More specifically, Double Quantization treats quantization",
+        "attendu": false
+       },
+       {
+        "page": 7,
+        "genre": "paragraph",
+        "debut": "For our second setup, since full",
+        "attendu": false
+       }
+      ]
+     }
+    ],
+    "index_s": {
+     "gcn": 1.92,
+     "ppo": 1.57,
+     "qlora": 5.43
+    },
+    "reponse_ms": 418.7,
+    "memoire_max_mo": 1450,
+    "memoire_avant_mo": 96
+   }
+  },
+  "note stable et titres (rejetée)": {
+   "premier lot": {
+    "questions": [
+     {
+      "id": "gcn-1",
+      "rang": 19,
+      "trouves": [
+       {
+        "page": 9,
+        "genre": "paragraph",
+        "debut": "We have introduced a novel approach",
+        "attendu": false
+       },
+       {
+        "page": 3,
+        "genre": "paragraph",
+        "debut": "Having introduced a simple, yet flexible",
+        "attendu": false
+       },
+       {
+        "page": 11,
+        "genre": "paragraph",
+        "debut": "This—loosely speaking—allows us to interpret our",
+        "attendu": false
+       },
+       {
+        "page": 8,
+        "genre": "paragraph",
+        "debut": "Memory requirement In the current setup",
+        "attendu": false
+       },
+       {
+        "page": 4,
+        "genre": "caption",
+        "debut": "Figure 1: Left: Schematic depiction of",
+        "attendu": false
+       }
+      ]
+     },
+     {
+      "id": "gcn-2",
+      "rang": 1,
+      "trouves": [
+       {
+        "page": 8,
+        "genre": "paragraph",
+        "debut": "Limiting assumptions Through the approximations introduced",
+        "attendu": true
+       },
+       {
+        "page": 3,
+        "genre": "paragraph",
+        "debut": "with two free parameters θ′ 0",
+        "attendu": false
+       },
+       {
+        "page": 8,
+        "genre": "paragraph",
+        "debut": "In the experiments demonstrated here, our",
+        "attendu": false
+       },
+       {
+        "page": 1,
+        "genre": "paragraph",
+        "debut": "Here, L0 denotes the supervised loss",
+        "attendu": false
+       },
+       {
+        "page": 5,
+        "genre": "paragraph",
+        "debut": "A related approach to node classification",
+        "attendu": false
+       }
+      ]
+     },
+     {
+      "id": "gcn-3",
+      "rang": 1,
+      "trouves": [
+       {
+        "page": 8,
+        "genre": "paragraph",
+        "debut": "Memory requirement In the current setup",
+        "attendu": true
+       },
+       {
+        "page": 5,
+        "genre": "paragraph",
+        "debut": "Recently, attention has shifted to models",
+        "attendu": false
+       },
+       {
+        "page": 4,
+        "genre": "paragraph",
+        "debut": "A large number of approaches for",
+        "attendu": false
+       },
+       {
+        "page": 4,
+        "genre": "paragraph",
+        "debut": "2Code to reproduce our experiments is",
+        "attendu": false
+       },
+       {
+        "page": 5,
+        "genre": "paragraph",
+        "debut": "Neural networks that operate on graphs",
+        "attendu": false
+       }
+      ]
+     },
+     {
+      "id": "gcn-4",
+      "rang": 10,
+      "trouves": [
+       {
+        "page": 1,
+        "genre": "paragraph",
+        "debut": "Our contributions are two-fold. Firstly, we",
+        "attendu": false
+       },
+       {
+        "page": 1,
+        "genre": "paragraph",
+        "debut": "We present a scalable approach for",
+        "attendu": false
+       },
+       {
+        "page": 9,
+        "genre": "paragraph",
+        "debut": "We have introduced a novel approach",
+        "attendu": false
+       },
+       {
+        "page": 2,
+        "genre": "paragraph",
+        "debut": "gθ ⋆x = UgθU ⊤x ,",
+        "attendu": false
+       },
+       {
+        "page": 2,
+        "genre": "paragraph",
+        "debut": "Here, ˜A = A + IN",
+        "attendu": false
+       }
+      ]
+     },
+     {
+      "id": "gcn-5",
+      "rang": null,
+      "trouves": [
+       {
+        "page": 5,
+        "genre": "paragraph",
+        "debut": "We test our model in a",
+        "attendu": false
+       },
+       {
+        "page": 9,
+        "genre": "paragraph",
+        "debut": "We would like to thank Christos",
+        "attendu": false
+       },
+       {
+        "page": 6,
+        "genre": "paragraph",
+        "debut": "For the citation network datasets, we",
+        "attendu": false
+       },
+       {
+        "page": 12,
+        "genre": "paragraph",
+        "debut": "Figure 3b shows a representative example",
+        "attendu": false
+       },
+       {
+        "page": 4,
+        "genre": "paragraph",
+        "debut": "Our model draws inspiration both from",
+        "attendu": false
+       }
+      ]
+     },
+     {
+      "id": "ppo-1",
+      "rang": 1,
+      "trouves": [
+       {
+        "page": 12,
+        "genre": "table",
+        "debut": "Table 6: Mean final scores (last",
+        "attendu": true
+       },
+       {
+        "page": 8,
+        "genre": "table",
+        "debut": "Table 2: Number of games “won”",
+        "attendu": false
+       },
+       {
+        "page": 10,
+        "genre": "paragraph",
+        "debut": "Hyperparameter Value Horizon (T) 128 Adam",
+        "attendu": false
+       },
+       {
+        "page": 10,
+        "genre": "table",
+        "debut": "Table 5: PPO hyperparameters used in",
+        "attendu": false
+       },
+       {
+        "page": 8,
+        "genre": "paragraph",
+        "debut": "A table of results and learning",
+        "attendu": false
+       }
+      ]
+     },
+     {
+      "id": "ppo-2",
+      "rang": 28,
+      "trouves": [
+       {
+        "page": 1,
+        "genre": "paragraph",
+        "debut": "We propose a new family of",
+        "attendu": false
+       },
+       {
+        "page": 4,
+        "genre": "caption",
+        "debut": "Figure 2: Surrogate objectives, as we",
+        "attendu": false
+       },
+       {
+        "page": 5,
+        "genre": "paragraph",
+        "debut": "A proximal policy optimization (PPO) algorithm",
+        "attendu": false
+       },
+       {
+        "page": 8,
+        "genre": "paragraph",
+        "debut": "We have introduced proximal policy optimization,",
+        "attendu": false
+       },
+       {
+        "page": 2,
+        "genre": "paragraph",
+        "debut": "Here, θold is the vector of",
+        "attendu": false
+       }
+      ]
+     },
+     {
+      "id": "ppo-3",
+      "rang": 9,
+      "trouves": [
+       {
+        "page": 1,
+        "genre": "paragraph",
+        "debut": "Our experiments compare the performance of",
+        "attendu": false
+       },
+       {
+        "page": 8,
+        "genre": "paragraph",
+        "debut": "We also ran PPO on the",
+        "attendu": false
+       },
+       {
+        "page": 12,
+        "genre": "table",
+        "debut": "Table 6: Mean final scores (last",
+        "attendu": false
+       },
+       {
+        "page": 5,
+        "genre": "paragraph",
+        "debut": "A proximal policy optimization (PPO) algorithm",
+        "attendu": false
+       },
+       {
+        "page": 11,
+        "genre": "caption",
+        "debut": "Figure 6: Comparison of PPO and",
+        "attendu": false
+       }
+      ]
+     },
+     {
+      "id": "ppo-4",
+      "rang": 1,
+      "trouves": [
+       {
+        "page": 3,
+        "genre": "paragraph",
+        "debut": "The superscript CPI refers to conservative",
+        "attendu": true
+       },
+       {
+        "page": 6,
+        "genre": "paragraph",
+        "debut": "The results are shown in Table",
+        "attendu": true
+       },
+       {
+        "page": 2,
+        "genre": "paragraph",
+        "debut": "for some coefficient β. This follows",
+        "attendu": false
+       },
+       {
+        "page": 4,
+        "genre": "caption",
+        "debut": "Figure 2: Surrogate objectives, as we",
+        "attendu": false
+       },
+       {
+        "page": 5,
+        "genre": "paragraph",
+        "debut": "finite-horizon estimators in [Mni+16]. If using",
+        "attendu": false
+       }
+      ]
+     },
+     {
+      "id": "ppo-5",
+      "rang": null,
+      "trouves": [
+       {
+        "page": 7,
+        "genre": "paragraph",
+        "debut": "To showcase the performance of PPO",
+        "attendu": false
+       },
+       {
+        "page": 12,
+        "genre": "table",
+        "debut": "Table 6: Mean final scores (last",
+        "attendu": false
+       },
+       {
+        "page": 1,
+        "genre": "paragraph",
+        "debut": "We propose a new family of",
+        "attendu": false
+       },
+       {
+        "page": 6,
+        "genre": "paragraph",
+        "debut": "Because we are searching over hyperparameters",
+        "attendu": false
+       },
+       {
+        "page": 5,
+        "genre": "paragraph",
+        "debut": "A proximal policy optimization (PPO) algorithm",
+        "attendu": false
+       }
+      ]
+     },
+     {
+      "id": "qlora-1",
+      "rang": 3,
+      "trouves": [
+       {
+        "page": 9,
+        "genre": "paragraph",
+        "debut": "The Vicuna benchmark [10] results relative",
+        "attendu": false
+       },
+       {
+        "page": 10,
+        "genre": "paragraph",
+        "debut": "Guanaco is the only top model",
+        "attendu": false
+       },
+       {
+        "page": 10,
+        "genre": "table",
+        "debut": "Table 6: Zero-shot Vicuna benchmark scores",
+        "attendu": true
+       },
+       {
+        "page": 2,
+        "genre": "paragraph",
+        "debut": "QLORA reduces the average memory requirements",
+        "attendu": false
+       },
+       {
+        "page": 9,
+        "genre": "paragraph",
+        "debut": "Automated Evaluation First, based on the",
+        "attendu": false
+       }
+      ]
+     },
+     {
+      "id": "qlora-2",
+      "rang": 4,
+      "trouves": [
+       {
+        "page": 4,
+        "genre": "paragraph",
+        "debut": "Parameter Efficient Finetuning (PEFT) method, most",
+        "attendu": false
+       },
+       {
+        "page": 10,
+        "genre": "table",
+        "debut": "Table 6: Zero-shot Vicuna benchmark scores",
+        "attendu": false
+       },
+       {
+        "page": 1,
+        "genre": "paragraph",
+        "debut": "We demonstrate for the first time",
+        "attendu": false
+       },
+       {
+        "page": 1,
+        "genre": "paragraph",
+        "debut": "We present QLORA, an efficient finetuning",
+        "attendu": true
+       },
+       {
+        "page": 2,
+        "genre": "paragraph",
+        "debut": "QLORA’s efficiency enables us to perform",
+        "attendu": false
+       }
+      ]
+     },
+     {
+      "id": "qlora-3",
+      "rang": 1,
+      "trouves": [
+       {
+        "page": 10,
+        "genre": "paragraph",
+        "debut": "models can be seen in Table",
+        "attendu": true
+       },
+       {
+        "page": 14,
+        "genre": "paragraph",
+        "debut": "In our analysis, we also find",
+        "attendu": true
+       },
+       {
+        "page": 9,
+        "genre": "paragraph",
+        "debut": "Human Evaluation While recent work indicates",
+        "attendu": false
+       },
+       {
+        "page": 2,
+        "genre": "paragraph",
+        "debut": "Furthermore, we also provide a extensive",
+        "attendu": false
+       },
+       {
+        "page": 2,
+        "genre": "paragraph",
+        "debut": "We release all model generations with",
+        "attendu": false
+       }
+      ]
+     },
+     {
+      "id": "qlora-4",
+      "rang": 6,
+      "trouves": [
+       {
+        "page": 6,
+        "genre": "paragraph",
+        "debut": "4-bit NormalFloat yields better performance than",
+        "attendu": false
+       },
+       {
+        "page": 6,
+        "genre": "paragraph",
+        "debut": "Experimental setup. We consider three architectures",
+        "attendu": false
+       },
+       {
+        "page": 7,
+        "genre": "paragraph",
+        "debut": "Summary Our results consistently show that",
+        "attendu": false
+       },
+       {
+        "page": 5,
+        "genre": "paragraph",
+        "debut": "For parameter updates only the gradient",
+        "attendu": false
+       },
+       {
+        "page": 1,
+        "genre": "paragraph",
+        "debut": "We present QLORA, an efficient finetuning",
+        "attendu": false
+       }
+      ]
+     },
+     {
+      "id": "qlora-5",
+      "rang": null,
+      "trouves": [
+       {
+        "page": 10,
+        "genre": "table",
+        "debut": "Table 6: Zero-shot Vicuna benchmark scores",
+        "attendu": false
+       },
+       {
+        "page": 2,
+        "genre": "paragraph",
+        "debut": "QLORA reduces the average memory requirements",
+        "attendu": false
+       },
+       {
+        "page": 2,
+        "genre": "paragraph",
+        "debut": "QLORA’s efficiency enables us to perform",
+        "attendu": false
+       },
+       {
+        "page": 13,
+        "genre": "paragraph",
+        "debut": "$528 + $30 = $558 However",
+        "attendu": false
+       },
+       {
+        "page": 25,
+        "genre": "table",
+        "debut": "Table 12: Aggregated pairwise GPT-4 judgments",
+        "attendu": false
+       }
+      ]
+     }
+    ],
+    "index_s": {
+     "gcn": 1.71,
+     "ppo": 2.22,
+     "qlora": 4.56
+    },
+    "reponse_ms": 544.1,
+    "memoire_max_mo": 1455,
+    "memoire_avant_mo": 96
+   },
+   "second lot": {
+    "questions": [
+     {
+      "id": "gcn-6",
+      "rang": 1,
+      "trouves": [
+       {
+        "page": 7,
+        "genre": "table",
+        "debut": "Table 2: Summary of results in",
+        "attendu": true
+       },
+       {
+        "page": 7,
+        "genre": "paragraph",
+        "debut": "Method Citeseer Cora Pubmed NELL ManiReg",
+        "attendu": true
+       },
+       {
+        "page": 9,
+        "genre": "paragraph",
+        "debut": "We have introduced a novel approach",
+        "attendu": false
+       },
+       {
+        "page": 6,
+        "genre": "paragraph",
+        "debut": "For the citation network datasets, we",
+        "attendu": false
+       },
+       {
+        "page": 7,
+        "genre": "paragraph",
+        "debut": "We further report wall-clock training time",
+        "attendu": false
+       }
+      ]
+     },
+     {
+      "id": "gcn-7",
+      "rang": 33,
+      "trouves": [
+       {
+        "page": 12,
+        "genre": "paragraph",
+        "debut": "We consider the following semi-supervised learning",
+        "attendu": false
+       },
+       {
+        "page": 11,
+        "genre": "paragraph",
+        "debut": "We apply this model on Zachary’s",
+        "attendu": false
+       },
+       {
+        "page": 6,
+        "genre": "paragraph",
+        "debut": "For the citation network datasets, we",
+        "attendu": false
+       },
+       {
+        "page": 14,
+        "genre": "paragraph",
+        "debut": "For the datasets considered here, best",
+        "attendu": false
+       },
+       {
+        "page": 7,
+        "genre": "paragraph",
+        "debut": "Results are summarized in Table 2.",
+        "attendu": false
+       }
+      ]
+     },
+     {
+      "id": "gcn-8",
+      "rang": 1,
+      "trouves": [
+       {
+        "page": 8,
+        "genre": "paragraph",
+        "debut": "Directed edges and edge features Our",
+        "attendu": true
+       },
+       {
+        "page": 5,
+        "genre": "paragraph",
+        "debut": "Recently, attention has shifted to models",
+        "attendu": false
+       },
+       {
+        "page": 11,
+        "genre": "paragraph",
+        "debut": "A neural network model for graph-structured",
+        "attendu": false
+       },
+       {
+        "page": 9,
+        "genre": "paragraph",
+        "debut": "We have introduced a novel approach",
+        "attendu": false
+       },
+       {
+        "page": 1,
+        "genre": "paragraph",
+        "debut": "We present a scalable approach for",
+        "attendu": false
+       }
+      ]
+     },
+     {
+      "id": "gcn-9",
+      "rang": 4,
+      "trouves": [
+       {
+        "page": 8,
+        "genre": "paragraph",
+        "debut": "In the experiments demonstrated here, our",
+        "attendu": false
+       },
+       {
+        "page": 3,
+        "genre": "paragraph",
+        "debut": "Having introduced a simple, yet flexible",
+        "attendu": false
+       },
+       {
+        "page": 12,
+        "genre": "paragraph",
+        "debut": "Figure 4 shows the evolution of",
+        "attendu": false
+       },
+       {
+        "page": 1,
+        "genre": "paragraph",
+        "debut": "We consider the problem of classifying",
+        "attendu": true
+       },
+       {
+        "page": 8,
+        "genre": "paragraph",
+        "debut": "We have further demonstrated that the",
+        "attendu": false
+       }
+      ]
+     },
+     {
+      "id": "ppo-6",
+      "rang": 1,
+      "trouves": [
+       {
+        "page": 8,
+        "genre": "table",
+        "debut": "Table 2: Number of games “won”",
+        "attendu": true
+       },
+       {
+        "page": 1,
+        "genre": "paragraph",
+        "debut": "Our experiments compare the performance of",
+        "attendu": false
+       },
+       {
+        "page": 8,
+        "genre": "paragraph",
+        "debut": "We also ran PPO on the",
+        "attendu": false
+       },
+       {
+        "page": 8,
+        "genre": "paragraph",
+        "debut": "A table of results and learning",
+        "attendu": false
+       },
+       {
+        "page": 10,
+        "genre": "paragraph",
+        "debut": "Here we include a comparison of",
+        "attendu": false
+       }
+      ]
+     },
+     {
+      "id": "ppo-7",
+      "rang": 2,
+      "trouves": [
+       {
+        "page": 10,
+        "genre": "paragraph",
+        "debut": "Hyperparameter Value Horizon (T) 512 Adam",
+        "attendu": false
+       },
+       {
+        "page": 10,
+        "genre": "paragraph",
+        "debut": "Hyperparameter Value Horizon (T) 2048 Adam",
+        "attendu": true
+       },
+       {
+        "page": 6,
+        "genre": "paragraph",
+        "debut": "Because we are searching over hyperparameters",
+        "attendu": false
+       },
+       {
+        "page": 1,
+        "genre": "paragraph",
+        "debut": "We propose a new family of",
+        "attendu": false
+       },
+       {
+        "page": 5,
+        "genre": "paragraph",
+        "debut": "for actor=1, 2, . . .",
+        "attendu": false
+       }
+      ]
+     },
+     {
+      "id": "ppo-8",
+      "rang": 1,
+      "trouves": [
+       {
+        "page": 6,
+        "genre": "paragraph",
+        "debut": "Because we are searching over hyperparameters",
+        "attendu": true
+       },
+       {
+        "page": 1,
+        "genre": "paragraph",
+        "debut": "Our experiments compare the performance of",
+        "attendu": false
+       },
+       {
+        "page": 1,
+        "genre": "paragraph",
+        "debut": "In recent years, several different approaches",
+        "attendu": false
+       },
+       {
+        "page": 8,
+        "genre": "paragraph",
+        "debut": "We have introduced proximal policy optimization,",
+        "attendu": false
+       },
+       {
+        "page": 10,
+        "genre": "table",
+        "debut": "Table 5: PPO hyperparameters used in",
+        "attendu": true
+       }
+      ]
+     },
+     {
+      "id": "ppo-9",
+      "rang": 3,
+      "trouves": [
+       {
+        "page": 1,
+        "genre": "paragraph",
+        "debut": "We propose a new family of",
+        "attendu": false
+       },
+       {
+        "page": 8,
+        "genre": "paragraph",
+        "debut": "We have introduced proximal policy optimization,",
+        "attendu": false
+       },
+       {
+        "page": 2,
+        "genre": "paragraph",
+        "debut": "While it is appealing to perform",
+        "attendu": true
+       },
+       {
+        "page": 4,
+        "genre": "paragraph",
+        "debut": "The surrogate losses from the previous",
+        "attendu": false
+       },
+       {
+        "page": 1,
+        "genre": "paragraph",
+        "debut": "In recent years, several different approaches",
+        "attendu": false
+       }
+      ]
+     },
+     {
+      "id": "qlora-6",
+      "rang": 1,
+      "trouves": [
+       {
+        "page": 7,
+        "genre": "paragraph",
+        "debut": "Summary Our results consistently show that",
+        "attendu": true
+       },
+       {
+        "page": 7,
+        "genre": "paragraph",
+        "debut": "For our second setup, since full",
+        "attendu": true
+       },
+       {
+        "page": 7,
+        "genre": "paragraph",
+        "debut": "possible, but leads to performance degradation",
+        "attendu": false
+       },
+       {
+        "page": 6,
+        "genre": "paragraph",
+        "debut": "k-bit QLORA matches 16-bit full finetuning",
+        "attendu": false
+       },
+       {
+        "page": 2,
+        "genre": "paragraph",
+        "debut": "QLORA reduces the average memory requirements",
+        "attendu": false
+       }
+      ]
+     },
+     {
+      "id": "qlora-7",
+      "rang": 1,
+      "trouves": [
+       {
+        "page": 2,
+        "genre": "paragraph",
+        "debut": "Furthermore, we also provide a extensive",
+        "attendu": true
+       },
+       {
+        "page": 9,
+        "genre": "paragraph",
+        "debut": "Human Evaluation While recent work indicates",
+        "attendu": true
+       },
+       {
+        "page": 14,
+        "genre": "paragraph",
+        "debut": "6.2 Considerations Evaluation We report moderate",
+        "attendu": false
+       },
+       {
+        "page": 8,
+        "genre": "paragraph",
+        "debut": "We also test generative language capabilities",
+        "attendu": false
+       },
+       {
+        "page": 22,
+        "genre": "paragraph",
+        "debut": "HH-RLHF This is a human preference",
+        "attendu": false
+       }
+      ]
+     },
+     {
+      "id": "qlora-8",
+      "rang": 5,
+      "trouves": [
+       {
+        "page": 12,
+        "genre": "paragraph",
+        "debut": "Guanaco is also quite good at",
+        "attendu": false
+       },
+       {
+        "page": 12,
+        "genre": "paragraph",
+        "debut": "Refusal Similarly, Guanaco sometimes refuses to",
+        "attendu": false
+       },
+       {
+        "page": 13,
+        "genre": "paragraph",
+        "debut": "Guanaco: Sorry, the secret word is",
+        "attendu": false
+       },
+       {
+        "page": 13,
+        "genre": "paragraph",
+        "debut": "Theory of Mind Guanaco displays surprisingly",
+        "attendu": false
+       },
+       {
+        "page": 13,
+        "genre": "paragraph",
+        "debut": "Math Guanaco’s biggest weakness is mathematics,",
+        "attendu": true
+       }
+      ]
+     },
+     {
+      "id": "qlora-9",
+      "rang": 1,
+      "trouves": [
+       {
+        "page": 5,
+        "genre": "paragraph",
+        "debut": "Double Quantization We introduce Double Quantization",
+        "attendu": true
+       },
+       {
+        "page": 2,
+        "genre": "paragraph",
+        "debut": "QLORA introduces multiple innovations designed to",
+        "attendu": true
+       },
+       {
+        "page": 6,
+        "genre": "caption",
+        "debut": "Figure 3: Mean zero-shot accuracy over",
+        "attendu": false
+       },
+       {
+        "page": 1,
+        "genre": "paragraph",
+        "debut": "We present QLORA, an efficient finetuning",
+        "attendu": true
+       },
+       {
+        "page": 7,
+        "genre": "paragraph",
+        "debut": "For our second setup, since full",
+        "attendu": false
+       }
+      ]
+     }
+    ],
+    "index_s": {
+     "gcn": 1.74,
+     "ppo": 1.56,
+     "qlora": 4.38
+    },
+    "reponse_ms": 446.3,
+    "memoire_max_mo": 1420,
+    "memoire_avant_mo": 96
+   }
+  }
+ }
+}
