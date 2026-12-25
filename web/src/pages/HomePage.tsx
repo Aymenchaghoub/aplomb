@@ -3,6 +3,7 @@ import { type Article, api, type Failure as FailureData, failureOf } from "../ap
 import { Failure } from "../components/Failure";
 import { ImportForm } from "../components/ImportForm";
 import { SetAsideNotice } from "../components/SetAsideNotice";
+import { Sheets } from "../components/Sheets";
 import { Shell } from "../components/Shell";
 import { Link } from "../router";
 
@@ -25,13 +26,16 @@ export function HomePage() {
 
   return (
     <Shell>
-      <section className="home">
-        <h1 tabIndex={-1}>Lis l’article. Vérifie sur la page.</h1>
-        <p className="home__lead">
-          Pose tes questions en français. Aplomb te montre où regarder dans l’article anglais, sans
-          lire à ta place.
-        </p>
-        <ImportForm />
+      <section className="home hung">
+        <div>
+          <h1 tabIndex={-1}>Lis l’article. Vérifie sur la page.</h1>
+          <p className="home__lead">
+            Pose tes questions en français. Aplomb te montre où regarder dans l’article anglais,
+            sans lire à ta place.
+          </p>
+          <ImportForm />
+        </div>
+        <Sheets />
       </section>
       {failure && <Failure failure={failure} />}
       <SetAsideNotice />

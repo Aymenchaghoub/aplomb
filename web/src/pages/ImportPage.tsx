@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { api, type Failure as FailureData, failureOf, type ImportJob } from "../api";
 import { Failure } from "../components/Failure";
 import { ImportForm } from "../components/ImportForm";
-import { Plumb } from "../components/Plumb";
+import { EmptyPlumb } from "../components/Plumb";
 import { Shell } from "../components/Shell";
 import { Link, navigate } from "../router";
 
@@ -146,7 +146,7 @@ function Refused({ job, failure }: { job: ImportJob | null; failure: FailureData
         )}
         <ImportForm initial={retry ? "" : (job?.reference ?? "")} />
       </section>
-      <Plumb isEmpty />
+      <EmptyPlumb className="plumb" />
     </div>
   );
 }
