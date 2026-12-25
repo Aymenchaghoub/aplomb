@@ -17,14 +17,18 @@ export function useEncoder(): EncoderState {
   const [status, setStatus] = useState<EncoderStatus | null>(null);
   const [failure, setFailure] = useState<FailureData | null>(null);
 
+  // Only the last request counts: a late answer to « Annuler » would hide a new download.
+  const last = useRef<Promise<EncoderStatus> | null>(null);
   const follow = useCallback((answer: Promise<EncoderStatus>, signal?: AbortSignal) => {
+    last.current = answer;
+    const isStale = () => signal?.aborted || last.current !== answer;
     answer.then(
       (found) => {
-        if (signal?.aborted) return;
+        if (isStale()) return;
         setStatus(found);
         setFailure(null);
       },
-      (error) => signal?.aborted || setFailure(failureOf(error)),
+      (error) => isStale() || setFailure(failureOf(error)),
     );
   }, []);
 

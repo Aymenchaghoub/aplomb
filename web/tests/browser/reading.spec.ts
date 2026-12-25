@@ -84,8 +84,16 @@ test("the model is offered with its size and source, then the question field tak
 
   await notice.getByRole("button", { name: "Télécharger le modèle" }).click();
   await expect(notice.getByRole("button", { name: "Annuler" })).toBeVisible();
+  // The answer to « Annuler » may come after the next click: it must not undo it.
+  await page.route("**/api/encoder", async (route) => {
+    if (route.request().method() !== "DELETE") return route.fallback();
+    const response = await route.fetch();
+    await page.waitForTimeout(1500);
+    await route.fulfill({ response }).catch(() => {});
+  });
   await notice.getByRole("button", { name: "Annuler" }).click();
   await notice.getByRole("button", { name: "Télécharger le modèle" }).click();
+  await page.waitForTimeout(2000);
   await expect(question(page)).toBeFocused();
 });
 
