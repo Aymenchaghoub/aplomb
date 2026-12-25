@@ -5,17 +5,17 @@ Mesuré le 25 décembre 2026, sur la machine de l'auteur du projet (AMD Ryzen 7 
 ## En bref
 
 - **La recherche trouve un bon passage pour 34 questions sur 48** : 17 sur 24 dans les trois articles du pilote, et 17 sur 24 dans quatre articles jamais utilisés pour la régler.
-- Le résultat est donc le même sur de nouveaux articles, mais **près d'une question sur trois échoue**.
+- Le total est donc le même sur de nouveaux articles, mais **près d'une question sur trois échoue**, et l'écart entre articles est grand : 6 sur 6 pour BERT, 5 pour Vision Transformer, 4 pour Adam, 2 pour les ondes gravitationnelles.
 - Un essai d'amélioration, l'ajout des titres de section, a été **rejeté** : il gagnait une question sur les articles connus et en perdait une sur les nouveaux.
 - Le critère du pilote demandait 9 questions sur 12. Il est atteint sans marge sur le second lot, et manqué d'une question sur le premier. Ce n'est pas suffisant pour activer la rédaction par défaut.
 
 ## Avant de lire les chiffres
 
 - **Les questions et les annotations ont été écrites par des agents d'IA**, à partir du titre et du résumé seulement pour les questions, puis de l'article entier pour les annotations. Le protocole prévoyait un étudiant extérieur et l'auteur du projet. Elles sont **provisoires, à valider par Aymen**, avec une feuille de 20 minutes que [`evaluation/feuille.py`](../../evaluation/feuille.py) génère. Elle contient des passages d'articles : elle reste donc hors du dépôt.
-- Les annotations ont été enregistrées dans Git **avant** la recherche correspondante. Aucune n'a été changée ensuite.
+- Les annotations ont été enregistrées dans Git **avant** la recherche correspondante. Aucun passage attendu n'a été changé ensuite. Pour deux d'entre eux, seuls les premiers mots cités ont été mis à jour, car le nouveau moteur PDF les découpe autrement.
 - Deux questions de PPO ont été remplacées avant toute recherche, car l'article n'y répondait pas. Le texte d'origine et la raison sont dans [`questions.json`](../../evaluation/questions.json). L'agent qui a écrit les remplaçantes avait lu l'article.
 - GCN avait déjà servi à vérifier deux repères de lecture à l'étape 4. Aucun réglage n'en a été tiré.
-- Les premières mesures, jusqu'à « Confirmation », datent de l'ancien moteur PDF. Avec le nouveau, deux passages annotés commencent autrement. Le texte est le même, et le résultat aussi : 17 sur 24.
+- Les premières mesures, jusqu'à « Confirmation », datent de l'ancien moteur PDF. Avec le nouveau, le résultat est le même : 17 sur 24.
 - **Aucun étudiant n'a été observé.** Cette partie du protocole reste à faire.
 
 ## Première mesure : échec
@@ -90,7 +90,7 @@ Trois causes reviennent :
 
 ## Seconde correction : les titres de section, rejetés
 
-Essais faits seulement sur des questions déjà vues, avec une note stable :
+Essais faits seulement sur des questions déjà vues, avec une note stable. Le détail n'est dans le dépôt que pour la recherche actuelle et l'essai en gras, sur les deux lots :
 
 | Essai | Premier lot | Second lot | Mise au point |
 |---|---|---|---|
@@ -112,7 +112,9 @@ L'essai en gras a été figé, puis mesuré **une seule fois** sur 24 nouvelles 
 | **Note stable, retenue** | **17 sur 24** | 0,503 | 356 ms |
 | Note stable et titres | 16 sur 24 | 0,511 | 395 ms |
 
-**Décision : les titres sont rejetés.** La règle, écrite [avant la mesure](protocole-pilote.md), demandait strictement plus de questions trouvées. Sur les 48 questions réunies, les deux versions sont à égalité : 34 chacune. Le gain vu pendant les réglages ne s'est pas reproduit ailleurs.
+**Décision : les titres sont rejetés.** La règle, écrite [avant la mesure](protocole-pilote.md), porte sur les 24 nouvelles questions. Elle demandait d'en trouver strictement plus ou, à égalité, de mieux classer les passages sans trop ralentir. Avec 16 contre 17, elle n'est pas remplie. Le gain vu pendant les réglages ne s'est pas reproduit ailleurs.
+
+Pour être complet : sur les 48 questions réunies, les deux versions en trouvent 34, et les titres classent un peu mieux les passages (0,555 contre 0,539). Mais la moitié de ces questions a servi à les régler.
 
 **La note stable est gardée**, non comme un progrès, mais parce qu'elle corrige un défaut : chaque passage est maintenant lu seul.
 
@@ -138,7 +140,7 @@ Les sept échecs du pilote restent des échecs. Sept autres viennent des nouveau
 | `adam-5` | 6 | La réponse est répartie sur plusieurs expériences. Les passages qui présentent Adam passent devant |
 | `vit-6` | 6 | L'encodeur classait un bon passage premier. La relecture lui préfère des passages plus généraux |
 
-Dans l'article sur les ondes gravitationnelles, aucun titre de section n'est reconnu après l'introduction. Quatre questions sur six y échouent, contre trois sur dix-huit dans les trois autres.
+Dans l'article sur les ondes gravitationnelles, les titres des sections II à VII ne sont pas reconnus : presque tout l'article semble appartenir à l'introduction. Quatre questions sur six y échouent, contre trois sur dix-huit dans les trois autres.
 
 Sur *Attention Is All You Need*, la question générale « Quels résultats la méthode obtient-elle, et par rapport à quelles autres méthodes ? » ramène toujours quatre passages hors sujet sur cinq. Les titres en laissaient deux, mais ce seul cas ne suffit pas à les garder. Une question qui nomme ce qu'elle cherche marche mieux.
 
