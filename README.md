@@ -43,7 +43,7 @@ Docker marche aussi, avec `make docker-up`. Les autres installations, les régla
 3. **Pose une question en français.** La première fois, Aplomb propose de télécharger ses modèles de recherche : environ 623 Mo, une seule fois. Six questions de départ aident à lire un article.
 4. **Ouvre un passage.** Aplomb le relit dans la page avant de l'entourer. S'il doute, il ouvre la page sans rien entourer.
 5. **Copie avec la référence.** Le passage part avec sa page et sa référence APA.
-6. **Retrouve un chiffre.** « Où est ce chiffre ? » liste tous les endroits où l'article imprime un nombre, dans son texte et ses tableaux. Aucun modèle n'est nécessaire.
+6. **Retrouve un chiffre.** « Où est ce chiffre ? » liste les endroits où Aplomb retrouve un nombre, dans le texte et les tableaux de l'article. Aucun modèle n'est nécessaire.
 
 Une fois l'article et les modèles sur ta machine, tout marche sans connexion.
 

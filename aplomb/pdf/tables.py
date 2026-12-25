@@ -309,6 +309,11 @@ def _read(table: Table, rules: list[Box], printed: list[Char], stream: dict[int,
 
     columns, groups = _read_header(header, partial, stream)
     names = [Column(leaf.text, group.text if group else None, leaf.box) for leaf, group in columns]
+    unsure = [
+        name
+        for name, titles in zip(names, columns, strict=True)
+        if any(number.doubtful for title in titles if title for number in title.numbers)
+    ]
     cut = [(line, _split_segments(line, stream)) for line in _split_lines(body)]
     # Nothing is written above the row labels: the first name is the one of a column of values.
     labels = [s for _, segments in cut for s in segments if s.box[2] <= names[0].box[0]]
@@ -331,6 +336,12 @@ def _read(table: Table, rules: list[Box], printed: list[Char], stream: dict[int,
         raise AmbiguousError("Des colonnes du tableau se chevauchent")
 
     table.rows = [_row(cells, spans, rules) for _, _, (cells, spans) in lines]
+    for row in table.rows:
+        for cell in row.cells:
+            if cell.column >= 0 and any(table.columns[cell.column] is name for name in unsure):
+                cell.problem = cell.problem or (
+                    "L’intitulé de cette colonne contient un petit caractère non expliqué"
+                )
     _check_rows(table.rows, len(table.columns), [section for section, _, _ in lines])
 
 

@@ -426,7 +426,7 @@ def _check_table(claim: Claim, sentence: str, values: list[Figure], passage: dic
         if may_be_read(main, cell["numbers"]) or main.value in [f.value for f in read]:
             raise Uncheckable("La lecture de la case est douteuse")
         raise Withdrawn(f"« {main.text} » n’est aucune lecture de la case")
-    if read and not _is_one_value(cell["text"], read[0]):
+    if read and not is_one_value(cell["text"], read[0]):
         raise Uncheckable("La case contient plus qu’une valeur")
     if not read or read[0].value != main.value or not _same_bound(main, read[0]):
         raise Withdrawn(f"La case annoncée contient « {cell['text']} », pas « {main.text} »")
@@ -461,7 +461,7 @@ def _check_table(claim: Claim, sentence: str, values: list[Figure], passage: dic
     )
 
 
-def _is_one_value(cell: str, read: Figure) -> bool:
+def is_one_value(cell: str, read: Figure) -> bool:
     """« 8 ± 2 », « 8 (2) » and « 8† » give 8. « 8 / 10 », « 8:20 » and « - 8 » do not."""
     number = r"[+-]?\d[\d.,]*\s?%?"
     rest = rf"\s*(?:(?:±|\+/-)\s*{number}|\(\s*±?\s*{number}\s*\)|[*†‡§¶]+|\[[\d,\s]+\])*\s*"
