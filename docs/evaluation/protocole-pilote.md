@@ -97,6 +97,30 @@ Ajouté le 25 décembre 2026, avant toute mesure sur ces articles.
 
 Le point 2 porte sur les quatre articles sans titre, comptés ensemble. Si la règle échoue encore, la reconnaissance par la forme n'entre pas dans l'application.
 
+### Repères de lecture
+
+Ajouté le 25 décembre 2026, avant toute mesure sur ces articles. Les six questions de « Par où commencer ? » sont connues d'avance : Aplomb propose des sections de l'article d'après leurs titres, au lieu de lancer la recherche.
+
+| Article | Version | Genre | Empreinte SHA-256 du PDF |
+|---|---|---|---|
+| Haplotype-based variant detection from short-read sequencing | `1207.3907v2` | Bio-informatique, sans évaluation | `bc6811f519f2abdb072b7bcb1cb6c1e249f43b6a0f53278a10cf75b30ec56471` |
+| Explaining and Harnessing Adversarial Examples | `1412.6572v3` | Apprentissage | `7f6c0a50475149e11e3b7efc9c0a00383652b7cae62f80facd8ae2684ef251e7` |
+| U-Net | `1505.04597v1` | Imagerie médicale, court | `a3172b2124f38e260dc2c7ed968d87c31bc94dbc19a42a7ab3dcbd7534319c44` |
+| XGBoost | `1603.02754v3` | Système | `52bc282c922a239134ee4d6f4367c58bf920a9bdd53acbb3b2aa3342e2bb7214` |
+| Quantum Computing in the NISQ era and beyond | `1801.00862v3` | Point de vue | `cf64a00c519e800c0753b89c243b59013a6cd777187910912e029b068e17de69` |
+| First M87 Event Horizon Telescope Results. I | `1906.11238v1` | Observation | `be6604770bb0d0a6c2a81071518e89d5bc2f9b460f91390518804e0a1f454472` |
+| BEIR | `2104.08663v4` | Banc d'essai | `1925755aeb627123d1a63c66f02e5aa2432f7e92751a02bea7c8c3b6bbb6ec33` |
+| The Google Similarity Distance | `cs/0412098v3` | Théorie et applications | `06c2bbe8014ff61c0d7c81f1a8ed380c1862328fac322b7c3017812bbfd6113a` |
+
+- **Réglage :** les 26 articles déjà utilisés. Le choix des sections ne change plus après l'écriture de cette règle. L'article du trou noir M87 a servi à corriger la lecture des titres ([#73](https://github.com/Aymenchaghoub/aplomb/issues/73)), mais pas à régler le choix des sections.
+- **Annotation :** pour chaque article et chaque question, un agent d'IA relève les passages qui répondent, sans les titres des sections et sans voir le résultat d'Aplomb. La liste est vide quand l'article ne répond pas. Tout est provisoire, à valider par Aymen.
+- **Mesure, faite une seule fois :** une paire est réussie quand un passage attendu se trouve dans les sections proposées, sous-sections comprises. La recherche actuelle est mesurée sur les mêmes questions, avec ses cinq premiers passages.
+- **À savoir :** une section est plus longue que cinq passages. La comparaison avantage donc les sections, et leur taille est publiée à côté.
+- **Règle, fixée avant la mesure :** les sections remplacent la recherche si ces trois points sont vrais.
+  1. Quand Aplomb propose des sections et que l'article répond, un passage attendu s'y trouve dans au moins 80 % des paires.
+  2. L'ensemble, avec la recherche quand aucune section ne convient, réussit au moins autant de paires que la recherche seule.
+  3. Les sections proposées couvrent au plus un tiers du texte de l'article, en médiane.
+
 ## Étape 6 : rédaction
 
 - Les mêmes 15 questions, avec rédaction.
