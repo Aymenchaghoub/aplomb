@@ -6,13 +6,11 @@ The outputs of the model are recorded. These tests are about Aplomb, not about a
 from __future__ import annotations
 
 import json
-import shutil
 import socket
 import sqlite3
 import threading
 import time
 from collections.abc import Iterator
-from dataclasses import replace
 
 import pytest
 
@@ -314,16 +312,17 @@ class TestKept:
         assert {p["id"] for p in answer["passages"]} == set(answer["passage_ids"])
         assert self.kept(app, article, "Autre question ?") is None
 
-    def test_an_answer_of_the_former_control_does_not_come_back(
-        self, app, article, settings, arxiv, hub, ollama, tmp_path
-    ):
-        written(app, article)
-        earlier = replace(settings, data_dir=tmp_path / "earlier")
-        shutil.copytree(settings.data_dir, earlier.data_dir, ignore=shutil.ignore_patterns("lock"))
-        connection = sqlite3.connect(earlier.data_dir / "aplomb.sqlite3")
+    def test_an_answer_of_the_former_control_does_not_come_back(self, settings, arxiv, hub, ollama):
+        with running(settings, arxiv, hub, ollama) as former:
+            former.get_encoder()
+            former.http.put("/api/writing", json={"enabled": True})
+            article = former.run("2401.00001")["article_id"]
+            written(former, article)
+            assert self.kept(former, article) is not None
+        connection = sqlite3.connect(settings.data_dir / "aplomb.sqlite3")
         connection.execute("PRAGMA user_version = 7")  # before the correction of the control
         connection.close()
-        with running(earlier, arxiv, hub, ollama) as updated:
+        with running(settings, arxiv, hub, ollama) as updated:
             assert self.kept(updated, article) is None
             assert len(updated.http.get(f"/api/articles/{article}/questions").json()) == 1
 
