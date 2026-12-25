@@ -6,6 +6,7 @@ arXivRaw format of the OAI-PMH interface for the list of versions.
 
 from __future__ import annotations
 
+import logging
 import re
 import threading
 import time
@@ -21,11 +22,14 @@ from defusedxml import DefusedXmlException, ElementTree
 
 from aplomb.errors import AplombError, Cancelled
 
+log = logging.getLogger(__name__)
+
 API_URL = "https://export.arxiv.org/api/query"
 OAI_URL = "https://oaipmh.arxiv.org/oai"
 PDF_URL = "https://export.arxiv.org/pdf"
 HOSTS = {"arxiv.org", "www.arxiv.org", "export.arxiv.org", "oaipmh.arxiv.org"}
 USER_AGENT = "Aplomb/1.0 (local reading app)"
+MAX_PAUSE = 60  # seconds, even if arXiv asks for more
 MAX_METADATA_BYTES = 5 * 1024 * 1024
 
 _NEW_ID = r"\d{4}\.\d{4,5}"
@@ -142,10 +146,13 @@ class ArxivClient:
         Redirects stay on arXiv. For a PDF, they must lead to the `wanted` version.
         """
         deadline = time.monotonic() + self._total_timeout
+        # arXiv is sometimes busy for a few seconds. Two more tries, each time further apart.
+        pauses = [2 * self._delay, 5 * self._delay]
         with self._turn:
-            for _ in range(5):
+            for _ in range(8):
                 if cancelled.wait(max(0.0, self._last + self._delay - time.monotonic())):
                     raise Cancelled
+                pause = None
                 try:
                     with self._http.stream("GET", url, params=params) as response:
                         if response.is_redirect:
@@ -161,7 +168,14 @@ class ArxivClient:
                             url, params = target, None
                             continue
                         if response.status_code == 429 or response.status_code >= 500:
-                            raise _unreachable()
+                            log.warning("arXiv answered %s", response.status_code)
+                            if not pauses:
+                                raise _unreachable()
+                            asked = response.headers.get("retry-after", "")
+                            pause = pauses.pop(0)
+                            if asked.isdigit():
+                                pause = min(max(pause, int(asked)), MAX_PAUSE)
+                            continue
                         if response.status_code != 200:
                             return response.status_code
                         if response.headers.get("content-encoding", "identity") != "identity":
@@ -187,9 +201,10 @@ class ArxivClient:
                                 progress(size, expected)
                         return 200
                 except httpx.HTTPError as error:
+                    log.warning("arXiv request failed: %s", type(error).__name__)
                     raise _unreachable() from error
                 finally:
-                    self._last = time.monotonic()
+                    self._last = time.monotonic() + (pause or 0)
         raise _unreachable()
 
     def _xml(self, url: str, params: dict[str, str], cancelled: threading.Event):

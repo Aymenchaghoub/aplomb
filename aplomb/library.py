@@ -140,12 +140,28 @@ class Library:
                         json.dumps(identity, ensure_ascii=False),
                     ),
                 ).lastrowid
+                connection.executemany(
+                    "INSERT INTO passages (article_id, page, kind, text, content)"
+                    " VALUES (?, ?, ?, ?, ?)",
+                    (
+                        (article_id, p["page"], p["kind"], p["text"], json.dumps(p))
+                        for p in reading.passages
+                    ),
+                )
                 os.replace(pdf, target)
         except BaseException:
             if is_new_file:
                 target.unlink(missing_ok=True)
             raise
         return article_id, True
+
+    def passages(self, article_id: int) -> list[dict]:
+        """Passages in reading order, with their place in the coordinates of the PDF."""
+        with self._row(article_id) as (connection, _):
+            rows = connection.execute(
+                "SELECT id, content FROM passages WHERE article_id = ? ORDER BY id", (article_id,)
+            )
+            return [{"id": row["id"], **json.loads(row["content"])} for row in rows]
 
     def remember_page(self, article_id: int, page: int) -> dict:
         with self._row(article_id) as (connection, row):

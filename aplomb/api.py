@@ -172,6 +172,11 @@ def article(article_id: int, request: Request) -> dict:
     return _library(request).article(article_id)
 
 
+@router.get("/articles/{article_id}/passages")
+def article_passages(article_id: int, request: Request) -> list[dict]:
+    return _library(request).passages(article_id)
+
+
 @router.get("/articles/{article_id}/pdf")
 def article_pdf(article_id: int, request: Request) -> FileResponse:
     return FileResponse(

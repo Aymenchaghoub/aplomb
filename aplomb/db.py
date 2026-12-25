@@ -28,6 +28,17 @@ MIGRATIONS = [
         UNIQUE (arxiv_id, version)
     );
     """,
+    """
+    CREATE TABLE passages (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        article_id INTEGER NOT NULL REFERENCES articles (id) ON DELETE CASCADE,
+        page INTEGER NOT NULL,
+        kind TEXT NOT NULL,
+        text TEXT NOT NULL,
+        content TEXT NOT NULL
+    );
+    CREATE INDEX passages_by_article ON passages (article_id);
+    """,
 ]
 
 

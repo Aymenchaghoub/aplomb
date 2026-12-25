@@ -174,6 +174,15 @@ class TestEveryStateIsExplained:
     def test_arxiv_unreachable(self, app: App, arxiv: FakeArxiv):
         arxiv.down = True
         self.refused(app, "2401.00001", "arxiv_unreachable")
+
+    def test_arxiv_busy_for_a_moment(self, app: App, arxiv: FakeArxiv):
+        arxiv.busy = 2
+        assert app.run("2401.00001")["state"] == "done"
+
+    def test_arxiv_busy_for_long(self, app: App, arxiv: FakeArxiv):
+        arxiv.busy = 3
+        self.refused(app, "2401.00001", "arxiv_unreachable")
+        assert len(arxiv.requests) == 3
         arxiv.down = False
         assert app.run("2401.00001")["state"] == "done"
 
