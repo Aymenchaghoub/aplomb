@@ -45,7 +45,7 @@ Le statut d'une **Affirmation** dont le chiffre figure bien dans la cellule ou l
 _Avoid_: Chiffre vérifié, affirmation étayée
 
 **Chiffre non contrôlé**:
-Un chiffre rédigé que la **Structure ambiguë** du tableau ou une **Lecture douteuse** empêche de contrôler. Il n'est pas affiché : l'étudiant est invité à le lire lui-même dans la page. Il est compté à part.
+Un chiffre rédigé que la **Structure ambiguë** du tableau ou une **Lecture douteuse** empêche de contrôler. Il n'est pas affiché : l'étudiant est invité à le lire lui-même dans le tableau ou dans le **Passage**. Il est compté à part.
 _Avoid_: Affirmation retirée, affirmation à vérifier, preuve non trouvée
 
 **Affirmation à vérifier**:
@@ -103,7 +103,7 @@ L'état d'une cellule dont la ligne, la colonne ou le groupe d'en-têtes est inc
 _Avoid_: Position incertaine
 
 **Lecture douteuse**:
-L'état d'un chiffre extrait dont on ne sait pas quels caractères appartiennent au nombre, par exemple quand un appel de note lui est collé. Sa position est alors une **Position incertaine**.
+L'état d'un chiffre extrait dont on ne sait pas quels caractères appartiennent au nombre, par exemple quand un appel de note lui est collé. Un nombre à deux décimales lu clairement n'est pas dans ce cas. Sa position est alors une **Position incertaine**.
 _Avoid_: Structure ambiguë, erreur d'extraction
 
 **Soutien**:

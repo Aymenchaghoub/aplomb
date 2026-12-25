@@ -1,6 +1,6 @@
 # Contrôler chaque affirmation selon son type
 
-Statut : accepté, 24 décembre 2026. Corrigé le 25 décembre 2026 : l'incertitude du surlignage est séparée de celle de la structure du tableau. Complété le même jour : un chiffre dont la lecture est douteuse n'est pas affiché.
+Statut : accepté, 24 décembre 2026. Corrigé le 25 décembre 2026 : l'incertitude du surlignage est séparée de celle de la structure du tableau. Complété le même jour : un chiffre dont la lecture est douteuse n'est pas affiché. Précisé ensuite : ce qui rend une lecture douteuse, et le message pour un chiffre situé dans une phrase.
 
 Vérifier qu'un chiffre figure dans le passage cité ne suffit pas : le 23,75 de ByteNet, attribué au Transformer pendant l'audit, était bien dans le passage. Le contrôle dépend donc du type d'affirmation, et son échec retire l'affirmation au lieu de la présenter comme une absence dans l'article.
 
@@ -24,10 +24,28 @@ Une valeur absente du passage cité est retirée dans tous les cas. Sinon :
 |---|---|---|
 | Structure reconnue, surlignage fiable | Normal | Selon le résultat du contrôle |
 | Structure reconnue, surlignage incertain, par exemple une cellule qui touche un filet | Normal | S'il réussit, « Chiffre retrouvé dans le tableau », avec ligne, colonne et groupe. La page s'ouvre avec l'avertissement, sans surlignage |
-| Structure non reconnue ou ambiguë : ligne, colonne ou groupe incertain, valeur sous plusieurs colonnes | Impossible | Le chiffre n'est pas affiché. Message : « Un chiffre n'a pas pu être contrôlé : lis-le directement dans le tableau. » Un bouton ouvre la page |
-| Lecture du chiffre douteuse, par exemple un appel de note collé au nombre, même si la structure est reconnue | Impossible | Le même : chiffre non affiché, même message, même bouton |
+| Structure non reconnue ou ambiguë : ligne, colonne ou groupe incertain, valeur sous plusieurs colonnes | Impossible | Le chiffre n'est pas affiché. Le message de contrôle impossible le remplace. Un bouton ouvre la page |
+| Lecture du chiffre douteuse, par exemple un appel de note collé au nombre, même si la structure est reconnue | Impossible | Le même : chiffre non affiché, message de contrôle impossible, même bouton |
 
-Quand la lecture est douteuse, une valeur n'est absente que si elle ne correspond à **aucune lecture possible**. Face à « 28,41 », où le 1 est peut-être un appel de note, 28,4 et 28,41 sont tous deux non contrôlés, et 23,75 est retiré.
+Le message dépend de l'endroit cité :
+
+| Endroit cité | Message de contrôle impossible |
+|---|---|
+| Tableau | « Un chiffre n'a pas pu être contrôlé : lis-le directement dans le tableau. » |
+| Phrase | « Un chiffre n'a pas pu être contrôlé : lis-le directement dans le passage. » |
+
+### Quand une lecture est-elle douteuse ?
+
+Seulement si un **signe relevé dans le PDF** laisse un doute sur les caractères qui forment le nombre, par exemple un appel de note collé au chiffre. Le nombre de décimales n'est pas un signe de doute.
+
+Deux exemples, dans un tableau de structure reconnue :
+
+| Dans le PDF | Texte extrait | Lecture | Contrôle |
+|---|---|---|---|
+| 28.4 suivi d'un 1 collé, plus petit ou surélevé | « 28.41 » | Douteuse : le 1 est peut-être un appel de note | Impossible : 28,4 et 28,41 sont tous deux non contrôlés |
+| 23.75, tous les chiffres de même taille et sur la même ligne | « 23.75 » | Claire | Normal : 23,75 est retrouvé si la ligne, la colonne et le groupe correspondent, sinon l'affirmation est retirée |
+
+Quand la lecture est douteuse, une valeur n'est absente que si elle ne correspond à **aucune lecture possible**. Dans le premier cas, une rédaction qui annonce 30,2 est donc retirée.
 
 Les deux derniers cas donnent un **chiffre non contrôlé**. Ce n'est ni une affirmation retirée, ni une preuve non trouvée, et il est compté à part. Il ne devient pas non plus « À vérifier dans le passage » : ce statut afficherait un chiffre peut-être mal attribué ou mal lu, ce que la V1 s'interdit.
 
@@ -85,7 +103,8 @@ La valeur fausse d'une affirmation retirée n'est jamais montrée, seulement gar
 
 - « Transformer (big), EN-DE, 23.75 » doit échouer. La CI le teste avec une sortie de rédaction enregistrée, comme l'abstention, la sortie invalide et le retrait total. Ces tests portent sur les contrôles, pas sur le modèle.
 - « Transformer (big), EN-DE, 23.75 » dans un tableau de structure ambiguë, où 23.75 figure bien : la valeur ne s'affiche pas, le message de contrôle impossible la remplace et le cas est compté comme non contrôlé, pas comme retiré. La CI le teste aussi avec une sortie de rédaction enregistrée.
-- Un score suivi d'un appel de note collé, dans un tableau de structure reconnue : même résultat et même test.
+- Un score suivi d'un appel de note collé, dans un tableau de structure reconnue : même résultat et même test. Un score à deux décimales lu clairement, comme 23.75, est aussi testé : il reste contrôlé normalement.
+- Un chiffre de lecture douteuse situé dans une phrase : la valeur ne s'affiche pas et le message renvoie au passage, pas au tableau. La CI le teste aussi.
 - Une valeur calculée par le modèle, comme un écart entre deux scores, est retirée : elle ne figure pas dans le passage.
 - Un tableau mal reconstruit sans que le doute soit détecté fait retirer des affirmations exactes. Le taux de retrait mesure aussi l'extraction.
 - Un chiffre exact n'est pas affiché si la structure du tableau est ambiguë ou si sa lecture est douteuse. C'est le prix pour ne jamais afficher un chiffre mal attribué ou mal lu.

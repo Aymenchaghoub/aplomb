@@ -64,7 +64,7 @@ Le code, la méthode et les mesures restent sur la branche [`proto/pdf-highlight
 
 - Aucun contrôle obligatoire ne dépend d'arXiv ni d'un LLM.
 - Le PDF de test est écrit pour le projet et versionné avec sa source. Son tableau reproduit le cas ByteNet.
-- Les cas ByteNet, ByteNet dans un tableau de structure ambiguë, lecture douteuse, abstention, sortie invalide et retrait total utilisent des sorties de rédaction enregistrées. Ils testent les contrôles, pas le modèle. Dans le tableau ambigu et pour la lecture douteuse, la valeur ne doit pas s'afficher.
+- Les cas ByteNet, ByteNet dans un tableau de structure ambiguë, lecture douteuse, abstention, sortie invalide et retrait total utilisent des sorties de rédaction enregistrées. Ils testent les contrôles, pas le modèle. Dans le tableau ambigu et pour la lecture douteuse, la valeur ne doit pas s'afficher. Un nombre à deux décimales lu clairement, comme 23,75, reste contrôlé.
 - Des tests unitaires ciblés sont permis pour les fonctions pures : lecture des nombres (en chiffres et en lettres, avec l'exception de « un » et « one » fixée par l'[ADR 0004](adr/0004-controler-les-affirmations-par-type.md)), unités et normalisation du texte.
 
 ### Encodeur dans la CI
