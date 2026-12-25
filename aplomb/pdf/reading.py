@@ -6,18 +6,21 @@ cancelled without taking the application down, and it never opens a network conn
 
 from __future__ import annotations
 
-import multiprocessing
+import json
+import queue
 import re
+import resource
+import subprocess
+import sys
 import threading
 import time
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from pathlib import Path
 
 import pymupdf
 
-from aplomb.arxiv import Cancelled
-from aplomb.errors import AplombError
+from aplomb.errors import AplombError, Cancelled
 
 # Fewer readable characters than this per page on average: the PDF is made of images.
 MIN_CHARS_PER_PAGE = 100
@@ -73,26 +76,49 @@ def read(path: Path, max_pages: int, progress: Callable[[int, int], None]) -> Re
         return Reading(page_count=pdf.page_count, stamp=stamp)
 
 
-def _child(path: str, max_pages: int, pipe) -> None:
+def _child(path: str, max_pages: int, memory: int) -> None:
+    """One JSON object per line on the standard output: progress, then the result."""
+    # The parser of a hostile PDF may ask for any amount of memory.
+    resource.setrlimit(resource.RLIMIT_AS, (memory, memory))
+
+    def send(**message) -> None:
+        print(json.dumps(message), flush=True)
+
     try:
-        result = read(Path(path), max_pages, lambda page, count: pipe.send(("page", page, count)))
-        pipe.send(("done", result))
+        reading = read(Path(path), max_pages, lambda page, count: send(page=page, count=count))
+        send(result=asdict(reading))
     except AplombError as error:
-        pipe.send(("refused", error.code, error.message))
+        send(refused=[error.code, error.message])
 
 
 def read_in_child(
     path: Path,
     max_pages: int,
     timeout: float,
+    memory: int,
     cancelled: threading.Event,
     progress: Callable[[int, int], None],
 ) -> Reading:
-    context = multiprocessing.get_context("spawn")
-    receiver, sender = context.Pipe(duplex=False)
-    process = context.Process(target=_child, args=(str(path), max_pages, sender), daemon=True)
-    process.start()
-    sender.close()
+    """Read the PDF in another process, killed on timeout and on cancellation."""
+    command = [sys.executable, "-m", "aplomb.pdf.reading", str(path.resolve())]
+    command += [str(max_pages), str(memory)]
+    process = subprocess.Popen(
+        command,
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.DEVNULL,
+        cwd=Path(__file__).parents[2],
+        env={"PYTHONPATH": str(Path(__file__).parents[2]), "PYTHONUTF8": "1"},
+    )
+    lines: queue.SimpleQueue[bytes | None] = queue.SimpleQueue()
+
+    def listen() -> None:
+        for line in process.stdout:
+            lines.put(line)
+        lines.put(None)
+
+    listener = threading.Thread(target=listen, daemon=True)
+    listener.start()
     deadline = time.monotonic() + timeout
     try:
         while True:
@@ -100,19 +126,24 @@ def read_in_child(
                 raise Cancelled
             if time.monotonic() > deadline:
                 raise _refuse("reading_too_long", "La lecture de ce PDF prend trop de temps.")
-            if not receiver.poll(0.1):
-                continue
             try:
-                message = receiver.recv()
-            except EOFError as error:
-                raise _refuse("unreadable_pdf", "La lecture de ce PDF a échoué.") from error
-            if message[0] == "page":
-                progress(message[1], message[2])
-            elif message[0] == "refused":
-                raise AplombError(message[1], message[2])
-            else:
-                return message[1]
+                line = lines.get(timeout=0.1)
+            except queue.Empty:
+                continue
+            if line is None:
+                raise _refuse("unreadable_pdf", "La lecture de ce PDF a échoué.")
+            message = json.loads(line)
+            if "result" in message:
+                return Reading(**message["result"])
+            if "refused" in message:
+                raise AplombError(*message["refused"])
+            progress(message["page"], message["count"])
     finally:
         process.kill()
-        process.join()
-        receiver.close()
+        process.wait()
+        listener.join()
+        process.stdout.close()
+
+
+if __name__ == "__main__":
+    _child(sys.argv[1], int(sys.argv[2]), int(sys.argv[3]))

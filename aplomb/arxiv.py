@@ -19,7 +19,7 @@ from urllib.parse import urljoin, urlsplit
 import httpx
 from defusedxml import DefusedXmlException, ElementTree
 
-from aplomb.errors import AplombError
+from aplomb.errors import AplombError, Cancelled
 
 API_URL = "https://export.arxiv.org/api/query"
 OAI_URL = "https://oaipmh.arxiv.org/oai"
@@ -69,10 +69,6 @@ class Record:
 
     def as_dict(self) -> dict:
         return asdict(self)
-
-
-class Cancelled(Exception):  # noqa: N818 - not an error: the reader asked for it
-    """The reader cancelled the import."""
 
 
 def parse_reference(text: str) -> Reference:
@@ -147,7 +143,7 @@ class ArxivClient:
                             if parts.scheme != "https" or parts.hostname not in HOSTS:
                                 raise AplombError(
                                     "arxiv_unexpected",
-                                    "arXiv a renvoyé vers un autre site. L’import est arrêté.",
+                                    "arXiv a renvoyé vers un autre site. Rien n’a été enregistré.",
                                 )
                             url, params = target, None
                             continue
@@ -166,7 +162,7 @@ class ArxivClient:
                                 raise AplombError(
                                     "too_large",
                                     "Ce fichier dépasse la taille acceptée par Aplomb "
-                                    f"({limit // (1024 * 1024)} Mo).",
+                                    f"({limit // (1024 * 1024)} Mo). Rien n’a été enregistré.",
                                 )
                             write(chunk)
                             if progress:
@@ -198,7 +194,7 @@ class ArxivClient:
         if entry is None:
             raise AplombError(
                 "not_found",
-                f"arXiv ne connaît pas {wanted}. Vérifie l’identifiant"
+                f"arXiv ne connaît pas {wanted}. Rien n’a été enregistré. Vérifie l’identifiant"
                 + (" et le numéro de version." if wanted.version else "."),
             )
 

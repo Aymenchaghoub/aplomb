@@ -22,6 +22,13 @@ def stamped(stamp: str | None = None, source: Path = FIXTURE_PDF) -> bytes:
         return pdf.tobytes()
 
 
+def scanned() -> bytes:
+    """A page made of one image, without any text."""
+    with pymupdf.open() as pdf:
+        pdf.new_page().draw_rect((50, 50, 300, 300), fill=(0, 0, 0))
+        return pdf.tobytes()
+
+
 @dataclass
 class Paper:
     arxiv_id: str = "2401.00001"
@@ -31,6 +38,7 @@ class Paper:
     comment: str | None = "3 pages, invented results"
     pdf: bytes | None = field(default_factory=stamped)
     withdrawn: tuple[int, ...] = ()
+    slow: float = 0  # seconds between the two halves of the PDF
     answers_as: str | None = None  # identifier returned instead of the requested one
 
 
@@ -110,6 +118,7 @@ class FakeArxiv(httpx.BaseTransport):
             yield content[: len(content) // 2]
             if self.hold_pdf:
                 self.hold_pdf.wait(10)
+            time.sleep(paper.slow)
             yield content[len(content) // 2 :]
 
         return httpx.Response(200, content=body(), headers={"content-length": str(len(content))})

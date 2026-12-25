@@ -4,11 +4,13 @@ from __future__ import annotations
 
 import dataclasses
 import hashlib
+import threading
 
+import pymupdf
 import pytest
 
 from tests.support.app import App, running
-from tests.support.fake_arxiv import FakeArxiv, Paper
+from tests.support.fake_arxiv import FIXTURE_PDF, FakeArxiv, Paper, scanned, stamped
 
 
 def test_an_imported_article_can_be_opened(app: App, arxiv: FakeArxiv):
@@ -142,3 +144,142 @@ class TestOnlyThisMachine:
             answer = app.http.get(path)
             assert "SQLite" not in answer.text
             assert "<title>Aplomb</title>" in answer.text
+
+
+class TestEveryStateIsExplained:
+    """Nothing is kept, and the reader knows what happened and what to do."""
+
+    def refused(self, app: App, reference: str, code: str) -> dict:
+        job = app.run(reference)
+        assert job["state"] == "failed"
+        assert job["error"]["code"] == code
+        assert app.articles() == []
+        assert app.files() == []
+        return job["error"]
+
+    def test_unknown_identifier(self, app: App):
+        self.refused(app, "2401.09999", "not_found")
+
+    def test_unknown_version(self, app: App):
+        self.refused(app, "2401.00001v7", "not_found")
+
+    def test_arxiv_unreachable(self, app: App, arxiv: FakeArxiv):
+        arxiv.down = True
+        self.refused(app, "2401.00001", "arxiv_unreachable")
+        arxiv.down = False
+        assert app.run("2401.00001")["state"] == "done"
+
+    def test_record_of_another_article(self, settings):
+        with running(settings, FakeArxiv(Paper(answers_as="2401.99999v1"))) as app:
+            self.refused(app, "2401.00001", "wrong_article")
+
+    def test_pdf_of_another_article(self, settings):
+        with running(settings, FakeArxiv(Paper(pdf=stamped("2401.99999v1")))) as app:
+            error = self.refused(app, "2401.00001", "wrong_article")
+            assert "2401.99999" in error["message"]
+
+    def test_pdf_of_another_version(self, settings):
+        with running(settings, FakeArxiv(Paper(versions=2, pdf=stamped("2401.00001v1")))) as app:
+            self.refused(app, "2401.00001v2", "wrong_article")
+            assert app.run("2401.00001v1")["state"] == "done"
+
+    def test_scanned_pdf(self, settings):
+        with running(settings, FakeArxiv(Paper(pdf=scanned()))) as app:
+            self.refused(app, "2401.00001", "no_text")
+
+    @pytest.mark.parametrize("content", [b"%PDF-1.7 broken", b"<html>Not a PDF</html>", b""])
+    def test_broken_file(self, settings, content: bytes):
+        with running(settings, FakeArxiv(Paper(pdf=content))) as app:
+            job = app.run("2401.00001")
+            assert job["state"] == "failed"
+            assert job["error"]["code"] in {"unreadable_pdf", "arxiv_unexpected"}
+            assert app.files() == []
+
+    def test_pdf_with_a_password(self, settings):
+        with pymupdf.open(FIXTURE_PDF) as pdf:
+            locked = pdf.tobytes(encryption=pymupdf.PDF_ENCRYPT_AES_256, user_pw="x", owner_pw="y")
+        with running(settings, FakeArxiv(Paper(pdf=locked))) as app:
+            self.refused(app, "2401.00001", "unreadable_pdf")
+
+    def test_file_too_large(self, settings):
+        with running(dataclasses.replace(settings, max_pdf_bytes=1000), FakeArxiv(Paper())) as app:
+            self.refused(app, "2401.00001", "too_large")
+
+    def test_article_too_long(self, settings):
+        with running(dataclasses.replace(settings, max_pages=2), FakeArxiv(Paper())) as app:
+            self.refused(app, "2401.00001", "too_long")
+
+    def test_reading_that_never_ends(self, settings):
+        with running(dataclasses.replace(settings, reading_timeout=0), FakeArxiv(Paper())) as app:
+            self.refused(app, "2401.00001", "reading_too_long")
+
+    def test_withdrawn_version_offers_the_others_without_choosing(self, settings):
+        paper = Paper(versions=2, withdrawn=(2,), comment="Withdrawn: a bug in section 3")
+        with running(settings, FakeArxiv(paper)) as app:
+            error = self.refused(app, "2401.00001", "withdrawn")
+            assert error["comment"] == "Withdrawn: a bug in section 3"
+            assert error["other_versions"] == [1]
+
+    def test_version_without_pdf(self, settings):
+        with running(settings, FakeArxiv(Paper(pdf=None))) as app:
+            self.refused(app, "2401.00001", "no_pdf")
+
+    def test_unknown_version_list_does_not_block_the_import(self, app: App, arxiv: FakeArxiv):
+        arxiv.oai_down = True
+        assert app.run("2401.00001")["state"] == "done"
+
+    def test_import_lost_by_a_restart(self, app: App):
+        answer = app.http.get("/api/imports/unknown")
+        assert answer.status_code == 404
+        assert answer.json()["code"] == "no_import"
+
+
+class TestCancel:
+    def test_a_download_can_be_cancelled(self, app: App, arxiv: FakeArxiv):
+        arxiv.hold_pdf = threading.Event()
+        job = app.start("2401.00001")
+        assert app.wait(job["id"], {"download"})["state"] == "download"
+        app.http.delete(f"/api/imports/{job['id']}")
+        arxiv.hold_pdf.set()
+        assert app.wait(job["id"])["state"] == "cancelled"
+        assert (app.articles(), app.files()) == ([], [])
+
+    def test_a_waiting_import_never_starts(self, app: App, arxiv: FakeArxiv):
+        arxiv.hold_pdf = threading.Event()
+        first = app.start("2401.00001")
+        app.wait(first["id"], {"download"})
+        waiting = app.start("2401.09999")
+        assert app.http.delete(f"/api/imports/{waiting['id']}").json()["state"] == "cancelled"
+        arxiv.hold_pdf.set()
+        assert app.wait(first["id"])["state"] == "done"
+        assert app.wait(waiting["id"])["state"] == "cancelled"
+        assert not any("2401.09999" in url for _, url in arxiv.requests)
+
+    def test_a_finished_import_stays_finished(self, app: App):
+        job = app.run("2401.00001")
+        assert app.http.delete(f"/api/imports/{job['id']}").json()["state"] == "done"
+        assert len(app.articles()) == 1
+
+
+def test_a_version_is_imported_once(app: App, arxiv: FakeArxiv):
+    first = app.run("2401.00001")
+    requests = len(arxiv.requests)
+    again = app.run("2401.00001v1")
+    assert (again["already_present"], again["article_id"]) == (True, first["article_id"])
+    assert len(arxiv.requests) == requests
+    assert app.run("2401.00001")["already_present"]
+    assert len(app.articles()) == 1
+
+
+def test_two_versions_are_two_articles(settings):
+    with running(settings, FakeArxiv(Paper(versions=2))) as app:
+        assert app.run("2401.00001v1")["article_id"] != app.run("2401.00001v2")["article_id"]
+
+
+def test_files_of_an_interrupted_import_are_removed(settings, arxiv: FakeArxiv):
+    settings.import_dir.mkdir(parents=True)
+    settings.pdf_dir.mkdir(parents=True)
+    (settings.import_dir / "half.pdf").write_bytes(b"%PDF")
+    (settings.pdf_dir / f"{'0' * 64}.pdf").write_bytes(b"%PDF")
+    with running(settings, arxiv) as app:
+        assert app.files() == []

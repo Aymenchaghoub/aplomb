@@ -24,3 +24,7 @@ class NotFoundError(AplombError):
 
 class UnavailableError(AplombError):
     status = 503
+
+
+class Cancelled(Exception):  # noqa: N818 - not an error: the reader asked for it
+    """The reader cancelled the import."""

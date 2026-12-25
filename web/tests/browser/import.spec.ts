@@ -88,3 +88,43 @@ test("importing the same version twice creates no duplicate", async ({ page }) =
   await page.getByRole("link", { name: "Ouvrir l’article" }).click();
   await expect(page).toHaveURL(/\/article\/\d+$/);
 });
+
+const refused = [
+  ["2401.09999", "Article introuvable"],
+  ["2401.00004", "Cette version n’a pas de PDF"],
+  ["2401.00005", "arXiv a renvoyé un autre article"],
+  ["2401.00006", "Ce PDF ne contient pas de texte"],
+];
+for (const [reference, title] of refused) {
+  test(`a refused import is explained: ${title}`, async ({ page }) => {
+    await importArticle(page, reference);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
+    await expect(page.getByRole("alert")).toContainText(/rien n’a été enregistré/i);
+    await page.goto("/");
+    await expect(page.getByLabel("Lien ou identifiant arXiv")).toBeVisible();
+    await expect(page.getByRole("list").getByRole("link")).toHaveCount(1);
+  });
+}
+
+test("a withdrawn version offers the others without choosing", async ({ page }) => {
+  await importArticle(page, "2401.00003");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Cette version a été retirée");
+  await expect(page.getByText("Withdrawn: invented.")).toBeVisible();
+  await page.getByRole("button", { name: "Importer la version 1" }).click();
+  await expect(page).toHaveURL(/\/article\/\d+$/);
+});
+
+test("an import can be cancelled while it runs", async ({ page }) => {
+  await importArticle(page, "2401.00007");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("A Slow Invented Article");
+  await expect(page.getByRole("status")).toContainText("Téléchargement");
+  await page.getByRole("button", { name: "Annuler l’import" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Import annulé");
+  await page.goto("/");
+  await expect(page.getByText("A Slow Invented Article")).toHaveCount(0);
+});
+
+test("an import lost by a restart is explained", async ({ page }) => {
+  await page.goto("/import/gone");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Cet import n’existe plus");
+});

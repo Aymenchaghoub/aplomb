@@ -12,7 +12,7 @@ import uvicorn
 
 from aplomb.api import create_app
 from aplomb.config import Settings
-from tests.support.fake_arxiv import FakeArxiv, Paper, stamped
+from tests.support.fake_arxiv import FakeArxiv, Paper, scanned, stamped
 
 
 def papers() -> list[Paper]:
@@ -22,7 +22,8 @@ def papers() -> list[Paper]:
         Paper(arxiv_id="2401.00003", versions=2, withdrawn=(2,), comment="Withdrawn: invented."),
         Paper(arxiv_id="2401.00004", pdf=None),
         Paper(arxiv_id="2401.00005", pdf=stamped("2401.99999v1")),
-        Paper(arxiv_id="2401.00006", pdf=b"%PDF-1.7 broken"),
+        Paper(arxiv_id="2401.00006", pdf=scanned()),
+        Paper(arxiv_id="2401.00007", slow=3, title="A Slow Invented Article"),
     ]
 
 

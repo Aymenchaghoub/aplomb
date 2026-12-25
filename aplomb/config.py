@@ -22,6 +22,7 @@ class Settings:
     max_pdf_bytes: int = 80 * 1024 * 1024
     max_pages: int = 400
     reading_timeout: float = 180.0
+    reading_memory: int = 2 * 1024**3
 
     @property
     def database(self) -> Path:

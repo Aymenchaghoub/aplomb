@@ -8,9 +8,9 @@ import uuid
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 
-from aplomb.arxiv import ArxivClient, Cancelled, Reference, check_same_article, parse_reference
+from aplomb.arxiv import ArxivClient, Reference, check_same_article, parse_reference
 from aplomb.config import Settings
-from aplomb.errors import AplombError, NotFoundError
+from aplomb.errors import AplombError, Cancelled, NotFoundError
 from aplomb.library import Library
 from aplomb.pdf.reading import read_in_child
 
@@ -171,6 +171,7 @@ class Importer:
             file,
             self._settings.max_pages,
             self._settings.reading_timeout,
+            self._settings.reading_memory,
             job.cancelled,
             progress,
         )
