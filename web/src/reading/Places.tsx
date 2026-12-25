@@ -56,7 +56,7 @@ export function Places({ articleId, target, onChoose }: Props) {
   }
 
   return (
-    <details className="glossary">
+    <details className="fold">
       <summary>
         <h2>Où est ce chiffre&nbsp;?</h2>
       </summary>
