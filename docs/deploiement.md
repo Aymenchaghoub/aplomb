@@ -40,6 +40,18 @@ Tous ont une valeur par défaut. Ils se donnent par des variables d'environnemen
 | `APLOMB_WRITING_MODEL` | `qwen3.5:4b` | Modèle de rédaction |
 | `APLOMB_REMOTE_WRITING` | `no` | `yes` autorise un Ollama situé sur une autre machine. Tes questions et des passages des articles y sont alors envoyés |
 
+## Mettre à jour
+
+Arrête Aplomb et copie `data/aplomb/` ailleurs. Puis, depuis le dossier d'Aplomb :
+
+```bash
+git pull
+make setup
+make run
+```
+
+Au démarrage, la base passe seule à la nouvelle version. Les articles, les PDF, les marque-pages et les questions restent. Les réponses rédigées sont effacées quand le contrôle des chiffres change, car l'ancien contrôle a pu laisser passer une erreur. Une base déjà mise à jour ne s'ouvre plus avec une version plus ancienne d'Aplomb : c'est à cela que sert la copie.
+
 ## Sauvegarder et déplacer la bibliothèque
 
 Tout est dans le dossier `data/aplomb/`. Arrête Aplomb, puis copie le dossier entier : base SQLite, PDF et modèles de recherche.
@@ -80,4 +92,24 @@ Ouvre ensuite http://127.0.0.1:8400 sur l'autre machine.
 1. **Licence.** Aplomb est sous AGPL 3.0. Si d'autres l'utilisent par le réseau, tu dois leur proposer le code source de la version qui tourne, modifications comprises (article 13). C'est une lecture technique, pas un avis juridique.
 2. **Articles.** Un article arXiv garde la licence choisie par ses auteurs. La licence arXiv par défaut ne permet pas de redistribuer le PDF.
 3. **arXiv.** Les règles d'accès valent pour l'ensemble des personnes : une requête à la fois, trois secondes entre deux.
-4. **PDF.** La lecture se fait dans un processus séparé, limité en mémoire et en durée, mais pas isolé du réseau ni du disque.
+4. **PDF. À régler avant toute ouverture à d'autres utilisateurs.** Le moteur de lecture est concerné par une faille connue : voir ci-dessous.
+
+### Le moteur qui lit les PDF
+
+Aplomb utilise PyMuPDF 1.24.14, qui embarque MuPDF 1.24.11. Passer à une version récente change la lecture de certains tableaux, et trois tests échouent : la mise à jour demande donc un travail à part.
+
+**Vérifié le 25 décembre 2026 :**
+
+- CVE-2026-3308 concerne les versions de MuPDF jusqu'à 1.27.0. Un PDF piégé peut écrire hors de la mémoire prévue, avec un risque d'exécution de code. Le calcul en cause est identique dans notre version.
+- Aplomb dessine des pages, et passe donc probablement par ce code.
+- Pour PyMuPDF lui-même, la base OSV ne signale rien sur la version 1.24.14.
+- Les autres failles de MuPDF dont le détail a été lu portent sur des fonctions qu'Aplomb n'utilise pas : codes-barres, écriture de PDF, EPUB, outils en ligne de commande.
+- Chaque PDF est lu dans un processus à part, limité à 2 Go de mémoire et à 180 secondes, mais isolé ni du réseau ni du disque.
+
+**Pas vérifié :**
+
+- Aucun PDF piégé n'a été essayé sur Aplomb.
+- CVE-2026-112036, annoncée jusqu'à MuPDF 1.28.5, n'a pas été étudiée. Une mise à jour ne réglera peut-être pas tout.
+- Les notes de version de MuPDF depuis 1.24 n'ont pas été lues.
+
+Tant que ce point est ouvert, n'importe que des articles dont tu connais la source. Un PDF déposé sur arXiv vient de ses auteurs : arXiv n'est pas une garantie contre un fichier piégé.
