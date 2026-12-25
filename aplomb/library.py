@@ -8,6 +8,7 @@ import json
 import os
 import shutil
 import sqlite3
+import threading
 from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
@@ -34,11 +35,26 @@ def _article(row: sqlite3.Row) -> dict:
     }
 
 
+_VERSIONS = ("versions", "versions_checked_at")
+
+
+def _consulted(record: Record, versions: list[Version] | None) -> dict:
+    """The two arXiv services answer apart: each answer keeps its own date."""
+    today = now()
+    return {
+        "record": record.as_dict(),
+        "record_checked_at": today,
+        "versions": [vars(version) for version in versions] if versions else None,
+        "versions_checked_at": today if versions else None,
+    }
+
+
 class Library:
     def __init__(self, settings: Settings) -> None:
         self.settings = settings
         settings.data_dir.mkdir(parents=True, exist_ok=True)
         self._lock = _lock(settings.data_dir / "lock")
+        self._files = threading.Lock()  # a stored PDF and its article change together
         self.db = Database(settings.database)
         settings.pdf_dir.mkdir(parents=True, exist_ok=True)
         # Whatever an interrupted import left behind belongs to no article.
@@ -105,13 +121,14 @@ class Library:
         self, record: Record, versions: list[Version] | None, pdf: Path, reading: Reading
     ) -> tuple[int, bool]:
         """Store everything in one transaction. Return the article and whether it is new."""
+        with self._files:
+            return self._add(record, versions, pdf, reading)
+
+    def _add(
+        self, record: Record, versions: list[Version] | None, pdf: Path, reading: Reading
+    ) -> tuple[int, bool]:
         sha256 = file_sha256(pdf)
-        identity = {
-            "record": record.as_dict(),
-            "versions": [vars(version) for version in versions] if versions else None,
-            "stamp": reading.stamp,
-            "checked_at": now(),
-        }
+        identity = {"stamp": reading.stamp, **_consulted(record, versions)}
         target = self._pdf(sha256)
         is_new_file = not target.exists()
         size = pdf.stat().st_size
@@ -163,17 +180,36 @@ class Library:
             )
             return [{"id": row["id"], **json.loads(row["content"])} for row in rows]
 
+    def identity(self, article_id: int) -> dict:
+        """What arXiv and the PDF say about the article, each with its date of consultation."""
+        with self._row(article_id) as (_, row):
+            return {**_article(row), "identity": json.loads(row["identity"])}
+
+    def update_identity(
+        self, article_id: int, record: Record, versions: list[Version] | None
+    ) -> dict:
+        """Replace what was consulted again, and only that."""
+        with self._row(article_id) as (connection, row):
+            identity = json.loads(row["identity"]) | _consulted(record, versions)
+            if versions is None:
+                identity |= {k: json.loads(row["identity"])[k] for k in _VERSIONS}
+            connection.execute(
+                "UPDATE articles SET identity = ? WHERE id = ?",
+                (json.dumps(identity, ensure_ascii=False), article_id),
+            )
+        return self.identity(article_id)
+
     def delete(self, article_id: int) -> None:
         """Erase the article and everything attached to it: PDF, passages, reading position."""
-        with self._row(article_id) as (connection, row):
-            connection.execute("DELETE FROM articles WHERE id = ?", (article_id,))
-            shared = connection.execute(
-                "SELECT 1 FROM articles WHERE sha256 = ?", (row["sha256"],)
-            ).fetchone()
-        # A crash here leaves a file without article: it is removed at the next start.
-        if not shared:
-            self._pdf(row["sha256"]).unlink(missing_ok=True)
-        self.db.erase_journal()
+        with self._files:
+            with self._row(article_id) as (connection, row):
+                connection.execute("DELETE FROM articles WHERE id = ?", (article_id,))
+                shared = connection.execute(
+                    "SELECT 1 FROM articles WHERE sha256 = ?", (row["sha256"],)
+                ).fetchone()
+            # A crash here leaves a file without article: it is removed at the next start.
+            if not shared:
+                self._pdf(row["sha256"]).unlink(missing_ok=True)
 
     def remember_page(self, article_id: int, page: int) -> dict:
         with self._row(article_id) as (connection, row):

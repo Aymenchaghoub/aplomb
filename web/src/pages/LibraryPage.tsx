@@ -118,7 +118,9 @@ export function LibraryPage() {
     setCurrent(next?.id ?? null);
     setSaid(`« ${deleted.title} » est supprimé.`);
     window.requestAnimationFrame(() =>
-      next ? focusArticle(list.current, next.id) : field.current?.focus(),
+      next
+        ? focusArticle(list.current, next.id)
+        : (field.current ?? document.querySelector("h1"))?.focus(),
     );
   }
 
@@ -169,12 +171,21 @@ export function LibraryPage() {
               ref={field}
               type="search"
               value={search}
-              onChange={(event) => setSearch(event.target.value)}
+              onChange={(event) => {
+                setSearch(event.target.value);
+                setSaid("");
+              }}
             />
           </label>
           <label>
             <span>Trier par</span>
-            <select value={sort} onChange={(event) => setSort(event.target.value as Sort)}>
+            <select
+              value={sort}
+              onChange={(event) => {
+                setSort(event.target.value as Sort);
+                setSaid("");
+              }}
+            >
               {Object.entries(SORTS).map(([value, name]) => (
                 <option key={value} value={value}>
                   {name}

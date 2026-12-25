@@ -1,6 +1,7 @@
 import { type FormEvent, useCallback, useEffect, useId, useRef, useState } from "react";
 import { type Article, api, type Failure as FailureData, failureOf } from "../api";
 import { Failure } from "../components/Failure";
+import { IdentityDialog } from "../components/IdentityDialog";
 import { type PdfHandle, PdfView, WrongFileError } from "../components/PdfView";
 import { Shell, Wordmark } from "../components/Shell";
 import { Link } from "../router";
@@ -47,6 +48,7 @@ export function ReaderPage({ id }: { id: number }) {
   const [page, setPage] = useState(1);
   const [zoom, setZoom] = useState<number | null>(null);
   const [scale, setScale] = useState(1);
+  const [isSheetOpen, setIsSheetOpen] = useState(false);
   const pdf = useRef<PdfHandle>(null);
 
   useEffect(() => {
@@ -112,6 +114,9 @@ export function ReaderPage({ id }: { id: number }) {
             {article.arxiv_id}, version {article.version}
           </p>
         </div>
+        <button type="button" className="reader__sheet" onClick={() => setIsSheetOpen(true)}>
+          Fiche d’identité
+        </button>
         <nav aria-label="Principale">
           <Link href="/bibliotheque">Bibliothèque</Link>
         </nav>
@@ -154,6 +159,7 @@ export function ReaderPage({ id }: { id: number }) {
           onError={refuse}
         />
       </main>
+      {isSheetOpen && <IdentityDialog id={article.id} onClose={() => setIsSheetOpen(false)} />}
     </div>
   );
 }

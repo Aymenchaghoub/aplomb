@@ -5,6 +5,7 @@ from __future__ import annotations
 import dataclasses
 import hashlib
 import threading
+import time
 from pathlib import Path
 
 import httpx
@@ -362,3 +363,32 @@ class TestDelete:
             first, second = (app.run(i)["article_id"] for i in ("2401.00001", "2401.00002"))
             app.http.delete(f"/api/articles/{first}")
             assert app.http.get(f"/api/articles/{second}/pdf").status_code == 200
+
+    def test_an_import_of_the_same_pdf_at_the_same_time_keeps_it(self, settings, monkeypatch):
+        papers = FakeArxiv(Paper(), Paper(arxiv_id="2401.00002"))
+        with running(settings, papers) as app:
+            first = app.run("2401.00001")["article_id"]
+            unlink = Path.unlink
+            deleting = threading.Event()
+
+            def slowly(path: Path, **options) -> None:
+                if path.parent == settings.pdf_dir:
+                    deleting.set()
+                    time.sleep(0.5)
+                unlink(path, **options)
+
+            monkeypatch.setattr(Path, "unlink", slowly)
+            deletion = threading.Thread(
+                target=app.http.app.state.library.delete, args=(first,), daemon=True
+            )
+            deletion.start()
+            assert deleting.wait(5)
+            second = app.run("2401.00002")["article_id"]
+            deletion.join()
+            assert app.http.get(f"/api/articles/{second}/pdf").status_code == 200
+
+    def test_the_browser_keeps_no_copy(self, app: App):
+        article_id = app.run("2401.00001")["article_id"]
+        for part in ("", "/pdf", "/passages", "/identity"):
+            answer = app.http.get(f"/api/articles/{article_id}{part}")
+            assert answer.headers["cache-control"] == "no-store"

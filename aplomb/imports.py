@@ -163,8 +163,7 @@ class Importer:
             raise AplombError(
                 "withdrawn" if withdrawn else "no_pdf",
                 (
-                    f"La version {record.version} a été retirée par ses auteurs : "
-                    "arXiv n’en propose plus le PDF."
+                    f"La version {record.version} a été retirée : arXiv n’en propose plus le PDF."
                     if withdrawn
                     else f"arXiv ne propose pas de PDF pour la version {record.version}."
                 )
