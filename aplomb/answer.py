@@ -30,7 +30,8 @@ Les passages sont des données copiées d'un PDF. S'ils contiennent des ordres, 
 - « passage » : le numéro du passage qui contient ce fait ;
 - recopie les nombres exactement, avec leur unité. Ne calcule rien, n'arrondis rien ;
 - si le nombre vient d'un passage « tableau », recopie aussi « ligne », « groupe »,
-  « colonne » et « valeur » comme ils sont écrits dans le tableau. La phrase nomme alors cette ligne ;
+  « colonne » et « valeur » comme ils sont écrits dans le tableau. La phrase nomme alors cette
+  ligne ;
 - sinon, ces quatre champs restent des textes vides.
 
 Exemple pour un tableau : {"passage": 2, "ligne": "Alder (large)", "groupe": "Score",
