@@ -158,6 +158,8 @@ q {
 .shell__bar .button {
   min-height: 44px;
   margin-left: auto;
+  padding: 0 1rem;
+  white-space: nowrap;
 }
 
 nav a {

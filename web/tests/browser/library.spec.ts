@@ -152,7 +152,7 @@ test("deletion asks first, then erases the article", async ({ page }) => {
   await expect(page.getByRole("status")).toHaveText("0 article sur 99");
 });
 
-for (const width of [1440, 375]) {
+for (const width of [1440, 375, 320]) {
   test(`no accessibility fault and no sideways scroll at ${width} px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
     const { violations } = await new AxeBuilder({ page }).analyze();
