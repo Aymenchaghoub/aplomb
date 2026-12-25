@@ -1,0 +1,693 @@
+{
+  "statut": "provisoires, à valider par Aymen",
+  "articles": [
+    {
+      "id": "bert",
+      "arxiv": "1810.04805v2",
+      "sha256": "5692a5514787a8c6727b4ff3b726a3385798bc68e12138d1d4af83947e2acf6e"
+    },
+    {
+      "id": "vit",
+      "arxiv": "2010.11929v2",
+      "sha256": "8ce7b83971a14508ca711a27c875c9b6914c4f6767cf3150fb1ca6c07aa056d6"
+    },
+    {
+      "id": "adam",
+      "arxiv": "1412.6980v9",
+      "sha256": "eab9c73ae2ceda884b94830bda99312254bac4806f6c9f045cbab90721ecda31"
+    },
+    {
+      "id": "gw",
+      "arxiv": "1602.03837v1",
+      "sha256": "e5e864c23d015b69be17e5b5d51b5b462d2829353a867513414b6728f54589c4"
+    }
+  ],
+  "questions": [
+    {
+      "id": "bert-1",
+      "article": "bert",
+      "type": "tableau",
+      "question": "Quels scores les modèles concurrents obtiennent-ils sur GLUE, à côté des 80,5 % de BERT ?",
+      "attendus": [
+        {
+          "page": 6,
+          "debut": "Table 1: GLUE Test results, scored"
+        },
+        {
+          "page": 6,
+          "debut": "Results are presented in Table 1."
+        }
+      ],
+      "indispensables": [
+        "OpenAI GPT obtient 72,8 au classement officiel GLUE, contre 80,5 pour BERT LARGE",
+        "BERT BASE et BERT LARGE dépassent tous les systèmes sur toutes les tâches, avec +4,5 % et +7,0 % de précision moyenne par rapport à l'état de l'art antérieur"
+      ],
+      "remarque": "Le tableau 1 donne les scores par tâche des concurrents, mais le texte extrait n'en contient que la légende (52) : seul le score global d'OpenAI GPT est vérifiable, dans le passage 54."
+    },
+    {
+      "id": "bert-2",
+      "article": "bert",
+      "type": "tableau",
+      "question": "Sur SQuAD v2.0, quel est le score F1 des humains comparé à celui du modèle ?",
+      "attendus": [
+        {
+          "page": 1,
+          "debut": "BERT is conceptually simple and empirically"
+        },
+        {
+          "page": 7,
+          "debut": "Table 3: SQuAD 2.0 results. We"
+        }
+      ],
+      "indispensables": [
+        "BERT obtient un F1 de 83,1 sur le jeu de test de SQuAD v2.0",
+        "Les humains obtiennent un F1 de 89,5 sur le jeu de test (89,0 sur le jeu de développement) : tableau 3, page 7"
+      ],
+      "remarque": "Les valeurs du tableau 3 manquent dans le texte extrait, qui n'en garde que la légende (64) : le F1 humain a été lu dans le PDF."
+    },
+    {
+      "id": "bert-3",
+      "article": "bert",
+      "type": "methode",
+      "question": "Sur quels textes le modèle a-t-il été pré-entraîné, et quelle quantité cela représente-t-il ?",
+      "attendus": [
+        {
+          "page": 5,
+          "debut": "Pre-training data The pre-training procedure largely"
+        },
+        {
+          "page": 13,
+          "debut": "epochs over the 3.3 billion word"
+        },
+        {
+          "page": 14,
+          "debut": "• GPT is trained on the"
+        }
+      ],
+      "indispensables": [
+        "BooksCorpus, 800 millions de mots",
+        "Wikipédia en anglais, 2 500 millions de mots (texte seul, sans listes, tableaux ni en-têtes)",
+        "Environ 3,3 milliards de mots au total"
+      ],
+      "remarque": "Le passage 198 ne donne que la quantité totale, sans nommer les corpus."
+    },
+    {
+      "id": "bert-4",
+      "article": "bert",
+      "type": "methode",
+      "question": "Quels réglages utilisent-ils pour le fine-tuning : taille de batch, taux d'apprentissage, nombre d'époques ?",
+      "attendus": [
+        {
+          "page": 6,
+          "debut": "We use a batch size of"
+        },
+        {
+          "page": 6,
+          "debut": "As shown in Figure 1, in"
+        },
+        {
+          "page": 7,
+          "debut": "si,j > snull + τ, where"
+        },
+        {
+          "page": 7,
+          "debut": "We fine-tune the model for 3"
+        },
+        {
+          "page": 14,
+          "debut": "• Learning rate (Adam): 5e-5, 3e-5,"
+        }
+      ],
+      "indispensables": [
+        "GLUE : batch de 32, 3 époques, taux d'apprentissage choisi parmi 5e-5, 4e-5, 3e-5 et 2e-5 sur le jeu de développement",
+        "SQuAD v1.1 : 3 époques, 5e-5, batch de 32 ; SQuAD v2.0 : 2 époques, 5e-5, batch de 48",
+        "SWAG : 3 époques, 2e-5, batch de 16",
+        "Plages générales de l'annexe : taux d'apprentissage 5e-5, 3e-5 ou 2e-5 ; 2, 3 ou 4 époques"
+      ],
+      "remarque": "Les réglages varient selon la tâche ; la plage générale des tailles de batch manque dans le texte extrait de l'annexe A.3."
+    },
+    {
+      "id": "bert-5",
+      "article": "bert",
+      "type": "limite",
+      "question": "Est-ce que les performances baissent beaucoup quand on prend un modèle plus petit ?",
+      "attendus": [
+        {
+          "page": 6,
+          "debut": "Results are presented in Table 1."
+        },
+        {
+          "page": 6,
+          "debut": "We find that BERTLARGE significantly outperforms"
+        },
+        {
+          "page": 8,
+          "debut": "Table 6. In this table, we"
+        },
+        {
+          "page": 8,
+          "debut": "It has long been known that"
+        },
+        {
+          "page": 9,
+          "debut": "Table 6: Ablation over BERT model"
+        }
+      ],
+      "indispensables": [
+        "Oui, la précision augmente strictement avec la taille du modèle sur les quatre jeux de données testés, même MRPC (3 600 exemples)",
+        "BERT LARGE dépasse nettement BERT BASE sur toutes les tâches GLUE, surtout celles qui ont peu de données d'entraînement",
+        "Gain moyen sur l'état de l'art : +4,5 % pour BASE contre +7,0 % pour LARGE"
+      ],
+      "remarque": "Le mot « beaucoup » est subjectif, et les valeurs du tableau 6 manquent dans le texte extrait, qui n'en garde que la légende (94)."
+    },
+    {
+      "id": "bert-6",
+      "article": "bert",
+      "type": "explication",
+      "question": "Pourquoi ne peut-on pas simplement entraîner un modèle de langue classique à lire dans les deux sens ?",
+      "attendus": [
+        {
+          "page": 4,
+          "debut": "Task #1: Masked LM Intuitively, it"
+        }
+      ],
+      "indispensables": [
+        "Un conditionnement bidirectionnel permettrait à chaque mot de « se voir lui-même » indirectement",
+        "Le modèle pourrait alors prédire trivialement le mot cible dans un contexte à plusieurs couches"
+      ],
+      "remarque": ""
+    },
+    {
+      "id": "vit-1",
+      "article": "vit",
+      "type": "tableau",
+      "question": "Quelle précision le meilleur modèle atteint-il sur ImageNet après le pré-entraînement ?",
+      "attendus": [
+        {
+          "page": 2,
+          "debut": "However, the picture changes if the"
+        },
+        {
+          "page": 6,
+          "debut": "Table 2: Comparison with state of"
+        }
+      ],
+      "indispensables": [
+        "88,55 % sur ImageNet",
+        "meilleur modèle : ViT-H/14, pré-entraîné sur JFT-300M"
+      ],
+      "remarque": "Les valeurs du tableau 2 manquent dans le texte extrait (seule la légende y est) ; le tableau 6 (passage 138) donne 88,08 % pour ViT-H/14 dans l'étude de passage à l'échelle, ce n'est pas le résultat final annoncé, donc non retenu."
+    },
+    {
+      "id": "vit-2",
+      "article": "vit",
+      "type": "tableau",
+      "question": "Combien de temps de calcul faut-il pour entraîner ViT par rapport aux réseaux convolutifs comparés ?",
+      "attendus": [
+        {
+          "page": 5,
+          "debut": "Table 2 shows the results. The"
+        },
+        {
+          "page": 6,
+          "debut": "Table 2: Comparison with state of"
+        },
+        {
+          "page": 6,
+          "debut": "model still took substantially less compute"
+        },
+        {
+          "page": 8,
+          "debut": "Figure 5 contains the transfer performance"
+        },
+        {
+          "page": 15,
+          "debut": "Table 6: Detailed results of model"
+        }
+      ],
+      "indispensables": [
+        "ViT demande nettement moins de calcul de pré-entraînement que les réseaux convolutifs de l'état de l'art (BiT-L, Noisy Student)",
+        "environ 2 à 4 fois moins de calcul que les ResNets à performance égale (moyenne sur 5 jeux de données)",
+        "ViT-L/16 pré-entraîné sur ImageNet-21k : environ 30 jours sur un TPUv3 à 8 cœurs"
+      ],
+      "remarque": "Les durées en TPUv3-core-days du tableau 2 manquent dans le texte extrait (seule la légende y est) ; le tableau 6 donne le coût en exaFLOPs et non en temps."
+    },
+    {
+      "id": "vit-3",
+      "article": "vit",
+      "type": "methode",
+      "question": "Comment une image est-elle transformée en séquence pour pouvoir entrer dans le Transformer ?",
+      "attendus": [
+        {
+          "page": 1,
+          "debut": "Inspired by the Transformer scaling successes"
+        },
+        {
+          "page": 3,
+          "debut": "Figure 1: Model overview. We split"
+        },
+        {
+          "page": 3,
+          "debut": "An overview of the model is"
+        },
+        {
+          "page": 3,
+          "debut": "Similar to BERT’s [class] token, we"
+        },
+        {
+          "page": 3,
+          "debut": "Position embeddings are added to the"
+        }
+      ],
+      "indispensables": [
+        "image découpée en patchs de taille fixe P×P, aplatis, soit N = HW/P² éléments",
+        "projection linéaire apprise de chaque patch vers la dimension D",
+        "ajout de plongements de position appris (1D)",
+        "ajout d'un jeton [class] apprenable en tête de séquence"
+      ],
+      "remarque": ""
+    },
+    {
+      "id": "vit-4",
+      "article": "vit",
+      "type": "methode",
+      "question": "Quelles données ont servi au pré-entraînement et combien d'images contiennent-elles ?",
+      "attendus": [
+        {
+          "page": 2,
+          "debut": "However, the picture changes if the"
+        },
+        {
+          "page": 4,
+          "debut": "Datasets. To explore model scalability, we"
+        },
+        {
+          "page": 6,
+          "debut": "First, we pre-train ViT models on"
+        },
+        {
+          "page": 7,
+          "debut": "Second, we train our models on"
+        }
+      ],
+      "indispensables": [
+        "ImageNet (ILSVRC-2012) : 1,3 million d'images, 1 000 classes",
+        "ImageNet-21k : 14 millions d'images, 21 000 classes",
+        "JFT-300M : 303 millions d'images, 18 000 classes"
+      ],
+      "remarque": "Le passage 25 suffit pour une réponse complète ; les autres donnent les jeux utilisés ou des tailles arrondies, et le 49 les sous-ensembles de JFT (9M, 30M, 90M)."
+    },
+    {
+      "id": "vit-5",
+      "article": "vit",
+      "type": "limite",
+      "question": "Que se passe-t-il si on n'a pas énormément d'images pour pré-entraîner le modèle ?",
+      "attendus": [
+        {
+          "page": 1,
+          "debut": "When trained on mid-sized datasets such"
+        },
+        {
+          "page": 2,
+          "debut": "inherent to CNNs, such as translation"
+        },
+        {
+          "page": 6,
+          "debut": "First, we pre-train ViT models on"
+        },
+        {
+          "page": 7,
+          "debut": "Figure 3: Transfer to ImageNet. While"
+        },
+        {
+          "page": 7,
+          "debut": "Figure 4: Linear few-shot evaluation on"
+        },
+        {
+          "page": 7,
+          "debut": "region spanned by BiT models of"
+        },
+        {
+          "page": 7,
+          "debut": "Second, we train our models on"
+        },
+        {
+          "page": 15,
+          "debut": "Table 5: Top1 accuracy (in %)"
+        }
+      ],
+      "indispensables": [
+        "ViT fait moins bien que les ResNets comparables (quelques points de moins sur ImageNet)",
+        "il généralise mal et surapprend davantage que les ResNets sur les petits jeux de données",
+        "les grands modèles (ViT-Large) font alors moins bien que ViT-Base malgré la régularisation",
+        "la tendance s'inverse avec beaucoup de données (à partir de 90M d'images pour ViT-B/32 face à ResNet50)"
+      ],
+      "remarque": "La phrase clé de l'introduction est coupée entre les passages 4 et 6 ; les valeurs du tableau 5 manquent dans le texte extrait (seule la légende, 137, y est)."
+    },
+    {
+      "id": "vit-6",
+      "article": "vit",
+      "type": "explication",
+      "question": "Pourquoi un Transformer a-t-il besoin de plus d'exemples qu'un CNN pour bien apprendre les images ?",
+      "attendus": [
+        {
+          "page": 1,
+          "debut": "When trained on mid-sized datasets such"
+        },
+        {
+          "page": 2,
+          "debut": "inherent to CNNs, such as translation"
+        },
+        {
+          "page": 4,
+          "debut": "Inductive bias. We note that Vision"
+        },
+        {
+          "page": 7,
+          "debut": "Second, we train our models on"
+        }
+      ],
+      "indispensables": [
+        "le Transformer a beaucoup moins de biais inductif propre aux images qu'un CNN",
+        "les CNN intègrent la localité, la structure de voisinage 2D et l'équivariance par translation dans chaque couche",
+        "ViT doit apprendre les relations spatiales entre patchs à partir de zéro, donc à partir des données"
+      ],
+      "remarque": "La phrase clé de l'introduction est coupée entre les passages 4 et 6."
+    },
+    {
+      "id": "adam-1",
+      "article": "adam",
+      "type": "tableau",
+      "question": "Quelles valeurs par défaut les auteurs conseillent-ils pour les hyperparamètres de l'algorithme ?",
+      "attendus": [
+        {
+          "page": 2,
+          "debut": "Algorithm 1: Adam, our proposed algorithm"
+        }
+      ],
+      "indispensables": [
+        "α = 0,001",
+        "β1 = 0,9",
+        "β2 = 0,999",
+        "ϵ = 10^−8"
+      ],
+      "remarque": "« L'algorithme » est compris comme Adam ; le passage 64 donne les valeurs de la variante AdaMax (α = 0,002) et n'est pas retenu."
+    },
+    {
+      "id": "adam-2",
+      "article": "adam",
+      "type": "tableau",
+      "question": "Quel ordre de grandeur a la borne de regret démontrée en fonction du nombre d'itérations ?",
+      "attendus": [
+        {
+          "page": 4,
+          "debut": "where θ∗= arg minθ∈X PT t=1"
+        },
+        {
+          "page": 4,
+          "debut": "Our Theorem 4.1 implies when the"
+        }
+      ],
+      "indispensables": [
+        "borne de regret en O(√T)",
+        "comparable à la meilleure borne connue pour ce problème convexe en ligne"
+      ],
+      "remarque": "Les formules du théorème 4.1 et du corollaire 4.2 manquent dans le texte extrait, donc leurs énoncés seuls ne sont pas retenus ; le 24 donne l'ordre O(log d √T) dans le cas de données creuses."
+    },
+    {
+      "id": "adam-3",
+      "article": "adam",
+      "type": "methode",
+      "question": "Comment les moyennes mobiles du gradient et de son carré sont-elles mises à jour à chaque étape ?",
+      "attendus": [
+        {
+          "page": 2,
+          "debut": "t ←t + 1 gt ←∇θft(θt−1)"
+        },
+        {
+          "page": 2,
+          "debut": "The algorithm updates exponential moving averages"
+        },
+        {
+          "page": 3,
+          "debut": "As explained in section 2, Adam"
+        }
+      ],
+      "indispensables": [
+        "m_t = β1 · m_{t−1} + (1 − β1) · g_t",
+        "v_t = β2 · v_{t−1} + (1 − β2) · g_t²",
+        "β1 et β2 règlent la décroissance exponentielle des moyennes"
+      ],
+      "remarque": "Le passage 17 ne donne que la mise à jour de v_t."
+    },
+    {
+      "id": "adam-4",
+      "article": "adam",
+      "type": "methode",
+      "question": "Sur quels modèles et quelles données ont-ils testé leur méthode ?",
+      "attendus": [
+        {
+          "page": 5,
+          "debut": "To empirically evaluate the proposed method,"
+        },
+        {
+          "page": 5,
+          "debut": "We evaluate our proposed method on"
+        },
+        {
+          "page": 5,
+          "debut": "As discussed in (Duchi et al.,"
+        },
+        {
+          "page": 6,
+          "debut": "Figure 1: Logistic regression training negative"
+        },
+        {
+          "page": 6,
+          "debut": "Multi-layer neural network are powerful models"
+        },
+        {
+          "page": 6,
+          "debut": "Convolutional neural networks (CNNs) with several"
+        },
+        {
+          "page": 7,
+          "debut": "Figure 2: Training of multilayer neural"
+        },
+        {
+          "page": 7,
+          "debut": "Figure 3: Convolutional neural networks training"
+        },
+        {
+          "page": 8,
+          "debut": "Figure 4: Effect of bias-correction terms"
+        },
+        {
+          "page": 8,
+          "debut": "We also empirically evaluate the effect"
+        }
+      ],
+      "indispensables": [
+        "régression logistique sur MNIST et sur les critiques de films IMDB (sacs de mots, 10 000 mots)",
+        "réseau de neurones multicouche (2 couches cachées de 1 000 unités) sur MNIST",
+        "réseau convolutif sur CIFAR-10",
+        "auto-encodeur variationnel (VAE) pour la correction de biais"
+      ],
+      "remarque": "La réponse est répartie sur plusieurs expériences ; les passages 44, 47, 60 et 61 donnent le modèle sans nommer les données."
+    },
+    {
+      "id": "adam-5",
+      "article": "adam",
+      "type": "limite",
+      "question": "Dans quels cas Adam n'apporte-t-il presque rien par rapport aux autres optimiseurs ?",
+      "attendus": [
+        {
+          "page": 5,
+          "debut": "We evaluate our proposed method on"
+        },
+        {
+          "page": 6,
+          "debut": "training to prevent over-fitting. In figure"
+        },
+        {
+          "page": 7,
+          "debut": "Interestingly, although both Adam and Adagrad"
+        }
+      ],
+      "indispensables": [
+        "réseaux convolutifs (CIFAR-10) : amélioration marginale par rapport à SGD avec momentum",
+        "régression logistique sur MNIST : convergence similaire à SGD avec momentum",
+        "données creuses (IMDB) : converge aussi vite qu'Adagrad, pas plus"
+      ],
+      "remarque": ""
+    },
+    {
+      "id": "adam-6",
+      "article": "adam",
+      "type": "explication",
+      "question": "Pourquoi la méthode marche-t-elle bien quand les gradients sont très bruités ou presque toujours nuls ?",
+      "attendus": [
+        {
+          "page": 1,
+          "debut": "We propose Adam, a method for"
+        },
+        {
+          "page": 3,
+          "debut": "Since α sets (an upper bound"
+        },
+        {
+          "page": 3,
+          "debut": "In case of sparse gradients, for"
+        },
+        {
+          "page": 4,
+          "debut": "Our Theorem 4.1 implies when the"
+        },
+        {
+          "page": 5,
+          "debut": "RMSProp: An optimization method closely related"
+        },
+        {
+          "page": 8,
+          "debut": "We also empirically evaluate the effect"
+        },
+        {
+          "page": 10,
+          "debut": "large datasets and/or high-dimensional parameter spaces."
+        }
+      ],
+      "indispensables": [
+        "Adam combine l'avantage d'AdaGrad (gradients creux) et celui de RMSProp (objectifs non stationnaires)",
+        "bruit : quand le rapport signal sur bruit m̂/√v̂ est faible, le pas effectif se rapproche de zéro",
+        "gradients creux : la correction du biais d'initialisation évite des pas trop grands quand β2 est proche de 1"
+      ],
+      "remarque": "L'explication est dispersée dans l'article ; le passage 20 parle d'une « petite valeur de β2 » alors que les passages 28 et 61 parlent d'un β2 proche de 1."
+    },
+    {
+      "id": "gw-1",
+      "article": "gw",
+      "type": "tableau",
+      "question": "Quel décalage de temps a-t-on mesuré entre l'arrivée du signal dans les deux détecteurs ?",
+      "attendus": [
+        {
+          "page": 2,
+          "debut": "FIG. 1. The gravitational-wave event GW150914"
+        }
+      ],
+      "indispensables": [
+        "6,9 ms (+0,5 / −0,4 ms)",
+        "Le signal est arrivé d'abord à Livingston (L1), puis à Hanford (H1)"
+      ],
+      "remarque": "La valeur mesurée figure dans la légende de la figure 1 et non dans un tableau ; les 10 ms citées ailleurs sont le temps de propagation maximal entre les sites, pas la mesure."
+    },
+    {
+      "id": "gw-2",
+      "article": "gw",
+      "type": "tableau",
+      "question": "Quelle est la vitesse de rotation (le spin) estimée pour le trou noir final ?",
+      "attendus": [
+        {
+          "page": 7,
+          "debut": "TABLE I. Source parameters for GW150914."
+        }
+      ],
+      "indispensables": [
+        "Spin du trou noir final : 0,67 (+0,05 / −0,07), intervalle crédible à 90 % : tableau I, page 7"
+      ],
+      "remarque": "Les valeurs du tableau I manquent dans le texte extrait, qui n'en garde que la légende (65) : le spin final a été lu dans le PDF ; la borne < 0,7 du passage 62 concerne le trou noir primaire, pas le trou noir final."
+    },
+    {
+      "id": "gw-3",
+      "article": "gw",
+      "type": "methode",
+      "question": "Comment fonctionne l'instrument pour réussir à mesurer une déformation aussi minuscule ?",
+      "attendus": [
+        {
+          "page": 3,
+          "debut": "detector [33], a modified Michelson interferometer"
+        },
+        {
+          "page": 3,
+          "debut": "To achieve sufficient sensitivity to measure"
+        },
+        {
+          "page": 4,
+          "debut": "These interferometry techniques are designed to"
+        },
+        {
+          "page": 4,
+          "debut": "To minimize additional noise sources, all"
+        },
+        {
+          "page": 4,
+          "debut": "FIG. 3. Simplified diagram of an"
+        }
+      ],
+      "indispensables": [
+        "Interféromètre de Michelson modifié qui mesure la différence de longueur entre deux bras perpendiculaires de 4 km, traduite en différence de phase de la lumière",
+        "Cavités optiques résonantes dans les bras, qui multiplient par 300 l'effet de l'onde sur la phase",
+        "Recyclage de puissance : 20 W de laser portés à 700 W sur la séparatrice, puis à 100 kW dans chaque cavité",
+        "Réduction du bruit : miroirs suspendus à un quadruple pendule avec isolation sismique (plus de 10 ordres de grandeur au-dessus de 10 Hz), sous ultravide"
+      ],
+      "remarque": "La description s'étend sur plusieurs passages ; les détails secondaires (laser, lecture homodyne, matériaux des suspensions, étalonnage) ne sont pas retenus."
+    },
+    {
+      "id": "gw-4",
+      "article": "gw",
+      "type": "methode",
+      "question": "Quelles données ont été analysées, et sur quelle période, pour arriver à cette conclusion ?",
+      "attendus": [
+        {
+          "page": 5,
+          "debut": "We present the analysis of 16"
+        }
+      ],
+      "indispensables": [
+        "16 jours d'observations coïncidentes des deux détecteurs LIGO",
+        "Du 12 septembre au 20 octobre 2015",
+        "Un sous-ensemble de la première période d'observation d'Advanced LIGO, terminée le 12 janvier 2016"
+      ],
+      "remarque": ""
+    },
+    {
+      "id": "gw-5",
+      "article": "gw",
+      "type": "limite",
+      "question": "Avec quelle précision arrive-t-on à localiser la source dans le ciel, et qu'est-ce qui limite ça ?",
+      "attendus": [
+        {
+          "page": 3,
+          "debut": "Only the LIGO detectors were observing"
+        }
+      ],
+      "indispensables": [
+        "Une zone d'environ 600 degrés carrés (région crédible à 90 %)",
+        "Seuls les deux détecteurs LIGO observaient : la position repose surtout sur l'écart entre les temps d'arrivée"
+      ],
+      "remarque": "Le passage 73 annonce que d'autres détecteurs amélioreront la localisation, mais il ne donne ni la précision ni explicitement la limite : il n'est pas retenu."
+    },
+    {
+      "id": "gw-6",
+      "article": "gw",
+      "type": "explication",
+      "question": "Pourquoi les auteurs sont-ils sûrs que ce sont des trous noirs et pas d'autres objets compacts ?",
+      "attendus": [
+        {
+          "page": 3,
+          "debut": "where f and _f are the"
+        },
+        {
+          "page": 3,
+          "debut": "Furthermore, the decay of the waveform"
+        }
+      ],
+      "indispensables": [
+        "La masse totale est d'au moins environ 70 masses solaires (masse de chirp d'environ 30) et les objets atteignent une fréquence orbitale de 75 Hz sans se toucher : ils sont très proches et très compacts",
+        "Deux étoiles à neutrons n'auraient pas la masse requise",
+        "Un couple trou noir et étoile à neutrons aurait une masse totale très grande et fusionnerait à une fréquence bien plus basse",
+        "La décroissance du signal après le pic correspond aux oscillations amorties d'un trou noir qui se stabilise (Kerr)"
+      ],
+      "remarque": "Le passage 20 porte l'argument qui exclut les autres objets ; le passage 21 apporte un indice complémentaire."
+    }
+  ]
+}
