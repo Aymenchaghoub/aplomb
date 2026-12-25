@@ -39,6 +39,10 @@ class _Wanted:
             return False
         return not self.digits or re.sub(r"\D", "", read.text) == self.digits
 
+    def may_begin(self, read: Figure) -> bool:
+        digits = re.sub(r"\D", "", read.text)
+        return any(digits.startswith(re.sub(r"\D", "", one.text)) for one in self.readings)
+
     def may_be(self, numbers: list[dict]) -> bool:
         return any(may_be_read(one, numbers) for one in self.readings)
 
@@ -96,11 +100,13 @@ def _in_text(wanted: _Wanted, passage: dict) -> list[dict]:
 
 def _in_table(wanted: _Wanted, passage: dict) -> list[dict]:
     table, found = passage["table"], []
-    labels = [row["label"] for row in table["rows"]]
-    labels += [name for column in table["columns"] for name in (column["group"], column["name"])]
-    for label in dict.fromkeys(filter(None, labels)):
-        if any(wanted.is_in(f) for f in figures(label, "en")):
-            found.append(_place(passage, "", label, passage["problem"], []))
+    for label, is_doubtful in _labels(table).items():
+        read = figures(label, "en")
+        is_there = any(wanted.is_in(f) and wanted.unit in ("", f.unit) for f in read)
+        # The mark is glued to the end: « Beam 41 » may be « Beam 4 ».
+        if is_there or is_doubtful and any(wanted.may_begin(f) for f in read):
+            unsure = "Lecture douteuse" if is_doubtful else ""
+            found.append(_place(passage, "", label, passage["problem"] or unsure, []))
     for row in table["rows"]:
         for cell in row["cells"]:
             read = figures(cell["text"], "en")
@@ -125,6 +131,18 @@ def _in_table(wanted: _Wanted, passage: dict) -> list[dict]:
         wanted.is_in(f) for line in table.get("words", "").split("\n") for f in figures(line, "en")
     ):
         found.append(_place(passage, "", wanted.text, table["problem"] or "Case incertaine", []))
+    return found
+
+
+def _labels(table: dict) -> dict[str, bool]:
+    """Each title once, and whether a small unexplained character is glued to it."""
+    found = {row["label"]: bool(row["problem"]) for row in table["rows"] if row["label"]}
+    for index, column in enumerate(table["columns"]):
+        cells = [c for row in table["rows"] for c in row["cells"] if c["column"] == index]
+        # The reading of the PDF gives this problem to every cell of the column.
+        is_doubtful = bool(cells) and all(cell["problem"] for cell in cells)
+        for name in filter(None, (column["group"], column["name"])):
+            found[name] = found.get(name, False) or is_doubtful
     return found
 
 

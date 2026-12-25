@@ -91,6 +91,15 @@ class TestReviewed:
         (doubtful,), (sure,) = (places(typed, table)["places"] for typed in ("28,4", "29,1"))
         assert doubtful["problem"] and doubtful["place"] is None and not doubtful["rects"]
         assert sure["place"] == "Alder, Beam 8"
+        # The title itself is doubtful too, for both of its readings.
+        for typed in ("41", "4"):
+            assert [p for _, _, p in found(typed, table)] == ["Lecture douteuse"]
+        assert [p for _, _, p in found("8", table)] == [""]
+
+    def test_a_title_with_another_unit_is_not_the_number(self):
+        table = small_table("Table 1: Results.", "8 layers", "Alder|5", "Birch|6")
+        assert found("8 h", table) == []
+        assert len(found("8", table)) == 1
 
     def test_a_doubtful_reading_is_listed_beside_a_sure_one(self):
         page = Page()

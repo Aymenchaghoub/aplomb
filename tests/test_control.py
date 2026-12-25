@@ -1006,7 +1006,9 @@ class TestReviewedAFourthTime:
     )
     @pytest.mark.parametrize("side", ["table", "text"])
     def test_two_values(self, text, are_two, side):
-        (table,), (source,) = table_page(self.BEAM), text_page(text)
+        # A setting of the caption that the text does not say settles nothing (see below).
+        caption = self.BEAM if "beam" in text else "Table 2: BLEU scores."
+        (table,), (source,) = table_page(caption), text_page(text)
         table["id"], source["id"] = 1, 2
         value = "39,8" if "39.8" in text else "41,0"
         sentence = {
@@ -1306,3 +1308,89 @@ class TestReviewedByAnotherModel:
         result = check(Claim("Alder utilise 65 paramètres.", 1, "Alder", "Params", "", "65"), table)
         assert result.provenance["unit"] is None
         assert result.provenance["unit_is_missing"]
+
+
+class TestReviewedASecondTimeByAnotherModel:
+    @pytest.mark.parametrize(
+        ("text", "sentence"),
+        [
+            ("We train a second model on 8 GPUs in this case.", "La 2e couche utilise 8 GPU."),
+            (
+                "We train a second model on 8 GPUs in this case.",
+                "La deuxième couche utilise 8 GPU.",
+            ),
+            ("We train a second model on 8 GPUs in this case.", "La seconde couche utilise 8 GPU."),
+            ("The third step of Alder uses 8 GPUs here.", "La troisième couche utilise 8 GPU."),
+            ("Alder uses one model with 8 GPUs in this case.", "La première couche utilise 8 GPU."),
+            ("The first step of Alder uses 8 GPUs here.", "La première couche utilise 8 GPU."),
+        ],
+    )
+    def test_a_rank_goes_with_its_noun(self, text, sentence):
+        assert check(Claim(sentence, 1), text_page(text)).status == "withdrawn"
+
+    @pytest.mark.parametrize(
+        ("english", "french", "status"),
+        [
+            ("175 billion", "175 billions de", "withdrawn"),
+            ("one billion", "un billion de", "withdrawn"),
+            ("2 trillion", "2 trillions de", "withdrawn"),
+            ("billions of", "des billions de", "withdrawn"),
+            ("175 billion", "175 milliards de", "text"),
+            ("2 trillion", "2 billions de", "text"),
+            ("2 trillion", "2 000 milliards de", "text"),
+        ],
+    )
+    def test_a_french_billion_is_a_thousand_english_ones(self, english, french, status):
+        page = text_page(f"Alder has {english} parameters in this case.")
+        assert check(Claim(f"Alder a {french} paramètres.", 1), page).status == status
+
+    @pytest.mark.parametrize(
+        ("text", "sentence"),
+        [
+            ("We train a second model on 8 GPUs in this case.", "Le second modèle utilise 8 GPU."),
+            ("The second encoder layer uses 8 GPUs here.", "La 2e couche utilise 8 GPU."),
+            ("In layer 1, Alder uses 8 GPUs in this case.", "La première couche utilise 8 GPU."),
+            ("The first training step uses 8 GPUs here.", "La première étape utilise 8 GPU."),
+        ],
+    )
+    def test_the_right_rank_is_kept(self, text, sentence):
+        assert check(Claim(sentence, 1), text_page(text)).status == "text"
+
+    @pytest.mark.parametrize(
+        "caption",
+        [
+            "Accuracy in percent on the test set, and the number of parameters.",
+            "Accuracy percentage on the test set, and the number of parameters.",
+        ],
+    )
+    def test_a_unit_without_parentheses_goes_to_its_own_column(self, caption):
+        table = small_table(f"Table 1: {caption}", "Accuracy|Params", "Alder|90|12", "Birch|80|7")
+        count = check(Claim("Alder a 12 paramètres.", 1), table)
+        assert (count.status, count.provenance["unit"]) == ("table", None)
+        assert count.provenance["unit_is_missing"]
+        score = check(Claim("Alder obtient une exactitude de 90 %.", 1), table)
+        assert (score.status, score.provenance["unit"]) == ("table", "%")
+
+    @pytest.mark.parametrize(
+        ("caption", "text", "status"),
+        [
+            ("on newstest2013", "On English-to-French", "table"),
+            ("on newstest2014", "On the WMT 2014 English-to-French task", "two_values"),
+            ("with beam size 4", "On English-to-French", "table"),
+            ("on the development set", "On English-to-French", "table"),
+            ("on Europarl", "On English-to-French", "table"),
+            ("of all models", "On English-to-French", "two_values"),
+        ],
+    )
+    def test_two_values_need_the_condition_of_the_caption(self, caption, text, status):
+        """« La même condition » is what the reader is told: a silent text does not prove it."""
+        (table,) = table_page(f"Table 7: BLEU scores {caption}.")
+        (source,) = text_page(f"{text}, our big model has a BLEU score of 41.0 today.")
+        table["id"], source["id"] = 1, 2
+        for claim, cited in (
+            (Claim("Le grand Transformer obtient 41,8.", 1), table),
+            (Claim("Le grand modèle obtient un score BLEU de 41,0.", 1), source),
+        ):
+            answer, _ = assemble("", [claim], "aucune", "", [cited], [table, source])
+            expected = status if status == "two_values" or cited is table else "text"
+            assert [one["status"] for one in answer["claims"]] == [expected]

@@ -1,6 +1,6 @@
 # Contrôler chaque affirmation selon son type
 
-Statut : accepté, 24 décembre 2026. Corrigé le 25 décembre 2026 : l'incertitude du surlignage est séparée de celle de la structure du tableau. Complété le même jour : un chiffre dont la lecture est douteuse n'est pas affiché. Précisé ensuite : ce qui rend une lecture douteuse, et le message pour un chiffre situé dans une phrase. Complété à l'étape 6, après les premiers essais avec de vrais modèles : ligne ou colonne oubliée, ligne voisine, deux valeurs dans l'article. Modifié après la mesure du pilote et une cinquième relecture : la ligne affichée pour un tableau est écrite par le code.
+Statut : accepté, 24 décembre 2026. Corrigé le 25 décembre 2026 : l'incertitude du surlignage est séparée de celle de la structure du tableau. Complété le même jour : un chiffre dont la lecture est douteuse n'est pas affiché. Précisé ensuite : ce qui rend une lecture douteuse, et le message pour un chiffre situé dans une phrase. Complété à l'étape 6, après les premiers essais avec de vrais modèles : ligne ou colonne oubliée, ligne voisine, deux valeurs dans l'article. Modifié après la mesure du pilote et une cinquième relecture : la ligne affichée pour un tableau est écrite par le code. Resserré après une relecture de plus : rang, unité de la légende et condition des deux valeurs.
 
 Vérifier qu'un chiffre figure dans le passage cité ne suffit pas : le 23,75 de ByteNet, attribué au Transformer pendant l'audit, était bien dans le passage. Le contrôle dépend donc du type d'affirmation, et son échec retire l'affirmation au lieu de la présenter comme une absence dans l'article.
 
@@ -46,7 +46,7 @@ La bonne cellule ne suffit pas : la phrase peut parler d'autre chose. Une cellul
 - appelle « score », « points » ou « taux » une valeur que le tableau ne présente pas comme une note ;
 - emploie un mot qui n'est ni un mot usuel pour donner une valeur, ni un mot du tableau, par exemple « échoue », « perd » ou « avant ».
 
-Une case qui contient plus qu'une valeur, comme « 8 / 10 » ou « 8:20 », n'est pas contrôlée. Une unité écrite dans la légende à côté d'une mesure ne vaut que pour cette mesure.
+Une case qui contient plus qu'une valeur, comme « 8 / 10 » ou « 8:20 », n'est pas contrôlée. Une unité écrite dans la légende à côté d'une mesure ne vaut que pour cette mesure, avec ou sans parenthèses : « Accuracy in percent, and the number of parameters » ne donne pas d'unité à la colonne des paramètres.
 
 La dernière règle est une liste de mots permis, pas de mots interdits. Elle retire aussi des phrases justes : c'est le prix choisi.
 
@@ -62,15 +62,17 @@ Une phrase sur un passage de texte ne peut pas suivre la même règle, car son v
 - elle relie deux nombres, ou un nombre et une durée, d'une façon que le passage n'écrit pas : « 2 sur 8 », « de 2 à 8 », « 8 par jour » ;
 - elle écrit un nombre qui se lit de deux façons : « 4,000 » vaut 4 en français et 4000 dans l'article.
 
-Un nom est comparé en entier : « ResNet-10 » n'est pas dans « ResNet-101 ».
+Un nom est comparé en entier : « ResNet-10 » n'est pas dans « ResNet-101 ». Un rang va avec son nom : « la 2e couche » n'est pas soutenue par « a second model », ni « la première couche » par « one model ». Un billion français vaut mille « billions » anglais : « 175 billions » n'est pas « 175 billion ».
 
-Six relectures ont cherché des phrases fausses acceptées. Chacune en a trouvé de nouvelles : la liste n'est donc pas complète. Une phrase fausse écrite autrement peut encore passer. Le statut « Chiffre retrouvé dans le passage » dit donc seulement que la valeur est dans le passage : à qui elle se rapporte reste à vérifier.
+Sept relectures ont cherché des phrases fausses acceptées. Chacune en a trouvé de nouvelles : la liste n'est donc pas complète. Une phrase fausse écrite autrement peut encore passer. Le statut « Chiffre retrouvé dans le passage » dit donc seulement que la valeur est dans le passage : à qui elle se rapporte reste à vérifier.
 
 ### Deux valeurs dans l'article
 
 Quand le texte donne, pour la même ligne et la même condition, une valeur différente de celle du tableau, le statut devient « Deux valeurs dans l'article ». Les deux endroits sont montrés et Aplomb ne choisit pas. C'est le cas des scores 41,8 (tableau 2) et 41,0 (section 6.1) d'*Attention Is All You Need*.
 
 La comparaison marche dans les deux sens : la phrase peut reprendre la valeur du tableau ou celle du texte. « Our big model » désigne la ligne « Transformer (big) », mais « our big LSTM » désigne un autre modèle. Entre le nom du modèle et la valeur, et juste après la valeur, seuls des mots usuels ou des mots du tableau sont acceptés : « 41.0 with beam size 8 » n'est pas comparé à un tableau fait avec un faisceau de 4, ni « 41.0, improving to 41.8 with averaged checkpoints ».
+
+Le texte doit aussi dire la condition que la légende annonce : un jeu de test (« newstest2013 »), un nombre (« beam size 4 ») ou un réglage (« ensemble », « development set »). S'il ne la dit pas, rien ne prouve que les deux valeurs parlent de la même chose, et Aplomb ne les rapproche pas.
 
 La recherche est volontairement étroite : elle peut manquer un second endroit. L'interface ne dit donc jamais qu'il n'existe qu'une valeur.
 
