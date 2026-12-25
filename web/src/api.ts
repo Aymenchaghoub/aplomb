@@ -230,7 +230,14 @@ export function failureOf(error: unknown): Failure {
     : { code: "unexpected", message: "Une erreur inattendue est survenue. Recharge la page." };
 }
 
+/** PDFs that the database does not know, kept in a folder until the reader decides. */
+export type SetAside = {
+  folder: string;
+  pdfs: { name: string; reference: string | null; is_present: boolean }[];
+};
+
 export const api = {
+  setAside: (signal?: AbortSignal) => call<SetAside>("GET", "/set-aside", undefined, signal),
   articles: (signal?: AbortSignal) => call<Article[]>("GET", "/articles", undefined, signal),
   article: (id: number, signal?: AbortSignal) =>
     call<Article>("GET", `/articles/${id}`, undefined, signal),

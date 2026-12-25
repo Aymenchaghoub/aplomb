@@ -38,6 +38,8 @@ export default defineConfig({
   },
   projects: [
     { name: "unit", testMatch: /unit\/.*\.spec\.ts/ },
+    // This one stops and starts its application itself.
+    { name: "restore", testMatch: /restore\.spec\.ts/, use: { baseURL: address(8419) } },
     ...APPS.map(({ name, port, testMatch }) => ({
       name,
       testMatch,

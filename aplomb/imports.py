@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import shutil
 import threading
 import uuid
 from collections.abc import Callable
@@ -165,7 +166,9 @@ class Importer:
 
         step("download")
         limit = self._settings.max_pdf_bytes
-        if not self._arxiv.fetch_pdf(exact, file, limit, job.cancelled, progress):
+        if aside := self._library.find_set_aside(exact):
+            shutil.copyfile(aside, file)  # the original stays there until the article is saved
+        elif not self._arxiv.fetch_pdf(exact, file, limit, job.cancelled, progress):
             withdrawn = any(v.number == record.version and v.withdrawn for v in versions or [])
             others = [v.number for v in versions or [] if not v.withdrawn]
             raise AplombError(

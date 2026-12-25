@@ -3,6 +3,7 @@ import { type Article, api, type Failure as FailureData, failureOf } from "../ap
 import { DeleteDialog } from "../components/DeleteDialog";
 import { Failure } from "../components/Failure";
 import { ImportForm } from "../components/ImportForm";
+import { SetAsideNotice } from "../components/SetAsideNotice";
 import { Shell } from "../components/Shell";
 import { Slab } from "../components/Slab";
 
@@ -160,6 +161,7 @@ export function LibraryPage() {
             {said}
           </p>
         </section>
+        <SetAsideNotice />
       </Shell>
     );
   }
@@ -237,6 +239,7 @@ export function LibraryPage() {
           </ul>
         </>
       )}
+      <SetAsideNotice />
       {toDelete && (
         <DeleteDialog
           article={toDelete}

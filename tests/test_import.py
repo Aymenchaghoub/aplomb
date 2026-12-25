@@ -351,7 +351,7 @@ def test_the_pdfs_of_a_lost_database_are_kept(settings, arxiv: FakeArxiv):
     for _ in range(2):  # and the next start does not remove them either
         with running(settings, arxiv) as app:
             assert app.articles() == []
-    (kept,) = settings.data_dir.glob("pdf-*/*.pdf")
+    (kept,) = settings.aside_dir.iterdir()
     assert kept.read_bytes() == content
 
 
@@ -369,7 +369,7 @@ def test_the_pdfs_missing_from_the_database_are_kept(settings, arxiv: FakeArxiv,
     database.write_bytes(former)
     with running(settings, arxiv) as app:
         assert app.articles() == app.files() == []
-    (kept,) = settings.data_dir.glob("pdf-*/*.pdf")
+    (kept,) = settings.aside_dir.iterdir()
     assert kept.read_bytes() == content
 
 

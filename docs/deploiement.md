@@ -44,7 +44,15 @@ Tous ont une valeur par défaut. Ils se donnent par des variables d'environnemen
 
 Tout est dans le dossier `data/aplomb/`. Arrête Aplomb, puis copie le dossier entier : base SQLite, PDF et modèles de recherche.
 
-Si la base est perdue, abîmée ou plus ancienne que les PDF, Aplomb n'efface pas les PDF qu'elle ne connaît pas : il les déplace dans `data/aplomb/pdf-sans-bibliotheque/`. Ils n'apparaissent plus dans la bibliothèque. À toi de les garder ou de les supprimer.
+### Si la base est perdue ou remplacée
+
+Aplomb n'efface pas les PDF que sa base ne connaît pas. Au démarrage, il les déplace dans `data/aplomb/pdf-sans-bibliotheque/`, sous un nom lisible comme `arXiv-1706.03762v7-3f2a….pdf`. L'accueil et la bibliothèque les listent. Aplomb ne supprime jamais rien dans ce dossier.
+
+- **Tu as une sauvegarde de la base.** Arrête Aplomb, remets `aplomb.sqlite3` à sa place dans `data/aplomb/`, puis relance. Les PDF mis de côté reviennent seuls, avec les marque-pages, les questions et les réponses de la sauvegarde.
+- **Tu n'en as pas.** Dans l'application, clique sur « Restaurer » à côté de chaque PDF. Aplomb relit le fichier gardé et demande sa notice à arXiv : il faut une connexion. Les marque-pages, les questions et les réponses étaient dans la base : ils sont perdus.
+- **Le PDF n'est pas reconnu.** Certains PDF ne portent pas la mention d'arXiv. Ouvre le fichier pour voir de quel article il s'agit, puis importe cet article.
+
+Si la base est abîmée, Aplomb refuse de démarrer, dit quel fichier est en cause et ne touche pas aux PDF. Remplace ce fichier par une sauvegarde, ou déplace-le ailleurs pour repartir d'une bibliothèque vide.
 
 Le sous-dossier `models/` peut être laissé de côté : Aplomb propose de le télécharger de nouveau.
 

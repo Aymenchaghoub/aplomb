@@ -7,21 +7,25 @@ import hashlib
 import json
 import logging
 import os
+import re
 import shutil
 import sqlite3
 import threading
 from collections.abc import Iterator
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from pathlib import Path
 
-from aplomb.arxiv import Record, Reference, Version, now
+from aplomb.arxiv import Record, Reference, Version, now, parse_reference
 from aplomb.config import Settings
 from aplomb.db import Database
 from aplomb.errors import AplombError, NotFoundError
-from aplomb.pdf.reading import Reading
+from aplomb.pdf.reading import Reading, stamp_in_child
 
 log = logging.getLogger(__name__)
 TRACE_DAYS = 30
+# « arXiv-1706.03762v7-3f2a….pdf »: the article for the reader, then the start of the SHA-256.
+_SET_ASIDE = re.compile(r"arXiv-(?P<reference>.+)-(?P<sha256>[0-9a-f]{12})\.pdf")
 
 
 def _article(row: sqlite3.Row) -> dict:
@@ -60,6 +64,21 @@ class Library:
         settings.data_dir.mkdir(parents=True, exist_ok=True)
         self._lock = _lock(settings.data_dir / "lock")
         self._files = threading.Lock()  # a stored PDF and its article change together
+        try:
+            self._open()
+        except sqlite3.DatabaseError as error:
+            self._lock.close()
+            if isinstance(error, sqlite3.OperationalError):  # locked, disk full
+                raise
+            raise AplombError(
+                "damaged_library",
+                f"La base de ta bibliothèque est abîmée : {settings.database}. Aucun PDF n’a "
+                "été effacé. Remplace ce fichier par une sauvegarde, ou déplace-le ailleurs pour "
+                "repartir d’une bibliothèque vide : tes PDF pourront y être restaurés.",
+            ) from error
+
+    def _open(self) -> None:
+        settings = self.settings
         self.db = Database(settings.database)
         settings.pdf_dir.mkdir(parents=True, exist_ok=True)
         # Whatever an interrupted import left behind belongs to no article.
@@ -68,6 +87,7 @@ class Library:
         with self.db.connect() as connection:
             self.name: str = connection.execute("SELECT name FROM library").fetchone()[0]
         self._erase_deleted()
+        self._bring_back()
         self._set_aside()
 
     def close(self) -> None:
@@ -89,14 +109,60 @@ class Library:
 
         They are kept, out of the way. Only the reader deletes an article.
         """
+        known = self._known()
+        unknown = [p for p in self.settings.pdf_dir.glob("*.pdf") if p.stem not in known]
+        if not unknown:
+            return
+        folder = self.settings.aside_dir
+        folder.mkdir(exist_ok=True)
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            for path, name in zip(unknown, pool.map(self._readable_name, unknown), strict=True):
+                path.replace(folder / name)
+        log.warning("%d PDF without an article, moved to %s", len(unknown), folder)
+
+    def _known(self) -> set[str]:
         with self.db.connect() as connection:
-            known = {row[0] for row in connection.execute("SELECT sha256 FROM articles")}
-        for path in self.settings.pdf_dir.glob("*.pdf"):
-            if path.stem not in known:
-                kept = self.settings.data_dir / "pdf-sans-bibliotheque"
-                kept.mkdir(exist_ok=True)
-                path.replace(kept / path.name)
-                log.warning("PDF without an article, moved to %s", kept.name)
+            return {row[0] for row in connection.execute("SELECT sha256 FROM articles")}
+
+    def _readable_name(self, pdf: Path) -> str:
+        stamp = stamp_in_child(pdf, self.settings.reading_memory)
+        try:
+            # What a PDF says becomes a file name only if it is an arXiv identifier.
+            article = f"arXiv-{str(parse_reference(stamp or '')).replace('/', '_')}"
+        except AplombError:
+            article = "non-reconnu"
+        return f"{article}-{file_sha256(pdf)[:12]}.pdf"
+
+    def _bring_back(self) -> None:
+        """The right database is there again, or the article was restored: its PDF comes back."""
+        known = self._known()
+        for path in self.settings.aside_dir.glob("*.pdf"):
+            sha256 = file_sha256(path)
+            target = self._pdf(sha256)
+            if sha256 in known and (not target.exists() or file_sha256(target) == sha256):
+                path.replace(target)
+
+    def set_aside(self) -> dict:
+        """The PDFs without an article, for the reader to restore or to delete."""
+        pdfs = []
+        for path in sorted(self.settings.aside_dir.glob("*.pdf")):
+            reference = _reference_of(path)
+            pdfs.append(
+                {
+                    "name": path.name,
+                    "reference": str(reference) if reference else None,
+                    "is_present": bool(reference and self.find(reference)),
+                }
+            )
+        return {"folder": str(self.settings.aside_dir.resolve()), "pdfs": pdfs}
+
+    def find_set_aside(self, reference: Reference) -> Path | None:
+        """The PDF set aside for this version, only if it is still the one that was imported."""
+        for path in self.settings.aside_dir.glob("arXiv-*.pdf"):
+            if _reference_of(path) == reference:
+                if file_sha256(path).startswith(_SET_ASIDE.fullmatch(path.name)["sha256"]):
+                    return path
+        return None
 
     @contextmanager
     def _row(self, article_id: int) -> Iterator[tuple[sqlite3.Connection, sqlite3.Row]]:
@@ -144,7 +210,9 @@ class Library:
     ) -> tuple[int, bool]:
         """Store everything in one transaction. Return the article and whether it is new."""
         with self._files:
-            return self._add(record, versions, pdf, reading)
+            added = self._add(record, versions, pdf, reading)
+            self._bring_back()
+            return added
 
     def _add(
         self, record: Record, versions: list[Version] | None, pdf: Path, reading: Reading
@@ -382,6 +450,14 @@ class Library:
                 (page, now(), article_id),
             )
         return self.article(article_id)
+
+
+def _reference_of(path: Path) -> Reference | None:
+    match = _SET_ASIDE.fullmatch(path.name)
+    try:
+        return parse_reference(match["reference"].replace("_", "/")) if match else None
+    except AplombError:
+        return None
 
 
 def _lock(path: Path):

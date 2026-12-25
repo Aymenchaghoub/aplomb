@@ -38,6 +38,11 @@ class Settings:
         return self.data_dir / "pdf"
 
     @property
+    def aside_dir(self) -> Path:
+        """PDFs that the database does not know. Aplomb never deletes anything there."""
+        return self.data_dir / "pdf-sans-bibliotheque"
+
+    @property
     def model_dir(self) -> Path:
         return self.data_dir / "models"
 
