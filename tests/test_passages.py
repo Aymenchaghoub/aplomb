@@ -398,3 +398,37 @@ def test_a_figure_printed_after_the_references_is_still_read():
     page.write(72, 160, "A. Alder and B. Birch, Journal of Invented Trees 4, 12 (2011).")
     page.write(72, 200, "Figure 2: Height of the trees that were invented for this test.")
     assert [passage["kind"] for passage in read(page)] == ["paragraph", "reference", "caption"]
+
+
+def test_a_title_printed_right_above_its_paragraph_is_still_a_title():
+    page = Page()
+    page.write(72, 130, "The authors of this invented article")
+    page.write(72, 160, "Abstract")
+    page.write(72, 172, "The gate was measured on the invented trees of the first forest, and")
+    page.write(72, 184, "the result was the same on the trees of the second one.")
+    page.write(72, 214, "Discussion")
+    page.write(72, 226, "The trees that were not measured may be different from the others.")
+    found = [(passage["section"], passage["text"][:9]) for passage in read(page)]
+    assert found[-2:] == [("Abstract", "The gate "), ("Discussion", "The trees")]
+
+
+def test_an_abstract_that_is_not_recognised_never_hides_the_rest_of_the_article():
+    pdf = pymupdf.open()
+    for lines in (
+        # A long line above keeps « Abstract » away from the titles.
+        ["The gate was invented for this test, which has no title at all.", "Abstract."],
+        ["The second page of the invented article describes the trees of the forest."],
+        ["The third page of the invented article describes the leaves of the trees."],
+    ):
+        sheet = pdf.new_page()
+        for n, line in enumerate(lines):
+            sheet.insert_text((72, 100 + 12 * n), line)
+    assert [passage.page for passage in read_passages(pdf)][-1:] == [3]
+
+
+def test_a_sentence_that_begins_with_the_name_of_a_section_is_not_cut():
+    page = Page()
+    page.write(72, 130, "The trees of the first forest are described in the appendix, and the")
+    page.write(72, 142, "background")
+    page.write(72, 154, "of the picture was removed before the leaves were counted by hand.")
+    assert "the background of the picture" in read(page)[-1]["text"]
