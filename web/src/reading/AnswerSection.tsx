@@ -347,7 +347,7 @@ export function WritingSwitch({ writing }: { writing: Writing }) {
   const { status } = writing;
   if (!status || !["ready", "no_model"].includes(status.state)) return null;
   return (
-    <details className="glossary switch">
+    <details className="fold switch">
       <summary>
         <h2>Rédaction expérimentale</h2>
       </summary>

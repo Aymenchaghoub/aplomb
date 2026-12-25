@@ -10,7 +10,13 @@ export const STATUS: Record<Claim["status"], string> = {
 
 /** What is shown on the page: a near passage, the proof of a claim, or a page to read alone. */
 export type Target =
-  | { kind: "near"; passage: Passage }
+  | {
+      kind: "near";
+      passage: Passage;
+      /** The number the reader looks for, framed in the passage. It proves nothing. */
+      figures?: Box[];
+      expected?: string | null;
+    }
   | {
       kind: "proof";
       key: string;

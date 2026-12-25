@@ -13,6 +13,7 @@ import { EncoderNotice, useEncoder } from "./EncoderNotice";
 import { Glossary } from "./Glossary";
 import { PassageCard } from "./PassageCard";
 import { PassageTools } from "./PassageTools";
+import { Places } from "./Places";
 import type { Target } from "./target";
 import { useWriting } from "./useWriting";
 
@@ -121,6 +122,7 @@ export function AskPanel({ article, target, isPlaced, onChoose, onUnfold }: Prop
     return (
       <>
         <EncoderNotice encoder={encoder} />
+        <Places articleId={articleId} target={target} onChoose={onChoose} />
         <Glossary />
       </>
     );
@@ -236,6 +238,7 @@ export function AskPanel({ article, target, isPlaced, onChoose, onUnfold }: Prop
           </ul>
         </section>
       )}
+      <Places articleId={articleId} target={target} onChoose={onChoose} />
       <Glossary />
       <WritingSwitch writing={writing} />
     </>

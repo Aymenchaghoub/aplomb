@@ -22,6 +22,10 @@ _Avoid_: Preuve, résultat, source
 Une recherche qui ne renvoie aucun **Passage**. Elle s'affiche « Aucun passage trouvé ».
 _Avoid_: Preuve non trouvée
 
+**Endroit**:
+Une place où l'**Article** imprime un nombre cherché par le lecteur, dans une phrase ou une case de tableau. Une lecture douteuse est signalée et n'est pas encadrée.
+_Avoid_: Preuve, occurrence
+
 **Prépublication**:
 Un texte diffusé par ses auteurs sans que cette diffusion prouve une relecture par des pairs.
 _Avoid_: Article publié, article validé

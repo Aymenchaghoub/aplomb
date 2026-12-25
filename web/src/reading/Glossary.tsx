@@ -38,7 +38,7 @@ export function Glossary() {
     [term.english, term.french, ...(term.also ?? [])].some((form) => plain(form).includes(wanted)),
   );
   return (
-    <details className="glossary">
+    <details className="fold glossary">
       <summary>
         <h2>Glossaire</h2>
       </summary>

@@ -24,6 +24,7 @@ from aplomb.imports import Importer
 from aplomb.library import Library
 from aplomb.ollama import Ollama
 from aplomb.search import SHOWN, Searcher
+from aplomb.where import places
 from aplomb.writing import Writing
 
 LOCAL_NAMES = {"127.0.0.1", "localhost", "[::1]"}
@@ -59,6 +60,10 @@ class AnswerRequest(SearchRequest):
 
 class WritingRequest(BaseModel):
     enabled: bool
+
+
+class NumberRequest(BaseModel):
+    number: str = Field(max_length=60)
 
 
 class PageRequest(BaseModel):
@@ -232,6 +237,12 @@ def cancel_encoder(request: Request) -> dict:
 @router.post("/articles/{article_id}/search")
 def search(article_id: RowId, body: SearchRequest, request: Request) -> list[dict]:
     return request.app.state.searcher.search(article_id, body.question)
+
+
+@router.post("/articles/{article_id}/places")
+def places_of_number(article_id: RowId, body: NumberRequest, request: Request) -> dict:
+    """Every place where a number is printed. A POST: what the reader types stays out of the URL."""
+    return places(body.number, _library(request).passages(article_id))
 
 
 @router.get("/articles/{article_id}/questions")

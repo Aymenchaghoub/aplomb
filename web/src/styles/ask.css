@@ -231,22 +231,22 @@
   font-weight: 700;
 }
 
-.glossary > summary {
+.fold > summary {
   min-height: 44px;
   cursor: pointer;
 }
 
-.glossary > summary h2 {
+.fold > summary h2 {
   display: inline;
 }
 
-.glossary label {
+.fold label {
   display: block;
   margin: 0.9rem 0 0.35rem;
   font-weight: 700;
 }
 
-.glossary input {
+.fold input {
   width: 100%;
   min-height: 44px;
   padding: 0.4rem 0.75rem;
@@ -335,6 +335,30 @@
 .near-mark__outline {
   border: 2px dotted var(--plan);
   border-radius: 3px;
+}
+
+.near-mark__figure {
+  border: 2px solid var(--plan);
+  border-radius: 3px;
+}
+
+.places__form {
+  display: grid;
+  gap: 0.35rem;
+  margin-bottom: 0.6rem;
+}
+
+.places__form .button {
+  justify-self: start;
+  margin-top: 0.35rem;
+}
+
+.places {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0.6rem 0 0;
+  padding: 0;
+  list-style: none;
 }
 
 /* One side at a time. The hidden one keeps its size, so the page stays where it was. */
