@@ -218,8 +218,11 @@ nav a[aria-current] {
 }
 
 .home {
-  max-width: 58rem;
   padding: clamp(2rem, 9vh, 7rem) 0 clamp(2.5rem, 8vh, 5rem);
+}
+
+.home > div {
+  max-width: 58rem;
 }
 
 .home h1 {
