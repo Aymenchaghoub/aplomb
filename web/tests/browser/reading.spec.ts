@@ -72,6 +72,23 @@ test("a number is found without any model, in its cell and in its sentence", asy
   await expect(page.getByRole("alert")).toContainText("Écris un seul nombre");
 });
 
+test("the outline opens a section without any model", async ({ page }) => {
+  await open(page);
+  await page.getByRole("heading", { name: "Plan de l’article" }).click();
+  const section = page.getByRole("button", { name: "4 Limitations page 3" });
+  await section.click();
+  await expect(section).toHaveAttribute("aria-current", "true");
+  await expect(page.getByLabel("Page", { exact: true })).toHaveValue("3");
+  await expect(outline(page)).toHaveCount(1);
+  await expect(outline(page)).toBeInViewport({ ratio: 1 });
+  const words = page.locator('[data-page="3"] .textLayer span', { hasText: "The gate looks at" });
+  const [inside, around] = await Promise.all([words.boundingBox(), outline(page).boundingBox()]);
+  if (!inside || !around) throw new Error("nothing on the page");
+  expect(inside.y).toBeGreaterThan(around.y);
+  expect(inside.y + inside.height).toBeLessThan(around.y + around.height);
+  expect(await violations(page)).toEqual([]);
+});
+
 test("the model is offered with its size and source, then the question field takes the focus", async ({
   page,
 }) => {
