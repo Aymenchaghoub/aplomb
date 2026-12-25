@@ -2,7 +2,7 @@
 
 Statut : figé le 24 décembre 2026. Complété le même jour avec les résultats de l'étape 2, puis le 25 décembre 2026 avec la règle des chiffres non contrôlés.
 
-Ce document rassemble ce que les ADR ne disent pas : périmètre, étapes et idées reportées. En cas de contradiction, les [ADR](adr/), ce cadrage, l'[identité visuelle](design/identite-visuelle.md) et le [protocole du pilote](evaluation/protocole-pilote.md) l'emportent sur `docs/audit/`.
+Ce document rassemble ce que les ADR ne disent pas : périmètre, étapes et idées reportées. En cas de contradiction, la sécurité et l'honnêteté des preuves passent d'abord, puis les [règles V2](design/REGLES-V2.md), puis les [ADR](adr/), ce cadrage, l'[identité visuelle](design/identite-visuelle.md) et le [protocole du pilote](evaluation/protocole-pilote.md), enfin `docs/audit/` et les anciennes maquettes.
 
 ## Périmètre
 
@@ -22,10 +22,10 @@ Ce document rassemble ce que les ADR ne disent pas : périmètre, étapes et id�
 |---|---|---|
 | 1. CI | Inspecter les images déjà sur GHCR, retirer la publication, archiver l'ancien projet, avertir en haut du README, ajouter les licences | Rien n'est publié. La CI construit et teste seulement l'image de l'API. L'image Streamlit n'est plus construite, son code reste gelé jusqu'à l'étape 4 |
 | 2. Prototype | Surlignage d'une phrase simple, d'un passage sur deux lignes, d'un texte répété, d'une cellule et d'un exposant | Les trois premiers cas sont exacts à deux zooms. Cellule et exposant sont exacts ou signalés incertains |
-| 3. Import | Bon article, bonne version, passages localisés, fiche d'identité. Le paquet `app` devient `aplomb` | Un réimport ne crée pas de doublon, un échec ne casse pas l'existant. Les trois cas de tableau et de note que le prototype ne détecte pas sont testés et signalés, comme structure ambiguë, ou comme position incertaine et lecture douteuse ([ADR 0001](adr/0001-separer-position-et-soutien.md)) |
+| 3. Import | Bon article, bonne version, passages localisés, fiche d'identité, bibliothèque et états d'import. Le paquet `app` devient `aplomb` | Un réimport ne crée pas de doublon, un échec ne casse pas l'existant. Les trois cas de tableau et de note que le prototype ne détecte pas sont testés et signalés, comme structure ambiguë, ou comme position incertaine et lecture douteuse ([ADR 0001](adr/0001-separer-position-et-soutien.md)) |
 | 4. Lecture | Passages proches, glossaire, repères de lecture, copie de la référence. Encodeur provisoire : `multilingual-e5-small`. Étudier en même temps le remplacement de PyTorch et `regex` ([ADR 0005](adr/0005-licence-agpl.md)) | Sans réseau ni LLM après l'import, au clavier, recherche en moins de 2 s sur la machine de l'auteur, en CPU, article importé et encodeur chargé. README testé sur une installation propre, Streamlit supprimé |
 | 5. Pilote, recherche | Choix de l'encodeur, un étudiant observé | Critères du protocole |
-| 6. Pilote, rédaction | Affirmations contrôlées, abstention déclarée, vue en volume, un étudiant observé | Critères du protocole. Sinon, la V1 sort en lecture seule |
+| 6. Pilote, rédaction | Affirmations contrôlées, abstention déclarée, fil et rail, « Déplier la preuve », un étudiant observé | Critères du protocole. Sinon, la V1 sort en lecture seule |
 
 Détail de l'étape 1 :
 

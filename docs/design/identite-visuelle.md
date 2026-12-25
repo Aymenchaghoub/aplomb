@@ -1,8 +1,8 @@
 # Aplomb : identité visuelle
 
-Référence pour l'interface. À placer dans `docs/design/identite-visuelle.md`.
-Statut : nom et direction validés par Aymen le 24 décembre 2026. Les détails marqués « à valider » restent ouverts. Le bloc « Chiffre non contrôlé » a été ajouté le 25 décembre 2026.
-En cas d'écart avec les maquettes, ce document fait foi. Le vocabulaire est défini dans `GLOSSARY.md`.
+Référence pour l'interface, complétée par les [règles V2](REGLES-V2.md).
+Statut : nom et direction validés par Aymen le 24 décembre 2026. Alignée sur les règles V2 le 25 décembre 2026 : couleurs, deux polices, bibliothèque, provenance, fil et rail.
+En cas d'écart, les règles V2 l'emportent sur ce document, et ce document sur les maquettes. Le vocabulaire est défini dans `GLOSSARY.md`.
 
 ## Idée
 
@@ -32,7 +32,7 @@ Règles :
 - Le plomb touche une page uniquement si la position du passage est vérifiée.
 - Position incertaine : ouvrir la page avec un avertissement, sans surlignage ni plomb posé. Un chiffre de tableau garde son statut « retrouvé » si la structure du tableau est reconnue et si sa lecture n'est pas douteuse.
 - Preuve partielle : un état par affirmation, jamais un état global optimiste.
-- Preuves contradictoires : montrer les deux passages. Exemple réel : 41,8 et 41,0 BLEU en anglais-français dans le même article.
+- Deux valeurs dans l'article : montrer les deux passages sans choisir, avec le statut « Deux valeurs dans l'article ». Il exige que les deux passages soient retrouvés et portent sur le même modèle, la même mesure et la même condition. Aplomb ne promet pas de détecter toutes les divergences. Exemple réel : 41,8 et 41,0 BLEU en anglais-français dans *Attention Is All You Need*, tableau 2 et section 6.1.
 - « Non trouvée » ne signifie ni nul, ni faux. Cet état vient uniquement d'une abstention déclarée par la rédaction.
 - « Retirée » signifie qu'un contrôle d'Aplomb a échoué. Ce n'est jamais une absence de preuve dans l'article.
 - « Non contrôlé » signifie qu'Aplomb n'a pas pu contrôler le chiffre, car la structure du tableau est ambiguë ou la lecture du chiffre est douteuse. Ce n'est ni un retrait, ni une preuve non trouvée.
@@ -50,7 +50,9 @@ La lecture sans rédaction (étape 4) montre les passages renvoyés par la reche
 - « Aucun passage trouvé » apparaît uniquement si la recherche ne renvoie rien.
 - « Preuve non trouvée » n'apparaît jamais à cette étape.
 
-En cas de panne de rédaction, afficher « La rédaction n'a pas fourni de réponse exploitable », puis cette même liste. Une sortie invalide est une panne.
+« Chercher » n'affiche que cette liste. « Rédiger une réponse » est une action séparée, visible seulement si un modèle est disponible.
+
+En cas de panne, afficher « Le modèle de rédaction ne répond pas », puis cette même liste. Une sortie invalide est aussi une panne : « La rédaction n'a pas fourni de réponse exploitable ».
 
 ## Fiche d'identité de l'article
 
@@ -62,7 +64,7 @@ En cas de panne de rédaction, afficher « La rédaction n'a pas fourni de répo
 
 ## Repères de lecture
 
-Six questions fixes. Un clic lance la recherche et affiche les passages proches, sans réponse toute faite. Chaque question est envoyée seule à la recherche, elle doit donc se comprendre sans les autres :
+« Par où commencer ? » propose six questions fixes. En choisir une la place dans le champ, lance la recherche et affiche les passages proches, sans réponse toute faite. Le texte reste modifiable. Chaque question est envoyée seule à la recherche, elle doit donc se comprendre sans les autres :
 
 1. Quel problème l'article veut-il résoudre ?
 2. Quelle méthode les auteurs proposent-ils ?
@@ -81,7 +83,7 @@ Le bouton copie l'extrait anglais exact, sa page et la référence au format [AP
 
 Ils apparaissent avec la réponse rédigée (étape 6). L'aide de lecture peut apparaître avant.
 
-1. **Preuve** : orange, référence numérotée `[1]`, extrait anglais, page. Un chiffre de tableau s'affiche avec sa ligne, sa colonne et son groupe d'en-têtes, et la mention « unité non précisée » si le tableau n'en donne aucune. Si la rédaction a oublié l'unité, celle du tableau s'affiche avec la mention « unité lue dans le tableau ». Chaque affirmation porte un des statuts décrits plus bas.
+1. **Preuve** : orange, référence numérotée `[1]`, extrait anglais, page. Un chiffre de tableau s'affiche avec sa ligne, sa colonne et son groupe d'en-têtes, et la mention « unité non précisée » si le tableau n'en donne aucune. Si la rédaction a oublié l'unité, celle du tableau s'affiche avec la mention « unité lue dans le tableau ». Chaque affirmation porte un des statuts décrits plus bas. L'affirmation choisie affiche sa provenance en texte : ligne, mesure, condition, tableau ou section, page. Une information inconnue est omise, jamais inventée.
 2. **Preuve non trouvée** : contour vide, référence `[ ]`, texte explicite. Elle apparaît seulement si la rédaction déclare que les passages fournis ne répondent pas. Elle ne porte pas sur tout l'article.
 3. **Affirmation retirée** : ligne neutre sans référence ni contour, texte « Une affirmation a été retirée : elle ne correspondait pas au passage cité. » Le bouton « Voir le passage » l'ouvre en vert d'eau. La valeur retirée n'est jamais affichée. Ni orange, ni plomb.
 4. **Chiffre non contrôlé** : ligne neutre sans référence ni contour, texte « Un chiffre n'a pas pu être contrôlé : lis-le directement dans le tableau. » Si le chiffre est dans une phrase, la fin devient « dans le passage ». Le bouton « Ouvrir la page » l'ouvre avec l'avertissement, sans surlignage. Le chiffre rédigé n'est jamais affiché. Ni orange, ni plomb.
@@ -105,6 +107,8 @@ Proposition visuelle, à valider sur une vraie page.
 - Le plomb est identique dans les deux cas : il garantit seulement l'emplacement.
 - Si la position est incertaine, rien n'est surligné ni encadré dans la page, quel que soit le statut.
 - « À vérifier » ne sert jamais pour un chiffre de tableau que l'on n'a pas pu contrôler.
+- « Deux valeurs dans l'article » a la même forme qu'un chiffre retrouvé, avec un pictogramme de deux chiffres. Les deux passages sont proposés l'un à côté de l'autre.
+- Les affirmations non confirmées, retirées ou non contrôlées, sont dans une liste repliée. L'ouvrir ne change ni l'affirmation choisie, ni la page, ni la position de lecture.
 
 ## Couleurs
 
@@ -115,39 +119,46 @@ Proposition visuelle, à valider sur une vraie page.
 | `--preuve` | `#FFB37A` | Affirmation sélectionnée, surlignage, action principale |
 | `--fil` | `#FF8F45` | Fil sur fond sombre |
 | `--fil-clair` | `#B84E0E` | Fil sur fond clair |
-| `--proche` | `#BFE3DA` | Surlignage d'un passage proche, contour `--plan` |
+| `--proche` | `#DDF1EB` | Surlignage d'un passage proche, contour `--plan` |
 | `--page` | `#FFFFFF` | Page de l'article |
 | `--table` | `#C9DDD7` | Fond autour de la page à plat |
 | `--encre` | `#10312F` | Texte sur clair et sur orange |
 | `--texte-doux` | `#D5E8E3` | Texte secondaire sur fond sombre |
+| `--voile` | `#EDF5F2` | Panneaux clairs de la lecture |
+| `--texte-second` | `#47645F` | Texte secondaire sur fond clair |
 
-Contrastes calculés : blanc sur fond 10,1:1, orange sur fond 5,7:1, blanc sur plan 6,3:1, encre sur orange 8,0:1, encre sur proche 10,1:1, contour plan sur page 6,3:1.
-Le fond `--proche` seul se voit peu sur la page blanche (1,4:1) : le contour est obligatoire.
+Contrastes calculés : blanc sur fond 10,1:1, orange sur fond 5,7:1, blanc sur plan 6,3:1, encre sur orange 8,0:1, encre sur proche 11,9:1, contour plan sur page 6,3:1, texte second sur voile 5,8:1 et sur table 4,6:1, texte doux sur plan 4,9:1, fil clair sur page 5,1:1.
+Le fond `--proche` seul se voit peu sur la page blanche (1,2:1) : le contour est obligatoire.
 Interdit : texte orange `#FFB37A` sur blanc (1,8:1).
 
 L'orange signale la preuve ou l'action principale. Il ne sert pas de décoration.
 
 ## Typographie
 
-Literata pour toute l'interface, graisses 400, 500 et 700. Police hébergée localement : l'app doit marcher hors ligne.
+- **Literata** : titres, questions, affirmations.
+- **Familjen Grotesk** : commandes, explications, statuts.
+
+Graisses 400, 500 et 700. Les deux polices sont hébergées localement : l'app doit marcher hors ligne.
 Titre d'accueil 76 px, question 38 px (30 px à plat), affirmation 18 à 19 px, texte 16 px minimum.
 
 ## Écrans
 
 | Écran | Rôle |
 |---|---|
-| Accueil | Coller un lien ou un identifiant arXiv, rouvrir un article |
+| Accueil | Coller un lien ou un identifiant arXiv, reprendre la dernière lecture |
+| Bibliothèque | Une pile d'articles vue par la tranche : épaisseur selon le nombre de pages, marque-page à la dernière page lue. Recherche, tri, suppression confirmée |
 | Page à plat | Vue par défaut. Lire et vérifier dans le vrai PDF |
 | Lecture en volume | À partir de l'étape 6, sur demande. Comprendre d'où vient une affirmation |
-| Import et erreurs | Progression, mauvais article, PDF sans texte, encodeur absent, rédaction indisponible |
+| Import et erreurs | Lecture en cours avec annulation, mauvais article, article déjà présent, PDF sans texte, arXiv qui ne répond pas, encodeur absent |
 | Téléphone | Réponse, passage et page empilés le long du fil |
 
-La page à plat s'ouvre toujours en premier. Le volume s'ouvre avec « Voir en volume » : il relie Réponse, Passage et Page, donc il n'existe qu'avec une réponse rédigée. Toute preuve doit être accessible sans la 3D.
+La page à plat s'ouvre toujours en premier. Le volume s'ouvre avec « Déplier la preuve » : il relie Réponse, Passage et Page, donc il n'existe qu'avec une réponse rédigée. Toute preuve doit être accessible sans la 3D.
 
 ## Mouvement
 
-- Déplier la preuve : 0,8 s, piloté par l'utilisateur.
-- Plomb posé : oscillation amortie de 1,6 s. Plomb suspendu : 5 s puis arrêt.
+- Le fil part de l'affirmation, suit le rail, puis descend à côté du chiffre, jamais dessus. S'il devait traverser du texte, il descend dans la marge et un trait horizontal le relie au chiffre.
+- Le tracé dure environ 0,6 s et peut être interrompu. Le fil s'atténue ensuite. L'affirmation et le chiffre restent bien visibles.
+- Déplier la preuve : 0,6 s, piloté par l'utilisateur.
 - Aucun mouvement en boucle.
 - `prefers-reduced-motion` : afficher directement l'état final.
 
