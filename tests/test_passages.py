@@ -390,3 +390,11 @@ class TestHiddenText:
         before = self.text_of(page)
         page.page.set_rotation(rotation)
         assert self.text_of(page) == before
+
+
+def test_a_figure_printed_after_the_references_is_still_read():
+    page = Page()
+    page.write(72, 130, "References", bold=True)
+    page.write(72, 160, "A. Alder and B. Birch, Journal of Invented Trees 4, 12 (2011).")
+    page.write(72, 200, "Figure 2: Height of the trees that were invented for this test.")
+    assert [passage["kind"] for passage in read(page)] == ["paragraph", "reference", "caption"]

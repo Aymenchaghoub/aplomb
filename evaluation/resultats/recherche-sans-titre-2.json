@@ -1,0 +1,1684 @@
+{
+ "avant": {
+  "questions": [
+   {
+    "id": "hensen-1",
+    "rang": 2,
+    "trouves": [
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "Here we report on a Bell",
+      "attendu": false
+     },
+     {
+      "page": 5,
+      "genre": "paragraph",
+      "debut": "after the photons have travelled through",
+      "attendu": true
+     },
+     {
+      "page": 5,
+      "genre": "paragraph",
+      "debut": "Before running the Bell test we",
+      "attendu": false
+     },
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "Quantum theory predicts that the Bell",
+      "attendu": false
+     },
+     {
+      "page": 3,
+      "genre": "paragraph",
+      "debut": "We generate entanglement between the two",
+      "attendu": false
+     }
+    ]
+   },
+   {
+    "id": "hensen-2",
+    "rang": 1,
+    "trouves": [
+     {
+      "page": 3,
+      "genre": "paragraph",
+      "debut": "We generate entanglement between the two",
+      "attendu": true
+     },
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "Here we report on a Bell",
+      "attendu": false
+     },
+     {
+      "page": 4,
+      "genre": "caption",
+      "debut": "FIG. 2. Space-time analysis of the",
+      "attendu": true
+     },
+     {
+      "page": 2,
+      "genre": "caption",
+      "debut": "FIG. 1. Bell test schematic and",
+      "attendu": true
+     },
+     {
+      "page": 3,
+      "genre": "paragraph",
+      "debut": "We implement an event-ready Bell setup16,17",
+      "attendu": false
+     }
+    ]
+   },
+   {
+    "id": "hensen-3",
+    "rang": 1,
+    "trouves": [
+     {
+      "page": 3,
+      "genre": "paragraph",
+      "debut": "The separation of the spins by",
+      "attendu": true
+     },
+     {
+      "page": 4,
+      "genre": "caption",
+      "debut": "FIG. 2. Space-time analysis of the",
+      "attendu": true
+     },
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "Here we report on a Bell",
+      "attendu": false
+     },
+     {
+      "page": 5,
+      "genre": "paragraph",
+      "debut": "As a final characterization we run",
+      "attendu": false
+     },
+     {
+      "page": 2,
+      "genre": "caption",
+      "debut": "FIG. 1. Bell test schematic and",
+      "attendu": true
+     }
+    ]
+   },
+   {
+    "id": "hensen-4",
+    "rang": 1,
+    "trouves": [
+     {
+      "page": 3,
+      "genre": "paragraph",
+      "debut": "The separation of the spins by",
+      "attendu": true
+     },
+     {
+      "page": 3,
+      "genre": "paragraph",
+      "debut": "We implement an event-ready Bell setup16,17",
+      "attendu": false
+     },
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "Here we report on a Bell",
+      "attendu": false
+     },
+     {
+      "page": 6,
+      "genre": "paragraph",
+      "debut": "We run 245 trials of the",
+      "attendu": false
+     },
+     {
+      "page": 3,
+      "genre": "paragraph",
+      "debut": "We generate entanglement between the two",
+      "attendu": false
+     }
+    ]
+   },
+   {
+    "id": "hensen-5",
+    "rang": 5,
+    "trouves": [
+     {
+      "page": 6,
+      "genre": "paragraph",
+      "debut": "The assumptions made in the conventional",
+      "attendu": false
+     },
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "Here we report on a Bell",
+      "attendu": false
+     },
+     {
+      "page": 6,
+      "genre": "paragraph",
+      "debut": "Our experiment realizes the first Bell",
+      "attendu": false
+     },
+     {
+      "page": 6,
+      "genre": "paragraph",
+      "debut": "We run 245 trials of the",
+      "attendu": false
+     },
+     {
+      "page": 7,
+      "genre": "paragraph",
+      "debut": "Strictly speaking, no Bell experiment can",
+      "attendu": true
+     }
+    ]
+   },
+   {
+    "id": "hensen-6",
+    "rang": 4,
+    "trouves": [
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "Here we report on a Bell",
+      "attendu": false
+     },
+     {
+      "page": 5,
+      "genre": "paragraph",
+      "debut": "As a final characterization we run",
+      "attendu": false
+     },
+     {
+      "page": 3,
+      "genre": "paragraph",
+      "debut": "Because of unclosed loopholes, Bell’s inequality",
+      "attendu": false
+     },
+     {
+      "page": 3,
+      "genre": "paragraph",
+      "debut": "We implement an event-ready Bell setup16,17",
+      "attendu": true
+     },
+     {
+      "page": 5,
+      "genre": "caption",
+      "debut": "The observed contrast between the case",
+      "attendu": false
+     }
+    ]
+   },
+   {
+    "id": "gw170817-1",
+    "rang": 4,
+    "trouves": [
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "On August 17, 2017 at 12∶41:04",
+      "attendu": false
+     },
+     {
+      "page": 2,
+      "genre": "caption",
+      "debut": "FIG. 1. Time-frequency representations [65] of",
+      "attendu": false
+     },
+     {
+      "page": 3,
+      "genre": "paragraph",
+      "debut": "Additionally, a short instrumental noise transient",
+      "attendu": false
+     },
+     {
+      "page": 3,
+      "genre": "paragraph",
+      "debut": "The combined SNR of GW170817 is",
+      "attendu": true
+     },
+     {
+      "page": 8,
+      "genre": "paragraph",
+      "debut": "In this Letter we have presented",
+      "attendu": false
+     }
+    ]
+   },
+   {
+    "id": "gw170817-2",
+    "rang": 3,
+    "trouves": [
+     {
+      "page": 5,
+      "genre": "paragraph",
+      "debut": "to the one observed at the",
+      "attendu": false
+     },
+     {
+      "page": 3,
+      "genre": "paragraph",
+      "debut": "Additionally, a short instrumental noise transient",
+      "attendu": false
+     },
+     {
+      "page": 3,
+      "genre": "paragraph",
+      "debut": "GW170817 was initially identified as a",
+      "attendu": true
+     },
+     {
+      "page": 2,
+      "genre": "paragraph",
+      "debut": "At the time of GW170817, the",
+      "attendu": false
+     },
+     {
+      "page": 8,
+      "genre": "paragraph",
+      "debut": "In this Letter we have presented",
+      "attendu": false
+     }
+    ]
+   },
+   {
+    "id": "gw170817-3",
+    "rang": 1,
+    "trouves": [
+     {
+      "page": 4,
+      "genre": "paragraph",
+      "debut": "GW170817 was identified as the most",
+      "attendu": true
+     },
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "On August 17, 2017 at 12∶41:04",
+      "attendu": false
+     },
+     {
+      "page": 7,
+      "genre": "paragraph",
+      "debut": "V. IMPLICATIONS A. Astrophysical rate Our",
+      "attendu": false
+     },
+     {
+      "page": 3,
+      "genre": "paragraph",
+      "debut": "The combined SNR of GW170817 is",
+      "attendu": false
+     },
+     {
+      "page": 5,
+      "genre": "paragraph",
+      "debut": "to the one observed at the",
+      "attendu": false
+     }
+    ]
+   },
+   {
+    "id": "gw170817-4",
+    "rang": 3,
+    "trouves": [
+     {
+      "page": 4,
+      "genre": "paragraph",
+      "debut": "GW170817 was identified as the most",
+      "attendu": false
+     },
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "On August 17, 2017 at 12∶41:04",
+      "attendu": false
+     },
+     {
+      "page": 4,
+      "genre": "paragraph",
+      "debut": "The properties of gravitational-wave sources are",
+      "attendu": true
+     },
+     {
+      "page": 3,
+      "genre": "caption",
+      "debut": "The time-series data visualized in this",
+      "attendu": false
+     },
+     {
+      "page": 3,
+      "genre": "caption",
+      "debut": "FIG. 2. Mitigation of the glitch",
+      "attendu": false
+     }
+    ]
+   },
+   {
+    "id": "gw170817-5",
+    "rang": 3,
+    "trouves": [
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "GW170817: Observation of Gravitational Waves from",
+      "attendu": false
+     },
+     {
+      "page": 3,
+      "genre": "paragraph",
+      "debut": "Following the procedures developed for prior",
+      "attendu": false
+     },
+     {
+      "page": 6,
+      "genre": "paragraph",
+      "debut": "From M and q, we obtain",
+      "attendu": true
+     },
+     {
+      "page": 3,
+      "genre": "paragraph",
+      "debut": "The combined SNR of GW170817 is",
+      "attendu": false
+     },
+     {
+      "page": 3,
+      "genre": "paragraph",
+      "debut": "generated reporting a highly significant detection",
+      "attendu": false
+     }
+    ]
+   },
+   {
+    "id": "gw170817-6",
+    "rang": 35,
+    "trouves": [
+     {
+      "page": 5,
+      "genre": "table",
+      "debut": "TABLE I. Source properties for GW170817:",
+      "attendu": false
+     },
+     {
+      "page": 3,
+      "genre": "caption",
+      "debut": "The time-series data visualized in this",
+      "attendu": false
+     },
+     {
+      "page": 6,
+      "genre": "paragraph",
+      "debut": "From M and q, we obtain",
+      "attendu": false
+     },
+     {
+      "page": 3,
+      "genre": "paragraph",
+      "debut": "The combined SNR of GW170817 is",
+      "attendu": false
+     },
+     {
+      "page": 3,
+      "genre": "paragraph",
+      "debut": "Following the procedures developed for prior",
+      "attendu": false
+     }
+    ]
+   },
+   {
+    "id": "vqe-1",
+    "rang": 3,
+    "trouves": [
+     {
+      "page": 4,
+      "genre": "caption",
+      "debut": "FIG. 3. Finding the ground state",
+      "attendu": false
+     },
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "Quantum computers promise to efficiently solve",
+      "attendu": false
+     },
+     {
+      "page": 4,
+      "genre": "caption",
+      "debut": "Fig. 4. This allows for the",
+      "attendu": true
+     },
+     {
+      "page": 4,
+      "genre": "caption",
+      "debut": "FIG. 4. Bond dissociation curve of",
+      "attendu": false
+     },
+     {
+      "page": 9,
+      "genre": "paragraph",
+      "debut": "These errors can be arbitrarily reduced",
+      "attendu": false
+     }
+    ]
+   },
+   {
+    "id": "vqe-2",
+    "rang": 2,
+    "trouves": [
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "ments for coherent evolution. We have",
+      "attendu": false
+     },
+     {
+      "page": 9,
+      "genre": "paragraph",
+      "debut": "We wish to find the average",
+      "attendu": true
+     },
+     {
+      "page": 7,
+      "genre": "paragraph",
+      "debut": "1. Design a quantum circuit, controlled",
+      "attendu": false
+     },
+     {
+      "page": 2,
+      "genre": "paragraph",
+      "debut": "are well approximated as a sum",
+      "attendu": true
+     },
+     {
+      "page": 8,
+      "genre": "paragraph",
+      "debut": "Let H be a 2n ×",
+      "attendu": false
+     }
+    ]
+   },
+   {
+    "id": "vqe-3",
+    "rang": 8,
+    "trouves": [
+     {
+      "page": 2,
+      "genre": "caption",
+      "debut": "FIG. 1. Architecture of the quantum-variational",
+      "attendu": false
+     },
+     {
+      "page": 2,
+      "genre": "paragraph",
+      "debut": "Algorithm 2: Quantum variational eigensolver The",
+      "attendu": false
+     },
+     {
+      "page": 2,
+      "genre": "paragraph",
+      "debut": "By varying the experimental parameters in",
+      "attendu": false
+     },
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "ments for coherent evolution. We have",
+      "attendu": false
+     },
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "Quantum computers promise to efficiently solve",
+      "attendu": false
+     }
+    ]
+   },
+   {
+    "id": "vqe-4",
+    "rang": 1,
+    "trouves": [
+     {
+      "page": 3,
+      "genre": "paragraph",
+      "debut": "The ability to prepare an arbitrary",
+      "attendu": true
+     },
+     {
+      "page": 7,
+      "genre": "paragraph",
+      "debut": "For the specific case of He-H+",
+      "attendu": false
+     },
+     {
+      "page": 4,
+      "genre": "caption",
+      "debut": "FIG. 3. Finding the ground state",
+      "attendu": false
+     },
+     {
+      "page": 6,
+      "genre": "paragraph",
+      "debut": "[9] H. Neven, G. Rose, and",
+      "attendu": false
+     },
+     {
+      "page": 3,
+      "genre": "paragraph",
+      "debut": "Prototype demonstration We have implemented the",
+      "attendu": true
+     }
+    ]
+   },
+   {
+    "id": "vqe-5",
+    "rang": 5,
+    "trouves": [
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "Quantum computers promise to efficiently solve",
+      "attendu": false
+     },
+     {
+      "page": 9,
+      "genre": "paragraph",
+      "debut": "From this coarse analysis, we conclude",
+      "attendu": false
+     },
+     {
+      "page": 5,
+      "genre": "paragraph",
+      "debut": "We have developed and experimentally implemented",
+      "attendu": false
+     },
+     {
+      "page": 2,
+      "genre": "caption",
+      "debut": "FIG. 1. Architecture of the quantum-variational",
+      "attendu": false
+     },
+     {
+      "page": 5,
+      "genre": "paragraph",
+      "debut": "to the number of terms in",
+      "attendu": true
+     }
+    ]
+   },
+   {
+    "id": "vqe-6",
+    "rang": 2,
+    "trouves": [
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "Quantum computers promise to efficiently solve",
+      "attendu": false
+     },
+     {
+      "page": 2,
+      "genre": "paragraph",
+      "debut": "Algorithm 2: Quantum variational eigensolver The",
+      "attendu": true
+     },
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "The proposed approach, by drastically reducing",
+      "attendu": false
+     },
+     {
+      "page": 2,
+      "genre": "paragraph",
+      "debut": "O(1). In essence, we dramatically reduce",
+      "attendu": true
+     },
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "ments for coherent evolution. We have",
+      "attendu": false
+     }
+    ]
+   },
+   {
+    "id": "graphene-1",
+    "rang": 1,
+    "trouves": [
+     {
+      "page": 2,
+      "genre": "paragraph",
+      "debut": "Carrier mobilities in FLG were determined",
+      "attendu": true
+     },
+     {
+      "page": 3,
+      "genre": "paragraph",
+      "debut": "We have also determined the band",
+      "attendu": false
+     },
+     {
+      "page": 3,
+      "genre": "paragraph",
+      "debut": "As concerns the metallic transistor, graphene",
+      "attendu": false
+     },
+     {
+      "page": 2,
+      "genre": "paragraph",
+      "debut": "This dependence is qualitatively different from",
+      "attendu": false
+     },
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "However, this would require atomically thin",
+      "attendu": false
+     }
+    ]
+   },
+   {
+    "id": "graphene-2",
+    "rang": 1,
+    "trouves": [
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "The reported graphene films were made",
+      "attendu": true
+     },
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "Here we report the electric field",
+      "attendu": false
+     },
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "We describe monocrystalline graphitic films, which",
+      "attendu": false
+     },
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "However, this would require atomically thin",
+      "attendu": false
+     },
+     {
+      "page": 2,
+      "genre": "paragraph",
+      "debut": "Remarkably, despite being essentially gigantic fullerene",
+      "attendu": false
+     }
+    ]
+   },
+   {
+    "id": "graphene-4",
+    "rang": 5,
+    "trouves": [
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "This is truly remarkable, as no",
+      "attendu": false
+     },
+     {
+      "page": 3,
+      "genre": "paragraph",
+      "debut": "14. The closest known analogues to",
+      "attendu": false
+     },
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "Here we report the electric field",
+      "attendu": false
+     },
+     {
+      "page": 3,
+      "genre": "paragraph",
+      "debut": "As concerns the metallic transistor, graphene",
+      "attendu": false
+     },
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "The reported graphene films were made",
+      "attendu": true
+     }
+    ]
+   },
+   {
+    "id": "graphene-5",
+    "rang": 1,
+    "trouves": [
+     {
+      "page": 3,
+      "genre": "paragraph",
+      "debut": "As concerns the metallic transistor, graphene",
+      "attendu": true
+     },
+     {
+      "page": 3,
+      "genre": "paragraph",
+      "debut": "We have also determined the band",
+      "attendu": false
+     },
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "We describe monocrystalline graphitic films, which",
+      "attendu": false
+     },
+     {
+      "page": 3,
+      "genre": "paragraph",
+      "debut": "This clearly shows that δε decreases",
+      "attendu": false
+     },
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "This is truly remarkable, as no",
+      "attendu": false
+     }
+    ]
+   },
+   {
+    "id": "graphene-6",
+    "rang": 1,
+    "trouves": [
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "However, this would require atomically thin",
+      "attendu": true
+     },
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "We describe monocrystalline graphitic films, which",
+      "attendu": false
+     },
+     {
+      "page": 2,
+      "genre": "paragraph",
+      "debut": "Without electric-field doping (at zero Vg),",
+      "attendu": false
+     },
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "Here we report the electric field",
+      "attendu": false
+     },
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "The reported graphene films were made",
+      "attendu": false
+     }
+    ]
+   }
+  ],
+  "index_s": {
+   "hensen": 1.9,
+   "gw170817": 7.39,
+   "vqe": 1.87,
+   "graphene": 1.06
+  },
+  "reponse_ms": 437.3,
+  "memoire_max_mo": 1492,
+  "memoire_avant_mo": 95
+ },
+ "seconde-correction": {
+  "questions": [
+   {
+    "id": "hensen-1",
+    "rang": 2,
+    "trouves": [
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "Here we report on a Bell",
+      "attendu": false
+     },
+     {
+      "page": 5,
+      "genre": "paragraph",
+      "debut": "after the photons have travelled through",
+      "attendu": true
+     },
+     {
+      "page": 5,
+      "genre": "paragraph",
+      "debut": "Before running the Bell test we",
+      "attendu": false
+     },
+     {
+      "page": 4,
+      "genre": "paragraph",
+      "debut": "fidelity of sample A is (97.1",
+      "attendu": false
+     },
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "Quantum theory predicts that the Bell",
+      "attendu": false
+     }
+    ]
+   },
+   {
+    "id": "hensen-2",
+    "rang": 1,
+    "trouves": [
+     {
+      "page": 3,
+      "genre": "paragraph",
+      "debut": "We generate entanglement between the two",
+      "attendu": true
+     },
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "Here we report on a Bell",
+      "attendu": false
+     },
+     {
+      "page": 4,
+      "genre": "caption",
+      "debut": "FIG. 2. Space-time analysis of the",
+      "attendu": true
+     },
+     {
+      "page": 2,
+      "genre": "caption",
+      "debut": "FIG. 1. Bell test schematic and",
+      "attendu": true
+     },
+     {
+      "page": 3,
+      "genre": "paragraph",
+      "debut": "We implement an event-ready Bell setup16,17",
+      "attendu": false
+     }
+    ]
+   },
+   {
+    "id": "hensen-3",
+    "rang": 1,
+    "trouves": [
+     {
+      "page": 3,
+      "genre": "paragraph",
+      "debut": "The separation of the spins by",
+      "attendu": true
+     },
+     {
+      "page": 4,
+      "genre": "caption",
+      "debut": "FIG. 2. Space-time analysis of the",
+      "attendu": true
+     },
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "Here we report on a Bell",
+      "attendu": false
+     },
+     {
+      "page": 5,
+      "genre": "paragraph",
+      "debut": "As a final characterization we run",
+      "attendu": false
+     },
+     {
+      "page": 2,
+      "genre": "caption",
+      "debut": "FIG. 1. Bell test schematic and",
+      "attendu": true
+     }
+    ]
+   },
+   {
+    "id": "hensen-4",
+    "rang": 1,
+    "trouves": [
+     {
+      "page": 3,
+      "genre": "paragraph",
+      "debut": "The separation of the spins by",
+      "attendu": true
+     },
+     {
+      "page": 3,
+      "genre": "paragraph",
+      "debut": "We implement an event-ready Bell setup16,17",
+      "attendu": false
+     },
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "Here we report on a Bell",
+      "attendu": false
+     },
+     {
+      "page": 6,
+      "genre": "paragraph",
+      "debut": "We run 245 trials of the",
+      "attendu": false
+     },
+     {
+      "page": 3,
+      "genre": "paragraph",
+      "debut": "We generate entanglement between the two",
+      "attendu": false
+     }
+    ]
+   },
+   {
+    "id": "hensen-5",
+    "rang": 5,
+    "trouves": [
+     {
+      "page": 6,
+      "genre": "paragraph",
+      "debut": "The assumptions made in the conventional",
+      "attendu": false
+     },
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "Here we report on a Bell",
+      "attendu": false
+     },
+     {
+      "page": 6,
+      "genre": "paragraph",
+      "debut": "Our experiment realizes the first Bell",
+      "attendu": false
+     },
+     {
+      "page": 6,
+      "genre": "paragraph",
+      "debut": "We run 245 trials of the",
+      "attendu": false
+     },
+     {
+      "page": 7,
+      "genre": "paragraph",
+      "debut": "Strictly speaking, no Bell experiment can",
+      "attendu": true
+     }
+    ]
+   },
+   {
+    "id": "hensen-6",
+    "rang": 7,
+    "trouves": [
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "Here we report on a Bell",
+      "attendu": false
+     },
+     {
+      "page": 7,
+      "genre": "paragraph",
+      "debut": "Strictly speaking, no Bell experiment can",
+      "attendu": false
+     },
+     {
+      "page": 3,
+      "genre": "paragraph",
+      "debut": "An elegant approach for realizing a",
+      "attendu": false
+     },
+     {
+      "page": 6,
+      "genre": "paragraph",
+      "debut": "Using the results of the characterization",
+      "attendu": false
+     },
+     {
+      "page": 5,
+      "genre": "paragraph",
+      "debut": "As a final characterization we run",
+      "attendu": false
+     }
+    ]
+   },
+   {
+    "id": "gw170817-1",
+    "rang": 4,
+    "trouves": [
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "On August 17, 2017 at 12∶41:04",
+      "attendu": false
+     },
+     {
+      "page": 2,
+      "genre": "caption",
+      "debut": "FIG. 1. Time-frequency representations [65] of",
+      "attendu": false
+     },
+     {
+      "page": 3,
+      "genre": "paragraph",
+      "debut": "Additionally, a short instrumental noise transient",
+      "attendu": false
+     },
+     {
+      "page": 3,
+      "genre": "paragraph",
+      "debut": "The combined SNR of GW170817 is",
+      "attendu": true
+     },
+     {
+      "page": 8,
+      "genre": "paragraph",
+      "debut": "In this Letter we have presented",
+      "attendu": false
+     }
+    ]
+   },
+   {
+    "id": "gw170817-2",
+    "rang": 3,
+    "trouves": [
+     {
+      "page": 5,
+      "genre": "paragraph",
+      "debut": "to the one observed at the",
+      "attendu": false
+     },
+     {
+      "page": 3,
+      "genre": "paragraph",
+      "debut": "Additionally, a short instrumental noise transient",
+      "attendu": false
+     },
+     {
+      "page": 3,
+      "genre": "paragraph",
+      "debut": "GW170817 was initially identified as a",
+      "attendu": true
+     },
+     {
+      "page": 2,
+      "genre": "paragraph",
+      "debut": "At the time of GW170817, the",
+      "attendu": false
+     },
+     {
+      "page": 8,
+      "genre": "paragraph",
+      "debut": "In this Letter we have presented",
+      "attendu": false
+     }
+    ]
+   },
+   {
+    "id": "gw170817-3",
+    "rang": 1,
+    "trouves": [
+     {
+      "page": 4,
+      "genre": "paragraph",
+      "debut": "GW170817 was identified as the most",
+      "attendu": true
+     },
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "On August 17, 2017 at 12∶41:04",
+      "attendu": false
+     },
+     {
+      "page": 7,
+      "genre": "paragraph",
+      "debut": "V. IMPLICATIONS A. Astrophysical rate Our",
+      "attendu": false
+     },
+     {
+      "page": 3,
+      "genre": "paragraph",
+      "debut": "The combined SNR of GW170817 is",
+      "attendu": false
+     },
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "Toward the end of the O2",
+      "attendu": false
+     }
+    ]
+   },
+   {
+    "id": "gw170817-4",
+    "rang": 3,
+    "trouves": [
+     {
+      "page": 4,
+      "genre": "paragraph",
+      "debut": "GW170817 was identified as the most",
+      "attendu": false
+     },
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "On August 17, 2017 at 12∶41:04",
+      "attendu": false
+     },
+     {
+      "page": 4,
+      "genre": "paragraph",
+      "debut": "The properties of gravitational-wave sources are",
+      "attendu": true
+     },
+     {
+      "page": 3,
+      "genre": "caption",
+      "debut": "The time-series data visualized in this",
+      "attendu": false
+     },
+     {
+      "page": 3,
+      "genre": "caption",
+      "debut": "FIG. 2. Mitigation of the glitch",
+      "attendu": false
+     }
+    ]
+   },
+   {
+    "id": "gw170817-5",
+    "rang": 1,
+    "trouves": [
+     {
+      "page": 2,
+      "genre": "paragraph",
+      "debut": "Gravitational-wave observations alone are able to",
+      "attendu": true
+     },
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "On August 17, 2017 at 12∶41:04",
+      "attendu": false
+     },
+     {
+      "page": 8,
+      "genre": "paragraph",
+      "debut": "In this Letter we have presented",
+      "attendu": false
+     },
+     {
+      "page": 6,
+      "genre": "paragraph",
+      "debut": "Since the energy emitted in gravitational",
+      "attendu": false
+     },
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "GW170817: Observation of Gravitational Waves from",
+      "attendu": false
+     }
+    ]
+   },
+   {
+    "id": "gw170817-6",
+    "rang": 1,
+    "trouves": [
+     {
+      "page": 5,
+      "genre": "paragraph",
+      "debut": "While the chirp mass is well",
+      "attendu": true
+     },
+     {
+      "page": 5,
+      "genre": "paragraph",
+      "debut": "to the one observed at the",
+      "attendu": false
+     },
+     {
+      "page": 3,
+      "genre": "paragraph",
+      "debut": "Additionally, a short instrumental noise transient",
+      "attendu": false
+     },
+     {
+      "page": 5,
+      "genre": "table",
+      "debut": "TABLE I. Source properties for GW170817:",
+      "attendu": false
+     },
+     {
+      "page": 3,
+      "genre": "caption",
+      "debut": "The time-series data visualized in this",
+      "attendu": false
+     }
+    ]
+   },
+   {
+    "id": "vqe-1",
+    "rang": 3,
+    "trouves": [
+     {
+      "page": 4,
+      "genre": "caption",
+      "debut": "FIG. 3. Finding the ground state",
+      "attendu": false
+     },
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "Quantum computers promise to efficiently solve",
+      "attendu": false
+     },
+     {
+      "page": 4,
+      "genre": "caption",
+      "debut": "Fig. 4. This allows for the",
+      "attendu": true
+     },
+     {
+      "page": 4,
+      "genre": "caption",
+      "debut": "FIG. 4. Bond dissociation curve of",
+      "attendu": false
+     },
+     {
+      "page": 9,
+      "genre": "paragraph",
+      "debut": "These errors can be arbitrarily reduced",
+      "attendu": false
+     }
+    ]
+   },
+   {
+    "id": "vqe-2",
+    "rang": 2,
+    "trouves": [
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "ments for coherent evolution. We have",
+      "attendu": false
+     },
+     {
+      "page": 9,
+      "genre": "paragraph",
+      "debut": "We wish to find the average",
+      "attendu": true
+     },
+     {
+      "page": 7,
+      "genre": "paragraph",
+      "debut": "1. Design a quantum circuit, controlled",
+      "attendu": false
+     },
+     {
+      "page": 2,
+      "genre": "paragraph",
+      "debut": "are well approximated as a sum",
+      "attendu": true
+     },
+     {
+      "page": 8,
+      "genre": "paragraph",
+      "debut": "Let H be a 2n ×",
+      "attendu": false
+     }
+    ]
+   },
+   {
+    "id": "vqe-3",
+    "rang": 8,
+    "trouves": [
+     {
+      "page": 2,
+      "genre": "caption",
+      "debut": "FIG. 1. Architecture of the quantum-variational",
+      "attendu": false
+     },
+     {
+      "page": 2,
+      "genre": "paragraph",
+      "debut": "Algorithm 2: Quantum variational eigensolver The",
+      "attendu": false
+     },
+     {
+      "page": 2,
+      "genre": "paragraph",
+      "debut": "By varying the experimental parameters in",
+      "attendu": false
+     },
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "ments for coherent evolution. We have",
+      "attendu": false
+     },
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "Quantum computers promise to efficiently solve",
+      "attendu": false
+     }
+    ]
+   },
+   {
+    "id": "vqe-4",
+    "rang": 1,
+    "trouves": [
+     {
+      "page": 3,
+      "genre": "paragraph",
+      "debut": "The ability to prepare an arbitrary",
+      "attendu": true
+     },
+     {
+      "page": 7,
+      "genre": "paragraph",
+      "debut": "For the specific case of He-H+",
+      "attendu": false
+     },
+     {
+      "page": 4,
+      "genre": "caption",
+      "debut": "FIG. 3. Finding the ground state",
+      "attendu": false
+     },
+     {
+      "page": 3,
+      "genre": "paragraph",
+      "debut": "Prototype demonstration We have implemented the",
+      "attendu": true
+     },
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "ments for coherent evolution. We have",
+      "attendu": false
+     }
+    ]
+   },
+   {
+    "id": "vqe-5",
+    "rang": 8,
+    "trouves": [
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "Quantum computers promise to efficiently solve",
+      "attendu": false
+     },
+     {
+      "page": 2,
+      "genre": "paragraph",
+      "debut": "Algorithm 2: Quantum variational eigensolver The",
+      "attendu": false
+     },
+     {
+      "page": 9,
+      "genre": "paragraph",
+      "debut": "From this coarse analysis, we conclude",
+      "attendu": false
+     },
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "ments for coherent evolution. We have",
+      "attendu": false
+     },
+     {
+      "page": 2,
+      "genre": "paragraph",
+      "debut": "It is well known that the",
+      "attendu": false
+     }
+    ]
+   },
+   {
+    "id": "vqe-6",
+    "rang": 2,
+    "trouves": [
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "Quantum computers promise to efficiently solve",
+      "attendu": false
+     },
+     {
+      "page": 2,
+      "genre": "paragraph",
+      "debut": "Algorithm 2: Quantum variational eigensolver The",
+      "attendu": true
+     },
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "The proposed approach, by drastically reducing",
+      "attendu": false
+     },
+     {
+      "page": 2,
+      "genre": "paragraph",
+      "debut": "O(1). In essence, we dramatically reduce",
+      "attendu": true
+     },
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "ments for coherent evolution. We have",
+      "attendu": false
+     }
+    ]
+   },
+   {
+    "id": "graphene-1",
+    "rang": 1,
+    "trouves": [
+     {
+      "page": 2,
+      "genre": "paragraph",
+      "debut": "Carrier mobilities in FLG were determined",
+      "attendu": true
+     },
+     {
+      "page": 3,
+      "genre": "paragraph",
+      "debut": "We have also determined the band",
+      "attendu": false
+     },
+     {
+      "page": 3,
+      "genre": "paragraph",
+      "debut": "As concerns the metallic transistor, graphene",
+      "attendu": false
+     },
+     {
+      "page": 2,
+      "genre": "paragraph",
+      "debut": "This dependence is qualitatively different from",
+      "attendu": false
+     },
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "However, this would require atomically thin",
+      "attendu": false
+     }
+    ]
+   },
+   {
+    "id": "graphene-2",
+    "rang": 1,
+    "trouves": [
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "The reported graphene films were made",
+      "attendu": true
+     },
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "Here we report the electric field",
+      "attendu": false
+     },
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "We describe monocrystalline graphitic films, which",
+      "attendu": false
+     },
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "However, this would require atomically thin",
+      "attendu": false
+     },
+     {
+      "page": 2,
+      "genre": "paragraph",
+      "debut": "Remarkably, despite being essentially gigantic fullerene",
+      "attendu": false
+     }
+    ]
+   },
+   {
+    "id": "graphene-4",
+    "rang": 4,
+    "trouves": [
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "This is truly remarkable, as no",
+      "attendu": false
+     },
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "Here we report the electric field",
+      "attendu": false
+     },
+     {
+      "page": 3,
+      "genre": "paragraph",
+      "debut": "As concerns the metallic transistor, graphene",
+      "attendu": false
+     },
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "The reported graphene films were made",
+      "attendu": true
+     },
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "One-sentence summary: We report a naturally-occurring",
+      "attendu": false
+     }
+    ]
+   },
+   {
+    "id": "graphene-5",
+    "rang": 1,
+    "trouves": [
+     {
+      "page": 3,
+      "genre": "paragraph",
+      "debut": "As concerns the metallic transistor, graphene",
+      "attendu": true
+     },
+     {
+      "page": 3,
+      "genre": "paragraph",
+      "debut": "We have also determined the band",
+      "attendu": false
+     },
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "We describe monocrystalline graphitic films, which",
+      "attendu": false
+     },
+     {
+      "page": 3,
+      "genre": "paragraph",
+      "debut": "This clearly shows that δε decreases",
+      "attendu": false
+     },
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "This is truly remarkable, as no",
+      "attendu": false
+     }
+    ]
+   },
+   {
+    "id": "graphene-6",
+    "rang": 1,
+    "trouves": [
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "However, this would require atomically thin",
+      "attendu": true
+     },
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "We describe monocrystalline graphitic films, which",
+      "attendu": false
+     },
+     {
+      "page": 2,
+      "genre": "paragraph",
+      "debut": "Without electric-field doping (at zero Vg),",
+      "attendu": false
+     },
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "Here we report the electric field",
+      "attendu": false
+     },
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "The reported graphene films were made",
+      "attendu": false
+     }
+    ]
+   }
+  ],
+  "index_s": {
+   "hensen": 1.93,
+   "gw170817": 4.98,
+   "vqe": 1.79,
+   "graphene": 1.16
+  },
+  "reponse_ms": 458.2,
+  "memoire_max_mo": 1480,
+  "memoire_avant_mo": 96
+ }
+}

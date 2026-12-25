@@ -1,0 +1,1322 @@
+{
+ "avant": {
+  "questions": [
+   {
+    "id": "cgcnn-1",
+    "rang": 2,
+    "trouves": [
+     {
+      "page": 5,
+      "genre": "paragraph",
+      "debut": "In summary, the crystal graph convolutional",
+      "attendu": false
+     },
+     {
+      "page": 3,
+      "genre": "paragraph",
+      "debut": "Figure 2(b)(c) shows the performance of",
+      "attendu": true
+     },
+     {
+      "page": 3,
+      "genre": "paragraph",
+      "debut": "After establishing the generality of CGCNN",
+      "attendu": false
+     },
+     {
+      "page": 4,
+      "genre": "paragraph",
+      "debut": "In addition to predicting continuous properties,",
+      "attendu": true
+     },
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "In this letter, we present a",
+      "attendu": false
+     }
+    ]
+   },
+   {
+    "id": "cgcnn-2",
+    "rang": 1,
+    "trouves": [
+     {
+      "page": 1,
+      "genre": "caption",
+      "debut": "FIG. 1. Illustration of the crystal",
+      "attendu": true
+     },
+     {
+      "page": 2,
+      "genre": "paragraph",
+      "debut": "(a), a crystal graph G is",
+      "attendu": true
+     },
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "The main idea in our approach",
+      "attendu": true
+     },
+     {
+      "page": 7,
+      "genre": "paragraph",
+      "debut": "Then, we apply one convolutions to",
+      "attendu": false
+     },
+     {
+      "page": 7,
+      "genre": "paragraph",
+      "debut": "In Fig. S1, we convert the",
+      "attendu": false
+     }
+    ]
+   },
+   {
+    "id": "cgcnn-3",
+    "rang": 1,
+    "trouves": [
+     {
+      "page": 2,
+      "genre": "paragraph",
+      "debut": "The convolutional neural networks built on",
+      "attendu": true
+     },
+     {
+      "page": 2,
+      "genre": "paragraph",
+      "debut": "After R convolutions, the network automatically",
+      "attendu": true
+     },
+     {
+      "page": 8,
+      "genre": "paragraph",
+      "debut": "i from the t-th convolution is",
+      "attendu": false
+     },
+     {
+      "page": 7,
+      "genre": "paragraph",
+      "debut": "It is worth noting that by",
+      "attendu": false
+     },
+     {
+      "page": 3,
+      "genre": "paragraph",
+      "debut": "where ⊕denotes concatenation of atom and",
+      "attendu": true
+     }
+    ]
+   },
+   {
+    "id": "cgcnn-4",
+    "rang": 2,
+    "trouves": [
+     {
+      "page": 5,
+      "genre": "paragraph",
+      "debut": "In summary, the crystal graph convolutional",
+      "attendu": false
+     },
+     {
+      "page": 3,
+      "genre": "paragraph",
+      "debut": "After establishing the generality of CGCNN",
+      "attendu": true
+     },
+     {
+      "page": 8,
+      "genre": "paragraph",
+      "debut": "We first randomly divide our database",
+      "attendu": false
+     },
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "The use of machine learning methods",
+      "attendu": false
+     },
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "In this letter, we present a",
+      "attendu": true
+     }
+    ]
+   },
+   {
+    "id": "cgcnn-5",
+    "rang": 42,
+    "trouves": [
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "The use of machine learning methods",
+      "attendu": false
+     },
+     {
+      "page": 1,
+      "genre": "caption",
+      "debut": "FIG. 1. Illustration of the crystal",
+      "attendu": false
+     },
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "The main idea in our approach",
+      "attendu": false
+     },
+     {
+      "page": 3,
+      "genre": "paragraph",
+      "debut": "After establishing the generality of CGCNN",
+      "attendu": false
+     },
+     {
+      "page": 7,
+      "genre": "paragraph",
+      "debut": "Then, we apply one convolutions to",
+      "attendu": false
+     }
+    ]
+   },
+   {
+    "id": "cgcnn-6",
+    "rang": 4,
+    "trouves": [
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "The use of machine learning methods",
+      "attendu": false
+     },
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "We also demonstrate the interpretability of",
+      "attendu": false
+     },
+     {
+      "page": 4,
+      "genre": "paragraph",
+      "debut": "We demonstrate how these local chemical",
+      "attendu": false
+     },
+     {
+      "page": 4,
+      "genre": "paragraph",
+      "debut": "i to a scalar ˜vi and",
+      "attendu": true
+     },
+     {
+      "page": 9,
+      "genre": "paragraph",
+      "debut": "To get better interpretability, we directly",
+      "attendu": true
+     }
+    ]
+   },
+   {
+    "id": "carleo-1",
+    "rang": 1,
+    "trouves": [
+     {
+      "page": 4,
+      "genre": "caption",
+      "debut": "Figure 3. Finding the many-body ground-state",
+      "attendu": true
+     },
+     {
+      "page": 4,
+      "genre": "paragraph",
+      "debut": "accuracy which is compatible with a",
+      "attendu": true
+     },
+     {
+      "page": 5,
+      "genre": "paragraph",
+      "debut": "Outlook — Variational quantum states based",
+      "attendu": false
+     },
+     {
+      "page": 3,
+      "genre": "caption",
+      "debut": "Figure 2. Neural Network representation of",
+      "attendu": false
+     },
+     {
+      "page": 2,
+      "genre": "paragraph",
+      "debut": "Neural-Network Quantum States — Consider a",
+      "attendu": false
+     }
+    ]
+   },
+   {
+    "id": "carleo-2",
+    "rang": 1,
+    "trouves": [
+     {
+      "page": 2,
+      "genre": "caption",
+      "debut": "Figure 1. Artificial Neural network encoding",
+      "attendu": true
+     },
+     {
+      "page": 2,
+      "genre": "paragraph",
+      "debut": "Neural-Network Quantum States — Consider a",
+      "attendu": true
+     },
+     {
+      "page": 3,
+      "genre": "caption",
+      "debut": "Figure 2. Neural Network representation of",
+      "attendu": false
+     },
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "The challenge posed by the many-body",
+      "attendu": false
+     },
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "Here we introduce a representation of",
+      "attendu": false
+     }
+    ]
+   },
+   {
+    "id": "carleo-3",
+    "rang": 2,
+    "trouves": [
+     {
+      "page": 2,
+      "genre": "paragraph",
+      "debut": "Given a general expression for the",
+      "attendu": false
+     },
+     {
+      "page": 8,
+      "genre": "paragraph",
+      "debut": "Initially the network weights W are",
+      "attendu": true
+     },
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "In a much broader context, the",
+      "attendu": false
+     },
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "plored regimes exist, including many interesting",
+      "attendu": false
+     },
+     {
+      "page": 6,
+      "genre": "paragraph",
+      "debut": "[31] Sandvik, A. W. Finite-size scaling",
+      "attendu": false
+     }
+    ]
+   },
+   {
+    "id": "carleo-4",
+    "rang": 1,
+    "trouves": [
+     {
+      "page": 3,
+      "genre": "caption",
+      "debut": "Figure 2. Neural Network representation of",
+      "attendu": true
+     },
+     {
+      "page": 3,
+      "genre": "paragraph",
+      "debut": "To validate our scheme, we consider",
+      "attendu": true
+     },
+     {
+      "page": 6,
+      "genre": "paragraph",
+      "debut": "[31] Sandvik, A. W. Finite-size scaling",
+      "attendu": false
+     },
+     {
+      "page": 2,
+      "genre": "paragraph",
+      "debut": "where hi = {−1, 1} is",
+      "attendu": false
+     },
+     {
+      "page": 6,
+      "genre": "paragraph",
+      "debut": "[5] Rommer, S. & Ostlund, S.",
+      "attendu": false
+     }
+    ]
+   },
+   {
+    "id": "carleo-5",
+    "rang": 1,
+    "trouves": [
+     {
+      "page": 4,
+      "genre": "caption",
+      "debut": "Figure 3. Finding the many-body ground-state",
+      "attendu": true
+     },
+     {
+      "page": 5,
+      "genre": "paragraph",
+      "debut": "Outlook — Variational quantum states based",
+      "attendu": false
+     },
+     {
+      "page": 2,
+      "genre": "paragraph",
+      "debut": "tic framework for reinforcement learning of",
+      "attendu": false
+     },
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "The challenge posed by the many-body",
+      "attendu": false
+     },
+     {
+      "page": 3,
+      "genre": "paragraph",
+      "debut": "In the following, we consider the",
+      "attendu": false
+     }
+    ]
+   },
+   {
+    "id": "carleo-6",
+    "rang": 2,
+    "trouves": [
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "The challenge posed by the many-body",
+      "attendu": false
+     },
+     {
+      "page": 2,
+      "genre": "paragraph",
+      "debut": "The mathematical foundations for the ability",
+      "attendu": true
+     },
+     {
+      "page": 4,
+      "genre": "paragraph",
+      "debut": "den unit density (α ∼4) we",
+      "attendu": false
+     },
+     {
+      "page": 2,
+      "genre": "paragraph",
+      "debut": "are, in general, to be taken",
+      "attendu": false
+     },
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "plored regimes exist, including many interesting",
+      "attendu": false
+     }
+    ]
+   },
+   {
+    "id": "pulsar-1",
+    "rang": 13,
+    "trouves": [
+     {
+      "page": 30,
+      "genre": "paragraph",
+      "debut": "motion of a binary system would",
+      "attendu": false
+     },
+     {
+      "page": 34,
+      "genre": "paragraph",
+      "debut": "The outcome of our calculations would",
+      "attendu": false
+     },
+     {
+      "page": 2,
+      "genre": "paragraph",
+      "debut": "Many physically motivated extensions to general",
+      "attendu": false
+     },
+     {
+      "page": 27,
+      "genre": "paragraph",
+      "debut": "where the values and 1-σ uncertainties",
+      "attendu": false
+     },
+     {
+      "page": 29,
+      "genre": "paragraph",
+      "debut": "The only unknown parameters in this",
+      "attendu": false
+     }
+    ]
+   },
+   {
+    "id": "pulsar-2",
+    "rang": 1,
+    "trouves": [
+     {
+      "page": 3,
+      "genre": "paragraph",
+      "debut": "Mass of the white dwarf The",
+      "attendu": true
+     },
+     {
+      "page": 30,
+      "genre": "paragraph",
+      "debut": "GR is recovered for G∗= G",
+      "attendu": false
+     },
+     {
+      "page": 15,
+      "genre": "paragraph",
+      "debut": "Figure 2. Mass Measurement of the",
+      "attendu": true
+     },
+     {
+      "page": 21,
+      "genre": "paragraph",
+      "debut": "We reduced the data using routines",
+      "attendu": false
+     },
+     {
+      "page": 3,
+      "genre": "paragraph",
+      "debut": "In the most widely accepted scenario,",
+      "attendu": true
+     }
+    ]
+   },
+   {
+    "id": "pulsar-3",
+    "rang": 9,
+    "trouves": [
+     {
+      "page": 6,
+      "genre": "paragraph",
+      "debut": "for NSs up to 1.47 M⊙has",
+      "attendu": false
+     },
+     {
+      "page": 30,
+      "genre": "paragraph",
+      "debut": "motion of a binary system would",
+      "attendu": false
+     },
+     {
+      "page": 35,
+      "genre": "paragraph",
+      "debut": "During the LMXB phase, a pulsar",
+      "attendu": false
+     },
+     {
+      "page": 8,
+      "genre": "paragraph",
+      "debut": "possible. Whereas the slow spin period",
+      "attendu": false
+     },
+     {
+      "page": 34,
+      "genre": "paragraph",
+      "debut": "binaries (LMXBs) in which the binary",
+      "attendu": false
+     }
+    ]
+   },
+   {
+    "id": "pulsar-4",
+    "rang": 1,
+    "trouves": [
+     {
+      "page": 2,
+      "genre": "paragraph",
+      "debut": "PSR J0348+0432 & optical observations of",
+      "attendu": true
+     },
+     {
+      "page": 21,
+      "genre": "paragraph",
+      "debut": "VLT spectral observations and analysis We",
+      "attendu": true
+     },
+     {
+      "page": 31,
+      "genre": "paragraph",
+      "debut": "Constraints on the phase evolution of",
+      "attendu": false
+     },
+     {
+      "page": 25,
+      "genre": "paragraph",
+      "debut": "Radio observations The observing setup for",
+      "attendu": true
+     },
+     {
+      "page": 21,
+      "genre": "paragraph",
+      "debut": "Our setup covers the spectral range",
+      "attendu": false
+     }
+    ]
+   },
+   {
+    "id": "pulsar-5",
+    "rang": 3,
+    "trouves": [
+     {
+      "page": 7,
+      "genre": "paragraph",
+      "debut": "If the gravitational interaction between two",
+      "attendu": false
+     },
+     {
+      "page": 35,
+      "genre": "paragraph",
+      "debut": "During the LMXB phase, a pulsar",
+      "attendu": false
+     },
+     {
+      "page": 5,
+      "genre": "paragraph",
+      "debut": "PSR J0348+0432 as a testbed for",
+      "attendu": true
+     },
+     {
+      "page": 2,
+      "genre": "paragraph",
+      "debut": "Many physically motivated extensions to general",
+      "attendu": true
+     },
+     {
+      "page": 7,
+      "genre": "paragraph",
+      "debut": "Furthermore, in an extension of the",
+      "attendu": false
+     }
+    ]
+   },
+   {
+    "id": "pulsar-6",
+    "rang": 38,
+    "trouves": [
+     {
+      "page": 5,
+      "genre": "paragraph",
+      "debut": "Because the magnitude of strong-field effects",
+      "attendu": false
+     },
+     {
+      "page": 53,
+      "genre": "paragraph",
+      "debut": "93. The effect of a variable",
+      "attendu": false
+     },
+     {
+      "page": 27,
+      "genre": "paragraph",
+      "debut": "Intrinsic orbital decay As described in",
+      "attendu": false
+     },
+     {
+      "page": 27,
+      "genre": "paragraph",
+      "debut": "where we have adopted the 10%",
+      "attendu": false
+     },
+     {
+      "page": 10,
+      "genre": "paragraph",
+      "debut": "For these reasons we have adopted",
+      "attendu": false
+     }
+    ]
+   }
+  ],
+  "index_s": {
+   "cgcnn": 1.65,
+   "carleo": 2.37,
+   "pulsar": 7.07
+  },
+  "reponse_ms": 378.6,
+  "memoire_max_mo": 1430,
+  "memoire_avant_mo": 96
+ },
+ "premiere-correction": {
+  "questions": [
+   {
+    "id": "cgcnn-1",
+    "rang": 2,
+    "trouves": [
+     {
+      "page": 5,
+      "genre": "paragraph",
+      "debut": "In summary, the crystal graph convolutional",
+      "attendu": false
+     },
+     {
+      "page": 3,
+      "genre": "paragraph",
+      "debut": "Figure 2(b)(c) shows the performance of",
+      "attendu": true
+     },
+     {
+      "page": 3,
+      "genre": "paragraph",
+      "debut": "After establishing the generality of CGCNN",
+      "attendu": false
+     },
+     {
+      "page": 4,
+      "genre": "paragraph",
+      "debut": "In addition to predicting continuous properties,",
+      "attendu": true
+     },
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "In this letter, we present a",
+      "attendu": false
+     }
+    ]
+   },
+   {
+    "id": "cgcnn-2",
+    "rang": 1,
+    "trouves": [
+     {
+      "page": 1,
+      "genre": "caption",
+      "debut": "FIG. 1. Illustration of the crystal",
+      "attendu": true
+     },
+     {
+      "page": 2,
+      "genre": "paragraph",
+      "debut": "(a), a crystal graph G is",
+      "attendu": true
+     },
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "The main idea in our approach",
+      "attendu": true
+     },
+     {
+      "page": 8,
+      "genre": "paragraph",
+      "debut": "After convolution, we apply a simple",
+      "attendu": false
+     },
+     {
+      "page": 7,
+      "genre": "paragraph",
+      "debut": "Then, we apply one convolutions to",
+      "attendu": false
+     }
+    ]
+   },
+   {
+    "id": "cgcnn-3",
+    "rang": 1,
+    "trouves": [
+     {
+      "page": 2,
+      "genre": "paragraph",
+      "debut": "The convolutional neural networks built on",
+      "attendu": true
+     },
+     {
+      "page": 2,
+      "genre": "paragraph",
+      "debut": "After R convolutions, the network automatically",
+      "attendu": true
+     },
+     {
+      "page": 8,
+      "genre": "paragraph",
+      "debut": "i from the t-th convolution is",
+      "attendu": false
+     },
+     {
+      "page": 7,
+      "genre": "paragraph",
+      "debut": "It is worth noting that by",
+      "attendu": false
+     },
+     {
+      "page": 3,
+      "genre": "paragraph",
+      "debut": "where ⊕denotes concatenation of atom and",
+      "attendu": true
+     }
+    ]
+   },
+   {
+    "id": "cgcnn-4",
+    "rang": 2,
+    "trouves": [
+     {
+      "page": 5,
+      "genre": "paragraph",
+      "debut": "In summary, the crystal graph convolutional",
+      "attendu": false
+     },
+     {
+      "page": 3,
+      "genre": "paragraph",
+      "debut": "After establishing the generality of CGCNN",
+      "attendu": true
+     },
+     {
+      "page": 8,
+      "genre": "paragraph",
+      "debut": "We first randomly divide our database",
+      "attendu": false
+     },
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "The use of machine learning methods",
+      "attendu": false
+     },
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "In this letter, we present a",
+      "attendu": true
+     }
+    ]
+   },
+   {
+    "id": "cgcnn-5",
+    "rang": 21,
+    "trouves": [
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "The use of machine learning methods",
+      "attendu": false
+     },
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "In this letter, we present a",
+      "attendu": false
+     },
+     {
+      "page": 1,
+      "genre": "caption",
+      "debut": "FIG. 1. Illustration of the crystal",
+      "attendu": false
+     },
+     {
+      "page": 2,
+      "genre": "paragraph",
+      "debut": "(a), a crystal graph G is",
+      "attendu": false
+     },
+     {
+      "page": 2,
+      "genre": "paragraph",
+      "debut": "The convolutional neural networks built on",
+      "attendu": false
+     }
+    ]
+   },
+   {
+    "id": "cgcnn-6",
+    "rang": 5,
+    "trouves": [
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "The use of machine learning methods",
+      "attendu": false
+     },
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "We also demonstrate the interpretability of",
+      "attendu": false
+     },
+     {
+      "page": 4,
+      "genre": "paragraph",
+      "debut": "We demonstrate how these local chemical",
+      "attendu": false
+     },
+     {
+      "page": 5,
+      "genre": "paragraph",
+      "debut": "In summary, the crystal graph convolutional",
+      "attendu": false
+     },
+     {
+      "page": 4,
+      "genre": "paragraph",
+      "debut": "i to a scalar ˜vi and",
+      "attendu": true
+     }
+    ]
+   },
+   {
+    "id": "carleo-1",
+    "rang": 1,
+    "trouves": [
+     {
+      "page": 4,
+      "genre": "caption",
+      "debut": "Figure 3. Finding the many-body ground-state",
+      "attendu": true
+     },
+     {
+      "page": 3,
+      "genre": "paragraph",
+      "debut": "In Fig. 3 we show the",
+      "attendu": false
+     },
+     {
+      "page": 3,
+      "genre": "paragraph",
+      "debut": "In the following, we consider the",
+      "attendu": false
+     },
+     {
+      "page": 4,
+      "genre": "paragraph",
+      "debut": "accuracy which is compatible with a",
+      "attendu": true
+     },
+     {
+      "page": 5,
+      "genre": "paragraph",
+      "debut": "Outlook — Variational quantum states based",
+      "attendu": false
+     }
+    ]
+   },
+   {
+    "id": "carleo-2",
+    "rang": 1,
+    "trouves": [
+     {
+      "page": 2,
+      "genre": "caption",
+      "debut": "Figure 1. Artificial Neural network encoding",
+      "attendu": true
+     },
+     {
+      "page": 2,
+      "genre": "paragraph",
+      "debut": "Neural-Network Quantum States — Consider a",
+      "attendu": true
+     },
+     {
+      "page": 3,
+      "genre": "caption",
+      "debut": "Figure 2. Neural Network representation of",
+      "attendu": false
+     },
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "The challenge posed by the many-body",
+      "attendu": false
+     },
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "Here we introduce a representation of",
+      "attendu": false
+     }
+    ]
+   },
+   {
+    "id": "carleo-3",
+    "rang": 1,
+    "trouves": [
+     {
+      "page": 3,
+      "genre": "paragraph",
+      "debut": "Ground State — To demonstrate the",
+      "attendu": true
+     },
+     {
+      "page": 2,
+      "genre": "paragraph",
+      "debut": "tic framework for reinforcement learning of",
+      "attendu": true
+     },
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "The challenge posed by the many-body",
+      "attendu": false
+     },
+     {
+      "page": 3,
+      "genre": "paragraph",
+      "debut": "In the following, we consider the",
+      "attendu": false
+     },
+     {
+      "page": 2,
+      "genre": "paragraph",
+      "debut": "Given a general expression for the",
+      "attendu": false
+     }
+    ]
+   },
+   {
+    "id": "carleo-4",
+    "rang": 3,
+    "trouves": [
+     {
+      "page": 5,
+      "genre": "paragraph",
+      "debut": "Outlook — Variational quantum states based",
+      "attendu": false
+     },
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "The challenge posed by the many-body",
+      "attendu": false
+     },
+     {
+      "page": 3,
+      "genre": "caption",
+      "debut": "Figure 2. Neural Network representation of",
+      "attendu": true
+     },
+     {
+      "page": 3,
+      "genre": "paragraph",
+      "debut": "In the following, we consider the",
+      "attendu": true
+     },
+     {
+      "page": 5,
+      "genre": "paragraph",
+      "debut": "advances in machine learning, like deep",
+      "attendu": false
+     }
+    ]
+   },
+   {
+    "id": "carleo-5",
+    "rang": 1,
+    "trouves": [
+     {
+      "page": 4,
+      "genre": "caption",
+      "debut": "Figure 3. Finding the many-body ground-state",
+      "attendu": true
+     },
+     {
+      "page": 5,
+      "genre": "paragraph",
+      "debut": "Outlook — Variational quantum states based",
+      "attendu": false
+     },
+     {
+      "page": 2,
+      "genre": "paragraph",
+      "debut": "tic framework for reinforcement learning of",
+      "attendu": false
+     },
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "The challenge posed by the many-body",
+      "attendu": false
+     },
+     {
+      "page": 2,
+      "genre": "paragraph",
+      "debut": "Neural-Network Quantum States — Consider a",
+      "attendu": false
+     }
+    ]
+   },
+   {
+    "id": "carleo-6",
+    "rang": 2,
+    "trouves": [
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "The challenge posed by the many-body",
+      "attendu": false
+     },
+     {
+      "page": 2,
+      "genre": "paragraph",
+      "debut": "The mathematical foundations for the ability",
+      "attendu": true
+     },
+     {
+      "page": 4,
+      "genre": "caption",
+      "debut": "Figure 3. Finding the many-body ground-state",
+      "attendu": false
+     },
+     {
+      "page": 4,
+      "genre": "paragraph",
+      "debut": "den unit density (α ∼4) we",
+      "attendu": false
+     },
+     {
+      "page": 4,
+      "genre": "paragraph",
+      "debut": "We next study the AFH model",
+      "attendu": false
+     }
+    ]
+   },
+   {
+    "id": "pulsar-1",
+    "rang": 14,
+    "trouves": [
+     {
+      "page": 30,
+      "genre": "paragraph",
+      "debut": "motion of a binary system would",
+      "attendu": false
+     },
+     {
+      "page": 34,
+      "genre": "paragraph",
+      "debut": "The outcome of our calculations would",
+      "attendu": false
+     },
+     {
+      "page": 2,
+      "genre": "paragraph",
+      "debut": "Many physically motivated extensions to general",
+      "attendu": false
+     },
+     {
+      "page": 27,
+      "genre": "paragraph",
+      "debut": "where the values and 1-σ uncertainties",
+      "attendu": false
+     },
+     {
+      "page": 29,
+      "genre": "paragraph",
+      "debut": "The only unknown parameters in this",
+      "attendu": false
+     }
+    ]
+   },
+   {
+    "id": "pulsar-2",
+    "rang": 1,
+    "trouves": [
+     {
+      "page": 3,
+      "genre": "paragraph",
+      "debut": "Mass of the white dwarf The",
+      "attendu": true
+     },
+     {
+      "page": 30,
+      "genre": "paragraph",
+      "debut": "GR is recovered for G∗= G",
+      "attendu": false
+     },
+     {
+      "page": 15,
+      "genre": "paragraph",
+      "debut": "Figure 2. Mass Measurement of the",
+      "attendu": true
+     },
+     {
+      "page": 21,
+      "genre": "paragraph",
+      "debut": "We reduced the data using routines",
+      "attendu": false
+     },
+     {
+      "page": 3,
+      "genre": "paragraph",
+      "debut": "In the most widely accepted scenario,",
+      "attendu": true
+     }
+    ]
+   },
+   {
+    "id": "pulsar-3",
+    "rang": 9,
+    "trouves": [
+     {
+      "page": 6,
+      "genre": "paragraph",
+      "debut": "for NSs up to 1.47 M⊙has",
+      "attendu": false
+     },
+     {
+      "page": 30,
+      "genre": "paragraph",
+      "debut": "motion of a binary system would",
+      "attendu": false
+     },
+     {
+      "page": 35,
+      "genre": "paragraph",
+      "debut": "During the LMXB phase, a pulsar",
+      "attendu": false
+     },
+     {
+      "page": 8,
+      "genre": "paragraph",
+      "debut": "possible. Whereas the slow spin period",
+      "attendu": false
+     },
+     {
+      "page": 34,
+      "genre": "paragraph",
+      "debut": "binaries (LMXBs) in which the binary",
+      "attendu": false
+     }
+    ]
+   },
+   {
+    "id": "pulsar-4",
+    "rang": 1,
+    "trouves": [
+     {
+      "page": 2,
+      "genre": "paragraph",
+      "debut": "PSR J0348+0432 & optical observations of",
+      "attendu": true
+     },
+     {
+      "page": 21,
+      "genre": "paragraph",
+      "debut": "VLT spectral observations and analysis We",
+      "attendu": true
+     },
+     {
+      "page": 31,
+      "genre": "paragraph",
+      "debut": "Constraints on the phase evolution of",
+      "attendu": false
+     },
+     {
+      "page": 25,
+      "genre": "paragraph",
+      "debut": "Radio observations The observing setup for",
+      "attendu": true
+     },
+     {
+      "page": 21,
+      "genre": "paragraph",
+      "debut": "Our setup covers the spectral range",
+      "attendu": false
+     }
+    ]
+   },
+   {
+    "id": "pulsar-5",
+    "rang": 3,
+    "trouves": [
+     {
+      "page": 7,
+      "genre": "paragraph",
+      "debut": "If the gravitational interaction between two",
+      "attendu": false
+     },
+     {
+      "page": 35,
+      "genre": "paragraph",
+      "debut": "During the LMXB phase, a pulsar",
+      "attendu": false
+     },
+     {
+      "page": 5,
+      "genre": "paragraph",
+      "debut": "PSR J0348+0432 as a testbed for",
+      "attendu": true
+     },
+     {
+      "page": 2,
+      "genre": "paragraph",
+      "debut": "Many physically motivated extensions to general",
+      "attendu": true
+     },
+     {
+      "page": 7,
+      "genre": "paragraph",
+      "debut": "Furthermore, in an extension of the",
+      "attendu": false
+     }
+    ]
+   },
+   {
+    "id": "pulsar-6",
+    "rang": 27,
+    "trouves": [
+     {
+      "page": 5,
+      "genre": "paragraph",
+      "debut": "Because the magnitude of strong-field effects",
+      "attendu": false
+     },
+     {
+      "page": 34,
+      "genre": "paragraph",
+      "debut": "The outcome of our calculations would",
+      "attendu": false
+     },
+     {
+      "page": 27,
+      "genre": "paragraph",
+      "debut": "Intrinsic orbital decay As described in",
+      "attendu": false
+     },
+     {
+      "page": 27,
+      "genre": "paragraph",
+      "debut": "where we have adopted the 10%",
+      "attendu": false
+     },
+     {
+      "page": 29,
+      "genre": "paragraph",
+      "debut": "Constraints on dipolar radiation and Scalar-Tensor",
+      "attendu": false
+     }
+    ]
+   }
+  ],
+  "index_s": {
+   "cgcnn": 1.81,
+   "carleo": 1.69,
+   "pulsar": 6.56
+  },
+  "reponse_ms": 431.3,
+  "memoire_max_mo": 1431,
+  "memoire_avant_mo": 96
+ }
+}

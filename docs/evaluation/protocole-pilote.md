@@ -64,6 +64,39 @@ Ajouté le 25 décembre 2026, avant toute recherche sur ces articles.
 - **Changement testé :** chaque passage est comparé avec le titre de sa section, ou avec la légende de son tableau quand il en est le contenu mal lu.
 - **Règle, fixée avant la mesure :** le changement est gardé s'il trouve strictement plus de questions dans les 5 premiers que la même recherche sans lui. À égalité, il est gardé seulement si le premier passage attendu est mieux classé en moyenne (moyenne de 1 / rang) et si la réponse n'est pas plus lente de plus de 20 %.
 
+### Bibliographie sans titre
+
+Ajouté le 25 décembre 2026, avant toute mesure sur ces articles.
+
+| Article | Version | Bibliographie | Empreinte SHA-256 du PDF |
+|---|---|---|---|
+| Crystal Graph Convolutional Neural Networks | `1710.10324v3` | Sans titre | `e9b5693d1a5b4daa25f7bf61c8f97d5f55657669581a8208e2e8637b226d0970` |
+| Solving the Quantum Many-Body Problem with Artificial Neural Networks | `1606.02318v1` | Sans titre | `8ecbfe48c3c8b99f5cd511a6873a9d1e72cece656c03a50b5e90d4fc8562c6f4` |
+| A Massive Pulsar in a Compact Relativistic Binary | `1304.6875v1` | « References and Notes », suivie d'un supplément | `ff6401665f0b9c38d80240144c4c86350be95eb2b41d41913fce939996ac5b83` |
+| Deep Residual Learning | `1512.03385v1` | Titrée, suivie d'annexes | `1e0651b6810ecba34a3dbc5b5b0209226f889004607c1f203540a48d64e5a93a` |
+| Deep contextualized word representations | `1802.05365v2` | Titrée, auteur-année, suivie d'annexes | `d3859b3adb02783a2b6cad951e5554b485cad1df53b737e08c93e8925e014632` |
+
+- **Réglage :** les huit articles déjà utilisés, et sept autres choisis pour cela, dont trois sans titre de bibliographie. Avant la mesure, seule la présence d'un titre a été regardée dans les cinq articles ci-dessus.
+- **Annotation :** un agent d'IA classe à la main les passages de la bibliographie, sans voir le résultat d'Aplomb. Un autre écrit 18 questions à partir des résumés des trois premiers articles, un troisième annote les passages attendus. Tout est provisoire, à valider par Aymen.
+- **Mesure, faite une seule fois :** les passages écartés à tort, les références reconnues, puis le rang des 18 questions avec et sans la correction.
+- **Règle, fixée avant la mesure :** la correction est gardée si ces trois points sont vrais.
+  1. Aucun passage de texte, de légende, de tableau ou d'annexe n'est écarté à tort. Les notes rédigées à l'intérieur d'une bibliographie sont comptées à part.
+  2. Au moins 90 % des passages de référence sont reconnus dans les deux articles sans titre.
+  3. La recherche ne trouve pas moins de questions dans les 5 premiers, et la réponse n'est pas plus lente de plus de 20 %.
+
+**Seconde mesure, règle écrite le 25 décembre 2026 avant toute lecture par le nouveau code.** La première mesure a échoué sur le point 1 : cinq passages de *A Massive Pulsar* ont été écartés à tort (une note de tableau, la suite d'une légende et des remerciements). La correction a été faite en voyant ces passages : les cinq articles ne prouvent donc plus rien. La même règle est appliquée une seule fois à six autres articles jamais utilisés, avec 24 questions sur les quatre premiers :
+
+| Article | Version | Bibliographie | Empreinte SHA-256 du PDF |
+|---|---|---|---|
+| Loophole-free violation of a Bell inequality | `1508.05949v1` | Sans titre | `c4acd5fca880cdc64fd3273f6d80e0c7d3055954b4522f1aa89111891f212d06` |
+| GW170817 | `1710.05832v1` | Sans titre, suivie d'une longue liste d'auteurs | `0fcadae9d35e72c6c903ce6466e105e6ea84358397384a88471080acfbd2d024` |
+| A variational eigenvalue solver on a quantum processor | `1304.3061v1` | Sans titre, avec une annexe | `9a931faa3adedab5bb3a28440354ff8ba796ee62dd0086956afaac6c3e270694` |
+| Electric Field Effect in Atomically Thin Carbon Films | `cond-mat/0410550v1` | Sans titre | `eae1b7c8c60ca6ef036aff539b8ea91f21d3129ecae8ce70f3f89c44a95d69f7` |
+| RoBERTa | `1907.11692v1` | Titrée, auteur-année, suivie d'une annexe | `76a3872d244793563a5b000b818cbaf0ca8972ab1145d32be474c05b2a8f3070` |
+| Mask R-CNN | `1703.06870v3` | Titrée, après les annexes | `b595a882b763d55d933543131f32a2c4b6f41d0818d418ef46a2b66f946b67a8` |
+
+Le point 2 porte sur les quatre articles sans titre, comptés ensemble. Si la règle échoue encore, la reconnaissance par la forme n'entre pas dans l'application.
+
 ## Étape 6 : rédaction
 
 - Les mêmes 15 questions, avec rédaction.
