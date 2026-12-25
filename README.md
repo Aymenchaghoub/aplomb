@@ -109,7 +109,7 @@ Les chiffres viennent d'essais publiés, échecs compris. Le résumé est aussi 
 
 ## Suite prévue
 
-La version 1.0 est en préparation et n'est pas encore publiée. Ensuite :
+La version candidate 1.0.0-rc.1 est à l'essai. La version 1.0 n'est pas encore publiée. Ensuite :
 
 - **La rédaction d'une réponse.** Elle reste désactivée et expérimentale. Elle ne sera proposée par défaut qu'après une nouvelle mesure réussie, sur de nouvelles questions.
 - La validation des autres annotations, si possible par une seconde personne, puis un essai avec un étudiant.

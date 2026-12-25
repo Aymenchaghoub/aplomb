@@ -30,7 +30,7 @@ wheels = [
 
 [[package]]
 name = "aplomb"
-version = "1.0.0"
+version = "1.0.0rc1"
 source = { virtual = "." }
 dependencies = [
     { name = "defusedxml" },
