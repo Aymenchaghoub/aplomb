@@ -49,6 +49,11 @@ _KNOWN = re.compile(
     r"|discussion|limitations?|references|bibliography|acknowledge?ments?|appendix|appendices)\b.*",
     re.I,
 )
+_NAMES = (
+    "abstract|introduction|related works?|background|conclusions?|discussion|limitations?"
+    "|references|bibliography|acknowledge?ments?"
+)
+_ALONE = re.compile(rf"(?:\d{{1,2}}\.?\s+|[IVX]+\.\s+)?(?P<name>{_NAMES}):?", re.I)
 _REFERENCES = re.compile(r"(?:[\dIVX]+\.?\s+)?(?:references|bibliography)", re.I)
 
 
@@ -310,6 +315,8 @@ def _paragraphs(lines: list[_Line]) -> Iterator[list[_Line]]:
                 or is_over
                 or abs(line.size - main_size_of(current)) > 0.6
                 or _is_caption(line)
+                or _is_alone(line)
+                or _is_alone(last)
                 or (is_indented and not is_first_indent and (is_short or _ends(last)))
                 or (is_short and _ends(last) and len(current) > 1)
             )
@@ -322,6 +329,12 @@ def _paragraphs(lines: list[_Line]) -> Iterator[list[_Line]]:
         left, right = min(left, line.box[0]), max(right, line.box[2])
     if current:
         yield current
+
+
+def _is_alone(line: _Line) -> bool:
+    """« 1. Introduction », even when its paragraph is printed right below in the same size."""
+    title = _ALONE.fullmatch(line.text.strip())
+    return title is not None and title["name"][0].isupper()
 
 
 def main_size_of(lines: list[_Line]) -> float:
@@ -434,6 +447,8 @@ def read_passages(
         re.fullmatch(r"abstract\W*", line.text, re.I) for page in pages[:2] for line in page.lines
     )
     for page in pages:
+        # Whatever the titles look like, an article has begun by its third page.
+        has_started = has_started or page.number > 2
         lines = [
             line
             for line in page.lines
