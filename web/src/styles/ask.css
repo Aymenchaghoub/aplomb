@@ -82,6 +82,15 @@
   color: var(--texte-second);
 }
 
+.near__tables {
+  margin: 1.25rem 0 0.5rem;
+  font-size: 1rem;
+}
+
+.near__search {
+  margin-top: 1rem;
+}
+
 .near ol {
   display: grid;
   gap: 0.75rem;

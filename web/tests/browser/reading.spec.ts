@@ -263,7 +263,19 @@ test("the six reading marks, the former questions, and forgetting one", async ({
     .getByRole("button", { name: "Quelles limites les auteurs reconnaissent-ils ?" })
     .click();
   await expect(question(page)).toHaveValue("Quelles limites les auteurs reconnaissent-ils ?");
+  const places = page.getByRole("region", { name: "Où lire dans l’article" });
+  await expect(places).toContainText("Ce sont des endroits à lire, pas des réponses.");
+  await expect(cards(page)).toHaveCount(0);
+  const limits = places.getByRole("button", { name: "4 Limitations page 3" });
+  await limits.click();
+  await expect(limits).toHaveAttribute("aria-current", "true");
+  await expect(outline(page)).toBeInViewport({ ratio: 1 });
+  expect(await violations(page)).toEqual([]);
+
+  // The usual search is one click away, and only a search is kept in the former questions.
+  await places.getByRole("button", { name: "Chercher dans tout l’article" }).click();
   await expect(cards(page).first()).toBeVisible();
+  await expect(places).toHaveCount(0);
 
   await page.reload();
   const former = page.getByRole("region", { name: "Tes dernières questions" });
@@ -279,6 +291,29 @@ test("the six reading marks, the former questions, and forgetting one", async ({
   await page.reload();
   await expect(marks).toBeVisible();
   await expect(mark).toHaveCount(0);
+});
+
+test("the results come with their tables", async ({ page }) => {
+  await open(page);
+  await page.getByRole("button", { name: /^Quels résultats la méthode obtient-elle/ }).click();
+  const places = page.getByRole("region", { name: "Où lire dans l’article" });
+  await expect(places.getByRole("heading", { name: "Tableaux de ces sections" })).toBeVisible();
+  await places.getByRole("button", { name: "Table 1 page 2" }).click();
+  await expect(outline(page)).toBeInViewport();
+});
+
+test("a mark without any section says so, and falls back to the search", async ({ page }) => {
+  await page.route("**/api/articles/*/marks", async (route) => {
+    const response = await route.fetch();
+    const marks = await response.json();
+    marks.data = { sections: [], tables: [], is_named: false };
+    await route.fulfill({ response, json: marks });
+  });
+  await open(page);
+  await page.getByRole("button", { name: "Sur quelles données la méthode" }).click();
+  await expect(page.getByText("Aplomb n’a reconnu aucune section")).toBeVisible();
+  await expect(cards(page).first()).toBeVisible();
+  await expect(page.getByRole("region", { name: "Où lire dans l’article" })).toHaveCount(0);
 });
 
 test("on a small screen, a passage opens the page at a readable size", async ({ page }) => {

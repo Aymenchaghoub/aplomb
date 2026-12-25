@@ -62,6 +62,16 @@ export type Places = { number: string; total: number; places: Place[] };
 /** A section the import recognised, and the passage where its text begins. */
 export type Section = { title: string; passage: Passage };
 
+export type MarkName = "problem" | "method" | "data" | "measure" | "results" | "limits";
+
+/** Where to read for a reading mark, from the titles of the article. No section: none was found. */
+export type Reading = {
+  sections: Section[];
+  tables: Passage[];
+  /** A title names the subject. Otherwise the sections are only the most likely ones. */
+  is_named: boolean;
+};
+
 export type Question = { id: number; text: string; asked_at: string };
 
 export type WritingStatus = {
@@ -255,6 +265,8 @@ export const api = {
     call<Passage[]>("POST", `/articles/${id}/search`, { question }, signal),
   outline: (id: number, signal?: AbortSignal) =>
     call<Section[]>("GET", `/articles/${id}/outline`, undefined, signal),
+  marks: (id: number, signal?: AbortSignal) =>
+    call<Record<MarkName, Reading>>("GET", `/articles/${id}/marks`, undefined, signal),
   places: (id: number, number: string, signal?: AbortSignal) =>
     call<Places>("POST", `/articles/${id}/places`, { number }, signal),
   questions: (id: number, signal?: AbortSignal) =>

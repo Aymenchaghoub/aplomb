@@ -43,3 +43,8 @@ def test_a_text_without_a_title_is_not_a_section(title):
 def test_two_sections_with_the_same_title_stay_two():
     found = [passage("Limitations", "a"), passage("A Data", "b"), passage("Limitations", "c")]
     assert titles(found) == ["Limitations", "A Data", "Limitations"]
+
+
+def test_a_title_without_text_of_its_own_is_listed_with_its_first_subsection():
+    text = passage("6.1 Rivers", "Some text.") | {"above": ["6 Results"]}
+    assert titles([passage("5 Tests", "Text."), text]) == ["5 Tests", "6 Results", "6.1 Rivers"]

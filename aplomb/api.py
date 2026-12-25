@@ -22,6 +22,7 @@ from aplomb.encoder import E5_SMALL, Model, ModelStore
 from aplomb.errors import AplombError, Cancelled, UnavailableError
 from aplomb.imports import Importer
 from aplomb.library import Library
+from aplomb.marks import marks
 from aplomb.ollama import Ollama
 from aplomb.outline import outline
 from aplomb.search import SHOWN, Searcher
@@ -244,6 +245,12 @@ def search(article_id: RowId, body: SearchRequest, request: Request) -> list[dic
 def outline_of_article(article_id: RowId, request: Request) -> list[dict]:
     """The sections the import recognised, each with the passage where its text begins."""
     return outline(_library(request).passages(article_id))
+
+
+@router.get("/articles/{article_id}/marks")
+def marks_of_article(article_id: RowId, request: Request) -> dict[str, dict]:
+    """Where to read for each of the six reading marks. Places, not answers."""
+    return marks(_library(request).passages(article_id))
 
 
 @router.post("/articles/{article_id}/places")

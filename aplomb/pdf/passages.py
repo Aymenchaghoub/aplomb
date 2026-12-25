@@ -69,6 +69,7 @@ class Passage:
     problem: str = ""  # why the place on the page is not certain
     table: Table | None = None
     transform: pymupdf.Matrix | None = None
+    above: list[str] = field(default_factory=list)  # titles just before, without text of their own
 
     def as_dict(self) -> dict:
         """What is stored. Places are given in the coordinates of the PDF itself."""
@@ -76,6 +77,7 @@ class Passage:
         return {
             "page": self.page,
             "section": self.section,
+            "above": self.above,
             "kind": self.kind,
             "raw": self.raw,
             "text": self.text,
@@ -353,6 +355,9 @@ def _is_heading(lines: list[_Line], body: float, titles: set[str]) -> bool:
     small_capitals = text.isupper() and len(text) > 3
     if _KNOWN.fullmatch(text) and len(text) < 60:
         return stands_out or small_capitals or len(lines) == 1 and len(text) < 25
+    # « 2 ALGORITHM » or « III. DETECTORS », in the size and the weight of the text
+    if small_capitals and "=" not in text and _NUMBERED.match(text):
+        return re.search(r"[A-Z]{4}", text) is not None
     name = _title(text)
     if (stands_out or small_capitals) and name in titles:
         return True
@@ -443,6 +448,8 @@ def read_passages(
 
     passages: list[Passage] = []
     section: str | None = None
+    above: list[str] = []
+    is_empty = False
     has_started = not any(
         re.fullmatch(r"abstract\W*", line.text, re.I) for page in pages[:2] for line in page.lines
     )
@@ -458,6 +465,8 @@ def read_passages(
         lines = [line for line in lines if not any(_within(line, t.box) for t in tables)]
         for group in _paragraphs(lines):
             if _is_heading(group, body, titles):
+                above += [section] if section and is_empty else []
+                is_empty = True
                 section = " ".join(line.text for line in group)
                 has_started = True
                 continue
@@ -474,6 +483,7 @@ def read_passages(
                     page.number, section, kind, raw_text(part).strip(), text, _rects(part), numbers
                 )
                 passage.transform = page.transform
+                passage.above, above, is_empty = above, [], False
                 _check_place(passage, part, page)
                 if kind == "caption" and _names_a_table(text):
                     passage.table = _claim(tables, group, page)
