@@ -10,22 +10,13 @@ __pycache__/
 .mypy_cache/
 .venv/
 
-# Data artifacts
-data/raw/
-data/processed/
+# Imported PDFs, database and models
+data/
 *.pdf
 !tests/fixtures/pdf/fixture.pdf
-
-# Local Chroma / caches
-.chroma/
-chroma_data/
 
 # OS / editor
 .DS_Store
 Thumbs.db
 .vscode/
 .idea/
-
-
-# Aplomb: imported PDFs and database
-data/aplomb/

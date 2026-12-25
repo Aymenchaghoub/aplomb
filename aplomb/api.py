@@ -133,18 +133,18 @@ def create_app(
     @app.get("/{path:path}", include_in_schema=False)
     async def interface(path: str) -> Response:
         """Files of the interface. Any other address opens the interface itself."""
-        if path.startswith("api/"):
-            raise HTTPException(404)
         file = (web / path).resolve()
         if path and file.is_relative_to(web) and file.is_file():
             cache = "public, max-age=31536000, immutable" if "assets/" in path else "no-cache"
             return FileResponse(file, headers={"Cache-Control": cache})
+        if path.startswith(("api/", "assets/", "pdfjs/", "licences/")):
+            raise HTTPException(404)
         index = web / "index.html"
         if not index.is_file():
             return JSONResponse(
                 {
                     "code": "no_interface",
-                    "message": "L’interface n’est pas construite. Lance « make web », "
+                    "message": "L’interface n’est pas construite. Lance « make setup », "
                     "puis recharge la page.",
                 },
                 503,
