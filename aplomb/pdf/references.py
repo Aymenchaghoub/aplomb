@@ -60,7 +60,9 @@ def reference_places(passages: Sequence[dict]) -> set[int]:
     texts = [(i, passages[i]["text"]) for i in free]
     for run in [*_numbered(texts), *_by_author(texts)]:
         found.update(run)
-    return found
+    return {
+        i for i in found if _names_a_work(passages[i]["text"]) or not _follows_a_float(i, passages)
+    }
 
 
 def _names_a_work(text: str) -> bool:
@@ -70,6 +72,10 @@ def _names_a_work(text: str) -> bool:
 def _is_prose(text: str) -> bool:
     words = re.findall(r"[^\W\d_]+", text)
     return len(words) >= 8 and sum(w.lower() in _SENTENCE for w in words) > 0.2 * len(words)
+
+
+def _is_short_line(text: str) -> bool:
+    return len(text) < LAST_LINES and not _is_prose(text)
 
 
 def _is_entry(text: str) -> bool:
@@ -82,15 +88,28 @@ def _number(text: str) -> int | None:
 
 
 def _titled(inside: list[int], passages: Sequence[dict]) -> list[int]:
-    """The title is trusted. Only what reads like a text after the last entry is given back."""
-    texts = {i: passages[i]["text"] for i in inside}
-    last = max((i for i in inside if _number(texts[i]) or _is_entry(texts[i])), default=-1)
-    kept = []
-    for i in inside:
-        if i > last and _is_prose(texts[i]):
-            break
-        kept.append(i)
-    return kept
+    """The title is trusted, up to the last entry: a text without a title may follow."""
+    texts = [(i, passages[i]["text"]) for i in inside]
+    for run in _numbered(texts):
+        return [i for i in inside if i < run[0]] + run
+    last = max(
+        (at for at, (_, text) in enumerate(texts) if _number(text) or _is_entry(text)), default=-1
+    )
+    while last + 1 < len(texts) and _is_short_line(texts[last + 1][1]):
+        last += 1
+    return inside[: last + 1]
+
+
+def _follows_a_float(i: int, passages: Sequence[dict]) -> bool:
+    """The rest of a caption, or a note under a table, printed in the middle of the entries."""
+    for passage in reversed(passages[: i + 1]):
+        if passage["section"] != passages[i]["section"]:
+            return False
+        if passage["kind"] != "paragraph":
+            return True
+        if _number(passage["text"]) or _is_entry(passage["text"]):
+            return False
+    return False
 
 
 def _numbered(texts: list[tuple[int, str]]) -> Iterator[list[int]]:

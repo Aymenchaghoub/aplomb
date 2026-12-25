@@ -125,6 +125,26 @@ def test_a_titled_bibliography_does_not_swallow_what_follows_it():
     assert places([*entries, *after]) == list(range(10))
 
 
+@pytest.mark.parametrize("title", ["References and Notes", None])
+def test_a_table_among_the_references_keeps_its_text(title):
+    table = [
+        item("Table 3: Weight of the leaves.", kind="table"),
+        item("Weight of the leaves of small trees, for a given height"),
+        item(f"* Note: {PROSE}"),
+    ]
+    items = [*numbered()[:5], *table, *numbered()[5:]]
+    assert places([{**one, "section": title} for one in items]) == [0, 1, 2, 3, 4, *range(8, 13)]
+
+
+def test_the_thanks_after_a_titled_bibliography_stay_readable():
+    thanks = [
+        item("A.A. is a member of the School of Trees. " * 6),
+        item("The Forest Observatory is a facility of the Tree Foundation. " * 4),
+    ]
+    items = [{**one, "section": "References and Notes"} for one in [*numbered(), *thanks]]
+    assert places(items) == list(range(10))
+
+
 @pytest.mark.parametrize(
     ("title", "expected"),
     [
