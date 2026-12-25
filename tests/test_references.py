@@ -58,11 +58,12 @@ def test_a_titled_bibliography_does_not_swallow_what_follows_it():
     assert places([*titled(numbered()), *after]) == list(range(10))
 
 
-def test_a_table_among_the_references_keeps_its_text():
+@pytest.mark.parametrize("source", ["", " (Alder, 2011)."])
+def test_a_table_among_the_references_keeps_its_text(source: str):
     table = [
         item("Table 3: Weight of the leaves.", kind="table"),
         item("Weight of the leaves of small trees, for a given height"),
-        item(f"* Note: {PROSE}"),
+        item(f"* Note: {PROSE}{source}"),
     ]
     items = [*numbered()[:5], *table, *numbered()[5:]]
     assert places(titled(items)) == [0, 1, 2, 3, 4, *range(8, 13)]
@@ -75,6 +76,18 @@ def test_the_thanks_after_a_titled_bibliography_stay_readable():
     ]
     items = titled([*numbered(), *thanks], "References and Notes")
     assert places(items) == list(range(10))
+
+
+@pytest.mark.parametrize(
+    "thanks",
+    [
+        "We thank Marco Cedar for his careful reading of the manuscript.",
+        "Acknowledgements: this work was supported by the Forest Fund.",
+        "The authors are grateful to the Tree Foundation.",
+    ],
+)
+def test_short_thanks_after_the_last_entry_stay_readable(thanks: str):
+    assert places(titled([*numbered(), item(thanks)])) == list(range(10))
 
 
 def test_the_title_of_an_appendix_ends_the_bibliography():

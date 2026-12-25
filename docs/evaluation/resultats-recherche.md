@@ -143,11 +143,11 @@ Un article avait pourtant gagné beaucoup : `gw170817-6` passait du rang 35 au r
 **Ce qui est gardé**, car aucune des comparaisons n'y montre de perte :
 
 - le titre « References and Notes », et quelques autres, sont reconnus ;
-- les figures, les tableaux, les annexes et les remerciements imprimés sous le titre « References » ne sont plus écartés de la recherche.
+- les figures, les tableaux, les annexes et les remerciements imprimés sous le titre « References » restent en général dans la recherche. Un cas connu échappe encore : une note imprimée au-dessus du titre de son tableau, au milieu des références.
 
-Sur les 26 articles lus avant et après, les textes et leur découpage sont identiques. Deux bibliographies de plus sont reconnues, 30 passages sont rendus à la recherche, et aucun autre passage ne change. Un article déjà importé garde son ancienne lecture : pour en profiter, supprime-le et importe-le de nouveau.
+Une comparaison à part, faite sur les 26 articles du réglage et des deux mesures, montre des textes et un découpage identiques. Deux bibliographies de plus sont reconnues, 30 passages sont rendus à la recherche, et aucun autre passage ne change. Ce relevé n'est pas dans le dépôt, et ces articles ont servi au réglage : il montre l'absence de régression, pas une performance. Une relecture a ensuite trouvé deux cas encore écartés à tort, un remerciement court et une note de tableau datée. Ils sont corrigés et testés. Un article déjà importé garde son ancienne lecture : pour en profiter, supprime-le et importe-le de nouveau.
 
-**À prendre avec prudence :** la question `graphene-3` a été retirée avant la mesure, car l'article n'y répond pas. Les annotations viennent d'agents d'IA et restent **provisoires, à valider par Aymen**. Détail : [`bibliographies-1.json`](../../evaluation/resultats/bibliographies-1.json), [`bibliographies-2.json`](../../evaluation/resultats/bibliographies-2.json), [`recherche-sans-titre-1.json`](../../evaluation/resultats/recherche-sans-titre-1.json) et [`recherche-sans-titre-2.json`](../../evaluation/resultats/recherche-sans-titre-2.json).
+**À prendre avec prudence :** ce tableau décrit la reconnaissance par la forme, qui n'est pas dans l'application. La question `graphene-3` a été retirée avant la mesure, car l'article n'y répond pas. Les annotations viennent d'agents d'IA et restent **provisoires, à valider par Aymen**. Détail : [`bibliographies-1.json`](../../evaluation/resultats/bibliographies-1.json), [`bibliographies-2.json`](../../evaluation/resultats/bibliographies-2.json), [`recherche-sans-titre-1.json`](../../evaluation/resultats/recherche-sans-titre-1.json) et [`recherche-sans-titre-2.json`](../../evaluation/resultats/recherche-sans-titre-2.json).
 
 ## Ce que la recherche rate encore
 
