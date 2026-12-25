@@ -406,8 +406,8 @@ def test_a_title_printed_right_above_its_paragraph_is_still_a_title():
     page.write(72, 160, "Abstract")
     page.write(72, 172, "The gate was measured on the invented trees of the first forest, and")
     page.write(72, 184, "the result was the same on the trees of the second one.")
-    page.write(72, 214, "Discussion")
-    page.write(72, 226, "The trees that were not measured may be different from the others.")
+    page.write(72, 196, "Discussion")
+    page.write(72, 208, "The trees that were not measured may be different from the others.")
     found = [(passage["section"], passage["text"][:9]) for passage in read(page)]
     assert found[-2:] == [("Abstract", "The gate "), ("Discussion", "The trees")]
 
@@ -423,12 +423,13 @@ def test_an_abstract_that_is_not_recognised_never_hides_the_rest_of_the_article(
         sheet = pdf.new_page()
         for n, line in enumerate(lines):
             sheet.insert_text((72, 100 + 12 * n), line)
-    assert [passage.page for passage in read_passages(pdf)][-1:] == [3]
+    assert {passage.page for passage in read_passages(pdf)} == {3}
 
 
-def test_a_sentence_that_begins_with_the_name_of_a_section_is_not_cut():
+@pytest.mark.parametrize("word", ["background", "Introduction"])
+def test_the_name_of_a_section_inside_a_sentence_does_not_cut_it(word: str):
     page = Page()
     page.write(72, 130, "The trees of the first forest are described in the appendix, and the")
-    page.write(72, 142, "background")
+    page.write(72, 142, word)
     page.write(72, 154, "of the picture was removed before the leaves were counted by hand.")
-    assert "the background of the picture" in read(page)[-1]["text"]
+    assert f"the {word} of the picture" in read(page)[-1]["text"]
