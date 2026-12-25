@@ -16,7 +16,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { fetchPdf } from "../api";
+import { type Box, fetchPdf } from "../api";
 
 GlobalWorkerOptions.workerSrc = workerUrl;
 
@@ -29,7 +29,10 @@ const MAX_PIXELS = 24_000_000;
 type Loaded = { pdf: PDFDocumentProxy; pages: PDFPageProxy[] };
 
 export type PdfHandle = {
-  goTo: (page: number, options?: { top?: number; smooth?: boolean }) => void;
+  /** Without a zone, go to the top of the page. */
+  goTo: (page: number, zone?: Box) => void;
+  /** The page itself, once the PDF is open. */
+  page: (page: number) => PDFPageProxy | undefined;
 };
 
 type Props = {
@@ -41,6 +44,7 @@ type Props = {
   onScale: (scale: number) => void;
   onPage: (page: number) => void;
   onError: (error: unknown) => void;
+  onOpen?: () => void;
   overlay?: (page: PDFPageProxy, scale: number) => ReactNode;
   ref?: Ref<PdfHandle>;
 };
@@ -53,13 +57,14 @@ async function fingerprint(data: ArrayBuffer): Promise<string> {
 export class WrongFileError extends Error {}
 
 export function PdfView(props: Props) {
-  const { articleId, sha256, initialPage, zoom, onScale, onPage, onError, overlay, ref } = props;
+  const { articleId, sha256, initialPage, zoom, onScale, onPage, onError, onOpen, overlay, ref } =
+    props;
   const box = useRef<HTMLDivElement>(null);
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [width, setWidth] = useState(0);
   const [near, setNear] = useState<[number, number]>([initialPage, initialPage]);
-  const callbacks = useRef({ onScale, onPage, onError });
-  callbacks.current = { onScale, onPage, onError };
+  const callbacks = useRef({ onScale, onPage, onError, onOpen });
+  callbacks.current = { onScale, onPage, onError, onOpen };
 
   useEffect(() => {
     const request = new AbortController();
@@ -146,21 +151,38 @@ export function PdfView(props: Props) {
     measure();
   }, [isLoaded, scale, width === 0]);
 
+  useEffect(() => {
+    if (isLoaded) callbacks.current.onOpen?.();
+  }, [isLoaded]);
+
   useImperativeHandle(
     ref,
     () => ({
-      goTo(page, options = {}) {
+      page: (number) => loaded?.pages[number - 1],
+      goTo(number, zone) {
         const element = box.current;
-        const top = layout.current.tops[page - 1];
-        if (!element || top === undefined) return;
-        const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const { tops, scale } = layout.current;
+        const page = loaded?.pages[number - 1];
+        if (!element || !page) return;
+        const top = tops[number - 1];
+        if (!zone) {
+          element.scrollTo({ top: top - GAP });
+          return;
+        }
+        const view = page.getViewport({ scale });
+        const [ax, ay] = view.convertToViewportPoint(zone[0], zone[1]);
+        const [bx, by] = view.convertToViewportPoint(zone[2], zone[3]);
+        // The passage lands in the upper part of the view, with a little of what precedes it.
+        const { clientWidth, clientHeight, scrollWidth } = element;
+        const side = Math.max(MARGIN, (scrollWidth - view.width) / 2);
+        const isWide = scrollWidth > clientWidth;
         element.scrollTo({
-          top: top + (options.top ?? 0) * layout.current.scale - GAP,
-          behavior: options.smooth && !reduced ? "smooth" : "instant",
+          top: top + Math.min(ay, by) - 0.22 * clientHeight,
+          left: isWide ? side + Math.min(ax, bx) - MARGIN : 0,
         });
       },
     }),
-    [],
+    [loaded],
   );
 
   return (

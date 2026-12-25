@@ -138,6 +138,7 @@ class Searcher:
             self._index(article_id, encoder)
         except Cancelled as error:
             raise AplombError("stopping", "Aplomb est en train de s’arrêter.") from error
+        self._library.remember_question(article_id, question)
         rows = self._library.vectors(article_id, encoder.model.key)
         if not rows:
             return []
