@@ -6,6 +6,7 @@ import dataclasses
 import hashlib
 import threading
 import time
+from dataclasses import replace
 from pathlib import Path
 
 import httpx
@@ -338,9 +339,38 @@ def test_two_versions_are_two_articles(settings):
         assert app.run("2401.00001v1")["article_id"] != app.run("2401.00001v2")["article_id"]
 
 
+def test_the_pdfs_of_a_lost_database_are_kept(settings, arxiv: FakeArxiv):
+    with running(settings, arxiv) as app:
+        app.run("2401.00001")
+        (pdf,) = app.files()
+        content = pdf.read_bytes()
+    for file in settings.data_dir.glob("aplomb.sqlite3*"):
+        file.unlink()
+    for _ in range(2):  # and the next start does not remove them either
+        with running(settings, arxiv) as app:
+            assert app.articles() == []
+    (kept,) = settings.data_dir.glob("pdf-*/*.pdf")
+    assert kept.read_bytes() == content
+
+
+def test_a_page_of_another_library_is_refused(settings, tmp_path, arxiv: FakeArxiv):
+    """Same address, same numbers: an old tab must not delete the article of another library."""
+    with running(settings, arxiv) as app:
+        old = app.http.get("/api/articles").headers["x-aplomb-library"]
+    other = replace(settings, data_dir=tmp_path / "other")
+    with running(other, arxiv) as app:
+        article = app.run("2401.00001")["article_id"]
+        answer = app.http.delete(f"/api/articles/{article}", headers={"X-Aplomb-Library": old})
+        assert (answer.status_code, answer.json()["code"]) == (409, "other_library")
+        assert app.articles()
+        mine = app.http.get("/api/articles").headers["x-aplomb-library"]
+        answer = app.http.delete(f"/api/articles/{article}", headers={"X-Aplomb-Library": mine})
+        assert answer.status_code == 204
+
+
 def test_files_of_an_interrupted_import_are_removed(settings, arxiv: FakeArxiv):
-    settings.import_dir.mkdir(parents=True)
-    settings.pdf_dir.mkdir(parents=True)
+    with running(settings, arxiv):
+        pass
     (settings.import_dir / "half.pdf").write_bytes(b"%PDF")
     (settings.pdf_dir / f"{'0' * 64}.pdf").write_bytes(b"%PDF")
     with running(settings, arxiv) as app:

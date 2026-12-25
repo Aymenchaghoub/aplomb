@@ -142,6 +142,8 @@ class Searcher:
 
     def _index(self, article_id: int, encoder: Encoder) -> None:
         key = encoder.model.key
+        if self._library.is_indexed(article_id, key):
+            return  # without waiting for the article being indexed
         with self._turn:
             if self._library.is_indexed(article_id, key):
                 return

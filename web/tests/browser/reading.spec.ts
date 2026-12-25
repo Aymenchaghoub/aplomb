@@ -106,6 +106,48 @@ test("a passage read with doubt opens its page without any mark", async ({ page 
   await expect(outline(page)).toHaveCount(0);
 });
 
+test("a doubtful number is named, and never copied as if it were sure", async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.route("**/search", async (route) => {
+    const response = await route.fetch();
+    const answer = await response.json();
+    const [first] = answer;
+    first.text = `𝑥 28.41 ${first.text}`;
+    first.numbers = [{ text: "28.41", start: 2, end: 7, rects: [], doubtful: true }];
+    await route.fulfill({ response, json: answer });
+  });
+  await open(page);
+  await ask(page, "Quelles sont les limites ?");
+  const card = cards(page).first();
+  await expect(card).toContainText("Lecture douteuse : « 28.41 ». Lis ce nombre dans le PDF.");
+  await expect(page.getByText("Pour : « Quelles sont les limites ? »")).toBeVisible();
+  await card.click();
+  await page.getByRole("button", { name: "Copier avec la référence" }).click();
+  await expect
+    .poll(() => page.evaluate(() => navigator.clipboard.readText()))
+    .toContain("28.41 [lecture à vérifier]");
+});
+
+test("a number drawn with its digits in another order is refused", async ({ page }) => {
+  await page.route("**/search", async (route) => {
+    const response = await route.fetch();
+    const answer = await response.json();
+    for (const passage of answer)
+      for (const number of passage.numbers) number.text = [...number.text].reverse().join("");
+    await route.fulfill({ response, json: answer });
+  });
+  await open(page);
+  await ask(page, "Quels sont les scores BLEU et le coût ?");
+  const card = cards(page)
+    .filter({ hasText: /\d{2}\.\d/ })
+    .first();
+  await card.click();
+  await expect(page.getByText("Position incertaine.", { exact: true })).toBeVisible();
+});
+
 test("a wrong position is caught by the second reading, in the browser", async ({ page }) => {
   await page.route("**/search", async (route) => {
     const response = await route.fetch();

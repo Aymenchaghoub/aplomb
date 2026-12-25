@@ -44,6 +44,8 @@ export type Passage = {
   /** Why the place on the page is not certain, or nothing. */
   problem: string;
   table: { problem: string; rect: Box } | null;
+  /** The numbers of the text. A mark glued to one makes its reading doubtful. */
+  numbers: { text: string; start: number; end: number; rects: Box[]; doubtful: boolean }[];
 };
 
 export type Question = { id: number; text: string; asked_at: string };
@@ -96,6 +98,23 @@ const OFFLINE: Failure = {
   message: "Aplomb ne répond plus. Vérifie qu’il est toujours lancé, puis recharge la page.",
 };
 
+/**
+ * The library this page was opened on. Another one may take its place at the same address, with
+ * the same article numbers: the server then refuses, instead of deleting the wrong article.
+ */
+let library: string | null = null;
+
+function remember(response: Response) {
+  library ??= response.headers.get("X-Aplomb-Library");
+}
+
+function headersFor(body: unknown): Record<string, string> {
+  return {
+    ...(library ? { "X-Aplomb-Library": library } : {}),
+    ...(body === undefined ? {} : { "Content-Type": "application/json" }),
+  };
+}
+
 async function call<T>(
   method: string,
   path: string,
@@ -109,13 +128,14 @@ async function call<T>(
       method,
       signal,
       keepalive,
-      headers: body === undefined ? undefined : { "Content-Type": "application/json" },
+      headers: headersFor(body),
       body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch (error) {
     if (signal?.aborted) throw error;
     throw new ApiError(OFFLINE);
   }
+  remember(response);
   if (response.status === 204) return undefined as T;
   const answer = await response.json().catch(() => OFFLINE);
   if (!response.ok) throw new ApiError(answer as Failure);
@@ -157,7 +177,7 @@ export const api = {
 export async function fetchPdf(id: number, signal: AbortSignal): Promise<ArrayBuffer> {
   let response: Response;
   try {
-    response = await fetch(`/api/articles/${id}/pdf`, { signal });
+    response = await fetch(`/api/articles/${id}/pdf`, { signal, headers: headersFor(undefined) });
   } catch (error) {
     if (signal.aborted) throw error;
     throw new ApiError(OFFLINE);

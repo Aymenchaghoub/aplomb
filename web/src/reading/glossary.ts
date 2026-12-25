@@ -606,7 +606,7 @@ export const GLOSSARY: Term[] = [
     text: "Une descente de gradient qui ajuste les poids à partir d’un exemple tiré au hasard, et non de toutes les données.",
     source: "google",
     page: "stochastic-gradient-descent-sgd",
-    also: ["SGD", "stochastic gradient ascent"],
+    also: ["SGD"],
   },
   {
     english: "supervised learning",

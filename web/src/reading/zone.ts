@@ -205,6 +205,15 @@ export async function isInPlace(page: PDFPageProxy, passage: Passage): Promise<b
   const isSmall = (mark: Mark) => mark.size < SMALL * size;
   const wanted = plain(passage.raw);
   if (!wanted || !inside.length) return false;
+  // The same digits in another order are another number.
+  for (const { text, rects } of passage.numbers) {
+    if (rects.length !== 1) continue;
+    const [left, bottom, right, top] = rects[0];
+    const drawn = marks
+      .filter((m) => left <= m.x && m.x <= right && bottom <= m.y && m.y <= top)
+      .sort((a, b) => a.x - b.x);
+    if (plain(text).replace(/\D/g, "") !== letters(drawn).replace(/\D/g, "")) return false;
+  }
   // Exponents and notes rise out of the line: one may be just outside, or come from the next line.
   const missing = without(wanted, letters(inside));
   const extra = without(letters(inside), wanted);

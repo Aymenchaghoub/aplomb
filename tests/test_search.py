@@ -88,6 +88,11 @@ class TestSearch:
         with running(settings, arxiv, FakeHub(down=True)) as app:
             assert app.search(article, LIMITS) == before
 
+    def test_a_search_does_not_wait_for_another_article_being_indexed(self, app, article):
+        app.search(article, LIMITS)
+        with app.http.app.state.searcher._turn:  # held while an article is being indexed
+            assert app.search(article, LIMITS)
+
     def test_deleting_an_article_deletes_its_index(self, app, article):
         app.search(article, LIMITS)
         app.http.delete(f"/api/articles/{article}")
@@ -163,6 +168,15 @@ class TestQuestions:
         assert app.http.get(f"/api/articles/{article}/questions").json() == []
         for path in app.settings.data_dir.glob("aplomb.sqlite3*"):
             assert b"zanzibar" not in path.read_bytes(), path.name
+
+    def test_an_old_page_cannot_forget_a_newer_question(self, app, article):
+        app.search(article, LIMITS)
+        (shown,) = app.http.get(f"/api/articles/{article}/questions").json()
+        app.http.delete(f"/api/articles/{article}/questions/{shown['id']}")
+        app.search(article, "Quel corpus ?")
+        app.http.delete(f"/api/articles/{article}/questions/{shown['id']}")
+        kept = app.http.get(f"/api/articles/{article}/questions").json()
+        assert [question["text"] for question in kept] == ["Quel corpus ?"]
 
     def test_a_question_belongs_to_its_article(self, settings, hub):
         papers = FakeArxiv(Paper(), Paper(arxiv_id="2401.00002"))

@@ -71,6 +71,11 @@
   position: absolute;
 }
 
+.near__asked {
+  margin: 0.35rem 0 0;
+  overflow-wrap: anywhere;
+}
+
 .near__note {
   margin: 0.35rem 0 1rem;
   color: var(--texte-second);

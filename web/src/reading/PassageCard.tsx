@@ -10,6 +10,7 @@ type Props = { passage: Passage; isChosen: boolean; onChoose: () => void };
 
 export function PassageCard({ passage, isChosen, onChoose }: Props) {
   const place = placeOf(passage);
+  const doubtful = [...new Set(passage.numbers.filter((n) => n.doubtful).map((n) => n.text))];
   return (
     <button
       type="button"
@@ -28,6 +29,12 @@ export function PassageCard({ passage, isChosen, onChoose }: Props) {
       <span className="passage__text" lang="en">
         {passage.text}
       </span>
+      {doubtful.length > 0 && (
+        <span className="passage__doubt">
+          Lecture douteuse : {doubtful.map((text) => `« ${text} »`).join(", ")}. Lis{" "}
+          {doubtful.length > 1 ? "ces nombres" : "ce nombre"} dans le PDF.
+        </span>
+      )}
       {passage.problem && (
         <span className="passage__doubt">
           Position incertaine : la page s’ouvre sans surlignage.
