@@ -17,7 +17,12 @@ _TITLE = re.compile(
 )
 # « [12] A. Einstein », « (12) A. Einstein », « 12. A. Einstein » or « 12 A. Einstein »
 _MARK = re.compile(r"(?:\[\d{1,3}\]|\(\d{1,3}\)|\d{1,3}\.)\s+\S|\d{1,3}\s+[A-Z]")
-_ANNEX = re.compile(r"(?:appendix|supplement)", re.I)
+# What begins like this, after the last entry, is an appendix or thanks.
+_AFTER = re.compile(
+    r"appendix|supplement|acknowledg|supported by|this work (?:was|is)"
+    r"|(?:we|the authors?) (?:\w+ ){0,2}(?:thank|acknowledge|(?:are|is) (?:\w+ )?grateful)",
+    re.I,
+)
 _YEAR = r"(?:18|19|20)\d\d[a-z]?"
 _WORK = re.compile(
     rf"\([^()]*\b{_YEAR}\)|[,.]\s*{_YEAR}[,.:;)]|\b{_YEAR}\.?$|\barxiv:|\bdoi\b|https?:"
@@ -45,9 +50,7 @@ def reference_places(passages: Sequence[dict]) -> set[int]:
         if is_bibliography_title(title):
             inside = [i for i in group if passages[i]["kind"] == "paragraph"]
             found.update(_entries(inside, passages))
-    return {
-        i for i in found if _names_a_work(passages[i]["text"]) or not _follows_a_float(i, passages)
-    }
+    return {i for i in found if not _follows_a_float(i, passages)}
 
 
 def _names_a_work(text: str) -> bool:
@@ -60,7 +63,7 @@ def _is_prose(text: str) -> bool:
 
 
 def _is_short_line(text: str) -> bool:
-    return len(text) < LAST_LINES and not _is_prose(text) and not _ANNEX.match(text)
+    return len(text) < LAST_LINES and not _is_prose(text) and not _AFTER.match(text)
 
 
 def _is_entry(text: str) -> bool:

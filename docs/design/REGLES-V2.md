@@ -39,7 +39,7 @@ Les données d'articles visibles sur les maquettes sont des exemples non vérifi
 ## Recherche, étape 4
 
 - « Chercher » affiche seulement les passages les plus proches, avec « Ils ne répondent peut-être pas à ta question. »
-- « Par où commencer ? » propose les six questions du cadrage. En choisir une la place dans le champ, lance la recherche et reste modifiable.
+- « Par où commencer ? » propose les six questions du cadrage. En choisir une la place dans le champ et montre des sections où lire, choisies d'après leurs titres. Si aucun titre ne convient, Aplomb le dit et lance la recherche. Le texte reste modifiable.
 - Le glossaire est signalé « Explication d'Aplomb, absente de l'article », avec sa source.
 
 ## Réponse, étape 6
