@@ -4,20 +4,86 @@ Mesuré le 25 décembre 2026, sur la machine de l'auteur du projet (AMD Ryzen 7 
 
 ## En bref
 
-- **La recherche trouve un bon passage pour 69 questions sur 89**, dans 14 articles : 17 sur 24 dans les trois articles du pilote, 17 sur 24 dans quatre articles jamais utilisés pour la régler, puis 35 sur 41 dans sept autres, choisis pour étudier les bibliographies.
+- **Sur les questions vues une seule fois, la recherche trouve un bon passage 52 fois sur 65**, dans 11 articles. Une question sur cinq échoue.
+- **Une seule personne a jugé un passage affiché pour 24 de ces questions.** Il répond au moins en partie dans 17 cas sur 24, et vraiment dans au moins 10 cas sur 24. Tous les autres chiffres sont provisoires.
 - **Les six questions de départ** mènent au bon endroit dans 32 cas sur 39, dans huit autres articles. La recherche seule en réussit 19.
-- **Près d'une question sur quatre échoue**, et l'écart entre articles est grand : 6 sur 6 pour BERT, 2 sur 6 pour les ondes gravitationnelles.
+- **L'écart entre articles est grand** : 6 sur 6 pour BERT, 2 sur 6 pour les ondes gravitationnelles.
 - Trois essais d'amélioration ont été **rejetés** par une règle écrite avant : l'ajout des titres de section, la reconnaissance des bibliographies par leur forme, et un avertissement fondé sur les notes basses.
 - Le critère du pilote demandait 9 questions sur 12. Il est atteint sans marge sur le second lot, et manqué d'une question sur le premier. Ce n'est pas suffisant pour activer la rédaction par défaut.
 
 ## Avant de lire les chiffres
 
-- **Les questions et les annotations ont été écrites par des agents d'IA**, à partir du titre et du résumé seulement pour les questions, puis de l'article entier pour les annotations. Le protocole prévoyait un étudiant extérieur et l'auteur du projet. Elles sont **provisoires, à valider par Aymen**, avec une feuille de 20 minutes que [`evaluation/feuille.py`](../../evaluation/feuille.py) génère. Elle contient des passages d'articles : elle reste donc hors du dépôt.
+- **Les questions et les annotations ont été écrites par des agents d'IA**, à partir du titre et du résumé seulement pour les questions, puis de l'article entier pour les annotations. Le protocole prévoyait un étudiant extérieur et l'auteur du projet. L'auteur du projet en a [vérifié une partie](#validation-par-une-personne) : 31 passages, pour les 24 questions sur les quatre nouveaux articles. **Les autres restent provisoires.** La feuille que [`evaluation/feuille.py`](../../evaluation/feuille.py) génère contient des passages d'articles : elle reste donc hors du dépôt.
 - Les annotations ont été enregistrées dans Git **avant** la recherche correspondante. Aucun passage attendu n'a été changé ensuite. Pour deux d'entre eux, seuls les premiers mots cités ont été mis à jour, car le nouveau moteur PDF les découpe autrement.
 - Deux questions de PPO ont été remplacées avant toute recherche, car l'article n'y répondait pas. Le texte d'origine et la raison sont dans [`questions.json`](../../evaluation/questions.json). L'agent qui a écrit les remplaçantes avait lu l'article.
 - GCN avait déjà servi à vérifier deux repères de lecture à l'étape 4. Aucun réglage n'en a été tiré.
 - Les premières mesures, jusqu'à « Confirmation », datent de l'ancien moteur PDF. Avec le nouveau, le résultat est le même : 17 sur 24.
 - **Aucun étudiant n'a été observé.** Cette partie du protocole reste à faire.
+
+## Un score par groupe
+
+Les questions n'ont pas toutes le même poids. Le premier groupe est le plus fiable : ses questions ont servi à mesurer la recherche, jamais à la régler.
+
+| Groupe | Bon passage dans les 5 premiers | Articles | Annotations |
+|---|---|---|---|
+| **Questions vues une seule fois** | **52 sur 65** | 11 | En partie validées |
+| – quatre nouveaux articles | 17 sur 24 | 4 | **Un passage affiché par question, jugé par une seule personne** |
+| – articles choisis pour leur bibliographie | 35 sur 41 | 7 | Provisoires |
+| Questions de réglage | 17 sur 24 | 3 | Provisoires |
+| Six questions de départ (bon endroit proposé) | 32 sur 39 | 8 | Provisoires |
+
+- **« 69 sur 89 »**, le chiffre publié auparavant, additionnait les deux premiers groupes : 52 sur 65 et 17 sur 24. Les questions de départ n'en faisaient pas partie : elles se mesurent autrement.
+- **« Vue une seule fois »** veut dire que la recherche était déjà figée quand la question a été posée. Ces questions ont aussi servi à juger deux essais, les titres de section et les bibliographies reconnues par leur forme. Les deux ont été rejetés. Leurs articles ont aidé à corriger la lecture des bibliographies, sans changer le nombre de questions trouvées. Les scores ont ensuite été recalculés, pour vérifier que rien n'avait changé.
+- **Les questions de réglage** sont celles du pilote. Douze ont servi à régler la recherche retenue (8 sur 12). Les douze autres l'ont d'abord confirmée (9 sur 12), puis ont servi à régler l'essai des titres de section et la note stable. Elles sont donc comptées ici, et non avec les questions vues une seule fois.
+
+## Validation par une personne
+
+**Une seule personne a jugé, l'auteur du projet**, le 25 décembre 2026. Personne d'autre n'a relu ces jugements. Ses réponses sont publiées telles quelles dans [`validation-recherche.json`](../../evaluation/validation-recherche.json) : 31 passages, soit 16 « oui », 8 « en partie » et 7 « non ».
+
+### Accord avec les annotations
+
+| Comparaison | Accord |
+|---|---|
+| « En partie » compte comme une réponse | **31 sur 31** |
+| Seul « oui » compte | **23 sur 31** (74 %) |
+
+**Les annotations ne distinguaient pas « oui » et « en partie ».** Un passage y est attendu, ou non. Une remarque libre signalait parfois une réponse incomplète, sans changer le compte. L'accord complet est donc à lire avec prudence :
+
+- Les huit écarts sont tous du même type : un passage annoté comme attendu, jugé « en partie ».
+- Les sept passages jugés « non » sont exactement ceux que les annotations n'attendaient pas.
+- La feuille montrait surtout des passages attendus : 24 sur 31. Elle ne permet pas de savoir si les annotations ont oublié de bons passages.
+
+### Les huit écarts
+
+La personne n'a laissé aucune remarque. La dernière colonne est donc une lecture faite après coup par l'agent d'IA qui tient ce compte rendu.
+
+| Question | Passage jugé « en partie » | Ce qui semble manquer |
+|---|---|---|
+| `bert-1` | Page 6, « Results are presented in Table 1. » | Un seul concurrent est chiffré. Les autres sont dans le tableau 1 |
+| `bert-2` | Page 1, « BERT is conceptually simple and empirically » | Le score du modèle, mais pas celui des humains |
+| `bert-5` | Page 8, « It has long been known that » | Agrandir le modèle aide, sans dire de combien les résultats baissent |
+| `vit-2` | Page 8, « Figure 5 contains the transfer performance » | Un rapport, 2 à 4 fois moins de calcul, mais aucune durée |
+| `vit-6` | Page 1, « When trained on mid-sized datasets such » | L'explication est coupée au milieu d'une phrase |
+| `adam-3` | Page 2, « The algorithm updates exponential moving averages » | Ce qui est mis à jour, sans la formule |
+| `adam-4` | Page 5, « To empirically evaluate the proposed method, » | Les modèles, sans les jeux de données |
+| `adam-6` | Page 1, « We propose Adam, a method for » | Que la méthode marche dans ces cas, sans dire pourquoi |
+
+`vit-6` est le seul de ces passages que la recherche n'affiche pas : il est au rang 6.
+
+### Score des 24 questions
+
+La recherche n'a pas été modifiée. Un passage affiché que la personne n'a pas jugé reste « non jugé ».
+
+| Score | Trouvées | Ratées | Non jugées |
+|---|---|---|---|
+| **Large** : « oui » ou « en partie » dans les cinq premiers | **17 sur 24** | 0 | 7 |
+| **Strict** : « oui » dans les cinq premiers | **10 sur 24** | 0 | 14 |
+
+Ces scores sont des **minimums** : la recherche affiche 120 passages pour ces questions, et 96 n'ont pas été jugés. Le vrai score strict est donc entre 10 et 24, et le large entre 17 et 24. Aucune question n'est comptée comme ratée, car il aurait fallu juger ses cinq passages. Pour les sept questions non jugées au sens large, le premier passage affiché a été jugé « non », et les annotations provisoires n'attendent aucun des quatre autres.
+
+La recherche actuelle a été relancée avant ce calcul. Les 24 rangs sont les mêmes, et les 24 passages jugés qui étaient affichés le sont encore, au même rang. Un seul passage affiché a changé, pour `bert-3`. Il n'avait pas été jugé. Ce relevé n'est pas dans le dépôt : la commande est [plus bas](#refaire-la-mesure).
+
+Détail : [`resultats/validation-recherche.json`](../../evaluation/resultats/validation-recherche.json).
 
 ## Première mesure : échec
 
@@ -229,6 +295,9 @@ uv run python -m evaluation.recherche --pdf DOSSIER_DES_PDF --models DOSSIER_DES
 # Les nouveaux articles, avec la recherche de l'application seulement
 uv run python -m evaluation.recherche --only e5-small+relecture --questions evaluation/questions-nouveaux-articles.json \
   --pdf DOSSIER_DES_PDF --models DOSSIER_DES_MODELES
+
+# Les scores par groupe et ceux de la validation, sans PDF ni modèle
+uv run python -m evaluation.validation
 
 # Les six repères de lecture, puis les notes basses
 uv run python -m evaluation.reperes --pdf DOSSIER_DES_PDF --models DOSSIER_DES_MODELES

@@ -59,7 +59,7 @@ Ajouté le 25 décembre 2026, avant toute recherche sur ces articles.
 | Observation of Gravitational Waves from a Binary Black Hole Merger | `1602.03837v1` | Physique | `e5e864c23d015b69be17e5b5d51b5b462d2829353a867513414b6728f54589c4` |
 
 - **Questions de réglage :** les 24 du pilote et les 16 de l'article de mise au point. Elles ont toutes déjà servi.
-- **Questions de test :** 24 nouvelles, six par article, dans [`questions-nouveaux-articles.json`](../../evaluation/questions-nouveaux-articles.json). Un agent d'IA les a écrites à partir du titre et du résumé. Deux autres ont annoté les passages attendus en lisant l'article entier. Elles sont provisoires, à valider par Aymen.
+- **Questions de test :** 24 nouvelles, six par article, dans [`questions-nouveaux-articles.json`](../../evaluation/questions-nouveaux-articles.json). Un agent d'IA les a écrites à partir du titre et du résumé. Deux autres ont annoté les passages attendus en lisant l'article entier. Elles étaient provisoires au moment de la mesure. Une partie a été jugée depuis : voir les [écarts](#écarts-au-protocole).
 - Les articles ont été choisis avant d'être lus. La recherche est réglée et figée dans Git avant la mesure, faite **une seule fois**.
 - **Changement testé :** chaque passage est comparé avec le titre de sa section, ou avec la légende de son tableau quand il en est le contenu mal lu.
 - **Règle, fixée avant la mesure :** le changement est gardé s'il trouve strictement plus de questions dans les 5 premiers que la même recherche sans lui. À égalité, il est gardé seulement si le premier passage attendu est mieux classé en moyenne (moyenne de 1 / rang) et si la réponse n'est pas plus lente de plus de 20 %.
@@ -174,7 +174,7 @@ Si un critère échoue, la V1 sort en lecture seule, sans rédaction.
 
 Notés le 25 décembre 2026. Aucun seuil n'a changé.
 
-- Les questions et les annotations sont écrites par des agents d'IA, et non par un étudiant et l'auteur du projet. Elles restent provisoires jusqu'à leur validation, avec la feuille que [`evaluation/feuille.py`](../../evaluation/feuille.py) génère.
+- Les questions et les annotations sont écrites par des agents d'IA, et non par un étudiant et l'auteur du projet. L'auteur du projet a jugé, seul, 31 passages de 24 questions le 25 décembre 2026, avec la feuille que [`evaluation/feuille.py`](../../evaluation/feuille.py) génère. Le reste est provisoire.
 - La relecture à quelques jours d'écart n'a pas eu lieu.
 - Aucun étudiant n'a encore été observé.
 - Les trois modèles de rédaction ont été comparés sans anonymat, sur les questions de mise au point.

@@ -1,0 +1,447 @@
+{
+ "statut": "31 passages jugés par une seule personne",
+ "accord": {
+  "passages": 31,
+  "en_partie_compte_comme_oui": 31,
+  "oui_seulement": 23
+ },
+ "score": {
+  "strict": {
+   "trouvees": 10,
+   "ratees": 0,
+   "non_jugees": 14,
+   "questions": 24
+  },
+  "large": {
+   "trouvees": 17,
+   "ratees": 0,
+   "non_jugees": 7,
+   "questions": 24
+  },
+  "passages_affiches": 120,
+  "affiches_non_juges": 96
+ },
+ "groupes": {
+  "vues_une_seule_fois": {
+   "trouvees": 52,
+   "questions": 65,
+   "articles": 11
+  },
+  "dont_jugees_par_une_personne": {
+   "trouvees": 17,
+   "questions": 24,
+   "articles": 4
+  },
+  "dont_provisoires": {
+   "trouvees": 35,
+   "questions": 41,
+   "articles": 7
+  },
+  "reglage": {
+   "trouvees": 17,
+   "questions": 24,
+   "articles": 3
+  },
+  "guidees": {
+   "trouvees": 32,
+   "questions": 39,
+   "articles": 8
+  }
+ },
+ "passages": [
+  {
+   "id": "bert-1-A",
+   "page": 6,
+   "debut": "Results are presented in Table 1.",
+   "annotation": "attendu",
+   "personne": "partie",
+   "rang": 1
+  },
+  {
+   "id": "bert-2-A",
+   "page": 1,
+   "debut": "BERT is conceptually simple and empirically",
+   "annotation": "attendu",
+   "personne": "partie",
+   "rang": 1
+  },
+  {
+   "id": "bert-3-A",
+   "page": 5,
+   "debut": "Pre-training data The pre-training procedure largely",
+   "annotation": "attendu",
+   "personne": "oui",
+   "rang": 1
+  },
+  {
+   "id": "bert-4-A",
+   "page": 7,
+   "debut": "We fine-tune the model for 3",
+   "annotation": "attendu",
+   "personne": "oui",
+   "rang": 2
+  },
+  {
+   "id": "bert-5-A",
+   "page": 8,
+   "debut": "It has long been known that",
+   "annotation": "attendu",
+   "personne": "partie",
+   "rang": 4
+  },
+  {
+   "id": "bert-6-A",
+   "page": 4,
+   "debut": "Task #1: Masked LM Intuitively, it",
+   "annotation": "attendu",
+   "personne": "oui",
+   "rang": 2
+  },
+  {
+   "id": "vit-1-A",
+   "page": 2,
+   "debut": "However, the picture changes if the",
+   "annotation": "attendu",
+   "personne": "oui",
+   "rang": 2
+  },
+  {
+   "id": "vit-2-A",
+   "page": 8,
+   "debut": "Figure 5 contains the transfer performance",
+   "annotation": "attendu",
+   "personne": "partie",
+   "rang": 2
+  },
+  {
+   "id": "vit-3-A",
+   "page": 3,
+   "debut": "Figure 1: Model overview. We split",
+   "annotation": "attendu",
+   "personne": "oui",
+   "rang": 1
+  },
+  {
+   "id": "vit-4-A",
+   "page": 4,
+   "debut": "Datasets. To explore model scalability, we",
+   "annotation": "attendu",
+   "personne": "oui",
+   "rang": 2
+  },
+  {
+   "id": "vit-5-A",
+   "page": 7,
+   "debut": "Figure 3: Transfer to ImageNet. While",
+   "annotation": "attendu",
+   "personne": "oui",
+   "rang": 5
+  },
+  {
+   "id": "vit-6-A",
+   "page": 1,
+   "debut": "When trained on mid-sized datasets such",
+   "annotation": "attendu",
+   "personne": "partie",
+   "rang": null
+  },
+  {
+   "id": "vit-6-B",
+   "page": 1,
+   "debut": "While the Transformer architecture has become",
+   "annotation": "non attendu",
+   "personne": "non",
+   "rang": 1
+  },
+  {
+   "id": "adam-1-A",
+   "page": 2,
+   "debut": "The algorithm updates exponential moving averages",
+   "annotation": "non attendu",
+   "personne": "non",
+   "rang": 1
+  },
+  {
+   "id": "adam-1-B",
+   "page": 2,
+   "debut": "Algorithm 1: Adam, our proposed algorithm",
+   "annotation": "attendu",
+   "personne": "oui",
+   "rang": null
+  },
+  {
+   "id": "adam-2-A",
+   "page": 4,
+   "debut": "where θ∗= arg minθ∈X PT t=1",
+   "annotation": "attendu",
+   "personne": "oui",
+   "rang": 1
+  },
+  {
+   "id": "adam-3-A",
+   "page": 2,
+   "debut": "The algorithm updates exponential moving averages",
+   "annotation": "attendu",
+   "personne": "partie",
+   "rang": 1
+  },
+  {
+   "id": "adam-4-A",
+   "page": 5,
+   "debut": "To empirically evaluate the proposed method,",
+   "annotation": "attendu",
+   "personne": "partie",
+   "rang": 1
+  },
+  {
+   "id": "adam-5-A",
+   "page": 1,
+   "debut": "We introduce Adam, an algorithm for",
+   "annotation": "non attendu",
+   "personne": "non",
+   "rang": 1
+  },
+  {
+   "id": "adam-5-B",
+   "page": 5,
+   "debut": "We evaluate our proposed method on",
+   "annotation": "attendu",
+   "personne": "oui",
+   "rang": null
+  },
+  {
+   "id": "adam-6-A",
+   "page": 1,
+   "debut": "We propose Adam, a method for",
+   "annotation": "attendu",
+   "personne": "partie",
+   "rang": 3
+  },
+  {
+   "id": "gw-1-A",
+   "page": 2,
+   "debut": "FIG. 1. The gravitational-wave event GW150914",
+   "annotation": "attendu",
+   "personne": "oui",
+   "rang": null
+  },
+  {
+   "id": "gw-1-B",
+   "page": 7,
+   "debut": "The search calculates the matched-filter signal-to-noise",
+   "annotation": "non attendu",
+   "personne": "non",
+   "rang": 1
+  },
+  {
+   "id": "gw-2-A",
+   "page": 7,
+   "debut": "TABLE I. Source parameters for GW150914.",
+   "annotation": "attendu",
+   "personne": "oui",
+   "rang": null
+  },
+  {
+   "id": "gw-2-B",
+   "page": 7,
+   "debut": "Using the fits to numerical simulations",
+   "annotation": "non attendu",
+   "personne": "non",
+   "rang": 1
+  },
+  {
+   "id": "gw-3-A",
+   "page": 3,
+   "debut": "detector [33], a modified Michelson interferometer",
+   "annotation": "attendu",
+   "personne": "oui",
+   "rang": 3
+  },
+  {
+   "id": "gw-4-A",
+   "page": 5,
+   "debut": "We present the analysis of 16",
+   "annotation": "attendu",
+   "personne": "oui",
+   "rang": 1
+  },
+  {
+   "id": "gw-5-A",
+   "page": 3,
+   "debut": "Only the LIGO detectors were observing",
+   "annotation": "attendu",
+   "personne": "oui",
+   "rang": null
+  },
+  {
+   "id": "gw-5-B",
+   "page": 2,
+   "debut": "properties of space-time in the strong-field,",
+   "annotation": "non attendu",
+   "personne": "non",
+   "rang": 1
+  },
+  {
+   "id": "gw-6-A",
+   "page": 1,
+   "debut": "Published by the American Physical Society",
+   "annotation": "non attendu",
+   "personne": "non",
+   "rang": 1
+  },
+  {
+   "id": "gw-6-B",
+   "page": 3,
+   "debut": "where f and _f are the",
+   "annotation": "attendu",
+   "personne": "oui",
+   "rang": null
+  }
+ ],
+ "questions": [
+  {
+   "id": "bert-1",
+   "strict": null,
+   "large": true,
+   "affiches_non_juges": 4
+  },
+  {
+   "id": "bert-2",
+   "strict": null,
+   "large": true,
+   "affiches_non_juges": 4
+  },
+  {
+   "id": "bert-3",
+   "strict": true,
+   "large": true,
+   "affiches_non_juges": 4
+  },
+  {
+   "id": "bert-4",
+   "strict": true,
+   "large": true,
+   "affiches_non_juges": 4
+  },
+  {
+   "id": "bert-5",
+   "strict": null,
+   "large": true,
+   "affiches_non_juges": 4
+  },
+  {
+   "id": "bert-6",
+   "strict": true,
+   "large": true,
+   "affiches_non_juges": 4
+  },
+  {
+   "id": "vit-1",
+   "strict": true,
+   "large": true,
+   "affiches_non_juges": 4
+  },
+  {
+   "id": "vit-2",
+   "strict": null,
+   "large": true,
+   "affiches_non_juges": 4
+  },
+  {
+   "id": "vit-3",
+   "strict": true,
+   "large": true,
+   "affiches_non_juges": 4
+  },
+  {
+   "id": "vit-4",
+   "strict": true,
+   "large": true,
+   "affiches_non_juges": 4
+  },
+  {
+   "id": "vit-5",
+   "strict": true,
+   "large": true,
+   "affiches_non_juges": 4
+  },
+  {
+   "id": "vit-6",
+   "strict": null,
+   "large": null,
+   "affiches_non_juges": 4
+  },
+  {
+   "id": "adam-1",
+   "strict": null,
+   "large": null,
+   "affiches_non_juges": 4
+  },
+  {
+   "id": "adam-2",
+   "strict": true,
+   "large": true,
+   "affiches_non_juges": 4
+  },
+  {
+   "id": "adam-3",
+   "strict": null,
+   "large": true,
+   "affiches_non_juges": 4
+  },
+  {
+   "id": "adam-4",
+   "strict": null,
+   "large": true,
+   "affiches_non_juges": 4
+  },
+  {
+   "id": "adam-5",
+   "strict": null,
+   "large": null,
+   "affiches_non_juges": 4
+  },
+  {
+   "id": "adam-6",
+   "strict": null,
+   "large": true,
+   "affiches_non_juges": 4
+  },
+  {
+   "id": "gw-1",
+   "strict": null,
+   "large": null,
+   "affiches_non_juges": 4
+  },
+  {
+   "id": "gw-2",
+   "strict": null,
+   "large": null,
+   "affiches_non_juges": 4
+  },
+  {
+   "id": "gw-3",
+   "strict": true,
+   "large": true,
+   "affiches_non_juges": 4
+  },
+  {
+   "id": "gw-4",
+   "strict": true,
+   "large": true,
+   "affiches_non_juges": 4
+  },
+  {
+   "id": "gw-5",
+   "strict": null,
+   "large": null,
+   "affiches_non_juges": 4
+  },
+  {
+   "id": "gw-6",
+   "strict": null,
+   "large": null,
+   "affiches_non_juges": 4
+  }
+ ]
+}

@@ -94,8 +94,10 @@ Un exemple où le modèle a répondu juste, ce qui n'est pas le cas le plus cour
 
 Les chiffres viennent d'essais publiés, échecs compris. Le résumé est aussi dans les [notes de version](CHANGELOG.md).
 
-- **Recherche.** Sur 89 questions d'essai, un bon passage était parmi les cinq premiers 69 fois. Près d'une question sur quatre échoue donc, et bien plus dans certains articles. Quatorze articles seulement, 12 questions qui ont aussi servi à régler la recherche, et des annotations encore provisoires : voir les [résultats](docs/evaluation/resultats-recherche.md). Une question trop générale peut ramener des passages hors sujet, sans avertissement : nomme un modèle, une mesure ou un tableau. Dans une revue qui imprime ses références sans titre, elles peuvent prendre la place de bons passages.
-- **Six questions de départ.** Aplomb choisit les sections d'après leurs titres, sans lire leur contenu. Sur 39 essais où l'article répondait, le bon endroit était proposé 32 fois : 29 par les titres, 3 par le retour à la recherche. Une section peut être longue, et certains articles ont des titres qu'Aplomb ne reconnaît pas : il revient alors à la recherche.
+- **Recherche.** Sur 65 questions vues une seule fois, un bon passage était parmi les cinq premiers 52 fois. Une question sur cinq échoue donc, et bien plus dans certains articles. Onze articles seulement, et des annotations écrites par des agents d'IA.
+- **Ce qu'une personne a vérifié.** Une seule personne, l'auteur du projet, a jugé un passage affiché pour 24 de ces questions. Il y répond au moins en partie 17 fois, et vraiment au moins 10 fois. Les autres passages affichés n'ont pas été jugés. Les autres chiffres sur la recherche restent provisoires : voir les [résultats](docs/evaluation/resultats-recherche.md).
+- **Passages hors sujet.** Une question trop générale peut ramener des passages hors sujet, sans avertissement : nomme un modèle, une mesure ou un tableau. Dans une revue qui imprime ses références sans titre, elles peuvent prendre la place de bons passages.
+- **Six questions de départ.** Aplomb choisit les sections d'après leurs titres, sans lire leur contenu. Sur 39 essais où l'article répondait, le bon endroit était proposé 32 fois : 29 par les titres, 3 par le retour à la recherche. Ces annotations sont provisoires. Une section peut être longue, et certains articles ont des titres qu'Aplomb ne reconnaît pas : il revient alors à la recherche.
 - **Tableaux.** Un tableau sans filets, ou à la structure ambiguë, n'est pas interprété. Aplomb le dit et ouvre la page.
 - **Formules et figures.** Elles se lisent dans le PDF, mais la recherche les ignore.
 - **PDF scannés.** Refusés : sans texte imprimé, il n'y a rien à vérifier.
@@ -110,7 +112,8 @@ Les chiffres viennent d'essais publiés, échecs compris. Le résumé est aussi 
 La version 1.0 est en préparation et n'est pas encore publiée. Ensuite :
 
 - **La rédaction d'une réponse.** Elle reste désactivée et expérimentale. Elle ne sera proposée par défaut qu'après une nouvelle mesure réussie, sur de nouvelles questions.
-- La validation des annotations, puis un essai avec un étudiant.
+- La validation des autres annotations, si possible par une seconde personne, puis un essai avec un étudiant.
+- Relire un article déjà importé sans perdre ses questions ni sa dernière page lue ([#80](https://github.com/Aymenchaghoub/aplomb/issues/80)).
 - Les bibliographies sans titre et les titres de section des revues.
 
 ## Comment ça marche

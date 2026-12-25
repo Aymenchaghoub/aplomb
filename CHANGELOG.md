@@ -19,13 +19,15 @@ Tout tourne sur ta machine, sans compte. Une fois l'article et les modèles tél
 
 | Sujet | Mesure |
 |---|---|
-| Recherche | Un bon passage parmi les cinq premiers pour 69 questions sur 89, dans 14 articles. Près d'une question sur quatre échoue |
+| Recherche, questions vues une seule fois | Un bon passage parmi les cinq premiers pour **52 questions sur 65**, dans 11 articles. Une question sur cinq échoue |
+| Parmi elles, 24 questions dont une personne a jugé un passage affiché | Un passage qui répond au moins en partie : **17 sur 24**. Un passage qui répond vraiment : **au moins 10 sur 24**. Le reste n'est pas jugé, voir plus bas |
+| Recherche, questions de réglage | 17 sur 24, dans 3 articles. À part, car elles ont servi à essayer des réglages |
 | Écart entre articles | De 2 questions sur 6 à 6 sur 6 selon l'article |
 | Six questions de départ | Bon endroit proposé dans 32 cas sur 39, dans 8 articles : 29 par les titres, 3 par le retour à la recherche. Pour les limites de l'article, 4 sur 6 |
 | Rédaction, désactivée | 1 réponse sur 12 jugée utile et bien appuyée, pour un seuil fixé à 8 |
 
-- Toutes les annotations viennent d'agents d'IA. Elles sont **provisoires, à valider par Aymen**. Aucun étudiant n'a été observé.
-- Le résultat de la recherche est plutôt optimiste : 12 des 89 questions ont aussi servi à la régler.
+- Les questions et les annotations viennent d'agents d'IA. **Une seule personne**, l'auteur du projet, a jugé 31 passages de 24 questions. Tout le reste est **provisoire** : les 41 autres questions vues une seule fois, les questions de réglage et les six questions de départ. Aucun étudiant n'a été observé.
+- Sur les 120 passages affichés pour ces 24 questions, 96 n'ont pas été jugés. Une question sans bon passage jugé est donc « non jugée », pas « ratée » : 7 au sens large, 14 au sens strict.
 - Une question trop générale peut ramener des passages hors sujet, sans avertissement. Un message fondé sur les notes a été essayé, et n'était pas fiable.
 - Une bibliographie sans titre n'est pas reconnue : ses références peuvent prendre la place de bons passages. Deux essais de correction ont échoué.
 - Certains titres de section ne sont pas reconnus, notamment dans les revues qui les impriment comme le texte.
@@ -38,5 +40,6 @@ Le détail, échecs compris, est dans les [résultats de la recherche](docs/eval
 ### Suite prévue
 
 - **Rédaction d'une réponse.** Elle existe, mais reste désactivée et expérimentale : l'essai a échoué. Elle ne sera activée par défaut qu'après une nouvelle mesure réussie, sur de nouvelles questions.
-- Validation des annotations, puis essai avec un étudiant.
+- Validation des autres annotations, si possible par une seconde personne, puis essai avec un étudiant.
+- Relire un article déjà importé sans perdre ses questions ni sa dernière page lue ([#80](https://github.com/Aymenchaghoub/aplomb/issues/80)).
 - Lecture des bibliographies sans titre et des titres de section des revues.
