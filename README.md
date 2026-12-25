@@ -59,6 +59,18 @@ The UI is on http://127.0.0.1:8501 and the API on http://127.0.0.1:8001. Every p
 > [!WARNING]
 > If you ran an earlier version of this stack, back up your index before starting this one: `docker compose cp chroma:/data ./chroma-backup`. The previous Chroma image stored its data inside the container, not in the volume, and Compose replaces that container. Chroma 0.5.23 may not be able to read this backup: you may have to ingest the articles again.
 
+Stop the containers and keep your data:
+
+```bash
+make docker-down
+```
+
+Stop the containers and permanently delete the indexed data. The command asks you to type `delete` first. The files in `data/` stay:
+
+```bash
+make docker-delete-data
+```
+
 PyTorch is installed in its CPU version, without any NVIDIA package.
 
 ## Main API Endpoints

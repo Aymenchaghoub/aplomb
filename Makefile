@@ -1,4 +1,4 @@
-.PHONY: setup dev docker-up docker-down test lint ingest fixture-pdf
+.PHONY: setup dev docker-up docker-down docker-delete-data test lint ingest fixture-pdf
 
 setup:
 	uv sync
@@ -10,7 +10,15 @@ docker-up:
 	docker compose up --build
 
 docker-down:
-	docker compose down -v
+	docker compose down
+
+# Deletes the volumes, so the whole Chroma index. Asks for confirmation first.
+docker-delete-data:
+	@echo "This stops the containers and permanently deletes the volumes of this Compose project:"
+	@docker compose config --volumes | sed 's/^/  - /'
+	@printf 'Type "delete" to confirm: '; read -r answer; \
+	if [ "$$answer" = "delete" ]; then docker compose down --volumes; \
+	else echo "Cancelled. Nothing was deleted."; exit 1; fi
 
 test:
 	uv run pytest tests/ -v
