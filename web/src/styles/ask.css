@@ -361,6 +361,49 @@
   list-style: none;
 }
 
+.outline {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.outline li {
+  border-top: 1px solid var(--table);
+}
+
+.outline li:last-child {
+  border-bottom: 1px solid var(--table);
+}
+
+.outline button {
+  display: flex;
+  gap: 1rem;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 44px;
+  padding: 0.6rem 0.25rem;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.outline button:hover {
+  background: var(--voile);
+}
+
+.outline button[aria-current] {
+  box-shadow: inset 6px 0 0 var(--plan);
+  padding-left: 1rem;
+  font-weight: 700;
+}
+
+.outline__page {
+  flex: none;
+  color: var(--texte-second);
+}
+
 /* One side at a time. The hidden one keeps its size, so the page stays where it was. */
 @media (max-width: 62rem) {
   .reader__sides {

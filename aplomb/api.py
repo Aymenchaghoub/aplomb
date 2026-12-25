@@ -23,6 +23,7 @@ from aplomb.errors import AplombError, Cancelled, UnavailableError
 from aplomb.imports import Importer
 from aplomb.library import Library
 from aplomb.ollama import Ollama
+from aplomb.outline import outline
 from aplomb.search import SHOWN, Searcher
 from aplomb.where import places
 from aplomb.writing import Writing
@@ -237,6 +238,12 @@ def cancel_encoder(request: Request) -> dict:
 @router.post("/articles/{article_id}/search")
 def search(article_id: RowId, body: SearchRequest, request: Request) -> list[dict]:
     return request.app.state.searcher.search(article_id, body.question)
+
+
+@router.get("/articles/{article_id}/outline")
+def outline_of_article(article_id: RowId, request: Request) -> list[dict]:
+    """The sections the import recognised, each with the passage where its text begins."""
+    return outline(_library(request).passages(article_id))
 
 
 @router.post("/articles/{article_id}/places")

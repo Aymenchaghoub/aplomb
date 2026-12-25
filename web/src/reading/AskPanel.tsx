@@ -11,6 +11,7 @@ import { Failure } from "../components/Failure";
 import { AnswerSection, WritingSwitch } from "./AnswerSection";
 import { EncoderNotice, useEncoder } from "./EncoderNotice";
 import { Glossary } from "./Glossary";
+import { Outline } from "./Outline";
 import { PassageCard } from "./PassageCard";
 import { PassageTools } from "./PassageTools";
 import { Places } from "./Places";
@@ -122,6 +123,7 @@ export function AskPanel({ article, target, isPlaced, onChoose, onUnfold }: Prop
     return (
       <>
         <EncoderNotice encoder={encoder} />
+        <Outline articleId={articleId} target={target} onChoose={onChoose} />
         <Places articleId={articleId} target={target} onChoose={onChoose} />
         <Glossary />
       </>
@@ -238,6 +240,7 @@ export function AskPanel({ article, target, isPlaced, onChoose, onUnfold }: Prop
           </ul>
         </section>
       )}
+      <Outline articleId={articleId} target={target} onChoose={onChoose} />
       <Places articleId={articleId} target={target} onChoose={onChoose} />
       <Glossary />
       <WritingSwitch writing={writing} />

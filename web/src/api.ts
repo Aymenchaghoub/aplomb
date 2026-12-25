@@ -59,6 +59,9 @@ export type Place = {
 };
 export type Places = { number: string; total: number; places: Place[] };
 
+/** A section the import recognised, and the passage where its text begins. */
+export type Section = { title: string; passage: Passage };
+
 export type Question = { id: number; text: string; asked_at: string };
 
 export type WritingStatus = {
@@ -241,6 +244,8 @@ export const api = {
   cancelEncoder: () => call<EncoderStatus>("DELETE", "/encoder"),
   search: (id: number, question: string, signal?: AbortSignal) =>
     call<Passage[]>("POST", `/articles/${id}/search`, { question }, signal),
+  outline: (id: number, signal?: AbortSignal) =>
+    call<Section[]>("GET", `/articles/${id}/outline`, undefined, signal),
   places: (id: number, number: string, signal?: AbortSignal) =>
     call<Places>("POST", `/articles/${id}/places`, { number }, signal),
   questions: (id: number, signal?: AbortSignal) =>
