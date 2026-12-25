@@ -164,6 +164,92 @@
   color: var(--texte-second);
 }
 
+.tools {
+  display: grid;
+  gap: 1.25rem;
+  padding: 1rem 0 0.75rem 1rem;
+}
+
+.tools h3 {
+  font-size: 1.1rem;
+}
+
+.tools__said:empty {
+  display: none;
+}
+
+.tools__said {
+  margin-top: 0.5rem;
+  font-weight: 700;
+}
+
+.tools__reference {
+  margin-top: 0.75rem;
+  font-family: var(--titre);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.tools__note {
+  margin-top: 0.3rem;
+  color: var(--texte-second);
+}
+
+.terms {
+  margin-top: 0.5rem;
+}
+
+.terms li {
+  border-top: 1px solid var(--table);
+}
+
+.terms li:last-child {
+  border-bottom: 1px solid var(--table);
+}
+
+.terms summary {
+  min-height: 44px;
+  padding: 0.65rem 0.25rem;
+  cursor: pointer;
+}
+
+.terms summary:hover {
+  background: var(--voile);
+}
+
+.terms details > p {
+  padding: 0 0.25rem 0.65rem 1.4rem;
+}
+
+.terms a {
+  color: var(--plan);
+  font-weight: 700;
+}
+
+.glossary > summary {
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.glossary > summary h2 {
+  display: inline;
+}
+
+.glossary label {
+  display: block;
+  margin: 0.9rem 0 0.35rem;
+  font-weight: 700;
+}
+
+.glossary input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.4rem 0.75rem;
+  border: 1px solid var(--texte-second);
+  border-radius: 4px;
+  background: #fff;
+}
+
 .notice {
   display: grid;
   gap: 1rem;

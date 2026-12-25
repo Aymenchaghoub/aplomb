@@ -199,7 +199,7 @@ export function ReaderPage({ id }: { id: number }) {
       </div>
       <main className="reader__body" data-side={side}>
         <section className="reader__ask" aria-label="Questions">
-          <AskPanel articleId={article.id} chosen={chosen} onChoose={choose} />
+          <AskPanel article={article} chosen={chosen} isPlaced={isPlaced} onChoose={choose} />
         </section>
         <div className="reader__main">
           <div className="reader__tools">

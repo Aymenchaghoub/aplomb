@@ -27,6 +27,7 @@ def _article(row: sqlite3.Row) -> dict:
         "version": row["version"],
         "title": row["title"],
         "authors": json.loads(row["authors"]),
+        "version_date": json.loads(row["identity"])["record"]["version_date"],
         "page_count": row["page_count"],
         "sha256": row["sha256"],
         "imported_at": row["imported_at"],

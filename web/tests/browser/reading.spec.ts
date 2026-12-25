@@ -183,3 +183,38 @@ test("the whole search works with the keyboard alone", async ({ page }) => {
   await expect(outline(page).first()).toBeInViewport();
   await expect(cards(page).first()).toBeFocused();
 });
+
+test("a passage is copied with its page and reference, and its words are explained", async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await open(page);
+  await ask(page, "Quel corpus, avec quelles phrases ?");
+  const card = cards(page).filter({ hasText: "Meadow, an invented parallel corpus" });
+  await card.click();
+  await expect(outline(page)).toHaveCount(1);
+  await page.getByRole("button", { name: "Copier avec la référence" }).click();
+  await expect(page.getByText("Extrait et référence copiés.")).toBeVisible();
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  expect(copied).toMatch(/^« .*Meadow.* » \(Fictive & Inventé, 2024, p\. 2\)\n\nFictive, A\., & /s);
+  expect(copied).toContain("https://arxiv.org/abs/2401.00001v");
+
+  const words = page.getByRole("region", { name: "Mots de ce passage" });
+  await expect(words).toContainText("Explication d’Aplomb, absente de l’article.");
+  await words.getByText("encoder : encodeur").or(words.locator("summary").first()).first().click();
+  await expect(words.getByRole("link").first()).toHaveAttribute("href", /^https:/);
+  expect(await violations(page)).toEqual([]);
+  await page.screenshot({ path: test.info().outputPath("tools.png") });
+});
+
+test("the glossary is searched in French or in English", async ({ page }) => {
+  await open(page);
+  await page.getByRole("heading", { name: "Glossaire" }).click();
+  const field = page.getByLabel("Chercher un mot en français ou en anglais");
+  await field.fill("ENTROPIE");
+  await expect(page.locator(".glossary .terms > li")).toHaveCount(1);
+  await field.fill("zzz");
+  await expect(page.locator(".glossary")).toContainText("Aucun mot ne correspond.");
+  expect(await violations(page)).toEqual([]);
+});

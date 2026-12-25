@@ -4,6 +4,8 @@ export type Article = {
   version: number;
   title: string;
   authors: string[];
+  /** When the version being read was published. */
+  version_date: string;
   page_count: number;
   sha256: string;
   imported_at: string;
