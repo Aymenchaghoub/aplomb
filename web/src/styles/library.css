@@ -219,12 +219,12 @@
   margin-top: 1.5rem;
 }
 
-.button--erase {
+.button--dark {
   color: #fff;
   background: var(--encre);
 }
 
-.button--erase:hover {
+.button--dark:hover {
   background: var(--fond);
 }
 

@@ -181,3 +181,24 @@
 .textLayer ::selection {
   background: rgb(29 107 100 / 30%);
 }
+
+@media (max-width: 46rem) {
+  .reader__bar {
+    flex-wrap: wrap;
+    gap: 0 0.75rem;
+    padding: 0.25rem 1rem 0.5rem;
+  }
+
+  .reader__bar .wordmark {
+    margin-right: auto;
+  }
+
+  .reader__title {
+    flex-basis: 100%;
+    order: 1;
+  }
+
+  .reader__tools {
+    padding: 0.25rem 1rem;
+  }
+}

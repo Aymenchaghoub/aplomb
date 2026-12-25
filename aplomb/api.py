@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import threading
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
@@ -13,9 +14,9 @@ from pydantic import BaseModel, Field
 from starlette.exceptions import HTTPException
 
 from aplomb import __version__
-from aplomb.arxiv import ArxivClient
+from aplomb.arxiv import ArxivClient, Reference
 from aplomb.config import Settings
-from aplomb.errors import AplombError
+from aplomb.errors import AplombError, Cancelled, UnavailableError
 from aplomb.imports import Importer
 from aplomb.library import Library
 
@@ -56,8 +57,10 @@ def create_app(
         library = Library(settings)
         arxiv = ArxivClient(settings.arxiv_delay, settings.arxiv_timeout, arxiv_transport)
         importer = Importer(settings, library, arxiv)
-        app.state.library, app.state.importer = library, importer
+        app.state.library, app.state.importer, app.state.arxiv = library, importer, arxiv
+        app.state.stopping = threading.Event()
         yield
+        app.state.stopping.set()
         importer.close()
         arxiv.close()
         library.close()
@@ -175,6 +178,29 @@ def article(article_id: int, request: Request) -> dict:
 @router.delete("/articles/{article_id}", status_code=204, response_model=None)
 def delete_article(article_id: int, request: Request) -> None:
     _library(request).delete(article_id)
+
+
+@router.get("/articles/{article_id}/identity")
+def identity(article_id: int, request: Request) -> dict:
+    return _library(request).identity(article_id)
+
+
+@router.post("/articles/{article_id}/identity")
+def refresh_identity(article_id: int, request: Request) -> dict:
+    """Ask arXiv again. Nothing changes if it does not answer."""
+    library, arxiv = _library(request), request.app.state.arxiv
+    article = library.article(article_id)
+    exact = Reference(article["arxiv_id"], article["version"])
+    try:
+        record = arxiv.fetch_record(exact, request.app.state.stopping)
+        versions = arxiv.fetch_versions(exact.arxiv_id, request.app.state.stopping)
+    except (AplombError, Cancelled) as error:
+        raise UnavailableError(
+            "refresh_failed",
+            "arXiv n’a pas donné de réponse utilisable. La fiche affichée reste celle de la "
+            "dernière consultation. Réessaie dans quelques minutes.",
+        ) from error
+    return library.update_identity(article_id, record, versions)
 
 
 @router.get("/articles/{article_id}/passages")

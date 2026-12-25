@@ -1,0 +1,99 @@
+/* Identity sheet: facts, their source and their date. No judgement, no orange. */
+
+.sheet {
+  width: min(46rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+  overflow: auto;
+}
+
+.sheet__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.sheet__head h2 {
+  margin: 0;
+}
+
+.sheet__notice {
+  margin: 1rem 0 0.5rem;
+  padding: 0.75rem 1rem;
+  background: var(--voile);
+}
+
+.sheet section {
+  padding: 1.25rem 0;
+}
+
+.sheet section + section {
+  border-top: 1px solid var(--table);
+}
+
+.sheet h3 {
+  font-size: 1.2rem;
+}
+
+.sheet__origin {
+  margin-bottom: 0.75rem;
+  font-size: 0.95rem;
+  color: var(--texte-second);
+}
+
+.sheet dl {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.sheet dl > div {
+  display: grid;
+  grid-template-columns: 11rem minmax(0, 1fr);
+  gap: 0 1rem;
+}
+
+.sheet dt {
+  color: var(--texte-second);
+}
+
+.sheet dd {
+  overflow-wrap: anywhere;
+}
+
+.sheet dd .button {
+  margin-top: 0.75rem;
+}
+
+.sheet .dialog__actions {
+  align-items: center;
+}
+
+.sheet .dialog__actions p {
+  flex: 1 1 14rem;
+}
+
+.button--dark:disabled {
+  background: var(--texte-second);
+  cursor: default;
+}
+
+.reader__sheet {
+  min-height: 44px;
+  padding: 0 0.5rem;
+  border: 0;
+  background: none;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.reader__sheet:hover {
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
+
+@media (max-width: 46rem) {
+  .sheet dl > div {
+    grid-template-columns: 1fr;
+  }
+}

@@ -50,7 +50,7 @@ export function DeleteDialog({
         <button type="button" className="button button--quiet" onClick={onKeep} disabled={isBusy}>
           Garder
         </button>
-        <button type="button" className="button button--erase" onClick={erase} disabled={isBusy}>
+        <button type="button" className="button button--dark" onClick={erase} disabled={isBusy}>
           Supprimer
         </button>
       </div>

@@ -11,6 +11,23 @@ export type Article = {
   opened_at: string | null;
 };
 
+/** What arXiv and the PDF say, each answer with its date of consultation. */
+export type Sheet = Article & {
+  identity: {
+    record: {
+      title: string;
+      authors: string[];
+      comment: string | null;
+      first_date: string;
+      version_date: string;
+    };
+    record_checked_at: string;
+    versions: { number: number; date: string; withdrawn: boolean }[] | null;
+    versions_checked_at: string | null;
+    stamp: string | null;
+  };
+};
+
 export type Failure = {
   code: string;
   message: string;
@@ -78,6 +95,9 @@ export const api = {
   articles: (signal?: AbortSignal) => call<Article[]>("GET", "/articles", undefined, signal),
   article: (id: number, signal?: AbortSignal) =>
     call<Article>("GET", `/articles/${id}`, undefined, signal),
+  identity: (id: number, signal?: AbortSignal) =>
+    call<Sheet>("GET", `/articles/${id}/identity`, undefined, signal),
+  refreshIdentity: (id: number) => call<Sheet>("POST", `/articles/${id}/identity`),
   deleteArticle: (id: number) => call<void>("DELETE", `/articles/${id}`),
   rememberPage: (id: number, page: number) =>
     call<Article>("PUT", `/articles/${id}/page`, { page }),

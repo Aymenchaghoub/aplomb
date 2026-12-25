@@ -26,6 +26,7 @@ def papers() -> list[Paper]:
         Paper(arxiv_id="2401.00005", pdf=stamped("2401.99999v1")),
         Paper(arxiv_id="2401.00006", pdf=scanned()),
         Paper(arxiv_id="2401.00007", slow=3, title="A Slow Invented Article"),
+        Paper(arxiv_id="2401.00008", comment=None, title="An Invented Article Without Comment"),
     ]
 
 
