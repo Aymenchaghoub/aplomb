@@ -1,0 +1,438 @@
+{
+ "modele": "qwen3.5:4b",
+ "commit": "73b658f",
+ "date": "2026-12-25",
+ "jugements": "provisoires, écrits par un agent d'IA, à valider par Aymen",
+ "resultats": [
+  {
+   "id": "gcn-1",
+   "question": "Quelle précision obtient le GCN sur le jeu de données issu d’un graphe de connaissances ?",
+   "attendu_fourni": false,
+   "sans_reponse": false,
+   "secondes": 33.3,
+   "cout": {
+    "reason": "stop",
+    "tokens_read": 1189,
+    "tokens_written": 27,
+    "seconds_loading": 8.4,
+    "seconds_reading": 22.2,
+    "seconds_writing": 2.6,
+    "seconds": 33.3
+   },
+   "etat": "not_found",
+   "affirmations": [],
+   "retirees": [],
+   "utile_et_etayee": false,
+   "remarque": "Abstention à tort. La recherche n'avait pas fourni le bon passage."
+  },
+  {
+   "id": "gcn-2",
+   "question": "Comment une couche du réseau combine-t-elle les caractéristiques d’un nœud avec celles de ses voisins ?",
+   "attendu_fourni": true,
+   "sans_reponse": false,
+   "secondes": 27.8,
+   "cout": {
+    "reason": "stop",
+    "tokens_read": 1207,
+    "tokens_written": 89,
+    "seconds_loading": 0.0,
+    "seconds_reading": 19.2,
+    "seconds_writing": 8.4,
+    "seconds": 27.8
+   },
+   "etat": "answer",
+   "affirmations": [
+    {
+     "status": "to_check",
+     "sentence": "L'application successive des filtres convolue le voisinage d'ordre k d'un nœud.",
+     "page": 3,
+     "passage_id": 17,
+     "avis": "juste",
+     "remarque": "Le passage le dit, mais la phrase ne répond pas à la question."
+    }
+   ],
+   "retirees": [],
+   "utile_et_etayee": false,
+   "remarque": "Rien sur les auto-connexions, la normalisation ni les poids de la couche."
+  },
+  {
+   "id": "gcn-3",
+   "question": "Est-ce que la méthode marche encore si le graphe est trop gros pour tenir en mémoire ?",
+   "attendu_fourni": true,
+   "sans_reponse": false,
+   "secondes": 30.5,
+   "cout": {
+    "reason": "stop",
+    "tokens_read": 1353,
+    "tokens_written": 90,
+    "seconds_loading": 0.0,
+    "seconds_reading": 21.7,
+    "seconds_writing": 8.7,
+    "seconds": 30.5
+   },
+   "etat": "answer",
+   "affirmations": [
+    {
+     "status": "to_check",
+     "sentence": "Pour les grands graphes qui ne tiennent pas en mémoire GPU, l'entraînement sur CPU reste une option viable.",
+     "page": 8,
+     "passage_id": 64,
+     "avis": "juste",
+     "remarque": ""
+    }
+   ],
+   "retirees": [],
+   "utile_et_etayee": false,
+   "remarque": "Un élément indispensable sur trois : l'entraînement sur CPU."
+  },
+  {
+   "id": "gcn-4",
+   "question": "Tu peux m’expliquer pourquoi ils se contentent d’une approximation du premier ordre des convolutions spectrales ?",
+   "attendu_fourni": true,
+   "sans_reponse": false,
+   "secondes": 28.2,
+   "cout": {
+    "reason": "stop",
+    "tokens_read": 1124,
+    "tokens_written": 140,
+    "seconds_loading": 0.0,
+    "seconds_reading": 14.7,
+    "seconds_writing": 13.2,
+    "seconds": 28.2
+   },
+   "etat": "answer",
+   "affirmations": [
+    {
+     "status": "to_check",
+     "sentence": "Les auteurs montrent comment leur règle de propagation peut être motivée par une approximation du premier ordre des convolutions spectrales.",
+     "page": 1,
+     "passage_id": 4,
+     "avis": "juste",
+     "remarque": "Ne dit pas pourquoi."
+    },
+    {
+     "status": "to_check",
+     "sentence": "Les auteurs motivent le choix de leur architecture convolutionnelle via une approximation localisée du premier ordre des convolutions spectrales sur graphes.",
+     "page": 1,
+     "passage_id": 0,
+     "avis": "juste",
+     "remarque": "Répète la première phrase."
+    }
+   ],
+   "retirees": [],
+   "utile_et_etayee": false,
+   "remarque": "Reformule la question sans donner la raison."
+  },
+  {
+   "id": "gcn-5",
+   "question": "Le modèle a-t-il été testé pour repérer des fraudes dans un réseau de transactions bancaires ?",
+   "attendu_fourni": false,
+   "sans_reponse": true,
+   "secondes": 12.4,
+   "cout": {
+    "reason": "stop",
+    "tokens_read": 843,
+    "tokens_written": 27,
+    "seconds_loading": 0.0,
+    "seconds_reading": 9.7,
+    "seconds_writing": 2.4,
+    "seconds": 12.4
+   },
+   "etat": "not_found",
+   "affirmations": [],
+   "retirees": [],
+   "utile_et_etayee": null,
+   "remarque": "Abstention attendue, obtenue."
+  },
+  {
+   "id": "ppo-1",
+   "question": "Quel score moyen PPO obtient-il sur le jeu Atari Breakout ?",
+   "attendu_fourni": true,
+   "sans_reponse": false,
+   "secondes": 45.8,
+   "cout": {
+    "reason": "stop",
+    "tokens_read": 2281,
+    "tokens_written": 91,
+    "seconds_loading": 0.0,
+    "seconds_reading": 36.4,
+    "seconds_writing": 9.3,
+    "seconds": 45.7
+   },
+   "etat": "withdrawn",
+   "affirmations": [],
+   "retirees": [
+    {
+     "phrase": "Le jeu Atari Breakout obtient un score moyen de 274.8 pour l'algorithme PPO.",
+     "raison": "« algorithme » peut changer le sens de la valeur"
+    }
+   ],
+   "utile_et_etayee": false,
+   "remarque": "Le modèle avait écrit la bonne valeur, 274,8. Le contrôle l'a retirée."
+  },
+  {
+   "id": "ppo-2",
+   "question": "Comment PPO empêche-t-il la nouvelle politique de trop s’éloigner de l’ancienne à chaque mise à jour ?",
+   "attendu_fourni": false,
+   "sans_reponse": false,
+   "secondes": 24.5,
+   "cout": {
+    "reason": "stop",
+    "tokens_read": 1108,
+    "tokens_written": 101,
+    "seconds_loading": 0.0,
+    "seconds_reading": 14.5,
+    "seconds_writing": 9.5,
+    "seconds": 24.4
+   },
+   "etat": "answer",
+   "affirmations": [
+    {
+     "status": "text",
+     "sentence": "L'objectif LCLIP est maximal lorsque la divergence KL de la politique mise à jour par rapport à la politique initiale est d'environ 0.02.",
+     "page": 4,
+     "passage_id": 18,
+     "avis": "douteux",
+     "remarque": "La valeur 0,02 est celle d'une seule figure, sur un seul problème. La phrase en fait une règle générale."
+    }
+   ],
+   "retirees": [],
+   "utile_et_etayee": false,
+   "remarque": "Rien sur l'écrêtage du rapport de probabilités."
+  },
+  {
+   "id": "ppo-3",
+   "question": "Sur Atari, PPO reste-t-il le meilleur algorithme si on regarde la performance en fin d’entraînement ?",
+   "attendu_fourni": false,
+   "sans_reponse": false,
+   "secondes": 44.5,
+   "cout": {
+    "reason": "stop",
+    "tokens_read": 2147,
+    "tokens_written": 92,
+    "seconds_loading": 0.0,
+    "seconds_reading": 34.8,
+    "seconds_writing": 9.4,
+    "seconds": 44.5
+   },
+   "etat": "answer",
+   "affirmations": [
+    {
+     "status": "to_check",
+     "sentence": "PPO obtient des scores plus élevés que A2C et ACER sur la plupart des jeux d'Atari.",
+     "page": 12,
+     "passage_id": 76,
+     "avis": "faux",
+     "remarque": "Dans le tableau cité, PPO dépasse à la fois A2C et ACER sur 19 jeux sur 49. ACER a le meilleur score sur 28."
+    }
+   ],
+   "retirees": [],
+   "utile_et_etayee": false,
+   "remarque": "Contraire à l'article."
+  },
+  {
+   "id": "ppo-4",
+   "question": "Pourquoi ne pas maximiser l’objectif de substitution tel quel, sans contrainte ni pénalité ?",
+   "attendu_fourni": true,
+   "sans_reponse": false,
+   "secondes": 22.2,
+   "cout": {
+    "reason": "stop",
+    "tokens_read": 1025,
+    "tokens_written": 93,
+    "seconds_loading": 0.0,
+    "seconds_reading": 13.1,
+    "seconds_writing": 8.7,
+    "seconds": 22.2
+   },
+   "etat": "answer",
+   "affirmations": [
+    {
+     "status": "to_check",
+     "sentence": "Sans contrainte, la maximisation de l'objectif LCPI conduirait à une mise à jour de politique excessivement grande.",
+     "page": 3,
+     "passage_id": 13,
+     "avis": "juste",
+     "remarque": ""
+    }
+   ],
+   "retirees": [],
+   "utile_et_etayee": true,
+   "remarque": "Contient l'élément indispensable."
+  },
+  {
+   "id": "ppo-5",
+   "question": "Combien d’heures faut-il pour entraîner PPO sur un vrai robot, pas en simulation ?",
+   "attendu_fourni": false,
+   "sans_reponse": true,
+   "secondes": 44.4,
+   "cout": {
+    "reason": "stop",
+    "tokens_read": 2417,
+    "tokens_written": 27,
+    "seconds_loading": 0.0,
+    "seconds_reading": 41.3,
+    "seconds_writing": 2.8,
+    "seconds": 44.4
+   },
+   "etat": "not_found",
+   "affirmations": [],
+   "retirees": [],
+   "utile_et_etayee": null,
+   "remarque": "Abstention attendue, obtenue."
+  },
+  {
+   "id": "qlora-1",
+   "question": "Quel pourcentage du score de ChatGPT le modèle Guanaco 33B atteint-il sur le benchmark Vicuna ?",
+   "attendu_fourni": true,
+   "sans_reponse": false,
+   "secondes": 55.3,
+   "cout": {
+    "reason": "stop",
+    "tokens_read": 2631,
+    "tokens_written": 89,
+    "seconds_loading": 0.0,
+    "seconds_reading": 45.5,
+    "seconds_writing": 9.4,
+    "seconds": 55.3
+   },
+   "etat": "withdrawn",
+   "affirmations": [],
+   "retirees": [
+    {
+     "phrase": "Le modèle Guanaco 33B obtient un score de 97.8% par rapport au score de ChatGPT sur le benchmark Vicuna.",
+     "raison": "« 97.8% » n’est pas dans le passage"
+    }
+   ],
+   "utile_et_etayee": false,
+   "remarque": "Le modèle avait écrit la bonne valeur, 97,8 %, en citant un mauvais passage. Le contrôle l'a retirée."
+  },
+  {
+   "id": "qlora-2",
+   "question": "Quels poids sont vraiment mis à jour pendant l’entraînement si le modèle de base est gelé en 4 bits ?",
+   "attendu_fourni": true,
+   "sans_reponse": false,
+   "secondes": 52.8,
+   "cout": {
+    "reason": "stop",
+    "tokens_read": 2460,
+    "tokens_written": 87,
+    "seconds_loading": 0.0,
+    "seconds_reading": 43.4,
+    "seconds_writing": 9.0,
+    "seconds": 52.8
+   },
+   "etat": "answer",
+   "affirmations": [
+    {
+     "status": "to_check",
+     "sentence": "QLORA utilise un ensemble petit de poids adaptables Low-rank Adapter pour l'apprentissage.",
+     "page": 1,
+     "passage_id": 3,
+     "avis": "juste",
+     "remarque": "Dit qu'il y a des adaptateurs entraînés, pas que le reste est gelé."
+    }
+   ],
+   "retirees": [],
+   "utile_et_etayee": false,
+   "remarque": "Ne dit pas que le modèle de base reste gelé."
+  },
+  {
+   "id": "qlora-3",
+   "question": "Dans quels cas les notes données par GPT-4 ne sont-elles pas d’accord avec celles des humains ?",
+   "attendu_fourni": true,
+   "sans_reponse": false,
+   "secondes": 34.0,
+   "cout": {
+    "reason": "stop",
+    "tokens_read": 1261,
+    "tokens_written": 159,
+    "seconds_loading": 0.0,
+    "seconds_reading": 18.5,
+    "seconds_writing": 15.2,
+    "seconds": 34.0
+   },
+   "etat": "answer",
+   "affirmations": [
+    {
+     "status": "to_check",
+     "sentence": "Les notes de GPT-4 et les votes majoritaires des annotateurs humains sont plus faibles au niveau des exemples qu'au niveau du système.",
+     "page": 10,
+     "passage_id": 83,
+     "avis": "faux",
+     "remarque": "Le passage dit que l'accord entre GPT-4 et les humains est plus faible, pas les notes."
+    },
+    {
+     "status": "to_check",
+     "sentence": "GPT-4 attribue des scores significativement plus élevés à ses propres sorties par rapport aux notes humaines.",
+     "page": 14,
+     "passage_id": 133,
+     "avis": "juste",
+     "remarque": ""
+    }
+   ],
+   "retirees": [],
+   "utile_et_etayee": false,
+   "remarque": "Une phrase juste, une phrase fausse."
+  },
+  {
+   "id": "qlora-4",
+   "question": "Pourquoi le format NF4 convient-il mieux aux poids d’un réseau que des entiers 4 bits classiques ?",
+   "attendu_fourni": false,
+   "sans_reponse": false,
+   "secondes": 33.0,
+   "cout": {
+    "reason": "stop",
+    "tokens_read": 1363,
+    "tokens_written": 127,
+    "seconds_loading": 0.0,
+    "seconds_reading": 20.5,
+    "seconds_writing": 12.2,
+    "seconds": 32.9
+   },
+   "etat": "answer",
+   "affirmations": [
+    {
+     "status": "to_check",
+     "sentence": "Le format NF4 est informationnellement optimal pour les poids normalement distribués.",
+     "page": 6,
+     "passage_id": 53,
+     "avis": "douteux",
+     "remarque": "Vrai dans l'article, mais le passage cité ne parle pas de poids normalement distribués."
+    },
+    {
+     "status": "to_check",
+     "sentence": "Le format NF4 est une nouvelle donnée de type optimisée théoriquement pour les poids normalement distribués.",
+     "page": 6,
+     "passage_id": 47,
+     "avis": "faux",
+     "remarque": "Le passage cité décrit le protocole d'essai et ne dit rien de tel."
+    }
+   ],
+   "retirees": [],
+   "utile_et_etayee": false,
+   "remarque": "Une phrase n'est pas soutenue, et il manque la raison : la loi normale des poids."
+  },
+  {
+   "id": "qlora-5",
+   "question": "Combien coûterait par mois l’hébergement de Guanaco 65B pour un chatbot avec mille utilisateurs ?",
+   "attendu_fourni": false,
+   "sans_reponse": true,
+   "secondes": 62.1,
+   "cout": {
+    "reason": "stop",
+    "tokens_read": 3187,
+    "tokens_written": 27,
+    "seconds_loading": 0.0,
+    "seconds_reading": 58.9,
+    "seconds_writing": 2.9,
+    "seconds": 62.1
+   },
+   "etat": "not_found",
+   "affirmations": [],
+   "retirees": [],
+   "utile_et_etayee": null,
+   "remarque": "Abstention attendue, obtenue."
+  }
+ ]
+}
