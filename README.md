@@ -36,6 +36,18 @@ Ouvre ensuite http://127.0.0.1:8400. Pour arrêter : `Ctrl+C` dans le terminal. 
 
 Docker marche aussi, avec `make docker-up`. Les autres installations, les réglages et les sauvegardes sont dans le [guide de déploiement](docs/deploiement.md).
 
+### Mettre à jour
+
+Arrête Aplomb, puis, depuis son dossier :
+
+```bash
+git pull
+make setup
+make run
+```
+
+Tes articles, tes PDF, tes marque-pages et tes questions restent. Les réponses rédigées peuvent être effacées quand le contrôle des chiffres change : il suffit de reposer la question. Pour plus de sûreté, copie d'abord le dossier `data/aplomb/`.
+
 ## Utiliser
 
 1. **Importe un article.** Colle un identifiant (`1706.03762`), un identifiant avec version (`1706.03762v7`) ou un lien arXiv. L'import prend en général moins d'une minute : arXiv demande d'attendre entre deux requêtes.
@@ -83,6 +95,8 @@ Un exemple où le modèle a répondu juste, ce qui n'est pas le cas le plus cour
 - **PDF scannés.** Refusés : sans texte imprimé, il n'y a rien à vérifier.
 - **Taille.** Un PDF de plus de 80 Mo ou de plus de 400 pages est refusé.
 - **Machine.** Essayé sous Linux, avec 32 Go de mémoire et sans carte graphique. La recherche en utilise environ 1,4 Go. macOS et Windows n'ont pas été essayés.
+- **PDF piégés.** Le moteur qui lit les PDF (MuPDF 1.24.11) est concerné par une faille connue, CVE-2026-3308 : un PDF fabriqué exprès pourrait exécuter du code sur ta machine. Aplomb le lit dans un processus limité, mais pas isolé du disque ni du réseau. **À régler avant toute ouverture à d'autres utilisateurs.** Le détail est dans le [guide de déploiement](docs/deploiement.md#le-moteur-qui-lit-les-pdf).
+- **PDF sans bibliothèque.** Si la base est perdue, Aplomb met les PDF de côté au lieu de les effacer, et propose de les restaurer. Les marque-pages et les questions, eux, ne reviennent qu'avec une [sauvegarde](docs/deploiement.md#si-la-base-est-perdue-ou-remplacée).
 - **Une personne, une machine.** Pas de compte ni de mot de passe : Aplomb n'écoute que sur `127.0.0.1`.
 
 ## Comment ça marche
