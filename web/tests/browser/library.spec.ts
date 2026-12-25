@@ -17,6 +17,61 @@ test("one hundred articles, their version and the last page read", async ({ page
   await expect(slabs(page).first()).toContainText("Version 1, page 34 sur 42");
 });
 
+for (const width of [1440, 375]) {
+  test(`the pile is compact at ${width} px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    const heights = await page
+      .locator(".slab")
+      .evaluateAll((all) => all.map((one) => one.getBoundingClientRect().height));
+    expect(Math.min(...heights)).toBeGreaterThanOrEqual(56);
+    expect(Math.max(...heights)).toBeLessThanOrEqual(76);
+    // On a phone, the lines of the title set the height.
+    if (width > 1000) expect(new Set(heights).size).toBeGreaterThan(5);
+  });
+}
+
+test("a bookmark means that the reading went on, and shows how far", async ({ page }) => {
+  const pile = await page.locator(".slab").evaluateAll((all) =>
+    all.map((one) => {
+      const [, last, count] = /page (\d+) sur (\d+)/.exec(one.textContent ?? "") ?? [];
+      const mark = one.querySelector(".slab__bookmark")?.getBoundingClientRect();
+      const { top, height } = one.getBoundingClientRect();
+      return {
+        read: Number(last ?? 1) / Number(count ?? 1),
+        last: Number(last ?? 1),
+        at: mark && (mark.top - top) / (height - mark.height),
+      };
+    }),
+  );
+  for (const { last, read, at } of pile) {
+    if (last > 1) expect(Math.abs((at as number) - read)).toBeLessThan(0.1);
+    else expect(at).toBeUndefined();
+  }
+  expect(pile.some(({ last }) => last > 1)).toBe(true);
+  expect(pile.some(({ last }) => last === 1)).toBe(true);
+});
+
+for (const width of [1440, 375]) {
+  test(`importing an article is always in view at ${width} px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    const add = page.getByRole("link", { name: "Importer un article" });
+    await expect(add).toBeInViewport({ ratio: 1 });
+    await slabs(page).nth(60).scrollIntoViewIfNeeded();
+    await expect(add).toBeInViewport({ ratio: 1 });
+    // Going back up with the arrows, the bar never hides the article that has the focus.
+    await slabs(page).nth(60).focus();
+    for (let i = 0; i < 15; i++) await page.keyboard.press("ArrowUp");
+    const [bar, reached] = await Promise.all([
+      page.locator(".shell__bar").boundingBox(),
+      slabs(page).nth(45).boundingBox(),
+    ]);
+    if (!bar || !reached) throw new Error("nothing on screen");
+    expect(reached.y).toBeGreaterThanOrEqual(bar.y + bar.height);
+    await add.click();
+    await expect(page.getByLabel("Lien ou identifiant arXiv")).toBeVisible();
+  });
+}
+
 test("search by author, without accents, and sort", async ({ page }) => {
   await field(page).fill("elise modele relays");
   await expect(page.getByRole("status")).toHaveText(/^\d+ articles sur 100$/);
