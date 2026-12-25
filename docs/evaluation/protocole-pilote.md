@@ -108,7 +108,7 @@ Si un critère échoue, la V1 sort en lecture seule, sans rédaction.
 
 Notés le 25 décembre 2026. Aucun seuil n'a changé.
 
-- Les questions et les annotations sont écrites par des agents d'IA, et non par un étudiant et l'auteur du projet. Elles restent provisoires jusqu'à leur [validation](feuille-de-validation.html).
+- Les questions et les annotations sont écrites par des agents d'IA, et non par un étudiant et l'auteur du projet. Elles restent provisoires jusqu'à leur validation, avec la feuille que [`evaluation/feuille.py`](../../evaluation/feuille.py) génère.
 - La relecture à quelques jours d'écart n'a pas eu lieu.
 - Aucun étudiant n'a encore été observé.
 - Les trois modèles de rédaction ont été comparés sans anonymat, sur les questions de mise au point.

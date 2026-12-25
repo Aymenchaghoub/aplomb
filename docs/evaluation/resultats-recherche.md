@@ -1,20 +1,21 @@
 # Résultats du pilote : recherche
 
-Mesuré le 25 décembre 2026, sur la machine de l'auteur du projet (AMD Ryzen 7 7735U, sans carte graphique dédiée). Résultats exploratoires, sur trois articles. Ils ne prouvent aucune performance générale.
+Mesuré le 25 décembre 2026, sur la machine de l'auteur du projet (AMD Ryzen 7 7735U, sans carte graphique dédiée). Résultats exploratoires, sur sept articles. Ils ne prouvent aucune performance générale.
 
 ## En bref
 
-- Le critère demande au moins **9 questions sur 12** avec un passage attendu dans les 5 premiers.
-- La recherche initiale a échoué : **4 sur 12**.
-- Corrigée, elle obtient **8 sur 12** sur ces mêmes questions, et **9 sur 12** sur 12 nouvelles questions jamais utilisées pour la régler. Soit **17 sur 24**.
-- Le critère est donc atteint sur les nouvelles questions, sans marge, et manqué d'une question sur les premières. Ce n'est pas suffisant pour activer la rédaction par défaut.
+- **La recherche trouve un bon passage pour 34 questions sur 48** : 17 sur 24 dans les trois articles du pilote, et 17 sur 24 dans quatre articles jamais utilisés pour la régler.
+- Le résultat est donc le même sur de nouveaux articles, mais **près d'une question sur trois échoue**.
+- Un essai d'amélioration, l'ajout des titres de section, a été **rejeté** : il gagnait une question sur les articles connus et en perdait une sur les nouveaux.
+- Le critère du pilote demandait 9 questions sur 12. Il est atteint sans marge sur le second lot, et manqué d'une question sur le premier. Ce n'est pas suffisant pour activer la rédaction par défaut.
 
 ## Avant de lire les chiffres
 
-- **Les questions et les annotations ont été écrites par des agents d'IA**, à partir du titre et du résumé seulement pour les questions, puis de l'article entier pour les annotations. Le protocole prévoyait un étudiant extérieur et l'auteur du projet. Elles sont **provisoires, à valider par Aymen**, avec la [feuille de validation](feuille-de-validation.html).
+- **Les questions et les annotations ont été écrites par des agents d'IA**, à partir du titre et du résumé seulement pour les questions, puis de l'article entier pour les annotations. Le protocole prévoyait un étudiant extérieur et l'auteur du projet. Elles sont **provisoires, à valider par Aymen**, avec une feuille de 20 minutes que [`evaluation/feuille.py`](../../evaluation/feuille.py) génère. Elle contient des passages d'articles : elle reste donc hors du dépôt.
 - Les annotations ont été enregistrées dans Git **avant** la recherche correspondante. Aucune n'a été changée ensuite.
 - Deux questions de PPO ont été remplacées avant toute recherche, car l'article n'y répondait pas. Le texte d'origine et la raison sont dans [`questions.json`](../../evaluation/questions.json). L'agent qui a écrit les remplaçantes avait lu l'article.
 - GCN avait déjà servi à vérifier deux repères de lecture à l'étape 4. Aucun réglage n'en a été tiré.
+- Les premières mesures, jusqu'à « Confirmation », datent de l'ancien moteur PDF. Avec le nouveau, deux passages annotés commencent autrement. Le texte est le même, et le résultat aussi : 17 sur 24.
 - **Aucun étudiant n'a été observé.** Cette partie du protocole reste à faire.
 
 ## Première mesure : échec
@@ -66,14 +67,89 @@ Détail : [`recherche-confirmation.json`](../../evaluation/resultats/recherche-c
 - Une question d'écart sur 12 peut venir du hasard.
 - Les temps de réponse varient avec ce que la machine fait d'autre : 0,4 s pendant la confirmation, 0,8 s pendant la seconde mesure.
 
+## Pourquoi sept questions échouaient
+
+Analyse faite avant de chercher une solution, avec le nouveau moteur PDF, sur les sept questions ratées du pilote et sur une question générale posée à *Attention Is All You Need*. Entre parenthèses : le rang du premier passage attendu, d'abord par l'encodeur seul, puis après la relecture des 20 premiers.
+
+| Question | Rang | Cause |
+|---|---|---|
+| `gcn-1` | 13, puis 20 | La question décrit le jeu de données sans le nommer. Le tableau 2 dit « NELL », et c'est un autre passage qui explique que NELL vient d'un graphe de connaissances. Il faut relier deux passages |
+| `gcn-7` | 23, puis 23 | La réponse, « 20 par classe », est une phrase au milieu d'un long paragraphe sur les jeux de données. Deux passages de l'annexe parlent plus directement d'étiquettes par classe, mais pour un autre exemple |
+| `ppo-2` | 22, puis 22 | L'article répond avec des symboles (« removes the incentive for moving rt outside of the interval »). Les passages qui parlent de mise à jour en mots courants passent devant |
+| `ppo-3` | 9, puis 12 | La réponse est une ligne du tableau 2, « last 100 episodes ». La relecture préfère les phrases d'introduction, qui vantent PPO sur Atari |
+| `ppo-6` | 6, puis 7 | Même tableau 2, juste derrière des passages proches du sujet |
+| `ppo-7` | 5, puis 7 | Le tableau des réglages n'est pas compris. Son contenu est séparé de sa légende, et trois tableaux presque identiques se suivent : rien ne dit lequel concerne la robotique |
+| `qlora-4` | 16, puis 6 | L'article compare d'abord les résultats de NF4. La raison, la forme des poids, est dans des passages de définition |
+| Question générale sur *Attention* | 2, puis 5 | « La méthode » et « les autres méthodes » ne désignent rien dans l'article. La relecture donne une mauvaise note à tous les passages : leur ordre tient presque du hasard |
+
+Trois causes reviennent :
+
+1. **Un passage lu seul ne dit pas de quoi il parle.** Le titre de sa section, ou la légende de son tableau, le dit.
+2. **La question et la réponse n'emploient pas les mêmes mots**, ou la réponse est répartie sur deux passages. Aucun essai simple ne règle ces cas.
+3. **La note d'un passage dépendait de ses voisins.** Le modèle de relecture est compressé, et lisait les textes par quatre. Le même passage pouvait gagner ou perdre 0,87 point selon les trois autres. C'était un défaut du programme.
+
+## Seconde correction : les titres de section, rejetés
+
+Essais faits seulement sur des questions déjà vues, avec une note stable :
+
+| Essai | Premier lot | Second lot | Mise au point |
+|---|---|---|---|
+| Recherche actuelle | 8 sur 12 | 9 sur 12 | 14 sur 16 |
+| Titre de la section ajouté au passage | 7 | 10 | 16 |
+| **Titre, ou légende du tableau mal lu** | **7** | **11** | **16** |
+| Le même, dans la seconde lecture seulement | 8 | 11 | 14 |
+| Avec 30 passages relus au lieu de 20 | 7 | 10 | 16 |
+| Avec des groupes de trois phrases | 7 | 12 | 15 |
+| Mélange des deux classements | 6 | 11 | 15 |
+
+Ajouter une recherche de mots exacts n'a rien apporté. Cet essai-là a été mesuré avant de rendre la note stable.
+
+L'essai en gras a été figé, puis mesuré **une seule fois** sur 24 nouvelles questions, posées sur quatre articles jamais utilisés : BERT, Vision Transformer, Adam et la première observation d'ondes gravitationnelles.
+
+| Recherche | Nouveaux articles | Moyenne de 1 / rang | Réponse médiane |
+|---|---|---|---|
+| Avant | 17 sur 24 | 0,505 | 383 ms |
+| **Note stable, retenue** | **17 sur 24** | 0,503 | 356 ms |
+| Note stable et titres | 16 sur 24 | 0,511 | 395 ms |
+
+**Décision : les titres sont rejetés.** La règle, écrite [avant la mesure](protocole-pilote.md), demandait strictement plus de questions trouvées. Sur les 48 questions réunies, les deux versions sont à égalité : 34 chacune. Le gain vu pendant les réglages ne s'est pas reproduit ailleurs.
+
+**La note stable est gardée**, non comme un progrès, mais parce qu'elle corrige un défaut : chaque passage est maintenant lu seul.
+
+Le code rejeté est dans la branche [`feat/search-titles`](https://github.com/Aymenchaghoub/aplomb/tree/feat/search-titles), avec l'ordre des commits : questions, règle, puis correctifs de relecture, avant la mesure. Détail : [`recherche-nouveaux-articles.json`](../../evaluation/resultats/recherche-nouveaux-articles.json).
+
+**À prendre avec prudence :**
+
+- Ces quatre articles sont célèbres. L'agent qui a écrit les questions n'a reçu que les titres et les résumés, mais il connaissait sans doute déjà les articles.
+- Une question d'écart sur 24 peut venir du hasard. La mesure ne prouve pas que les titres nuisent, seulement que leur gain n'est pas démontré.
+- Ces 24 questions ont maintenant servi. Un prochain changement demandera de nouveaux articles.
+
 ## Ce que la recherche rate encore
 
-Sept questions sur 24 n'ont aucun passage attendu dans les 5 premiers : `gcn-1`, `ppo-2`, `ppo-3` et `qlora-4` dans le premier lot, `gcn-7`, `ppo-6` et `ppo-7` dans le second. Par exemple, « le jeu de données issu d'un graphe de connaissances » ne mène pas au tableau des scores, et « combien d'époques et quelle taille de minibatch » ne mène pas au tableau des réglages.
+Les sept échecs du pilote restent des échecs. Sept autres viennent des nouveaux articles :
+
+| Question | Rang | Cause |
+|---|---|---|
+| `gw-5` | 47 | La bibliographie de cette revue n'a pas de titre. Aplomb ne la reconnaît pas, et des références occupent les premières places |
+| `gw-6` | 59 | Même cause, et l'article parle de masses et de fréquences sans reprendre les mots de la question |
+| `gw-1` | 82 | La valeur est au milieu d'une longue légende de figure |
+| `gw-2` | 133 | La valeur est dans un tableau que la lecture ne comprend pas. Seule sa légende est cherchée |
+| `adam-1` | 15 | Les réglages conseillés sont dans la légende d'un algorithme, pleine de symboles |
+| `adam-5` | 6 | La réponse est répartie sur plusieurs expériences. Les passages qui présentent Adam passent devant |
+| `vit-6` | 6 | L'encodeur classait un bon passage premier. La relecture lui préfère des passages plus généraux |
+
+Dans l'article sur les ondes gravitationnelles, aucun titre de section n'est reconnu après l'introduction. Quatre questions sur six y échouent, contre trois sur dix-huit dans les trois autres.
+
+Sur *Attention Is All You Need*, la question générale « Quels résultats la méthode obtient-elle, et par rapport à quelles autres méthodes ? » ramène toujours quatre passages hors sujet sur cinq. Les titres en laissaient deux, mais ce seul cas ne suffit pas à les garder. Une question qui nomme ce qu'elle cherche marche mieux.
 
 ## Refaire la mesure
 
 ```bash
 uv run python -m evaluation.recherche --pdf DOSSIER_DES_PDF --models DOSSIER_DES_MODELES
+
+# Les nouveaux articles, avec la recherche de l'application seulement
+uv run python -m evaluation.recherche --only e5-small+relecture --questions evaluation/questions-nouveaux-articles.json \
+  --pdf DOSSIER_DES_PDF --models DOSSIER_DES_MODELES
 ```
 
 Les PDF et les modèles ne sont pas dans le dépôt. Le script indique comment les nommer.
