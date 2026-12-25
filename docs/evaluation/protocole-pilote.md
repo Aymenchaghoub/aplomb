@@ -166,7 +166,7 @@ Si un critère échoue, la V1 sort en lecture seule, sans rédaction.
 
 - Ces seuils servent à décider de la suite. Ils ne prouvent pas une performance générale.
 - La CI teste les contrôles d'Aplomb avec des sorties enregistrées. Le comportement du vrai modèle se mesure seulement ici.
-- Les repères de lecture ne comptent pas dans les résultats.
+- Les repères de lecture ne comptent pas dans les seuils du pilote. Ils sont mesurés à part.
 - Toute modification d'un seuil après avoir vu des résultats est signalée ici, avec sa date et sa raison.
 - Les traces du pilote sont séparées des autres et ne contiennent aucune donnée personnelle. Un étudiant y est désigné par un code.
 

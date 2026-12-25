@@ -1,12 +1,13 @@
 # Résultats du pilote : recherche
 
-Mesuré le 25 décembre 2026, sur la machine de l'auteur du projet (AMD Ryzen 7 7735U, sans carte graphique dédiée). Résultats exploratoires, sur sept articles. Ils ne prouvent aucune performance générale.
+Mesuré le 25 décembre 2026, sur la machine de l'auteur du projet (AMD Ryzen 7 7735U, sans carte graphique dédiée). Résultats exploratoires. Ils ne prouvent aucune performance générale.
 
 ## En bref
 
-- **La recherche trouve un bon passage pour 34 questions sur 48** : 17 sur 24 dans les trois articles du pilote, et 17 sur 24 dans quatre articles jamais utilisés pour la régler.
-- Le total est donc le même sur de nouveaux articles, mais **près d'une question sur trois échoue**, et l'écart entre articles est grand : 6 sur 6 pour BERT, 5 pour Vision Transformer, 4 pour Adam, 2 pour les ondes gravitationnelles.
-- Un essai d'amélioration, l'ajout des titres de section, a été **rejeté** : il gagnait une question sur les articles connus et en perdait une sur les nouveaux.
+- **La recherche trouve un bon passage pour 69 questions sur 89**, dans 14 articles : 17 sur 24 dans les trois articles du pilote, 17 sur 24 dans quatre articles jamais utilisés pour la régler, puis 35 sur 41 dans sept autres, choisis pour étudier les bibliographies.
+- **Les six questions de départ** mènent au bon endroit dans 32 cas sur 39, dans huit autres articles. La recherche seule en réussit 19.
+- **Près d'une question sur quatre échoue**, et l'écart entre articles est grand : 6 sur 6 pour BERT, 2 sur 6 pour les ondes gravitationnelles.
+- Trois essais d'amélioration ont été **rejetés** par une règle écrite avant : l'ajout des titres de section, la reconnaissance des bibliographies par leur forme, et un avertissement fondé sur les notes basses.
 - Le critère du pilote demandait 9 questions sur 12. Il est atteint sans marge sur le second lot, et manqué d'une question sur le premier. Ce n'est pas suffisant pour activer la rédaction par défaut.
 
 ## Avant de lire les chiffres
@@ -214,6 +215,8 @@ Les sept échecs du pilote restent des échecs. Sept autres viennent des nouveau
 | `adam-5` | 6 | La réponse est répartie sur plusieurs expériences. Les passages qui présentent Adam passent devant |
 | `vit-6` | 6 | L'encodeur classait un bon passage premier. La relecture lui préfère des passages plus généraux |
 
+Six autres échecs viennent des articles choisis pour les bibliographies : `cgcnn-5`, `pulsar-1`, `pulsar-3`, `pulsar-6`, `gw170817-6` et `vqe-3`. Leurs rangs sont publiés, mais leurs causes n'ont pas été analysées une par une.
+
 Dans l'article sur les ondes gravitationnelles, les titres des sections II à VII ne sont pas reconnus : presque tout l'article semble appartenir à l'introduction. Quatre questions sur six y échouent, contre trois sur dix-huit dans les trois autres.
 
 Sur *Attention Is All You Need*, la question générale « Quels résultats la méthode obtient-elle, et par rapport à quelles autres méthodes ? » ramène toujours quatre passages hors sujet sur cinq. Les titres en laissaient deux, mais ce seul cas ne suffit pas à les garder. Une question qui nomme ce qu'elle cherche marche mieux.
@@ -226,6 +229,10 @@ uv run python -m evaluation.recherche --pdf DOSSIER_DES_PDF --models DOSSIER_DES
 # Les nouveaux articles, avec la recherche de l'application seulement
 uv run python -m evaluation.recherche --only e5-small+relecture --questions evaluation/questions-nouveaux-articles.json \
   --pdf DOSSIER_DES_PDF --models DOSSIER_DES_MODELES
+
+# Les six repères de lecture, puis les notes basses
+uv run python -m evaluation.reperes --pdf DOSSIER_DES_PDF --models DOSSIER_DES_MODELES
+uv run python -m evaluation.notes --pdf DOSSIER_DES_PDF --models DOSSIER_DES_MODELES
 ```
 
 Les PDF et les modèles ne sont pas dans le dépôt. Le script indique comment les nommer.
