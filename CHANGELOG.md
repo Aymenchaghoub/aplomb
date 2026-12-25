@@ -1,8 +1,8 @@
 # Notes de version
 
-## 1.0.0, en préparation
+## 1.0.0-rc.1, version candidate
 
-Première version d'Aplomb. Elle n'est pas encore publiée : aucun tag n'existe.
+Première version d'Aplomb, à essayer avant la 1.0.0. L'essai avec un étudiant reste à faire. D'ici là, seuls de vrais bugs sont corrigés.
 
 ### Ce qu'elle fait
 
@@ -29,8 +29,9 @@ Tout tourne sur ta machine, sans compte. Une fois l'article et les modèles tél
 - Les questions et les annotations viennent d'agents d'IA. **Une seule personne**, l'auteur du projet, a jugé 31 passages de 24 questions. Tout le reste est **provisoire** : les 41 autres questions vues une seule fois, les questions de réglage et les six questions de départ. Aucun étudiant n'a été observé.
 - Sur les 120 passages affichés pour ces 24 questions, 96 n'ont pas été jugés. Une question sans bon passage jugé est donc « non jugée », pas « ratée » : 7 au sens large, 14 au sens strict.
 - Une question trop générale peut ramener des passages hors sujet, sans avertissement. Un message fondé sur les notes a été essayé, et n'était pas fiable.
+- Deux passages presque identiques peuvent sortir dans le mauvais ordre. Pour un score de l'anglais vers l'allemand, le passage sur le français peut passer en premier ([#82](https://github.com/Aymenchaghoub/aplomb/issues/82)).
 - Une bibliographie sans titre n'est pas reconnue : ses références peuvent prendre la place de bons passages. Deux essais de correction ont échoué.
-- Certains titres de section ne sont pas reconnus, notamment dans les revues qui les impriment comme le texte.
+- Certains titres de section ne sont pas reconnus, notamment dans les revues qui les impriment comme le texte. D'autres sont mal compris : dans l'article XGBoost, la question sur les résultats mène à la mauvaise section ([#75](https://github.com/Aymenchaghoub/aplomb/issues/75)).
 - Un tableau sans filets ou à la structure ambiguë n'est pas interprété. Les formules et les figures ne sont pas cherchées.
 - Un article déjà importé garde sa lecture d'origine. Pour profiter d'une correction de lecture, supprime-le puis importe-le de nouveau. La dernière page lue et tes questions sur cet article sont alors effacées.
 - Essayé seulement sous Linux, avec 32 Go de mémoire.
@@ -39,7 +40,7 @@ Le détail, échecs compris, est dans les [résultats de la recherche](docs/eval
 
 ### Suite prévue
 
-- **Rédaction d'une réponse.** Elle existe, mais reste désactivée et expérimentale : l'essai a échoué. Elle ne sera activée par défaut qu'après une nouvelle mesure réussie, sur de nouvelles questions.
+- **Rédaction d'une réponse.** Elle existe, mais reste désactivée et expérimentale : l'essai a échoué. Elle ne sera activée par défaut qu'après une nouvelle mesure réussie, sur de nouvelles questions. Ses phrases doivent aussi devenir plus simples, avec des nombres écrits à la française ([#83](https://github.com/Aymenchaghoub/aplomb/issues/83)).
 - Validation des autres annotations, si possible par une seconde personne, puis essai avec un étudiant.
 - Relire un article déjà importé sans perdre ses questions ni sa dernière page lue ([#80](https://github.com/Aymenchaghoub/aplomb/issues/80)).
 - Lecture des bibliographies sans titre et des titres de section des revues.

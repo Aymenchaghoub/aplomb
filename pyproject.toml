@@ -1,6 +1,6 @@
 [project]
 name = "aplomb"
-version = "1.0.0"
+version = "1.0.0-rc.1"
 description = "Lire un article arXiv et vérifier ce qu'on en dit, sur sa propre machine"
 readme = "README.md"
 license = "AGPL-3.0-only"
