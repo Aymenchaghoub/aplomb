@@ -268,8 +268,8 @@ export function AnswerSection(props: Props) {
       {progress && (
         <>
           <p className="answer__note">
-            Compte environ une minute, parfois plus. Les passages proches sont déjà plus bas&nbsp;:
-            tu peux lire l’article en attendant. Une autre question arrête cette rédaction.
+            Compte 30 à 60 secondes, parfois plus. Les passages proches sont déjà plus bas&nbsp;: tu
+            peux lire l’article en attendant. Une autre question arrête cette rédaction.
           </p>
           <button
             type="button"
@@ -325,7 +325,7 @@ export function AnswerSection(props: Props) {
           {!answer && !failure && (
             <p className="answer__note">
               Expérimental. {status.model} écrit sur ta machine, à partir des passages proches.
-              Compte environ une minute sans carte graphique.
+              Compte 30 à 60 secondes sans carte graphique, parfois plus.
             </p>
           )}
           <button
@@ -356,7 +356,11 @@ export function WritingSwitch({ writing }: { writing: Writing }) {
       </p>
       <p>
         Aplomb retire les chiffres absents du passage cité. Il ne contrôle pas le sens&nbsp;: des
-        phrases fausses peuvent rester. C’est pourquoi la rédaction est désactivée au départ.
+        phrases fausses peuvent rester.
+      </p>
+      <p>
+        Lors d’un essai sur 12 questions, une seule réponse a été jugée utile et bien appuyée. C’est
+        pourquoi la rédaction est désactivée au départ.
       </p>
       {status.state === "no_model" ? (
         <p>

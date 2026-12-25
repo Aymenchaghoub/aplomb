@@ -14,8 +14,11 @@ test.beforeAll(async ({ request }) => {
   await request.post("/api/imports", { data: { reference: "2401.00001" } });
   await expect.poll(async () => (await (await request.get("/api/articles")).json()).length).toBe(1);
   await request.post("/api/encoder");
+  // Preparing the models may be slow on a busy machine. It is not what these tests measure.
   await expect
-    .poll(async () => (await (await request.get("/api/encoder")).json()).state)
+    .poll(async () => (await (await request.get("/api/encoder")).json()).state, {
+      timeout: 20_000,
+    })
     .toBe("ready");
 });
 
@@ -196,7 +199,7 @@ async function writeSlowly(page: Page) {
   );
   await page.getByRole("button", { name: "Rédiger une réponse" }).click();
   const { id } = await (await started).json();
-  await expect(page.getByText("Compte environ une minute, parfois plus.")).toBeVisible();
+  await expect(page.getByText("Compte 30 à 60 secondes, parfois plus.")).toBeVisible();
   return `/api/answers/${id}`;
 }
 
