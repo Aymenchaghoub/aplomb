@@ -48,6 +48,17 @@ export type Passage = {
   numbers: { text: string; start: number; end: number; rects: Box[]; doubtful: boolean }[];
 };
 
+/** Where a number is printed. A doubtful reading says why, and has no zone to frame. */
+export type Place = {
+  passage: Passage;
+  sentence: string;
+  value: string;
+  place: string | null;
+  problem: string;
+  rects: Box[];
+};
+export type Places = { number: string; total: number; places: Place[] };
+
 export type Question = { id: number; text: string; asked_at: string };
 
 export type WritingStatus = {
@@ -230,6 +241,8 @@ export const api = {
   cancelEncoder: () => call<EncoderStatus>("DELETE", "/encoder"),
   search: (id: number, question: string, signal?: AbortSignal) =>
     call<Passage[]>("POST", `/articles/${id}/search`, { question }, signal),
+  places: (id: number, number: string, signal?: AbortSignal) =>
+    call<Places>("POST", `/articles/${id}/places`, { number }, signal),
   questions: (id: number, signal?: AbortSignal) =>
     call<Question[]>("GET", `/articles/${id}/questions`, undefined, signal),
   forgetQuestion: (id: number, question: number) =>

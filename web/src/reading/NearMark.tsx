@@ -82,13 +82,18 @@ export function ProofMark({
   );
 }
 
-/** A near passage: pale green and a dotted outline. It is not a proof, so it is never orange. */
+/**
+ * A near passage: pale green and a dotted outline. It is not a proof, so it is never orange.
+ * The number the reader looks for has a solid frame.
+ */
 export function NearMark({
   passage,
+  figures = [],
   page,
   scale,
 }: {
   passage: Passage;
+  figures?: Box[];
   page: PDFPageProxy;
   scale: number;
 }) {
@@ -103,6 +108,15 @@ export function NearMark({
       {outlines.map((zone) => (
         <i key={`${zone.left} ${zone.top}`} className="near-mark__outline" style={place(zone, 5)} />
       ))}
+      {figures
+        .map((rect) => onScreen(page, scale, rect))
+        .map((zone) => (
+          <i
+            key={`${zone.left} ${zone.top}`}
+            className="near-mark__figure"
+            style={place(zone, 2)}
+          />
+        ))}
     </div>
   );
 }

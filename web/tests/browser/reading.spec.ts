@@ -34,6 +34,44 @@ async function violations(page: Page) {
   return violations.map(({ id, nodes }) => [id, ...nodes.map((node) => node.html.slice(0, 120))]);
 }
 
+test("a number is found without any model, in its cell and in its sentence", async ({ page }) => {
+  await open(page);
+  await page.getByRole("heading", { name: "Où est ce chiffre ?" }).click();
+  const field = page.getByLabel("Nombre à retrouver");
+  await field.fill("27,53");
+  await field.press("Enter");
+  await expect(page.getByText("3 endroits")).toBeVisible();
+  const cell = page.getByRole("button", { name: /Table 1 .*Quillon \(base\), BLEU, EN-DE/ });
+  await cell.click();
+  await expect(cell).toHaveAttribute("aria-current", "true");
+  const frame = page.locator(".near-mark__figure");
+  await expect(frame).toHaveCount(1);
+  await expect(frame).toBeInViewport({ ratio: 1 });
+  // The frame is on the number itself, in the text layer of the page.
+  const number = page.locator('[data-page="2"] .textLayer span', { hasText: /^27\.53$/ });
+  const [inside, around] = await Promise.all([number.boundingBox(), frame.boundingBox()]);
+  if (!inside || !around) throw new Error("nothing on the page");
+  expect(Math.abs(inside.x + inside.width / 2 - around.x - around.width / 2)).toBeLessThan(4);
+  expect(Math.abs(inside.y + inside.height / 2 - around.y - around.height / 2)).toBeLessThan(6);
+  expect(await violations(page)).toEqual([]);
+
+  // In letters, the passage is outlined, and no digit is framed.
+  await field.fill("12");
+  await field.press("Enter");
+  await page.getByRole("button", { name: /the large model has twelve/ }).click();
+  await expect(outline(page)).toHaveCount(1);
+  await expect(frame).toHaveCount(0);
+  await expect(page.getByText("Chiffre non contrôlé.")).toHaveCount(0);
+
+  // « Not found » never says « absent from the article ».
+  await field.fill("99,99");
+  await field.press("Enter");
+  await expect(page.getByText(/dans le texte et les tableaux qu’il a pu lire/)).toBeVisible();
+  await field.fill("un score");
+  await field.press("Enter");
+  await expect(page.getByRole("alert")).toContainText("Écris un seul nombre");
+});
+
 test("the model is offered with its size and source, then the question field takes the focus", async ({
   page,
 }) => {

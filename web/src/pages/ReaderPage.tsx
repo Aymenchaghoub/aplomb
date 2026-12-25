@@ -24,14 +24,14 @@ const around = (a: Box, b: Box): Box => [
 /** Second reading with PDF.js: the passage, then the figure the control read in a table. */
 async function isWhereItWasRead(page: PDFPageProxy, target: Target): Promise<boolean> {
   if (!(await isInPlace(page, target.passage))) return false;
-  if (target.kind !== "proof" || target.expected === null) return true;
+  if (target.kind === "unsure" || !target.figures?.length || !target.expected) return true;
   return isDrawnAt(page, target.figures[0], target.expected);
 }
 
 /** What has to be seen: the figure on the width of its passage, or the passage. */
 function zoneOf(target: Target): Box {
   const whole = target.passage.rects.reduce(around);
-  if (target.kind !== "proof" || !target.figures.length) return whole;
+  if (target.kind === "unsure" || !target.figures?.length) return whole;
   const [left, bottom, right, top] = target.figures[0];
   return [Math.min(whole[0], left), bottom, Math.max(whole[2], right), top];
 }
@@ -289,7 +289,12 @@ export function ReaderPage({ id }: { id: number }) {
                 target.kind === "proof" ? (
                   <ProofMark {...target} page={sheet} scale={scale} />
                 ) : (
-                  <NearMark passage={target.passage} page={sheet} scale={scale} />
+                  <NearMark
+                    passage={target.passage}
+                    figures={target.kind === "near" ? target.figures : undefined}
+                    page={sheet}
+                    scale={scale}
+                  />
                 )
               ) : null
             }

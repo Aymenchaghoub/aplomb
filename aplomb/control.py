@@ -335,15 +335,15 @@ def _check_text(
         is_in_points = re.match(r"\s*points?\b", sentence[figure.end :])
         if same and is_in_points and all(k.unit == "%" for k in same) and "point" not in text:
             raise Withdrawn(f"« {figure.text} » est un pourcentage, pas des points")
-        clear = [k for k in same if not _doubtful_at(k, passage)]
+        clear = [k for k in same if not doubtful_at(k, passage)]
         if clear:
             is_found = True
-            rects += _rects_of(clear, passage)
+            rects += rects_of(clear, passage)
             if not figure.unit and clear[0].unit:
                 forgotten.append(clear[0].unit)
         elif figure.value == 1 and not figure.unit and re.search(r"\bone\b", text, re.I):
             continue  # « 1 couche » for « one layer »: an article, not a figure
-        elif same or _may_be_read(figure, passage["numbers"]):
+        elif same or may_be_read(figure, passage["numbers"]):
             uncheckable = f"La lecture de « {figure.text} » est douteuse"
         else:
             raise Withdrawn(f"« {figure.text} » n’est pas dans le passage")
@@ -370,18 +370,18 @@ def _overlapping(figure: Figure, passage: dict) -> list[dict]:
     return [n for n in passage["numbers"] if n["start"] < figure.end and figure.start < n["end"]]
 
 
-def _doubtful_at(figure: Figure, passage: dict) -> bool:
+def doubtful_at(figure: Figure, passage: dict) -> bool:
     return any(number["doubtful"] for number in _overlapping(figure, passage))
 
 
-def _rects_of(found: list[Figure], passage: dict) -> list:
+def rects_of(found: list[Figure], passage: dict) -> list:
     """The place of the figure, only when it is printed once: otherwise the choice is not ours."""
     if len(found) != 1:
         return []
     return [rect for number in _overlapping(found[0], passage) for rect in number["rects"]]
 
 
-def _may_be_read(figure: Figure, numbers: list[dict]) -> bool:
+def may_be_read(figure: Figure, numbers: list[dict]) -> bool:
     readings = [r for n in numbers if n["doubtful"] for r in n["readings"]]
     return any(figure.value == read.value for r in readings for read in figures(r, "en"))
 
@@ -402,7 +402,7 @@ def _is_in_table(figure: Figure, table: dict) -> bool:
     if any(f.value == figure.value for text in texts for f in figures(text, "en")):
         return True
     numbers = [n for row in table["rows"] for cell in row["cells"] for n in cell["numbers"]]
-    return _may_be_read(figure, numbers)
+    return may_be_read(figure, numbers)
 
 
 def _check_table(claim: Claim, sentence: str, values: list[Figure], passage: dict) -> Checked:
@@ -423,7 +423,7 @@ def _check_table(claim: Claim, sentence: str, values: list[Figure], passage: dic
         raise Uncheckable(row["problem"] or cell["problem"])
     read = figures(cell["text"], "en")
     if cell["doubtful"]:
-        if _may_be_read(main, cell["numbers"]) or main.value in [f.value for f in read]:
+        if may_be_read(main, cell["numbers"]) or main.value in [f.value for f in read]:
             raise Uncheckable("La lecture de la case est douteuse")
         raise Withdrawn(f"« {main.text} » n’est aucune lecture de la case")
     if read and not _is_one_value(cell["text"], read[0]):
@@ -611,7 +611,7 @@ def _check_languages(sentence: str, column: dict) -> None:
 
 def _is_told_of(sentence: str, text: str, figure: Figure) -> bool:
     """The English sentence that gives the figure must have the languages and size of the claim."""
-    own = [one for start, one in _sentences(text) if start <= figure.start][-1]
+    own = [one for start, one in sentences(text) if start <= figure.start][-1]
     if wording.is_other_size(sentence, own):
         return False
     theirs = _languages(own)
@@ -802,8 +802,8 @@ def _check_others(
     header = table["columns"][column]
     known: list[tuple[Decimal, str]] = [(f.value, f.unit) for f in read[1:]]
     caption = [f for f in figures(passage["text"], "en") if f.kind == "value"]
-    doubtful = {f.value for f in caption if _doubtful_at(f, passage)}
-    said = [f for f in caption if not _doubtful_at(f, passage)]
+    doubtful = {f.value for f in caption if doubtful_at(f, passage)}
+    said = [f for f in caption if not doubtful_at(f, passage)]
     for text in (row["label"], header["name"], header["group"] or ""):
         known += [(f.value, f.unit) for f in figures(text, "en") if f.kind == "value"]
     for figure in others:
@@ -815,7 +815,7 @@ def _check_others(
             value == figure.value and (not figure.unit or figure.unit == unit)
             for value, unit in known
         ):
-            if figure.value in doubtful or _may_be_read(figure, passage["numbers"]):
+            if figure.value in doubtful or may_be_read(figure, passage["numbers"]):
                 raise Uncheckable(f"La lecture de « {figure.text} » est douteuse dans la légende")
             raise Withdrawn(f"« {figure.text} » n’est ni dans la case, ni dans la légende")
 
@@ -862,7 +862,7 @@ def other_value(claim: Claim, passage: dict, article: list[dict]) -> dict | None
     for other in article:
         if other["table"] or other["kind"] == "reference" or other["problem"]:
             continue
-        for start, sentence in _sentences(other["text"]):
+        for start, sentence in sentences(other["text"]):
             if not _is_about(sentence, row, header, table, passage["text"]):
                 continue
             figure = _measured(sentence, header, table, passage["text"])
@@ -873,13 +873,13 @@ def other_value(claim: Claim, passage: dict, article: list[dict]) -> dict | None
             place = Figure(
                 figure.value, figure.unit, start + figure.start, start + figure.end, figure.text
             )
-            if _doubtful_at(place, other):
+            if doubtful_at(place, other):
                 continue
             return {
                 "passage": other,
                 "value": figure.text,
                 "claimed": cell["text"],
-                "rects": _rects_of([place], other),
+                "rects": rects_of([place], other),
                 "table": None,
                 "place": None,
             }
@@ -940,7 +940,7 @@ def table_value(sentence: str, passage: dict, article: list[dict]) -> dict | Non
     return found[0] if len(found) == 1 else None
 
 
-def _sentences(text: str) -> list[tuple[int, str]]:
+def sentences(text: str) -> list[tuple[int, str]]:
     starts = [0, *(m.end() for m in re.finditer(r"[.!?]\s+(?=[A-Z])", text)), len(text)]
     return [(a, text[a:b]) for a, b in zip(starts, starts[1:], strict=False)]
 

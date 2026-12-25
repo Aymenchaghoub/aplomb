@@ -337,6 +337,30 @@
   border-radius: 3px;
 }
 
+.near-mark__figure {
+  border: 2px solid var(--plan);
+  border-radius: 3px;
+}
+
+.places__form {
+  display: grid;
+  gap: 0.35rem;
+  margin-bottom: 0.6rem;
+}
+
+.places__form .button {
+  justify-self: start;
+  margin-top: 0.35rem;
+}
+
+.places {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0.6rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
 /* One side at a time. The hidden one keeps its size, so the page stays where it was. */
 @media (max-width: 62rem) {
   .reader__sides {
