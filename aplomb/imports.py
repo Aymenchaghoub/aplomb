@@ -77,7 +77,8 @@ class Importer:
     def start(self, text: str) -> dict:
         job = Job(parse_reference(text))
         if present := self._library.find(job.wanted):
-            self._finish(job, present["id"], already_present=True)
+            self._found(job, present["id"], already_present=True)
+            job.state = "done"
         with self._guard:
             finished = [other for other in self._jobs.values() if other.state in FINAL]
             for old in finished[: max(0, len(self._jobs) - KEPT_JOBS + 1)]:
@@ -112,22 +113,22 @@ class Importer:
                 job.state = "cancelled"
         return job.as_dict()
 
-    def _finish(self, job: Job, article_id: int, already_present: bool) -> None:
+    def _found(self, job: Job, article_id: int, already_present: bool) -> None:
         job.article_id = article_id
         job.already_present = already_present
         article = self._library.article(article_id)
         job.title, job.version = article["title"], article["version"]
-        job.state = "done"
 
     def _run(self, job: Job) -> None:
         file = self._settings.import_dir / f"{job.id}.pdf"
         try:
             self._import(job, file)
+            end = "done"
         except Cancelled:
-            job.state = "cancelled"
+            end = "cancelled"
         except AplombError as error:
             job.error = error.as_dict()
-            job.state = "failed"
+            end = "failed"
         except Exception:
             log.exception("import failed")
             job.error = {
@@ -135,9 +136,11 @@ class Importer:
                 "message": "L’import s’est arrêté à cause d’une erreur d’Aplomb. "
                 "Rien n’a été enregistré.",
             }
-            job.state = "failed"
-        finally:
+            end = "failed"
+        try:
             file.unlink(missing_ok=True)
+        finally:
+            job.state = end  # told last: nothing is left behind once the reader sees it
 
     def _import(self, job: Job, file) -> None:
         def step(state: str) -> None:
@@ -161,7 +164,7 @@ class Importer:
         exact = Reference(record.arxiv_id, record.version)
         job.title, job.version = record.title, record.version
         if present := self._library.find(exact):
-            self._finish(job, present["id"], already_present=True)
+            self._found(job, present["id"], already_present=True)
             return
 
         step("download")
@@ -199,5 +202,5 @@ class Importer:
 
         step("saving")
         article_id, is_new = self._library.add(record, versions, file, reading)
-        self._finish(job, article_id, already_present=not is_new)
+        self._found(job, article_id, already_present=not is_new)
         self._on_saved(article_id)
