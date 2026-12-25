@@ -117,7 +117,14 @@ class TestSearch:
 
 
 def passage(text: str, **fields) -> dict:
-    return {"text": text, "kind": "paragraph", "page": 1, "section": None, "table": None} | fields
+    usual = {"kind": "paragraph", "page": 1, "section": None, "table": None}
+    return {"text": text, "rects": [[100, 100, 300, 110]]} | usual | fields
+
+
+def at(top: float, text: str, kind: str = "paragraph") -> dict:
+    return passage(
+        text, kind=kind, rects=[[100, top, 300, top + 10], [100, top + 12, 200, top + 22]]
+    )
 
 
 class TestContext:
@@ -144,6 +151,9 @@ class TestContext:
             ("3.2.1 Attention", "Attention"),
             ("A.2 More results", "More results"),
             ("Broader impact", "Broader impact"),
+            ("IV Experiments", "Experiments"),
+            ("II. Related work", "Related work"),
+            ("Xt+1 = A Xt", ""),  # a large formula can be read as a title
         ],
     )
     def test_the_number_of_the_section_is_left_out(self, section, title):
@@ -155,6 +165,36 @@ class TestContext:
         found = contexts({1: passage(body, section="A Settings"), 2: caption})
         assert found[1] == "Table 3: Settings"
         assert contexts({1: caption, 2: passage(body)})[2] == "Table 3: Settings"
+
+    @pytest.mark.parametrize("above", [True, False], ids=["captions above", "captions below"])
+    def test_the_closest_caption_is_the_right_one(self, above):
+        body = "Horizon 2048 Epochs 10 Minibatch 64"
+        first, second = "Table 1: Robots", "Table 2: Games"
+        if above:
+            order = [(100, first), (130, body), (200, second), (230, body)]
+        else:
+            order = [(100, body), (130, first), (200, body), (230, second)]
+        page = {
+            place: at(top, text, "paragraph" if text == body else "table")
+            for place, (top, text) in enumerate(order)
+        }
+        found = contexts(page)
+        bodies = [place for place, (_, text) in enumerate(order) if text == body]
+        assert [found[place] for place in bodies] == [first, second]
+
+    def test_a_table_not_understood_is_found_by_its_caption(self, settings, hub):
+        page = Page()
+        page.write(100, 100, "Table 1: Punctuation")
+        for line, words in enumerate(
+            ["speed of copy 12", "number of people 40", "small village 7"]
+        ):
+            page.write(100, 124 + 12 * line, words)
+        page.write(100, 230, "Nobody knows why the river of this place turns to the left side.")
+        with running(settings, FakeArxiv(Paper(pdf=page.pdf.tobytes())), hub) as app:
+            app.get_encoder()
+            found = app.search(app.run("2401.00001")["article_id"], "ponctuation")
+        assert ["Punctuation" in one["text"] for one in found[:2]] == [True, False]
+        assert found[1]["text"].startswith("speed of copy 12")
 
     @pytest.mark.parametrize(
         "body, caption",
@@ -173,6 +213,7 @@ class TestContext:
         text = " ".join(["word"] * 505)
         parts = list(texts_of(passage(text), encoder, "A title of six words here"))
         assert parts == [text]
+        assert list(texts_of(passage("word"), encoder, "A title")) == ["A title. word"]
 
     def test_an_index_made_without_the_titles_is_made_again(self, app, article):
         before = app.search(article, LIMITS)

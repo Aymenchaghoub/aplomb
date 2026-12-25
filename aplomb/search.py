@@ -23,7 +23,7 @@ FIGURES = 0.25  # share of the words of a paragraph that hold a digit, when it i
 LONGEST_CAPTION = 200  # as a reminder: the whole caption has its own text
 # To change with what `texts_of` gives: the articles already imported are then indexed again.
 INDEX = "titles"
-_NUMBER = re.compile(r"^(?:[A-Z]|\d+)?(?:\.\d+)*\.?\s+")
+_NUMBER = re.compile(r"^(?:(?:[A-Z]|\d+)(?:\.\d+)*|[IVX]+)\.?\s+")
 
 
 def searchable(passage: dict) -> bool:
@@ -45,9 +45,14 @@ def contexts(passages: Mapping[int, dict]) -> dict[int, str]:
     found = {}
     for place, owner in enumerate(owners):
         near = [passages[one] for one in owners[place + 1 : place + 2] + owners[:place][-1:]]
-        caption = _caption(passages[owner], near)
-        found[owner] = caption or _NUMBER.sub("", passages[owner]["section"] or "")
+        found[owner] = _caption(passages[owner], near) or _title(passages[owner]["section"])
     return found
+
+
+def _title(section: str | None) -> str:
+    if not section or "=" in section:  # a large formula can be read as a title
+        return ""
+    return _NUMBER.sub("", section)
 
 
 def _caption(passage: dict, near: list[dict]) -> str:
@@ -55,11 +60,28 @@ def _caption(passage: dict, near: list[dict]) -> str:
     figures = sum(any(c.isdigit() for c in word) for word in words)
     if passage["kind"] != "paragraph" or figures < FIGURES * len(words):
         return ""
-    for one in near:
-        understood = one["table"] and one["table"]["rows"]
-        if one["kind"] == "table" and one["page"] == passage["page"] and not understood:
-            return one["text"][:LONGEST_CAPTION]
-    return ""
+    captions = [
+        one
+        for one in near
+        if one["kind"] == "table"
+        and one["page"] == passage["page"]
+        and not (one["table"] and one["table"]["rows"])
+    ]
+    if not captions:
+        return ""
+    # Some articles print the caption above the table, others below.
+    return min(captions, key=lambda one: _gap(one, passage))["text"][:LONGEST_CAPTION]
+
+
+def _gap(one: dict, other: dict) -> float:
+    """The space between two passages of a page, whatever the direction of the page."""
+    (left, top, right, bottom), (x0, y0, x1, y1) = _area(one), _area(other)
+    return max(left - x1, x0 - right, top - y1, y0 - bottom)
+
+
+def _area(passage: dict) -> tuple[float, float, float, float]:
+    x0, y0, x1, y1 = zip(*passage["rects"], strict=True)
+    return min(x0), min(y0), max(x1), max(y1)
 
 
 def texts_of(passage: dict, encoder: Encoder, context: str = "") -> Iterator[str]:
