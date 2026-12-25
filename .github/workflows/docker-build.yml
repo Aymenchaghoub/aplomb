@@ -14,8 +14,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Build the API image
-        run: docker build --file docker/Dockerfile.api --tag aplomb-api:ci .
+      - name: Build the image
+        run: docker build --tag aplomb:ci .
 
-      - name: Check that the API image starts
-        run: docker/check-api-image.sh aplomb-api:ci
+      - name: Check that the image starts
+        run: docker/check-image.sh aplomb:ci

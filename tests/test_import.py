@@ -154,6 +154,13 @@ class TestOnlyThisMachine:
             assert "SQLite" not in answer.text
             assert "<title>Aplomb</title>" in answer.text
 
+    def test_a_missing_file_is_missing_and_an_address_opens_the_interface(self, app: App):
+        app.settings.web_dir.mkdir()
+        (app.settings.web_dir / "index.html").write_text("<title>Aplomb</title>")
+        assert app.http.get("/article/4").status_code == 200
+        for path in ("/pdfjs/standard_fonts/none.ttf", "/assets/none.js", "/api/none"):
+            assert app.http.get(path).status_code == 404
+
 
 class TestEveryStateIsExplained:
     """Nothing is kept, and the reader knows what happened and what to do."""

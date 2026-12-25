@@ -1,0 +1,14 @@
+*
+!aplomb
+!web
+!pyproject.toml
+!uv.lock
+!README.md
+!LICENSE
+**/__pycache__
+web/node_modules
+web/dist
+web/public/licences
+web/public/pdfjs
+web/tests
+web/test-results

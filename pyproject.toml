@@ -1,36 +1,20 @@
 [project]
-name = "arxiv-rag-research-assistant"
-version = "0.1.0"
-description = "Add your description here"
+name = "aplomb"
+version = "1.0.0"
+description = "Lire un article arXiv et vérifier ce qu'on en dit, sur sa propre machine"
 readme = "README.md"
 license = "AGPL-3.0-only"
 license-files = ["LICENSE"]
 requires-python = ">=3.11,<3.12"
 dependencies = [
-    "arxiv==2.1.*",
-    "chromadb==0.5.*",
-    "datasets==2.*",
     "defusedxml>=0.7.1",
     "fastapi==0.115.*",
     "httpx>=0.28.1",
-    "langchain==0.3.*",
-    "langchain-community==0.3.*",
-    "langchain-experimental==0.3.*",
-    "langchain-huggingface==0.1.*",
-    "langchain-openai==0.2.*",
-    "matplotlib==3.9.*",
-    "nltk==3.9.*",
     "numpy>=2.4.3",
     "onnxruntime>=1.20",
     "pydantic==2.*",
     "pymupdf==1.24.*",
-    "python-dotenv>=1.2.2",
-    "ragas==0.2.*",
-    "rank-bm25==0.2.2",
-    "streamlit==1.40.*",
-    "tiktoken==0.7.*",
     "tokenizers>=0.20",
-    "torch==2.10.*",
     "uvicorn==0.30.*",
 ]
 
@@ -38,25 +22,14 @@ dependencies = [
 dev = [
     "onnx>=1.22.0",
     "pytest>=9.0.2",
-    "pytest-asyncio>=1.3.0",
     "pytest-xdist>=3.9.0",
     "ruff>=0.15.6",
 ]
 
-# CPU builds only: the default PyPI build pulls several GB of NVIDIA packages.
-# torch is a direct dependency because uv applies a source only to direct dependencies.
-[[tool.uv.index]]
-name = "pytorch-cpu"
-url = "https://download.pytorch.org/whl/cpu"
-explicit = true
-
-[tool.uv.sources]
-torch = { index = "pytorch-cpu" }
-
 [tool.ruff]
 line-length = 100
 target-version = "py311"
-extend-exclude = [".github/prompts", "archive"]
+extend-exclude = ["archive"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "N"]
@@ -70,6 +43,3 @@ indent-style = "space"
 testpaths = ["tests"]
 addopts = "-q"
 pythonpath = ["."]
-markers = [
-    "integration: requires external services (e.g. Chroma)",
-]

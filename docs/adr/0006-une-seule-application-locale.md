@@ -4,8 +4,8 @@ Statut : accepté, 25 décembre 2026.
 
 Aplomb est un outil pour une personne, sur sa machine. L'ancien projet demandait trois services (API, Streamlit, Chroma). La V1 en demande un seul.
 
-- **Un processus, un port.** FastAPI sert l'API sous `/api` et l'interface React déjà construite. Les ordres `python -m aplomb` et l’image Docker lancent la même chose. Compose démarre encore l’ancien projet : il basculera en même temps que l’ancien code sera retiré. Rien n'écoute hors de `127.0.0.1`.
-- **Un paquet Python, `aplomb/`, et une interface, `web/`.** L'ancien code (`app/`, `frontend/`) reste en place jusqu'à ce que l'étape 4 le remplace, puis il est supprimé.
+- **Un processus, un port.** FastAPI sert l'API sous `/api` et l'interface React déjà construite. Les ordres `python -m aplomb` et l’image Docker lancent la même chose. Compose porte le nom de projet `aplomb` : il ne touche ni aux conteneurs ni aux volumes de l’ancien projet. Rien n'écoute hors de `127.0.0.1`.
+- **Un paquet Python, `aplomb/`, et une interface, `web/`.** L'ancien code (`app/`, `frontend/`) est supprimé depuis l'étape 4. Il reste dans l'historique git.
 - **Les imports passent par une file dans le processus**, un à la fois. arXiv demande des requêtes espacées, donc une file de tâches externe n'apporterait rien. Rien n'est enregistré avant la fin de tous les contrôles : un arrêt pendant un import ne laisse pas d'article à moitié lu, et le lecteur est invité à relancer.
 - **Le PDF est lu dans un processus séparé.** Il vient du réseau et passe par du code natif. Ce processus a une durée limitée, peut être tué par une annulation et ne fait pas tomber l'application.
 - **Un verrou réserve la bibliothèque à une seule application.** Deux applications lancées sur le même dossier effaceraient chacune les fichiers de l’autre.
