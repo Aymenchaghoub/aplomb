@@ -315,8 +315,8 @@ def _paragraphs(lines: list[_Line]) -> Iterator[list[_Line]]:
                 or is_over
                 or abs(line.size - main_size_of(current)) > 0.6
                 or _is_caption(line)
-                or _is_alone(line)
-                or _is_alone(last)
+                or (_is_alone(line) and _ends(last))
+                or (_is_alone(last) and len(current) == 1)
                 or (is_indented and not is_first_indent and (is_short or _ends(last)))
                 or (is_short and _ends(last) and len(current) > 1)
             )
