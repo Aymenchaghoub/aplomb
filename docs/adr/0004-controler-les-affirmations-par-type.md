@@ -25,21 +25,34 @@ Observé sur de vraies sorties, avec *Attention Is All You Need* :
 
 ### Ce que la phrase dit de la cellule
 
-La bonne cellule ne suffit pas : la phrase peut parler d'autre chose. Une affirmation est retirée si la phrase :
+La bonne cellule ne suffit pas : la phrase peut parler d'autre chose. Une cellule donne une valeur, rien de plus. Une affirmation est donc retirée si la phrase :
 
 - emploie un mot propre à une autre ligne, par exemple « grand » ou « ensemble » ;
 - nomme une autre paire de langues que la colonne, ou la même dans l'autre sens ;
 - nomme la mesure d'une autre colonne, par exemple « le coût » pour un score ;
 - donne une autre unité que l'article ;
-- contient des chiffres qu'Aplomb ne sait pas lire, comme « 4h30 », et que le passage ne contient pas.
+- est négative, compare ou parle d'une différence : « n'atteint pas 41,8 », « dépasse 41,8 », « gagne 41,8 points » ;
+- emploie un mot qui n'est ni un mot usuel pour donner une valeur, ni un mot du tableau, par exemple « échoue », « perd » ou « avant ».
 
-Ces règles comparent des mots connus. Une phrase fausse écrite avec d'autres mots peut passer : c'est pourquoi la ligne et la colonne retrouvées sont toujours affichées à côté.
+La dernière règle est une liste de mots permis, pas de mots interdits. Elle retire aussi des phrases justes : c'est le prix choisi.
+
+### Ce que la phrase dit d'un chiffre du texte
+
+Une phrase sur un passage de texte ne peut pas suivre la même règle, car son vocabulaire est ouvert. Elle est retirée si :
+
+- elle nomme un modèle ou un jeu de données absent du passage et de la question. Le nom que les auteurs donnent à leur travail en première page est accepté quand le passage dit « our » ou « we » ;
+- la phrase anglaise qui contient le chiffre parle d'une autre taille de modèle ou d'une autre paire de langues ;
+- elle nie ce que le passage affirme, ou l'inverse ;
+- elle présente comme une différence un chiffre qui n'en est pas une ;
+- elle contient une quantité que le passage n'a pas, même sans chiffre : « la moitié », « une douzaine », « la 2e couche », « ½ », « 4h30 ».
+
+Une phrase fausse écrite autrement peut encore passer. Le statut « Chiffre retrouvé dans le passage » dit donc seulement que la valeur est dans le passage : à qui elle se rapporte reste à vérifier.
 
 ### Deux valeurs dans l'article
 
 Quand le texte donne, pour la même ligne et la même condition, une valeur différente de celle du tableau, le statut devient « Deux valeurs dans l'article ». Les deux endroits sont montrés et Aplomb ne choisit pas. C'est le cas des scores 41,8 (tableau 2) et 41,0 (section 6.1) d'*Attention Is All You Need*.
 
-La comparaison marche dans les deux sens : la phrase peut reprendre la valeur du tableau ou celle du texte. « Our big model » désigne la ligne « Transformer (big) », mais « our big LSTM » désigne un autre modèle.
+La comparaison marche dans les deux sens : la phrase peut reprendre la valeur du tableau ou celle du texte. « Our big model » désigne la ligne « Transformer (big) », mais « our big LSTM » désigne un autre modèle. Entre le nom du modèle et la valeur, seuls des mots usuels ou des mots du tableau sont acceptés.
 
 La recherche est volontairement étroite : elle peut manquer un second endroit. L'interface ne dit donc jamais qu'il n'existe qu'une valeur.
 

@@ -10,7 +10,17 @@ import re
 from dataclasses import dataclass, field
 from decimal import Decimal
 
-from aplomb.figures import UNITS, Figure, figures, names, squash, unread, words_with_digits
+from aplomb import wording
+from aplomb.figures import (
+    Figure,
+    figures,
+    names,
+    squash,
+    unit_named,
+    unread,
+    word_key,
+    words_with_digits,
+)
 
 LONGEST = 400
 NOT_IN_TABLE = "Un chiffre n’a pas pu être contrôlé : lis-le directement dans le tableau."
@@ -78,28 +88,23 @@ _LANGUAGES = {
 
 # What a French sentence calls the measure of a column.
 _MEASURED = {
-    "coût": {"cost", "costs"},
-    "coûts": {"cost", "costs"},
-    "mémoire": {"memory"},
-    "exactitude": {"accuracy"},
-    "précision": {"precision", "accuracy"},
-    "rappel": {"recall"},
-    "paramètres": {"parameters", "params"},
-    "durée": {"time", "duration"},
-    "temps": {"time", "duration"},
-    "vitesse": {"speed"},
-    "erreur": {"error"},
-    "erreurs": {"error", "errors"},
-    "perplexité": {"perplexity"},
-    "taille": {"size"},
-    "perte": {"loss"},
+    r"coût\w*": {"cost", "costs"},
+    r"mémoire": {"memory"},
+    r"exactitude": {"accuracy"},
+    r"précision": {"precision", "accuracy"},
+    r"rappel": {"recall"},
+    r"paramètres?": {"parameters", "params"},
+    r"dur(?:e|ent|ée|ées)|temps": {"time", "duration"},
+    r"vitesse": {"speed"},
+    r"erreurs?": {"error", "errors"},
+    r"perplexité": {"perplexity"},
+    r"taille|pèsent?": {"size"},
+    r"pertes?": {"loss"},
 }
-
-_ORDINALS = "first second third fourth fifth sixth seventh eighth ninth tenth".split()
 
 # An address, a link or a tag, however it is written: the sentence is shown to the reader.
 ADDRESS = re.compile(
-    r"\w+://|\b(?:https?|mailto|javascript):|\bwww\.|\S@\S|</?\w+|\]\("
+    r"\w+://|\b(?:https?|mailto|javascript):|\bwww\.|\S@[\w-]+\.[a-z]|(?<!\S)@\w|</?\w+|\]\("
     r"|\b[\w-]+\.(?:org|com|net|edu|gov|info|io|ai|app|dev|eu|fr)\b",
     re.I,
 )
@@ -158,14 +163,16 @@ class Checked:
     other: dict | None = None  # the other value given by the article
 
 
-def check(claim: Claim, passages: list[dict], question: str = "") -> Checked:
+def check(
+    claim: Claim, passages: list[dict], question: str = "", article: list[dict] | None = None
+) -> Checked:
     """The status of one claim. Nothing false or doubtful is left in what is returned to show."""
     if not 1 <= claim.passage <= len(passages):
         return Checked("withdrawn", 0, reason="Le passage cité n’existe pas")
     passage = passages[claim.passage - 1]
     try:
         sentence = _clean(claim.sentence)
-        return _check(claim, sentence, passage, question)
+        return _check(claim, sentence, passage, question, article or [])
     except Withdrawn as error:
         return Checked("withdrawn", claim.passage, reason=str(error))
     except Uncheckable as error:
@@ -195,10 +202,14 @@ def _clean(sentence: str) -> str:
     return sentence
 
 
-def _check(claim: Claim, sentence: str, passage: dict, question: str) -> Checked:
+def _check(
+    claim: Claim, sentence: str, passage: dict, question: str, article: list[dict]
+) -> Checked:
     found = figures(sentence, "fr")
     _check_names(sentence, passage, question)
     _check_unread(unread(sentence, found), passage)
+    if word := wording.absent_quantity(sentence, _all_texts(passage)):
+        raise Withdrawn(f"« {word} » n’est pas dans le passage")
     values = [figure for figure in found if figure.kind == "value"]
     _check_places([figure for figure in found if figure.kind != "value"], passage)
     provenance = {"section": passage["section"], "page": passage["page"]}
@@ -210,11 +221,14 @@ def _check(claim: Claim, sentence: str, passage: dict, question: str) -> Checked
             provenance=provenance,
             place_is_sure=not passage["problem"],
         )
+    for figure in values:
+        if word := wording.unknown_unit(sentence, figure, _all_texts(passage)):
+            raise Withdrawn(f"« {word} » est une unité que le passage ne donne pas")
     table = passage["table"]
     if table and _is_from_table(claim, values, passage):
         result = _check_table(claim, sentence, values, passage)
     else:
-        result = _check_text(claim, sentence, values, passage)
+        result = _check_text(claim, sentence, values, passage, question, article)
     if result.status == "table":
         del provenance["section"]  # a table is printed where there is room for it
     result.provenance = {**result.provenance, **provenance}
@@ -234,18 +248,12 @@ def _check_unread(words: list[str], passage: dict) -> None:
     """« 4h30 » is not read as a figure: it is refused, unless the passage has the same word."""
     known = {word for text in _all_texts(passage) for word in words_with_digits(text)}
     for word in words:
-        if squash(word) in known:
+        if word_key(word) in known:
             continue
         rank = re.fullmatch(r"(\d+)(?:er|re|ère|e|ème|nd|nde)", word)
-        if rank and _is_ranked(int(rank[1]), passage["text"]):
+        if rank and wording.ranked(int(rank[1]), passage["text"]):
             continue
         raise Withdrawn(f"« {word} » n’est pas dans le passage")
-
-
-def _is_ranked(rank: int, text: str) -> bool:
-    """« 6e » is written « 6th » or « sixth » in the article."""
-    spelled = _ORDINALS[rank - 1] if 1 <= rank <= len(_ORDINALS) else "(?!)"
-    return bool(re.search(rf"(?<![\d.])(?:{rank}(?:st|nd|rd|th)|{spelled})\b", text, re.I))
 
 
 def _all_texts(passage: dict) -> list[str]:
@@ -270,8 +278,24 @@ def _check_places(places: list[Figure], passage: dict) -> None:
 # Text
 
 
-def _check_text(claim: Claim, sentence: str, values: list[Figure], passage: dict) -> Checked:
-    known = [f for f in figures(passage["text"], "en") if f.kind == "value"]
+def _check_text(
+    claim: Claim,
+    sentence: str,
+    values: list[Figure],
+    passage: dict,
+    question: str,
+    article: list[dict],
+) -> Checked:
+    text = passage["text"]
+    known = [f for f in figures(text, "en") if f.kind == "value"]
+    is_negative = wording.is_negative(sentence)
+    if is_negative and not wording.has_negation(text):
+        raise Withdrawn("La phrase nie ce que le passage affirme")
+    known_names = [question, passage["section"] or "", text]
+    if re.search(r"\b(?:our|we)\b", text, re.I):
+        known_names += wording.own_names(article)
+    if name := wording.absent_name(sentence, known_names):
+        raise Withdrawn(f"« {name} » n’est pas dans le passage")
     rects: list = []
     forgotten = []
     uncheckable = ""
@@ -279,13 +303,21 @@ def _check_text(claim: Claim, sentence: str, values: list[Figure], passage: dict
     for figure in values:
         same = [k for k in known if k.value == figure.value and _same_bound(figure, k)]
         same = [k for k in same if not figure.unit or k.unit == figure.unit]
+        if same and not is_negative:
+            same = [k for k in same if not wording.is_denied(text, k)]
+            if not same:
+                raise Withdrawn(f"Le passage nie « {figure.text} », pas la phrase")
+        if wording.is_change(sentence, figure) and not wording.has_change(text):
+            raise Withdrawn(f"« {figure.text} » n’est pas une différence dans le passage")
+        if same and not any(_is_told_of(sentence, text, k) for k in same):
+            raise Withdrawn(f"« {figure.text} » est donné pour un autre modèle ou d’autres langues")
         clear = [k for k in same if not _doubtful_at(k, passage)]
         if clear:
             is_found = True
             rects += _rects_of(clear, passage)
             if not figure.unit and clear[0].unit:
                 forgotten.append(clear[0].unit)
-        elif figure.value == 1 and not figure.unit and re.search(r"\bone\b", passage["text"], re.I):
+        elif figure.value == 1 and not figure.unit and re.search(r"\bone\b", text, re.I):
             continue  # « 1 couche » for « one layer »: an article, not a figure
         elif same or _may_be_read(figure, passage["numbers"]):
             uncheckable = f"La lecture de « {figure.text} » est douteuse"
@@ -362,6 +394,7 @@ def _check_table(claim: Claim, sentence: str, values: list[Figure], passage: dic
     if cell is None:
         raise Withdrawn("La case annoncée est vide")
     _names_no_other(sentence, claim, row, column, table)
+    _check_words(sentence, main, table["columns"][column], passage)
     if row["problem"] or cell["problem"]:
         raise Uncheckable(row["problem"] or cell["problem"])
     read = figures(cell["text"], "en")
@@ -372,10 +405,13 @@ def _check_table(claim: Claim, sentence: str, values: list[Figure], passage: dic
     if not read or read[0].value != main.value or not _same_bound(main, read[0]):
         raise Withdrawn(f"La case annoncée contient « {cell['text']} », pas « {main.text} »")
     unit, unit_from = _unit(read[0], table["columns"][column], passage["text"])
-    announced = main.unit or UNITS.get(claim.unit.strip().lower(), "")
+    announced = main.unit or unit_named(claim.unit)
     if announced and announced != unit:
         raise Withdrawn(f"L’unité « {announced} » n’est pas celle du tableau")
     _check_others([f for f in values if f is not main], read, row, table, column, passage)
+    texts = [text for text in _all_texts(passage) if text]
+    if word := wording.stranger(sentence, values, texts, _MEASURED):
+        raise Withdrawn(f"« {word} » peut changer le sens de la valeur")
     names_of_cell = table["columns"][column]
     provenance = {
         "row": row["label"],
@@ -508,14 +544,58 @@ def _names_no_other(sentence: str, claim: Claim, row: dict, column: int, table: 
                 raise Withdrawn(f"La phrase nomme une autre colonne : « {name} »")
 
 
+def _check_words(sentence: str, main: Figure, column: dict, passage: dict) -> None:
+    """A cell gives a value. It never says « pas », « un gain de », or the name of another model."""
+    if wording.is_negative(sentence):
+        raise Withdrawn("La phrase est négative : une case ne nie rien")
+    header = f"{column['group'] or ''} {column['name']}"
+    if wording.is_change(sentence, main) and not wording.has_change(header, is_header=True):
+        raise Withdrawn("La phrase parle d’une différence, pas de la valeur de la case")
+    if name := wording.absent_name(sentence, [passage["section"] or "", *_all_texts(passage)]):
+        raise Withdrawn(f"« {name} » n’est pas dans le tableau")
+
+
 def _check_languages(sentence: str, column: dict) -> None:
     """« En français » or « de l’allemand à l’anglais » must be the pair of the column."""
     pair = _languages(column["name"]) or _languages(column["group"] or "")
-    said = _languages(sentence)
-    if len(pair) != 2 or not said:
-        return
-    if not set(said) <= set(pair) or (len(said) == 2 and said != pair):
+    if len(pair) == 2 and not _is_pair(sentence, pair):
         raise Withdrawn("La phrase parle d’une autre paire de langues que la colonne")
+
+
+def _is_told_of(sentence: str, text: str, figure: Figure) -> bool:
+    """The English sentence that gives the figure must have the languages and size of the claim."""
+    own = [one for start, one in _sentences(text) if start <= figure.start][-1]
+    if wording.is_other_size(sentence, own):
+        return False
+    theirs = _languages(own)
+    if len(theirs) == 2:
+        return _is_pair(sentence, theirs)
+    return not theirs or set(_languages(sentence)) <= set(theirs)
+
+
+def _is_pair(sentence: str, pair: list[str]) -> bool:
+    said = _languages(sentence)
+    if not said:
+        return True
+    source, target = _direction(sentence)
+    if len(said) == 2 and not source and not target:
+        source, target = said
+    return set(said) <= set(pair) and source in {"", pair[0]} and target in {"", pair[1]}
+
+
+def _direction(sentence: str) -> tuple[str, str]:
+    """« En français », « vers le français », « à partir de l’anglais », « depuis l’anglais »."""
+    found = {"source": "", "target": ""}
+    for first, one in _LANGUAGES.items():
+        for second, other in _LANGUAGES.items():
+            if re.search(rf"\b(?:{one})\w*[-–/→](?:vers-)?(?:{other})", sentence, re.I):
+                return first, second  # « français-français » too
+    article = r"(?:de |du |le |la |l[’'])*"
+    for role, before in (("source", "(?:à partir|depuis|de l[’']|du)"), ("target", "(?:vers|en)")):
+        for code, words in _LANGUAGES.items():
+            if re.search(rf"\b{before}\s*{article}(?:{words})(?!\w*\s?[-–/]\s?\w)", sentence, re.I):
+                found[role] = code
+    return found["source"], found["target"]
 
 
 def _languages(text: str) -> list[str]:
@@ -540,7 +620,7 @@ def _check_measure(sentence: str, column: dict, table: dict) -> None:
         for word in _label_words(f"{other['name']} {other['group'] or ''}")
     }
     for word in re.findall(r"\w+", sentence.lower()):
-        meant = _MEASURED.get(word, set())
+        meant = next((m for said, m in _MEASURED.items() if re.fullmatch(said, word)), set())
         if meant & every and not meant & own:
             raise Withdrawn(f"« {word} » est la mesure d’une autre colonne")
 
@@ -588,8 +668,8 @@ def _only_unit(text: str) -> str:
     found = set()
     for part in re.findall(r"\(([^()]*)\)|\bin ([\w%]+)|\b(percentage)\b", text, re.I):
         words = " ".join(part).lower().strip().removeprefix("in ").strip()
-        if words == "percentage" or words in UNITS:
-            found.add("%" if words == "percentage" else UNITS[words])
+        if unit := "%" if words == "percentage" else unit_named(words):
+            found.add(unit)
     if text.strip().endswith("%"):
         found.add("%")
     return found.pop() if len(found) == 1 else ""
@@ -625,8 +705,18 @@ def _check_others(
 
 
 _MEASURES = ("bleu", "accuracy", "f1", "perplexity", "rouge", "error rate", "elo", "wer", "score")
-# A sentence that adds one of these conditions is not about the cell, unless the table says it too.
-_CONDITIONS = ("ensemble", "without", "dev", "development", "validation", "single", "average")
+# A sentence that adds one of these words is not about the cell, unless the table says it too.
+_CONDITIONS = frozenset(
+    "ensemble ensembles without dev development validation single average averaged half only never "
+    "not no cannot unlike than whereas while versus vs compared contrary instead if when after "
+    "before trained except until previous previously".split()
+)
+# Between the last comma and the value, any other word must come from the table.
+_USUAL = frozenset(
+    "our the this a an of on in to for and model network architecture system approach method "
+    "achieves achieve achieved reaches reached obtains obtained has had gets got is was score "
+    "scores translation task new".split()
+)
 
 
 def other_value(claim: Claim, passage: dict, article: list[dict]) -> dict | None:
@@ -692,6 +782,8 @@ def table_value(sentence: str, passage: dict, article: list[dict]) -> dict | Non
                     if not text or figures(text["value"], "en")[0].value not in said:
                         continue
                     _names_no_other(sentence, place, row, cell["column"], table)
+                    if wording.absent_name(sentence, _all_texts(source)):
+                        continue
                 except (Withdrawn, Uncheckable):
                     continue
                 found.append(
@@ -724,7 +816,7 @@ def _is_about(sentence: str, row: dict, header: dict, table: dict, caption: str)
     distinctive = {word for word in own if not any(word in words for words in others)}
     if not distinctive or not distinctive <= said:
         return False
-    if not own <= said and not _is_ours(sentence, row["label"], own):
+    if not own <= said and not _is_ours(sentence, row["label"], own, distinctive):
         return False
     if not _is_said(_plain(header["name"]), sentence.lower(), ""):
         return False
@@ -737,17 +829,36 @@ def _is_about(sentence: str, row: dict, header: dict, table: dict, caption: str)
         plain = _plain(other["label"])
         if other is not row and plain not in _plain(row["label"]) and _is_said(plain, text, ""):
             return False
-    given = _words(f"{caption} {row['label']}")
-    before_value = _words(sentence[: _end_of_value(sentence)])
-    return not any(word in before_value and word not in given for word in _CONDITIONS)
+    return _is_direct(sentence, distinctive, row, header, table, caption)
 
 
-def _is_ours(sentence: str, label: str, own: set[str]) -> bool:
+def _is_direct(
+    sentence: str, distinctive: set[str], row: dict, header: dict, table: dict, caption: str
+) -> bool:
+    """« On this task, our big model has a score of 41.0 »: nothing else may come in between."""
+    figure = _measured(sentence, header, table, caption)
+    if figure is None:
+        return False
+    end = figure.end
+    given = _words(f"{caption} {row['label']} {header['name']} {header['group'] or ''}")
+    after = re.split(r"[,;:.]\s|[,;:.]$", sentence[end:])[0]
+    if (_words(sentence[:end]) | _words(after)) & _CONDITIONS - given:
+        return False
+    *context, main = re.split(r"[,;:]\s", sentence[:end])
+    value = {squash(figure.text) for figure in figures(main, "en")}
+    pieces = {squash(piece) for figure in figures(main, "en") for piece in figure.text.split(".")}
+    languages = {word for word in _words(main) if _languages(word)}
+    measure = {_measure_of(header, table, caption) or ""}
+    known = given | _USUAL | value | pieces | languages | measure
+    return len(context) <= 1 and distinctive <= _words(main) <= known
+
+
+def _is_ours(sentence: str, label: str, own: set[str], distinctive: set[str]) -> bool:
     """« Our big model » is the row « Transformer (big) ». « Our big LSTM » is another model."""
     if re.search(r"\[\d", label):
         return False  # the row of a cited article
     return any(
-        _words(match[1]) <= own
+        distinctive <= _words(match[1]) <= own
         for match in re.finditer(
             r"\bour\s+((?:[\w()-]+\s+){0,4}?)(?:model|network|architecture|system|approach|method)\b",
             sentence,
@@ -765,11 +876,6 @@ def _measure_of(header: dict, table: dict, caption: str) -> str | None:
             if re.search(rf"\b{measure}\b", text):
                 return measure
     return None
-
-
-def _end_of_value(sentence: str) -> int:
-    found = [figure.end for figure in figures(sentence, "en") if figure.kind == "value"]
-    return found[0] if found else len(sentence)
 
 
 def _measured(sentence: str, header: dict, table: dict, caption: str) -> Figure | None:

@@ -340,17 +340,19 @@ class TestTwoValues:
     def test_the_value_of_the_text_shows_the_one_of_the_table(self):
         (table,) = table_page()
         (text,) = text_page("On English-to-French, our big model has a BLEU score of 41.0 today.")
-        table["id"], text["id"] = 1, 2
+        (abstract,) = text_page("We propose a new architecture, the Transformer, without any LSTM.")
+        table["id"], text["id"], abstract["id"] = 1, 2, 3
+        article = [table, text, abstract]
         for sentence, status in (
+            ("Le LSTM (big) obtient 41,0 de l’anglais au français.", None),
             ("Le Transformer (big) obtient 41,0 de l’anglais au français.", "two_values"),
             ("Le score obtenu est de 41,0.", "two_values"),
-            ("Le Transformer (base) obtient 41,0.", "text"),
-            ("Le modèle obtient 41,0 de l’anglais à l’allemand.", "text"),
+            ("Le Transformer (base) obtient 41,0.", None),
+            ("Le modèle obtient 41,0 de l’anglais à l’allemand.", None),
         ):
-            answer, _ = assemble("", [Claim(sentence, 1)], "aucune", "", [text], [table, text])
-            (shown,) = answer["claims"]
-            assert shown["status"] == status, sentence
-            if status == "two_values":
+            answer, _ = assemble("", [Claim(sentence, 1)], "aucune", "", [text], article)
+            assert [one["status"] for one in answer["claims"]] == [status] * bool(status), sentence
+            for shown in answer["claims"]:
                 other = shown["other"]
                 assert (other["claimed"], other["value"]) == ("41.0", "41.8")
                 assert (other["table"], other["place"]) == ("Tableau 2", "Transformer (big), EN-FR")
@@ -576,3 +578,184 @@ class TestReviewed:
         for part in ("La latence atteint 8 ms", "La latence atteint 8"):
             answer, _ = assemble(question, claims, "aucune", part, passages, passages)
             assert answer["missing"] is None
+
+
+USES = "Alder uses 8 to 16 GPUs for one millisecond."
+
+
+class TestReviewedAgain:
+    """A second outside review, after the first corrections."""
+
+    @pytest.mark.parametrize("unit", ["W", "V", "km", "kg", "MW", "tokens/s"])
+    def test_a_unit_that_is_not_known_is_not_a_missing_one(self, unit):
+        rows = [("Model", "Power"), ("Alder", "21kW"), ("Birch", "35kW")]
+        claim = table_claim(f"Alder consomme 21 {unit}.", "Alder", "Power", "21kW")
+        assert check(claim, table_page("Table 1: Power.", rows)).status == "withdrawn"
+        assert check(Claim(f"Alder utilise 8 {unit}.", 1), text_page(USES)).status == "withdrawn"
+
+    @pytest.mark.parametrize(
+        "sentence",
+        [
+            "Le grand Transformer obtient − 41,8.",
+            "Le grand Transformer obtient moins 41,8.",
+            "Le grand Transformer obtient 41,8 en anglais à partir du français.",
+            "Le grand Transformer obtient 41,8 vers l’anglais depuis le français.",
+            "Le grand Transformer dépasse 41,8.",
+            "Le grand Transformer n’atteint pas 41,8.",
+            "Le grand Transformer ne fait jamais mieux que 41,8.",
+            "Le grand Transformer reste en dessous de 41,8.",
+            "Le grand Transformer fait gagner 41,8 points.",
+            "Le grand LSTM obtient 41,8.",
+        ],
+    )
+    def test_a_sentence_that_says_something_else_of_the_cell(self, sentence):
+        assert check(Claim(sentence, 1), table_page()).status == "withdrawn"
+
+    @pytest.mark.parametrize(
+        "sentence",
+        [
+            "Le grand Transformer obtient 41,8 en français à partir de l’anglais.",
+            "Le grand Transformer obtient 41,8 de l’anglais vers le français.",
+            "Le grand Transformer obtient 41,8 vers le français depuis l’anglais.",
+            "En traduction anglais-français, le grand Transformer obtient 41,8 BLEU.",
+        ],
+    )
+    def test_other_right_ways_to_say_it(self, sentence):
+        assert check(Claim(sentence, 1), table_page()).status == "table"
+
+    def test_a_verb_names_the_measure_too(self):
+        claim = Claim("Le Transformer (big) coûte 41,8.", 1)
+        assert check(claim, grouped_page()).status == "withdrawn"
+
+    @pytest.mark.parametrize(
+        "text",
+        [
+            "Unlike our model, our big LSTM has a BLEU score of 41.0 on English-to-French.",
+            "Unlike our Transformer, the big LSTM has a BLEU score of 41.0 on English-to-French.",
+            "When trained on half of English-to-French, our big model has a BLEU score of 41.0.",
+            "On English-to-French, our big model has a BLEU score of 41.0 on the validation set.",
+            "On English-to-French, our big model never has a BLEU score of 41.0 in our tests.",
+        ],
+    )
+    def test_two_values_that_cannot_be_compared(self, text):
+        (table,) = table_page()
+        (source,) = text_page(text)
+        table["id"], source["id"] = 1, 2
+        for sentence, cited in (
+            ("Le grand Transformer obtient 41,8.", table),
+            ("Le score obtenu est de 41,0.", source),
+        ):
+            claims = [Claim(sentence, 1)]
+            answer, _ = assemble("", claims, "aucune", "", [cited], [table, source])
+            assert [one["status"] for one in answer["claims"]] != ["two_values"], text
+
+    def test_the_sentence_names_the_model_of_the_two_values(self):
+        (table,) = table_page()
+        (text,) = text_page("On English-to-French, our big model has a BLEU score of 41.0 today.")
+        table["id"], text["id"] = 1, 2
+        claims = [Claim("Le grand LSTM obtient un score BLEU de 41,0.", 1)]
+        answer, _ = assemble("", claims, "aucune", "", [text], [table, text])
+        assert [one["status"] for one in answer["claims"]] != ["two_values"]
+
+    @pytest.mark.parametrize(
+        "sentence",
+        [
+            "Alder utilise entre deux et six GPU.",
+            "Alder utilise deux ou trois GPU.",
+            "Alder utilise 8 GPU pendant ½ ms.",
+            "Alder utilise 8² GPU.",
+            "Alder utilise 8 GPU la moitié du temps.",
+            "Alder utilise une douzaine de GPU.",
+            "Alder utilise le double de GPU.",
+            "La 2e couche est active.",
+            "La deuxième couche est active.",
+            "Le modèle occupe 8 To.",
+            "Alder n’utilise pas 8 GPU.",
+        ],
+    )
+    def test_no_absent_value_whatever_its_writing(self, sentence):
+        assert check(Claim(sentence, 1), text_page(USES)).status == "withdrawn"
+
+    def test_a_range_has_no_unit(self):
+        result = check(Claim("Alder utilise de 8 à 16 GPU.", 1), text_page(USES))
+        assert (result.status, result.provenance.get("unit")) == ("text", None)
+
+    @pytest.mark.parametrize(
+        ("text", "sentence"),
+        [
+            ("The average throughput of Alder is 21 Gbps.", "Le débit atteint 21 Gbit/s."),
+            ("The Recall@10 of Alder reaches 0.85 here.", "Le Recall@10 d’Alder atteint 0,85."),
+            ("Alder never uses more than 8 GPUs at once.", "Alder n’utilise jamais plus de 8 GPU."),
+            ("Half of the 8 GPUs are idle in this case.", "La moitié des 8 GPU est inactive."),
+            ("The second layer uses 8 GPUs in this case.", "La 2e couche utilise 8 GPU."),
+            ("Alder uses eighty-one of the GPUs for this.", "Alder utilise quatre-vingt-un GPU."),
+            ("Alder uses 71 GPUs, then 21 of them only.", "Alder passe de soixante et onze à 21."),
+        ],
+    )
+    def test_right_sentences_that_a_correction_could_break(self, text, sentence):
+        assert check(Claim(sentence, 1), text_page(text)).status == "text"
+
+    def test_a_fraction_does_not_come_back_as_a_missing_part(self):
+        passages = text_page(USES)
+        passages[0]["id"] = 1
+        question = "Combien de GPU utilise Alder et quelle latence atteint-il ?"
+        claims = [Claim("Alder utilise 8 GPU.", 1), Claim("La latence atteint 0,5 ms.", 1)]
+        for part in ("La latence atteint ½ ms", "La latence atteint la moitié"):
+            answer, _ = assemble(question, claims, "aucune", part, passages, passages)
+            assert answer["missing"] is None
+
+
+class TestWordsOfACell:
+    """A cell gives a value: the sentence may only use usual words, and those of the table."""
+
+    @pytest.mark.parametrize(
+        "words",
+        [
+            "est battu avec 41,8.",
+            "perd face à 41,8.",
+            "échoue à atteindre 41,8.",
+            "obtient au pire 41,8.",
+            "obtient 41,8 sans dropout.",
+            "était à 41,8 avant l’entraînement.",
+            "améliore BLEU de 41,8.",
+            "obtient une exactitude de 41,8.",
+            "obtient un taux d’erreur de 41,8.",
+            "utilise 41,8 paramètres.",
+            "obtient 41,8 en français-français.",
+            "obtient presque 41,8 de moins que le LSTM.",
+        ],
+    )
+    def test_a_word_that_may_change_the_value(self, words):
+        claim = Claim(f"Le grand Transformer {words}", 1)
+        assert check(claim, table_page()).status == "withdrawn"
+
+    @pytest.mark.parametrize(
+        "sentence",
+        [
+            "Le modèle Transformer (big) atteint un score BLEU de 41,8 sur la tâche EN-FR.",
+            "Dans le tableau, le Transformer (big) affiche une valeur de 41,8 en français.",
+            "Transformer (big) obtient 41,8 pour la traduction de l’anglais vers le français.",
+        ],
+    )
+    def test_the_usual_ways_to_give_a_value(self, sentence):
+        assert check(Claim(sentence, 1), table_page()).status == "table"
+
+    def test_the_pair_of_languages_of_a_text(self):
+        text = (
+            "Our model achieves 28.4 BLEU on the English-to-German translation task. "
+            "On the English-to-French translation task, it reaches 41.8 after 3.5 days."
+        )
+        for sentence, status in (
+            ("Le modèle atteint 28,4 BLEU sur la tâche anglais-allemand.", "text"),
+            ("Le modèle atteint 28,4 BLEU sur la tâche anglais-français.", "withdrawn"),
+            ("Le modèle atteint 41,8 en allemand.", "withdrawn"),
+            ("Le modèle atteint 28,4 BLEU de l’allemand vers l’anglais.", "withdrawn"),
+        ):
+            assert check(Claim(sentence, 1), text_page(text)).status == status, sentence
+
+    def test_the_figure_of_another_subject(self):
+        assert check(Claim("Birch utilise 8 GPU.", 1), text_page(USES)).status == "withdrawn"
+        assert check(Claim("Alder utilise 8 GPU de plus.", 1), text_page(USES)).status != "text"
+        denied = text_page("Alder does not use 8 GPUs, it uses 16 GPUs in total.")
+        assert check(Claim("Alder utilise 8 GPU.", 1), denied).status == "withdrawn"
+        assert check(Claim("Alder utilise 16 GPU.", 1), denied).status == "text"

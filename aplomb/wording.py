@@ -1,0 +1,284 @@
+"""What the words of a sentence say of its figures (ADR 0004).
+
+The figure may be right and the sentence wrong: « n’atteint pas 41,8 », « dépasse 41,8 ».
+These checks only refuse. Passing them does not prove that the passage supports the sentence.
+"""
+
+from __future__ import annotations
+
+import re
+
+from aplomb.figures import Figure, figures, squash, unit_named
+
+ORDINALS = "first second third fourth fifth sixth seventh eighth ninth tenth".split()
+_FRENCH_ORDINALS = (
+    "deuxième troisième quatrième cinquième sixième septième huitième neuvième dixième".split()
+)
+
+_NOT = re.compile(
+    r"\b(?:pas|jamais|aucune?|guère|ni|nullement|rien)\b|\bplus\s+(?=\d|les?\b|la\b)", re.I
+)
+_NOT_IN_ENGLISH = re.compile(
+    r"\b(?:not(?! only)|never|cannot|neither|nor|without|none|fails?|failed|no (?:more|less|fewer"
+    r"|longer))\b|n[’']t\b",
+    re.I,
+)
+
+# « Gagne 41,8 points », « un gain de 41,8 », « 41,8 de plus »: a difference, not a value.
+_CHANGE = (
+    r"(?:gagn|perd[srua]|gains?\b|hausses?\b|baiss|écarts?\b|différences?\b|amélior|augment|rédui"
+    r"|réduction|diminu|progress|supérieure?s?\b|inférieure?s?\b)\w*"
+)
+_CHANGE_BEFORE = re.compile(
+    rf"\b(?:{_CHANGE}\s+(?:(?:le|la|les|son|sa|ses)\s+\w+\s+)?(?:de\s+|d[’'])"
+    r"|(?:gagn|perd[srua])\w*\s+(?:\w+\s+){0,2}"
+    r"|(?:dépass|surpass|devanc|bat)\w*\s+(?:(?!avec|en|par|score)\w+\s+){1,8}?(?:de\s+|d[’']))$",
+    re.I,
+)
+_CHANGE_AFTER = re.compile(r"^\s*(?:\w+\s+)?(?:de plus|de moins|supplémentaires?)\b", re.I)
+_CHANGE_IN_ENGLISH = re.compile(
+    r"\b(?:improv|gain|increas|decreas|reduc|drop|differ|chang|delta|more|less|fewer|higher|lower"
+    r"|better|worse|faster|slower|outperform|exceed|surpass|additional|extra|rais|sav)|Δ",
+    re.I,
+)
+_CHANGE_IN_HEADER = re.compile(
+    r"\b(?:improvement|gain|increase|decrease|reduction|drop|difference|change|delta)|Δ", re.I
+)
+
+# A quantity without a figure, and what the article must say then.
+_QUANTITIES = {
+    r"moitiés?|demie?s?": r"half|halve|\b50\b|0\.5|1/2|\btwo\b|\b2\b|semi",
+    r"doubl\w+": r"doubl|twice|two|dual|both|\b2\b|2[x×]|twofold",
+    r"tripl\w+": r"tripl|three|threefold|\b3\b|3[x×]",
+    r"quadrupl\w+": r"quadrupl|four|\b4\b|4[x×]",
+    r"tiers": r"third|\b33\b|third-party",
+    r"quarts?": r"quarter|fourth|\b25\b|1/4",
+    r"dizaines?": r"\bten|\b[1-9]\d\b",
+    r"douzaines?": r"dozen|twelve|\b12\b",
+    r"vingtaines?": r"twenty|\b20\b",
+    r"cinquantaines?": r"fifty|\b50\b",
+    r"centaines?": r"hundred|\b\d{3}\b",
+    r"milliers?": r"thousand|\d,\d{3}|\b\d{4,}\b|\d[kK]\b",
+}
+
+# A short word right after a figure is a unit, unless it is one of these.
+_SHORT_WORDS = frozenset(
+    "à au aux ce ces de des du en est et eux il ils la le les lui ne ni on ont or ou où par pas "
+    "peu que qui sa se ses si son sur un une y car puis".split()
+)
+
+
+def ranked(rank: int, text: str) -> bool:
+    """« 6e » is written « 6th » or « sixth » in the article."""
+    spelled = ORDINALS[rank - 1] if 1 <= rank <= len(ORDINALS) else "(?!)"
+    return bool(re.search(rf"(?<![\w.])(?:{rank}(?:st|nd|rd|th)|{spelled}(?:ly)?)\b", text, re.I))
+
+
+def absent_quantity(sentence: str, texts: list[str]) -> str:
+    """« La moitié » or « la deuxième couche » is a quantity too: the article must have it."""
+    text = "\n".join(texts)
+    for french, english in _QUANTITIES.items():
+        said = re.search(rf"\b(?:{french})\b", sentence, re.I)
+        if said and not re.search(english, text, re.I):
+            return said[0]
+    for rank, word in enumerate(_FRENCH_ORDINALS, 2):
+        if re.search(rf"\b{word}s?\b", sentence, re.I) and not ranked(rank, text):
+            return word
+    return ""
+
+
+def unknown_unit(sentence: str, figure: Figure, texts: list[str]) -> str:
+    """« 8 pF »: a short word after a figure is refused, unless the article has it there."""
+    if figure.unit:
+        return ""
+    found = re.match(r"[ \u00a0\u202f]?([^\W\d_]{1,3})(?![\w’'-])", sentence[figure.end :])
+    if not found or found[1].lower() in _SHORT_WORDS:
+        return ""
+    word = found[1]
+    if len(word) == 3:
+        is_known = any(re.search(rf"\b{re.escape(word)}s?\b", text) for text in texts)
+        return "" if is_known else word
+    for text in texts:
+        for read in figures(text, "en"):
+            if read.value == figure.value and re.match(
+                rf"[ \u00a0]?{re.escape(word)}\b", text[read.end :]
+            ):
+                return ""
+    return word
+
+
+def is_negative(sentence: str) -> bool:
+    return bool(_NOT.search(sentence))
+
+
+def is_denied(text: str, figure: Figure) -> bool:
+    """Whether the article says « not 8 » or « no more than 8 », in the same clause."""
+    before = re.split(r"[.;:,]\s|\bbut\b", text[max(0, figure.start - 80) : figure.start])[-1]
+    return bool(_NOT_IN_ENGLISH.search(before))
+
+
+def has_negation(text: str) -> bool:
+    return bool(_NOT_IN_ENGLISH.search(text) or re.search(r"\bno\b", text, re.I))
+
+
+def is_change(sentence: str, figure: Figure) -> bool:
+    """« Un gain de 2 points » gives a difference, « un score de 2 » gives a value."""
+    return bool(
+        _CHANGE_BEFORE.search(sentence[: figure.start])
+        or _CHANGE_AFTER.search(sentence[figure.end :])
+    )
+
+
+def has_change(text: str, is_header: bool = False) -> bool:
+    return bool((_CHANGE_IN_HEADER if is_header else _CHANGE_IN_ENGLISH).search(text))
+
+
+def absent_name(sentence: str, texts: list[str]) -> str:
+    """« LSTM » or « ByteNet » in the sentence must be written in the place it speaks of."""
+    known = squash(" ".join(texts))
+    if (name := subject_name(sentence)) and squash(name) not in known:
+        return name
+    for match in re.finditer(r"(?<![\w])[^\W\d_][\w+-]*", sentence):
+        word = match[0].strip("-+")
+        is_first = not re.sub(r"^.*[.!?:]\s", "", sentence[: match.start()], flags=re.S)
+        capitals = sum(char.isupper() for char in word)
+        if not capitals or (capitals == 1 and is_first) or unit_named(word):
+            continue
+        plain = squash(word)
+        if plain not in known and plain.removesuffix("s") not in known:
+            return word
+    return ""
+
+
+_SIZES = {
+    "big": (r"grande?s?|gros(?:se|ses)?|big|large", r"big|bigger|large|larger|largest|biggest"),
+    "small": (r"petite?s?|small|tiny", r"small|smaller|smallest|tiny"),
+    "base": (r"base", r"base|baseline"),
+}
+_SIZED = r"(?:\)|\s+(?:[\w-]+\s+)?(?:models?|networks?|versions?|variants?|configurations?)\b)"
+
+
+def is_other_size(sentence: str, source: str) -> bool:
+    """« Le modèle de base » is not « our big model »."""
+    said, theirs = set(), set()
+    for size, (french, english) in _SIZES.items():
+        if re.search(rf"\b(?:{french})\b", sentence, re.I):
+            said.add(size)
+        if re.search(rf"\b(?:{english}){_SIZED}", source, re.I):
+            theirs.add(size)
+    return bool(said and theirs and not said & theirs)
+
+
+def own_names(article: list[dict]) -> list[str]:
+    """What the authors call their own work, on the first page: « we propose …, the Alder »."""
+    found = []
+    for passage in article:
+        if passage["page"] != 1:
+            continue
+        for match in re.finditer(
+            r"\b(?:we (?:\w+ )?(?:propose|introduce|present|call|name|dub|develop)"
+            r"|called|named|dubbed)\b"
+            r"[^.;]{0,160}",
+            passage["text"],
+            re.I,
+        ):
+            after = match[0].split(" ", 1)[-1]
+            if name := re.search(r"(?<![\w-])(?!RL\b|AI\b|ML\b)[A-Z][\w-]+", after):
+                found.append(name[0])
+    return found
+
+
+# A cell gives one value. A sentence about it may use these words, and those of its table: any
+# other one, such as « perd », « échoue » or « avant », may turn the value into something else.
+_NEUTRAL = frozenset(
+    "le la les l un une des du de d et est sont a ont avec pour par que qui en au aux à dans sur "
+    "ce cet cette ces il elle ils elles son sa ses leur leurs se s y dont selon c été ici soit "
+    "ainsi également aussi lorsque quand chaque celui celle "
+    "modèle modèles score scores valeur valeurs résultat résultats tâche tâches colonne ligne case "
+    "tableau article auteurs version configuration variante système systèmes méthode approche "
+    "mesure mesures métrique réseau architecture total performance performances qualité "
+    "données jeu ensemble corpus évaluation référence texte taux nombre niveau point points "
+    "vers depuis partir après pendant traduction traductions calcul calculs environ exactement "
+    "avoir être obtenir atteindre".split()
+)
+_NEUTRAL_VERBS = re.compile(
+    r"(?:obten|obtien|attei[gn]|donn|affich|réalis|présent|compt|utilis|occup|demand|nécessit"
+    r"|mesur|vaut|valent|élèv|arriv|produi|enregistr|rapport|indiqu|contien|prend|prenn|pris"
+    r"|possèd|comport|parvien|requi|évalu|consomm|trouv)\w*"
+)
+# What a table says in English, for a French sentence.
+_MEANINGS = {
+    r"moyen(?:ne)?s?": "mean average averaged avg",
+    r"médian(?:e|es|s)?": "median",
+    r"final(?:e|es|s)?|finaux": "final",
+    r"couches?": "layer layers",
+    r"têtes?": "head heads h",
+    r"étapes?|pas": "step steps",
+    r"opérations?": "flops flop operations",
+    r"entraîn\w*|apprentissage": "training trained train learning",
+    r"phrases?": "sentence sentences",
+    r"mots?": "word words",
+    r"images?": "image images",
+    r"graphes?": "graph graphs",
+    r"nœuds?": "node nodes",
+    r"arêtes?": "edge edges",
+    r"classes?": "class classes",
+    r"jeux": "game games",
+    r"tests?": "test newstest",
+    r"échantillons?": "sample samples",
+    r"profondeur": "depth",
+    r"largeur": "width",
+    r"longueur": "length",
+    r"dimensions?": "dimension dimensions",
+    r"énergie": "energy",
+    r"puissance": "power",
+    r"débit": "throughput",
+    r"latence": "latency",
+    r"bruit": "noise",
+    r"anglais\w*|allemand\w*|français\w*": "en de fr english german french",
+    r"pourcentages?": "% percent percentage relative",
+    r"relatif|relative|relatifs|relatives|rapport": "relative",
+    r"humain(?:e|es|s)?": "human humans",
+    r"meilleure?s?": "best",
+    r"grande?s?|gros(?:se|ses)?": "big large",
+    r"petite?s?": "small",
+    r"seule?s?|unique|sans": "single without no",
+}
+
+
+def stranger(sentence: str, values: list[Figure], texts: list[str], measures: dict) -> str:
+    """The first word of the sentence that neither the table nor the usual words explain."""
+    text = " ".join(texts).lower()
+    known = set(re.findall(r"\w+", text)) | ({"%"} if "%" in text else set())
+    glued = squash(text)
+    rest = sentence
+    for figure in reversed(values):
+        rest = f"{rest[: figure.start]} {rest[figure.end :]}"
+    for match in re.finditer(r"[^\W\d_]+(?:-?\d\w*)?", rest):
+        word = match[0].lower()
+        if len(word) < 2 or word in _NEUTRAL or word in known or _NEUTRAL_VERBS.fullmatch(word):
+            continue
+        if len(word) > 3 and squash(word) in glued:
+            continue
+        if len(word) > 5 and any(squash(other)[:5] == squash(word)[:5] for other in known):
+            continue  # « complexité » and « complexity »
+        meant = set(next((m for w, m in _MEANINGS.items() if re.fullmatch(w, word)), "").split())
+        meant |= next((m for w, m in measures.items() if re.fullmatch(w, word)), set())
+        if not meant & known:
+            return match[0]
+    return ""
+
+
+_PRONOUNS = frozenset(
+    "il elle ils elles on cela ceci ce tout tous toutes chacun chacune rien personne qui".split()
+)
+
+
+def subject_name(sentence: str) -> str:
+    """« Birch utilise… »: a first word without an article, before a verb, is a proper name."""
+    found = re.match(r"([^\W\d_][\w-]*) (?:est|a|ont|sont|\w+) ", sentence)
+    if not found or found[1].lower() in _PRONOUNS | _NEUTRAL:
+        return ""
+    verb = sentence.split()[1].lower()
+    is_verb = verb in {"est", "a", "sont", "ont", "était"} or _NEUTRAL_VERBS.fullmatch(verb)
+    return found[1] if is_verb else ""

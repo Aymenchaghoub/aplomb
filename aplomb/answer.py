@@ -191,7 +191,7 @@ def assemble(
     refused: set = set()  # the figures that may not come back anywhere
     sentences: list[tuple[set[str], int]] = []
     for claim in claims:
-        result = check(claim, passages, question)
+        result = check(claim, passages, question, article)
         trace.append({"claim": vars(claim), "status": result.status, "reason": result.reason})
         if result.status in {"withdrawn", "uncheckable"}:
             refused |= {figure.value for figure in figures(claim.sentence, "fr")}
