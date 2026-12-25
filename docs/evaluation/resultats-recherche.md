@@ -215,6 +215,8 @@ Les sept échecs du pilote restent des échecs. Sept autres viennent des nouveau
 | `adam-5` | 6 | La réponse est répartie sur plusieurs expériences. Les passages qui présentent Adam passent devant |
 | `vit-6` | 6 | L'encodeur classait un bon passage premier. La relecture lui préfère des passages plus généraux |
 
+Six autres échecs viennent des articles choisis pour les bibliographies : `cgcnn-5`, `pulsar-1`, `pulsar-3`, `pulsar-6`, `gw170817-6` et `vqe-3`. Leurs rangs sont publiés, mais leurs causes n'ont pas été analysées une par une.
+
 Dans l'article sur les ondes gravitationnelles, les titres des sections II à VII ne sont pas reconnus : presque tout l'article semble appartenir à l'introduction. Quatre questions sur six y échouent, contre trois sur dix-huit dans les trois autres.
 
 Sur *Attention Is All You Need*, la question générale « Quels résultats la méthode obtient-elle, et par rapport à quelles autres méthodes ? » ramène toujours quatre passages hors sujet sur cinq. Les titres en laissaient deux, mais ce seul cas ne suffit pas à les garder. Une question qui nomme ce qu'elle cherche marche mieux.
@@ -227,6 +229,10 @@ uv run python -m evaluation.recherche --pdf DOSSIER_DES_PDF --models DOSSIER_DES
 # Les nouveaux articles, avec la recherche de l'application seulement
 uv run python -m evaluation.recherche --only e5-small+relecture --questions evaluation/questions-nouveaux-articles.json \
   --pdf DOSSIER_DES_PDF --models DOSSIER_DES_MODELES
+
+# Les six repères de lecture, puis les notes basses
+uv run python -m evaluation.reperes --pdf DOSSIER_DES_PDF --models DOSSIER_DES_MODELES
+uv run python -m evaluation.notes --pdf DOSSIER_DES_PDF --models DOSSIER_DES_MODELES
 ```
 
 Les PDF et les modèles ne sont pas dans le dépôt. Le script indique comment les nommer.

@@ -7,7 +7,7 @@ Première version d'Aplomb. Elle n'est pas encore publiée : aucun tag n'existe.
 ### Ce qu'elle fait
 
 - **Importer un article arXiv** par son identifiant ou son lien, dans une version précise. Aplomb vérifie que le PDF reçu est le bon.
-- **Lire** le PDF, avec le plan de l'article, des marque-pages et la reprise à la dernière page.
+- **Lire** le PDF, avec le plan de l'article et la reprise à la dernière page lue.
 - **Savoir par où commencer.** Six questions fixes montrent les sections où lire, d'après les titres de l'article. Quand aucun titre ne convient, Aplomb le dit et revient à la recherche.
 - **Chercher en français** dans un article en anglais, et voir les passages proches entourés sur la vraie page.
 - **Retrouver un chiffre** dans le texte et les tableaux lus.
@@ -25,10 +25,12 @@ Tout tourne sur ta machine, sans compte. Une fois l'article et les modèles tél
 | Rédaction, désactivée | 1 réponse sur 12 jugée utile et bien appuyée, pour un seuil fixé à 8 |
 
 - Toutes les annotations viennent d'agents d'IA. Elles sont **provisoires, à valider par Aymen**. Aucun étudiant n'a été observé.
+- Le résultat de la recherche est plutôt optimiste : 12 des 89 questions ont aussi servi à la régler.
+- Une question trop générale peut ramener des passages hors sujet, sans avertissement. Un message fondé sur les notes a été essayé, et n'était pas fiable.
 - Une bibliographie sans titre n'est pas reconnue : ses références peuvent prendre la place de bons passages. Deux essais de correction ont échoué.
-- Certains titres de section ne sont pas reconnus, surtout dans les revues qui les impriment comme le texte.
+- Certains titres de section ne sont pas reconnus, notamment dans les revues qui les impriment comme le texte.
 - Un tableau sans filets ou à la structure ambiguë n'est pas interprété. Les formules et les figures ne sont pas cherchées.
-- Un article déjà importé garde sa lecture d'origine. Pour profiter d'une correction de lecture, supprime-le puis importe-le de nouveau. Tes marque-pages et tes questions sur cet article sont alors effacés.
+- Un article déjà importé garde sa lecture d'origine. Pour profiter d'une correction de lecture, supprime-le puis importe-le de nouveau. La dernière page lue et tes questions sur cet article sont alors effacées.
 - Essayé seulement sous Linux, avec 32 Go de mémoire.
 
 Le détail, échecs compris, est dans les [résultats de la recherche](docs/evaluation/resultats-recherche.md) et de [la rédaction](docs/evaluation/resultats-redaction.md).
