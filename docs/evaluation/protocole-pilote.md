@@ -1,6 +1,6 @@
 # Protocole du pilote
 
-Statut : fixé le 24 décembre 2026, avant toute mesure. Compte rendu : [recherche](resultats-recherche.md). Résultats exploratoires, sans portée générale. Complété le 25 décembre 2026, toujours avant toute mesure : les chiffres non contrôlés sont comptés à part. Aucun seuil ne change. Le même jour, un cas de contrôle hors pilote est ajouté pour deux valeurs divergentes dans un article.
+Statut : fixé le 24 décembre 2026, avant toute mesure. Comptes rendus : [recherche](resultats-recherche.md) et [rédaction](resultats-redaction.md). Résultats exploratoires, sans portée générale. Complété le 25 décembre 2026, toujours avant toute mesure : les chiffres non contrôlés sont comptés à part. Aucun seuil ne change. Le même jour, un cas de contrôle hors pilote est ajouté pour deux valeurs divergentes dans un article.
 
 ## Articles
 
@@ -94,6 +94,8 @@ Notés le 25 décembre 2026. Aucun seuil n'a changé.
 - Les questions et les annotations sont écrites par des agents d'IA, et non par un étudiant et l'auteur du projet. Elles restent provisoires jusqu'à leur [validation](feuille-de-validation.html).
 - La relecture à quelques jours d'écart n'a pas eu lieu.
 - Aucun étudiant n'a encore été observé.
+- Les trois modèles de rédaction ont été comparés sans anonymat, sur les questions de mise au point.
+- La rédaction n'atteint pas ses critères. Elle est livrée désactivée et marquée expérimentale, au lieu d'être retirée : l'application est complète sans elle.
 - Après l'échec du premier essai, une seconde lecture des passages a été ajoutée, au lieu de la seule fusion prévue. Elle a été confirmée sur 12 nouvelles questions, écrites et annotées avant l'essai. Le protocole en demandait au moins 5.
 
 ## Limites
