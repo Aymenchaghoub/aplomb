@@ -12,6 +12,7 @@ from dataclasses import replace
 
 from aplomb.control import ADDRESS, Checked, Claim, check, other_value, table_value
 from aplomb.figures import figures, names, words_with_digits
+from aplomb.wording import quantity_words
 
 MOST_CLAIMS = 4
 LONGEST_TABLE = 2600  # characters
@@ -283,6 +284,11 @@ def _part(part: str, question: str, refused: set) -> str | None:
         (f.value, f.unit) not in given or f.value in refused for f in written
     ) or not words_with_digits(part) <= words_with_digits(question)
     has_new_name = any(name.lower() not in question.lower() for name in names(part))
-    if is_a_part and is_plain and not (is_whole or has_new_figure or has_new_name):
+    has_new_quantity = not quantity_words(part) <= quantity_words(question)
+    if (
+        is_a_part
+        and is_plain
+        and not (is_whole or has_new_figure or has_new_name or has_new_quantity)
+    ):
         return part
     return None

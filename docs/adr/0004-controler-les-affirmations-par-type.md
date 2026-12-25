@@ -32,8 +32,13 @@ La bonne cellule ne suffit pas : la phrase peut parler d'autre chose. Une cellul
 - nomme la mesure d'une autre colonne, par exemple « le coût » pour un score ;
 - donne une autre unité que l'article ;
 - est négative, compare ou parle d'une différence : « n'atteint pas 41,8 », « dépasse 41,8 », « gagne 41,8 points » ;
-- contient un signe qui peut changer la valeur, comme « > » ou un tiret isolé devant le nombre ;
+- contient un signe qui peut changer la valeur, comme « > », « ± » ou un tiret isolé devant le nombre ;
+- donne un second nombre qui n'est ni dans la ligne, ni dans la colonne, ni dans la légende avec le même mot. Pour une légende « with beam size 4 », « un faisceau de 4 » est accepté, « un score de 4 » est refusé ;
+- compte autre chose que la colonne : « 12 têtes » pour une colonne de couches ;
+- appelle « score », « points » ou « taux » une valeur que le tableau ne présente pas comme une note ;
 - emploie un mot qui n'est ni un mot usuel pour donner une valeur, ni un mot du tableau, par exemple « échoue », « perd » ou « avant ».
+
+Une case qui contient plus qu'une valeur, comme « 8 / 10 » ou « 8:20 », n'est pas contrôlée. Une unité écrite dans la légende à côté d'une mesure ne vaut que pour cette mesure.
 
 La dernière règle est une liste de mots permis, pas de mots interdits. Elle retire aussi des phrases justes : c'est le prix choisi.
 
@@ -45,15 +50,16 @@ Une phrase sur un passage de texte ne peut pas suivre la même règle, car son v
 - la phrase anglaise qui contient le chiffre parle d'une autre taille de modèle ou d'une autre paire de langues ;
 - elle nie ce que le passage affirme, ou l'inverse ;
 - elle présente comme une différence un chiffre qui n'en est pas une ;
-- elle contient une quantité que le passage n'a pas, même sans chiffre : « la moitié », « une douzaine », « la 2e couche », « ½ », « 4h30 ».
+- elle contient une quantité que le passage n'a pas, même sans chiffre : « la moitié », « une douzaine », « la 2e couche », « ½ », « 4h30 », « et demie » ;
+- elle relie deux nombres, ou un nombre et une durée, d'une façon que le passage n'écrit pas : « 2 sur 8 », « 8 par jour ».
 
-Trois relectures ont cherché des phrases fausses acceptées. Chacune en a trouvé de nouvelles : la liste n'est donc pas complète. Une phrase fausse écrite autrement peut encore passer. Le statut « Chiffre retrouvé dans le passage » dit donc seulement que la valeur est dans le passage : à qui elle se rapporte reste à vérifier.
+Quatre relectures ont cherché des phrases fausses acceptées. Chacune en a trouvé de nouvelles : la liste n'est donc pas complète. Une phrase fausse écrite autrement peut encore passer. Le statut « Chiffre retrouvé dans le passage » dit donc seulement que la valeur est dans le passage : à qui elle se rapporte reste à vérifier.
 
 ### Deux valeurs dans l'article
 
 Quand le texte donne, pour la même ligne et la même condition, une valeur différente de celle du tableau, le statut devient « Deux valeurs dans l'article ». Les deux endroits sont montrés et Aplomb ne choisit pas. C'est le cas des scores 41,8 (tableau 2) et 41,0 (section 6.1) d'*Attention Is All You Need*.
 
-La comparaison marche dans les deux sens : la phrase peut reprendre la valeur du tableau ou celle du texte. « Our big model » désigne la ligne « Transformer (big) », mais « our big LSTM » désigne un autre modèle. Entre le nom du modèle et la valeur, seuls des mots usuels ou des mots du tableau sont acceptés.
+La comparaison marche dans les deux sens : la phrase peut reprendre la valeur du tableau ou celle du texte. « Our big model » désigne la ligne « Transformer (big) », mais « our big LSTM » désigne un autre modèle. Entre le nom du modèle et la valeur, et juste après la valeur, seuls des mots usuels ou des mots du tableau sont acceptés : « 41.0 with beam size 8 » n'est pas comparé à un tableau fait avec un faisceau de 4.
 
 La recherche est volontairement étroite : elle peut manquer un second endroit. L'interface ne dit donc jamais qu'il n'existe qu'une valeur.
 

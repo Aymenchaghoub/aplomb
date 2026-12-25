@@ -12,6 +12,7 @@ from decimal import Decimal
 
 from aplomb import wording
 from aplomb.figures import (
+    FRENCH_NUMBERS,
     Figure,
     figures,
     names,
@@ -109,6 +110,14 @@ ADDRESS = re.compile(
     re.I,
 )
 
+# A sign that changes a value, or that no rule reads. « → » and « -> » only link two languages.
+_SIGNS = re.compile(
+    r"(?:^|[^\d\s)]\s)[-–]\s+\d|(?<!-)[<>≤≥≈~](?!\s*\d)|[≠±‰‱⇒←↔⇐⇔÷∓]|√\s*\d|—\s*\d|\w—\w"
+    r"|\(\s*[-–−—]\s*\w|(?<!\d)\s[-–−—]\s+(?:" + "|".join(FRENCH_NUMBERS) + r")\b"
+    r"|(?<!au )(?<!ou )(?<!du )\bmoins\s+(?:" + "|".join(FRENCH_NUMBERS) + r")\b",
+    re.I,
+)
+
 # The words that tell two rows of a table apart, as a French sentence says them.
 _QUALIFIERS = {
     "big": {"grand", "grande", "gros", "grosse"},
@@ -192,7 +201,7 @@ def _clean(sentence: str) -> str:
         raise Withdrawn("La phrase est vide ou trop longue")
     if ADDRESS.search(sentence):
         raise Withdrawn("La phrase contient un lien ou de la mise en forme")
-    if re.search(r"(?:^|[^\d\s)]\s)[-–]\s+\d|[<>≤≥≠≈~](?!\s*\d)", sentence):
+    if _SIGNS.search(sentence):
         raise Withdrawn("Un signe de la phrase peut changer la valeur")
     if len(sentence.split()) < 3:
         raise Withdrawn("Ce n’est pas une phrase")
@@ -213,6 +222,8 @@ def _check(
     if word := wording.absent_quantity(sentence, _all_texts(passage)):
         raise Withdrawn(f"« {word} » n’est pas dans le passage")
     values = [figure for figure in found if figure.kind == "value"]
+    if part := wording.absent_relation(sentence, values, "\n".join(_all_texts(passage))):
+        raise Withdrawn(f"« {part} » n’est pas dans le passage")
     _check_places([figure for figure in found if figure.kind != "value"], passage)
     provenance = {"section": passage["section"], "page": passage["page"]}
     if not values:
@@ -305,14 +316,25 @@ def _check_text(
     for figure in values:
         same = [k for k in known if k.value == figure.value and _same_bound(figure, k)]
         same = [k for k in same if not figure.unit or k.unit == figure.unit]
-        if same and not is_negative:
+        if same and wording.denies(sentence, figure):
+            if not any(wording.is_denied(text, k) for k in same):
+                raise Withdrawn(f"La phrase nie « {figure.text} », pas le passage")
+        elif same:
             same = [k for k in same if not wording.is_denied(text, k)]
             if not same:
                 raise Withdrawn(f"Le passage nie « {figure.text} », pas la phrase")
         if wording.is_change(sentence, figure) and not wording.has_change(text):
             raise Withdrawn(f"« {figure.text} » n’est pas une différence dans le passage")
+        noun = _noun_after(sentence, figure)
+        if same and noun:
+            place = _counted(text, same) if passage["table"] else _label_words(text)
+            if not noun & place:
+                raise Withdrawn(f"« {figure.text} » compte autre chose dans le passage")
         if same and not any(_is_told_of(sentence, text, k) for k in same):
             raise Withdrawn(f"« {figure.text} » est donné pour un autre modèle ou d’autres langues")
+        is_in_points = re.match(r"\s*points?\b", sentence[figure.end :])
+        if same and is_in_points and all(k.unit == "%" for k in same) and "point" not in text:
+            raise Withdrawn(f"« {figure.text} » est un pourcentage, pas des points")
         clear = [k for k in same if not _doubtful_at(k, passage)]
         if clear:
             is_found = True
@@ -404,13 +426,17 @@ def _check_table(claim: Claim, sentence: str, values: list[Figure], passage: dic
         if _may_be_read(main, cell["numbers"]) or main.value in [f.value for f in read]:
             raise Uncheckable("La lecture de la case est douteuse")
         raise Withdrawn(f"« {main.text} » n’est aucune lecture de la case")
+    if read and not _is_one_value(cell["text"], read[0]):
+        raise Uncheckable("La case contient plus qu’une valeur")
     if not read or read[0].value != main.value or not _same_bound(main, read[0]):
         raise Withdrawn(f"La case annoncée contient « {cell['text']} », pas « {main.text} »")
-    unit, unit_from = _unit(read[0], table["columns"][column], passage["text"])
+    unit, unit_from = _unit(read[0], table["columns"][column], table, passage["text"])
     announced = main.unit or unit_named(claim.unit)
     if announced and announced != unit:
         raise Withdrawn(f"L’unité « {announced} » n’est pas celle du tableau")
-    _check_others([f for f in values if f is not main], read, row, table, column, passage)
+    others = [f for f in values if f is not main]
+    _check_others(sentence, others, read, row, table, column, passage)
+    _check_noun(sentence, main, table["columns"][column], unit, passage["text"])
     texts = [text for text in _all_texts(passage) if text]
     if word := wording.stranger(sentence, values, texts, _MEASURED):
         raise Withdrawn(f"« {word} » peut changer le sens de la valeur")
@@ -433,6 +459,17 @@ def _check_table(claim: Claim, sentence: str, values: list[Figure], passage: dic
         rects=[cell["rect"]],
         place_is_sure=not (passage["problem"] or cell["touches_rule"]),
     )
+
+
+def _is_one_value(cell: str, read: Figure) -> bool:
+    """« 8 ± 2 », « 8 (2) » and « 8† » give 8. « 8 / 10 », « 8:20 » and « - 8 » do not."""
+    number = r"[+-]?\d[\d.,]*\s?%?"
+    rest = rf"\s*(?:(?:±|\+/-)\s*{number}|\(\s*±?\s*{number}\s*\)|[*†‡§¶]+|\[[\d,\s]+\])*\s*"
+    after = re.fullmatch(rest, cell[read.end :]) or (
+        read.unit and re.fullmatch(r"[\s*†‡§).]*", cell[read.end :])
+    )
+    is_tight = not re.match(r"\d\+/-", cell[read.start :])  # « 8+/-2 » is read as 8 and −2
+    return bool(re.fullmatch(r"[\s*†‡§~≈<>≤≥($€]*", cell[: read.start]) and after and is_tight)
 
 
 def _written_value(claim: Claim, values: list[Figure], table: dict) -> Figure:
@@ -473,6 +510,9 @@ def _only_row(main: Figure, sentence: str, table: dict) -> dict:
         raise Withdrawn("La ligne n’est pas donnée")
     said, words = _label_words(sentence, is_french=True), _label_words(holding[0]["label"])
     others = [row["label"] for row in table["rows"] if row is not holding[0]]
+    label = holding[0]["label"].strip()
+    if len(label) == 1 and re.search(rf"(?<!\w){re.escape(label)}(?![\w’'])", sentence):
+        words = said = {label}  # « le modèle A »
     if not said & words or any(
         len(said & _label_words(label)) > len(said & words) for label in others
     ):
@@ -536,6 +576,11 @@ def _names_no_other(sentence: str, claim: Claim, row: dict, column: int, table: 
         if theirs and theirs < words and theirs <= said and not (words - theirs) & said:
             raise Withdrawn(f"La phrase décrit plutôt une autre ligne : « {label} »")
     mine = table["columns"][column]
+    own_texts = f"{row['label']} {mine['name']} {mine['group'] or ''}"
+    for letter in re.findall(r"(?<![\w-])[A-Z](?![\w’'-])", sentence):
+        is_said = re.search(rf"(?<!\w){letter}(?!\w)", own_texts)
+        if not is_said and not (letter == "A" and sentence.startswith("A ")):
+            raise Withdrawn(f"« {letter} » ne nomme pas la ligne")
     _check_languages(sentence, mine)
     _check_measure(sentence, mine, table)
     own_names = {_plain(mine["name"]), _plain(mine["group"] or "")}
@@ -575,7 +620,15 @@ def _is_told_of(sentence: str, text: str, figure: Figure) -> bool:
     return not theirs or set(_languages(sentence)) <= set(theirs)
 
 
+_CODES = "|".join(code.upper() for code in _LANGUAGES)
+
+
 def _is_pair(sentence: str, pair: list[str]) -> bool:
+    for match in re.finditer(rf"\b({_CODES})\b(\W{{1,4}})(?=({_CODES})\b)", sentence):
+        if match[2].strip() not in {"", "-", "–", "/", "→", "->"}:
+            return False
+        if [match[1].lower(), match[3].lower()] != pair:
+            return False
     said = _languages(sentence)
     if not said:
         return True
@@ -617,6 +670,11 @@ def _languages(text: str) -> list[str]:
 def _check_measure(sentence: str, column: dict, table: dict) -> None:
     """« Le coût » or « un gain » cannot be said of the scores when another column has it."""
     own = _header_words(column)
+    said = _MARK.search(sentence)
+    named = [one for one in table["columns"] if _header_words(one) & _MARKS]
+    unit = _only_unit(f"{column['name']} {column['group'] or ''}")
+    if said and ((named and column not in named) or unit not in {"", "%"}):
+        raise Withdrawn(f"« {said[0]} » ne dit pas ce que la colonne mesure")
     others = set().union(*map(_header_words, table["columns"])) - own
     others -= wording.NEUTRAL | set(_LANGUAGES)  # « EN-DE » is not the French « de »
     others -= set().union(*(_label_words(row["label"]) for row in table["rows"]))
@@ -624,6 +682,39 @@ def _check_measure(sentence: str, column: dict, table: dict) -> None:
         meant = wording.meanings(word, _MEASURED)
         if (word in others and word not in own) or (meant & others and not meant & own):
             raise Withdrawn(f"« {word} » est la mesure d’une autre colonne")
+
+
+# « Un score », « des points » or « un taux » name the marks given to a model, not its cost.
+_MARK = re.compile(r"\b(?:scores?|points?|taux)\b(?! d[e’'] ?(?:apprentissage|dropout))", re.I)
+_MARKS = frozenset("bleu accuracy f1 score scores rouge precision recall em exact elo wer".split())
+
+
+def _check_noun(sentence: str, main: Figure, column: dict, unit: str, caption: str) -> None:
+    """« 12 têtes » is not said of the layers, even if the caption speaks of heads."""
+    meant = _noun_after(sentence, main)
+    if not meant or meant & _header_words(column) or meant & set(_LANGUAGES):
+        return
+    if unit and unit.lower() in meant:
+        return
+    counted = _counted(caption, figures(caption, "en"))
+    if not meant & (_label_words(caption) - counted):
+        raise Withdrawn(f"« {main.text} » compte autre chose que ce que la phrase dit")
+
+
+def _noun_after(sentence: str, figure: Figure) -> set[str]:
+    """What « têtes » in « 12 têtes » may be in English. Empty for a word without a translation."""
+    noun = re.match(r"\s*([^\W\d_]+)", sentence[figure.end :])
+    return wording.meanings(noun[1].lower(), _MEASURED) if noun else set()
+
+
+def _counted(text: str, counts: list[Figure]) -> set[str]:
+    """The words beside each of these figures: « with 8 attention heads »."""
+    found = set()
+    for figure in counts:
+        found |= set(re.findall(r"[^\W\d_]+", text[: figure.start].lower())[-2:])
+        after = re.split(r"[.,;:]", text[figure.end :].lower())[0]
+        found |= set(re.findall(r"[^\W\d_]+", after)[:3])
+    return found
 
 
 def _header_words(column: dict) -> set[str]:
@@ -657,22 +748,32 @@ def _is_said(plain: str, sentence: str, own: str) -> bool:
     return plain in joined and not plain.isdigit()
 
 
-def _unit(read: Figure, column: dict, caption: str) -> tuple[str, str | None]:
+def _unit(read: Figure, column: dict, table: dict, caption: str) -> tuple[str, str | None]:
     """The unit of a cell, looked for in the cell, then in its header, then in the caption."""
     if read.unit:
         return read.unit, "cell"
     if unit := _only_unit(f"{column['name']} {column['group'] or ''}"):
         return unit, "header"
-    if unit := _only_unit(caption):
+    if (unit := _only_unit(caption)) and _is_for(column, table, caption):
         return unit, "caption"
     return "", None
+
+
+def _is_for(column: dict, table: dict, caption: str) -> bool:
+    """« Accuracy (in percent) and parameter count »: the unit is only the one of the accuracy."""
+    for match in re.finditer(r"\(([^()]*)\)", caption):
+        if _only_unit(match[0]):
+            before = set(re.findall(r"\w+", caption[: match.start()].lower())[-2:])
+            named = [one for one in table["columns"] if _header_words(one) & before]
+            return not named or column in named
+    return True
 
 
 def _only_unit(text: str) -> str:
     """A unit written alone, such as « (in percent) » or « (FLOPs) ». Two units settle nothing."""
     found = set()
     for part in re.findall(r"\(([^()]*)\)|\bin ([\w%]+)|\b(percentage)\b", text, re.I):
-        words = " ".join(part).strip().removeprefix("in ").strip()
+        words = re.sub(r"^in\s+", "", " ".join(part).strip(), flags=re.I).strip()
         if unit := "%" if words.lower() == "percentage" else unit_named(words):
             found.add(unit)
     if text.strip().endswith("%"):
@@ -686,17 +787,30 @@ def _label(caption: str) -> str | None:
 
 
 def _check_others(
-    others: list[Figure], read: list[Figure], row: dict, table: dict, column: int, passage: dict
+    sentence: str,
+    others: list[Figure],
+    read: list[Figure],
+    row: dict,
+    table: dict,
+    column: int,
+    passage: dict,
 ) -> None:
-    """Any other figure of the sentence is a condition: it must be a label or in the caption."""
+    """Any other figure of the sentence is a condition: it must be a label or in the caption.
+
+    A figure of the caption counts only with its own word: « un faisceau de 4 » for « beam size 4 ».
+    """
     header = table["columns"][column]
     known: list[tuple[Decimal, str]] = [(f.value, f.unit) for f in read[1:]]
     caption = [f for f in figures(passage["text"], "en") if f.kind == "value"]
     doubtful = {f.value for f in caption if _doubtful_at(f, passage)}
-    known += [(f.value, f.unit) for f in caption if not _doubtful_at(f, passage)]
+    said = [f for f in caption if not _doubtful_at(f, passage)]
     for text in (row["label"], header["name"], header["group"] or ""):
         known += [(f.value, f.unit) for f in figures(text, "en") if f.kind == "value"]
     for figure in others:
+        words = _beside(sentence, figure)
+        same = [f for f in said if f.value == figure.value and figure.unit in ("", f.unit)]
+        if words & _counted(passage["text"], same):
+            continue
         if not any(
             value == figure.value and (not figure.unit or figure.unit == unit)
             for value, unit in known
@@ -704,6 +818,15 @@ def _check_others(
             if figure.value in doubtful or _may_be_read(figure, passage["numbers"]):
                 raise Uncheckable(f"La lecture de « {figure.text} » est douteuse dans la légende")
             raise Withdrawn(f"« {figure.text} » n’est ni dans la case, ni dans la légende")
+
+
+def _beside(sentence: str, figure: Figure) -> set[str]:
+    """What the French word right after a figure, or else right before it, may be in English."""
+    after = re.match(r"\s*([^\W\d_]{3,})", sentence[figure.end :])
+    before = re.search(r"([^\W\d_]{3,})(?:\s+(?:de|à|est|=))*\s*$", sentence[: figure.start])
+    is_noun = after and after[1].lower() not in wording.NEUTRAL
+    word = after[1].lower() if is_noun else before[1].lower() if before else ""
+    return {word} | wording.meanings(word, _MEASURED) if word else set()
 
 
 # Two values for the same thing
@@ -743,8 +866,10 @@ def other_value(claim: Claim, passage: dict, article: list[dict]) -> dict | None
             if not _is_about(sentence, row, header, table, passage["text"]):
                 continue
             figure = _measured(sentence, header, table, passage["text"])
-            if figure is None or figure.value == known.value or figure.unit not in ("", known.unit):
+            if figure is None or figure.unit not in ("", known.unit):
                 continue
+            if figure.value in {known.value, known.value / 100, known.value * 100}:
+                continue  # 80 % and 0.8
             place = Figure(
                 figure.value, figure.unit, start + figure.start, start + figure.end, figure.text
             )
@@ -827,6 +952,9 @@ def _words(text: str) -> set[str]:
 def _is_about(sentence: str, row: dict, header: dict, table: dict, caption: str) -> bool:
     said, own = _words(sentence), _words(row["label"])
     others = [_words(other["label"]) for other in table["rows"] if other is not row]
+    twins = [one for one in table["columns"] if one["name"] == header["name"]]
+    if len(twins) > 1 and not _words(header["group"] or "") <= said:
+        return False
     distinctive = {word for word in own if not any(word in words for words in others)}
     if not distinctive or not distinctive <= said:
         return False
@@ -854,20 +982,41 @@ def _is_direct(
     if figure is None:
         return False
     end = figure.end
-    given = _words(f"{caption} {row['label']} {header['name']} {header['group'] or ''}")
+    own = _words(f"{row['label']} {header['name']} {header['group'] or ''}")
+    labels = set().union(*(_words(other["label"]) for other in table["rows"]))
+    given = (_words(caption) - labels) | own
     after = re.split(r"[,;:.]\s|[,;:.]$", sentence[end:])[0]
     if (_words(sentence[:end]) | _words(after)) & _CONDITIONS - given:
         return False
     *context, main = re.split(r"[,;:]\s", sentence[:end])
-    # « On the WMT 2014 task »: a dataset and its year.
-    before = re.sub(r"\b[Oo]n (?:the )?[A-Z][\w-]* (?:19|20)\d\d\b", "", " ".join(context))
-    value = set(map(squash, figure.text.split(".")))
+    main, before = main[: main.rindex(figure.text)], " ".join(context)
+    # « On the WMT 2014 task »: a dataset and its year, when the caption gives the same year.
+    if dataset := re.search(r"\b[Oo]n (?:the )?[A-Z][\w-]* ((?:19|20)\d\d)\b", before):
+        if not _is_other_year(dataset[1], caption):
+            before = before.replace(dataset[0], "")
     languages = {word for word in _words(sentence) if _languages(word)}
     measure = {_measure_of(header, table, caption) or ""}
     known = given | _USUAL | languages | measure
     if len(context) > 1 or not _words(before) <= known:
         return False
-    return distinctive <= _words(main) <= known | value
+    if not _is_plain_end(sentence[end:], known):
+        return False
+    return distinctive <= _words(main) <= known
+
+
+def _is_other_year(year: str, caption: str) -> bool:
+    return year not in caption
+
+
+# « …of 41.0, outperforming all of the previous models » adds no condition to the value.
+_COMMENT = re.compile(r"(?:outperforming|surpassing|exceeding|beating|improving|establishing)\b")
+
+
+def _is_plain_end(rest: str, known: set[str]) -> bool:
+    """What follows the value may not limit it: « 41.0 with beam size 8 », « on the dev set »."""
+    first, *others = re.split(r"[,;:]\s", rest)
+    known = known | {"today", "now", "here", "at", "low", "lower", "cost"}
+    return _words(first) <= known and (not others or bool(_COMMENT.match(others[0].strip())))
 
 
 def _is_ours(sentence: str, label: str, own: set[str], distinctive: set[str]) -> bool:

@@ -10,14 +10,19 @@ import re
 
 from aplomb.figures import Figure, figures, squash, unit_named
 
-ORDINALS = "first second third fourth fifth sixth seventh eighth ninth tenth".split()
+ORDINALS = (
+    "first second third fourth fifth sixth seventh eighth ninth tenth eleventh twelfth thirteenth "
+    "fourteenth fifteenth sixteenth seventeenth eighteenth nineteenth twentieth"
+).split()
 _FRENCH_ORDINALS = (
-    "deuxième troisième quatrième cinquième sixième septième huitième neuvième dixième".split()
-)
+    "deuxième troisième quatrième cinquième sixième septième huitième neuvième dixième onzième "
+    "douzième treizième quatorzième quinzième seizième dix-septième dix-huitième dix-neuvième "
+    "vingtième"
+).split()
 
 # « Ne… que » limits, it does not deny. « Pas » is also a step: « 8 pas », « un pas ».
 _NOT = re.compile(
-    r"\bn(?:e\s|[’'])(?!\w+\s(?:\w+\s)?qu(?:e\b|[’']))|\b(?:jamais|aucune?|nullement|ni)\b"
+    r"\bn(?:e\s|[’'])(?!(?:(?!pas\b|plus\b)[\w-]+\s){1,5}qu(?:e\b|[’']))|\b(?:jamais|aucune?|nullement|ni)\b"
     r"|(?<!\d\s)(?<!un\s)(?<!le\s)(?<!les\s)(?<!des\s)(?<!de\s)(?<!par\s)\bpas\b",
     re.I,
 )
@@ -40,7 +45,7 @@ _CHANGE_BEFORE = re.compile(
 )
 _CHANGE_AFTER = re.compile(r"^\s*(?:\w+\s+)?(?:de plus|de moins|supplémentaires?)\b", re.I)
 _CHANGE_IN_ENGLISH = re.compile(
-    r"\b(?:improv|gain|increas|decreas|reduc|drop|differ|chang|delta|more|less|fewer|higher|lower"
+    r"\b(?:improv|gain|increas|decreas|reduc|drop(?!out)|differ|chang|delta|more|less|fewer|higher|lower"
     r"|better|worse|faster|slower|outperform|exceed|surpass|additional|extra|rais|sav)|Δ",
     re.I,
 )
@@ -50,7 +55,7 @@ _CHANGE_IN_HEADER = re.compile(
 
 # A quantity without a figure, and what the article must say then.
 _QUANTITIES = {
-    r"moitiés?|demie?s?": r"half|halve|\b50\b|0\.5|1/2|\btwo\b|\b2\b|semi",
+    r"moitiés?|demie?s?": r"half|halv|\b50\b|\.5\b|1/2|semi|twice|two times|factor of (?:2|two)\b",
     r"doubl\w+": r"doubl|twice|two|dual|both|\b2\b|2[x×]|twofold",
     r"tripl\w+": r"tripl|three|threefold|\b3\b|3[x×]",
     r"quadrupl\w+": r"quadrupl|four|\b4\b|4[x×]",
@@ -58,10 +63,24 @@ _QUANTITIES = {
     r"quarts?": r"quarter|fourth|\b25\b|1/4",
     r"dizaines?": r"\bten|\b[1-9]\d\b",
     r"douzaines?": r"dozen|twelve|\b12\b",
+    r"quinzaines?": r"fifteen|\b15\b",
     r"vingtaines?": r"twenty|\b20\b",
+    r"trentaines?": r"thirty|\b30\b",
+    r"quarantaines?": r"forty|\b40\b",
     r"cinquantaines?": r"fifty|\b50\b",
+    r"soixantaines?": r"sixty|\b60\b",
     r"centaines?": r"hundred|\b\d{3}\b",
     r"milliers?": r"thousand|\d,\d{3}|\b\d{4,}\b|\d[kK]\b",
+    r"(?:des|de|quelques|plusieurs) millions?": r"million|\dM\b|\d,\d{3},\d{3}|10\^[678]\b",
+    r"(?:des|de|quelques|plusieurs) milliards?": r"billion|\dB\b|10\^(?:9|1\d)\b",
+    r"dixièmes?": r"tenth|0\.\d",
+    r"centièmes?": r"hundredth|0\.\d\d",
+    r"millièmes?": r"thousandth|0\.\d{3}",
+    r"semestres?": r"semester|six months",
+    r"trimestres?": r"quarter|three months",
+    r"décennies?": r"decade|ten years",
+    r"siècles?": r"centur",
+    r"négati(?:f|ve|fs|ves)": r"negativ|(?<!\w)[-−]\s?\d",
 }
 
 # A short word right after a figure is a unit, unless it is one of these.
@@ -86,16 +105,87 @@ def absent_quantity(sentence: str, texts: list[str]) -> str:
         said = re.search(rf"\b(?:{french})\b", sentence, re.I)
         if said and not re.search(english, text, re.I):
             return said[0]
-    for rank, word in enumerate(_FRENCH_ORDINALS, 2):
-        if re.search(rf"\b{word}s?\b", sentence, re.I) and not ranked(rank, text):
+    # « Huit dizaines » is eighty, whatever the article says of eight.
+    if said := re.search(r"\b(?:dizaines?|douzaines?|centaines?|milliers?)\b", sentence, re.I):
+        if any(not sentence[f.end : said.start()].strip() for f in figures(sentence, "fr")):
+            return said[0]
+    for match in re.finditer(r"\b[\w-]*ième(?=s?\b)", sentence.lower()):
+        word = match[0]
+        if word in _FRENCH_ORDINALS:
+            if word == "dixième" and re.search(_QUANTITIES["dixièmes?"], text, re.I):
+                continue
+            if not ranked(_FRENCH_ORDINALS.index(word) + 2, text):
+                return word
+        elif word not in {"centième", "millième", "énième"}:
             return word
     return ""
+
+
+def quantity_words(text: str) -> set[str]:
+    """The words that give a quantity without a figure."""
+    found = set(re.findall(r"\b[\w-]*ième(?=s?\b)", text.lower()))
+    for french in _QUANTITIES:
+        found |= {match[0].lower() for match in re.finditer(rf"\b(?:{french})\b", text, re.I)}
+    return found
+
+
+_PER = re.compile(
+    r"^\s*(?:[\w’'-]+\s+){0,2}?par\s+(?:seconde|minute|heure|jour|semaine|mois|an|année|étape|époque"
+    r"|itération|modèle|phrase|mot|token|image|exemple|couche|tête|GPU|machine|test|lot|question"
+    r"|requête|personne|utilisateur)s?\b",
+    re.I,
+)
+_PER_IN_ENGLISH = re.compile(
+    r"\bper\b|\beach\b|\bevery\b|\w/\w|\ban? (?:second|minute|hour|day|week|month|year)\b", re.I
+)
+_BETWEEN = r"^\s*(?:[^\W\d_][\w’'-]*\s+){0,2}?"
+_JOINED = re.compile(rf"{_BETWEEN}(?:(?P<sign>/|÷|[×x*])|sur|parmi)\s*(?:les\s+)?$", re.I)
+_JOINED_IN_ENGLISH = re.compile(
+    rf"{_BETWEEN}(?:(?P<sign>/|÷|[×x*]|by|times)|(?:out )?of|in|on|from|over|among)\s*(?:the\s+)?$",
+    re.I,
+)
+
+
+def absent_relation(sentence: str, values: list[Figure], text: str) -> str:
+    """« 8 par jour », « 2 sur 12 » or « 8 × 12 » says more than the two figures."""
+    for figure in values:
+        found = _PER.match(sentence[figure.end :])
+        if found and not _PER_IN_ENGLISH.search(text):
+            return found[0].strip()
+    read = figures(text, "en")
+    joined = {
+        (a.value, b.value, bool(link["sign"]))
+        for a, b in zip(read, read[1:], strict=False)
+        if (link := _JOINED_IN_ENGLISH.match(text[a.end : b.start]))
+    }
+    for a, b in zip(values, values[1:], strict=False):
+        between = sentence[a.end : b.start]
+        link = _JOINED.match(between)
+        if link and (a.value, b.value, bool(link["sign"])) not in joined:
+            # « 8 heures sur deux GPU » is a place, « 2 GPU sur 8 » is a share.
+            is_share = link["sign"] or not re.match(r"\s*[^\W\d_]{2,}", sentence[b.end :])
+            if is_share:
+                return f"{a.text}{between}{b.text}"
+    return ""
+
+
+def denies(sentence: str, figure: Figure) -> bool:
+    """Whether the clause that holds the figure is negative: « n’utilise pas 8 GPU »."""
+    before = re.split(r"[,;:]\s|\b(?:et|mais|car|donc|avec)\b", sentence[: figure.start])[-1]
+    return is_negative(before)
 
 
 def unknown_unit(sentence: str, figure: Figure, texts: list[str]) -> str:
     """« 8 pF »: a short word after a figure is refused, unless the article has it there."""
     if figure.unit:
         return ""
+    long = re.match(
+        r"[ \u00a0\u202f]?((?:kilo|méga|giga|téra|péta|micro|nano|pico|milli(?!er|on|ard))\w+)",
+        sentence[figure.end :],
+        re.I,
+    )
+    if long and squash(long[1])[:6] not in squash(" ".join(texts)):
+        return long[1]
     found = re.match(r"[ \u00a0\u202f]?([^\W\d_]{1,3})(?![\w’'-])", sentence[figure.end :])
     if not found or found[1].lower() in _SHORT_WORDS:
         return ""
@@ -224,6 +314,7 @@ _MEANINGS = {
     r"médian(?:e|es|s)?": "median",
     r"final(?:e|es|s)?|finaux": "final",
     r"couches?": "layer layers",
+    r"faisceaux?": "beam",
     r"têtes?": "head heads h",
     r"étapes?|pas": "step steps",
     r"opérations?": "flops flop operations",

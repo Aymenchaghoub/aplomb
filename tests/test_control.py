@@ -881,3 +881,219 @@ class TestReviewedAThirdTime:
         part = "La latence atteint ½ ms"
         answer, _ = assemble(question, claims, "aucune", part, passages, passages)
         assert answer["missing"] is None
+
+
+def small_table(caption: str, *rows: str) -> list[dict]:
+    head, *lines = (tuple(row.split("|")) for row in rows)
+    return table_page(caption, [("Model", *head), *lines])
+
+
+class TestReviewedAFourthTime:
+    BEAM = "Table 2: BLEU scores with beam size 4."
+
+    @pytest.mark.parametrize(
+        ("said", "status"),
+        [
+            ("— 41,8", "withdrawn"),
+            ("±41,8", "withdrawn"),
+            ("± 41,8", "withdrawn"),
+            ("≠ 41,8", "withdrawn"),
+            ("(− 41,8)", "withdrawn"),
+            ("41,8 ‰", "withdrawn"),
+            ("41,8/0", "withdrawn"),
+            ("41,8 points par modèle", "withdrawn"),
+            ("un score de 4 avec un beam de 41,8", "withdrawn"),
+            ("un score de 4 en 41,8 points", "withdrawn"),
+            ("4 et 41,8 en français", "withdrawn"),
+            ("41,8 en traduction EN ← FR", "withdrawn"),
+            ("41,8 en traduction FR–FR", "withdrawn"),
+            ("41,8 en traduction FR EN", "withdrawn"),
+            ("41,8 en traduction FR—EN", "withdrawn"),
+            ("41,8 en traduction FR⇒EN", "withdrawn"),
+            ("41,8 en traduction FR↔EN", "withdrawn"),
+            ("41,8 en traduction EN → EN", "withdrawn"),
+            ("41,8 en traduction EN -> FR", "table"),
+            ("41,8 en traduction EN → FR", "table"),
+            ("41,8 (EN-FR)", "table"),
+            ("41,8 points en anglais-français", "table"),
+            ("41,8 avec un faisceau de 4", "table"),
+            ("41,8 avec un faisceau de 8", "withdrawn"),
+        ],
+    )
+    def test_the_big_transformer(self, said, status):
+        claim = Claim(f"Le grand Transformer obtient {said}.", 1)
+        assert check(claim, table_page(self.BEAM)).status == status
+
+    LETTERS = ("Table 1: Models with 8 heads.", "Layers|Parameters", "A|12|2^8", "B|16|512")
+    SIZES = ("Table 1: Results.", "Score", "Alder (S)|8", "Alder (L)|16")
+    GAIN = ("Table 1: Results.", "BLEU score|Relative gain (%)", "Alder|28|12", "Birch|36|8")
+    MEMORY = ("Table 1: Results.", "BLEU score|Memory (KB)", "Alder|80|12", "Birch|67|6")
+    TIME = (
+        "Table 1: Accuracy (in percent) and runtime.",
+        "Accuracy|Time (In seconds)",
+        "Alder|90|8",
+        "Birch|80|12",
+    )
+    COUNT = (
+        "Table 1: Accuracy (in percent) and parameter count.",
+        "Accuracy|Parameters",
+        "Alder|90|12",
+        "Birch|80|14",
+    )
+
+    @pytest.mark.parametrize(
+        ("table", "sentence", "status"),
+        [
+            (LETTERS, "Le modèle B a 12 couches.", "withdrawn"),
+            (LETTERS, "B a 12 couches.", "withdrawn"),
+            (LETTERS, "Le modèle A a 12 couches.", "table"),
+            (LETTERS, "Le modèle A a 12 têtes.", "withdrawn"),
+            (LETTERS, "Le modèle A a 8 couches et 12 têtes.", "withdrawn"),
+            (LETTERS, "Le modèle A a 8 paramètres.", "withdrawn"),
+            (SIZES, "La version B de Alder obtient 8 points.", "withdrawn"),
+            (SIZES, "Alder (S) obtient 8 points.", "table"),
+            (GAIN, "Alder obtient un score de 12 points.", "withdrawn"),
+            (GAIN, "Alder a un taux de 12 %.", "withdrawn"),
+            (GAIN, "Alder obtient un gain relatif de 12 %.", "table"),
+            (GAIN, "Alder obtient un score de 28 points.", "table"),
+            (MEMORY, "Alder obtient un score de 12.", "withdrawn"),
+            (MEMORY, "Alder obtient 12 points.", "withdrawn"),
+            (MEMORY, "Alder utilise 12 ko.", "table"),
+            (TIME, "Le temps d’Alder est de 8 %.", "withdrawn"),
+            (TIME, "Alder prend 8 secondes.", "table"),
+            (TIME, "Alder obtient une exactitude de 90 %.", "table"),
+            (COUNT, "Alder utilise 12 % de paramètres.", "withdrawn"),
+            (COUNT, "Alder atteint 12 %.", "withdrawn"),
+            (COUNT, "Alder a 12 paramètres.", "table"),
+        ],
+    )
+    def test_a_small_table(self, table, sentence, status):
+        assert check(Claim(sentence, 1), small_table(*table)).status == status
+
+    def test_a_unit_of_the_caption_goes_to_its_own_column(self):
+        result = check(Claim("Alder a 12 paramètres.", 1), small_table(*self.COUNT))
+        assert result.provenance["unit"] is None
+
+    @pytest.mark.parametrize("cell", ["8 / 10", "- 8", "8:20", "8:1", "8 x 10 ^ -6", "8+/-2"])
+    def test_a_cell_that_holds_more_than_a_value(self, cell):
+        passages = small_table("Table 1: Results.", "Score", f"Alder|{cell}", "Birch|16")
+        assert check(Claim("Alder obtient un score de 8.", 1), passages).status != "table"
+
+    @pytest.mark.parametrize("cell", ["8", "8 ± 2", "8 (2)", "8%", "8*", "8.0", "~8"])
+    def test_a_clear_cell(self, cell):
+        passages = small_table("Table 1: Results.", "Score", f"Alder|{cell}", "Birch|16")
+        assert check(Claim("Alder obtient un score de 8.", 1), passages).status == "table"
+
+    START = "On English-to-French, our big model"
+
+    @pytest.mark.parametrize(
+        ("text", "are_two"),
+        [
+            (f"{START} has a BLEU score of 41.0.", True),
+            (f"{START} has a BLEU score of 41.0, outperforming all of the best models.", True),
+            (f"{START} has a BLEU score of 41.0 with beam size 4.", True),
+            (f"{START} has a BLEU score of 41.0 with beam size 8.", False),
+            (f"{START} has a BLEU score of 39.8 with beam size 8.", False),
+            (f"{START} with beam size 8 has a BLEU score of 39.8.", False),
+            (f"{START} has a BLEU score of 41.0 on the training set.", False),
+            (f"{START} has a BLEU score of 41.0 on WMT 2015.", False),
+            (f"{START} has a BLEU score of 41.0 on a different dataset.", False),
+            (f"{START} has a BLEU score of 41.0, but only on the validation set.", False),
+            (f"{START} has a BLEU score of 41.0 for the small model.", False),
+            (f"{START} (LSTM) has a BLEU score of 41.0.", False),
+            ("On WMT 2015 English-to-French, our big model has a BLEU score of 41.0.", False),
+        ],
+    )
+    @pytest.mark.parametrize("side", ["table", "text"])
+    def test_two_values(self, text, are_two, side):
+        (table,), (source,) = table_page(self.BEAM), text_page(text)
+        table["id"], source["id"] = 1, 2
+        value = "39,8" if "39.8" in text else "41,0"
+        sentence = {
+            "table": "Le grand Transformer obtient 41,8.",
+            "text": f"Le score obtenu est de {value}.",
+        }[side]
+        cited = {"table": table, "text": source}[side]
+        answer, _ = assemble("", [Claim(sentence, 1)], "aucune", "", [cited], [table, source])
+        assert ([one["status"] for one in answer["claims"]] == ["two_values"]) == are_two
+
+    def test_a_share_and_a_percentage_are_the_same_value(self):
+        (table,) = small_table("Table 1: Results.", "Accuracy (%)", "Alder|80", "Birch|67")
+        (source,) = text_page("On this task, Alder has an accuracy of 0.8, as we expected here.")
+        table["id"], source["id"] = 1, 2
+        claim = Claim("Alder obtient une exactitude de 80 %.", 1)
+        answer, _ = assemble("", [claim], "aucune", "", [table], [table, source])
+        assert [one["status"] for one in answer["claims"]] == ["table"]
+
+    HOURS = "Alder runs for 8 hours on two GPUs in this experiment."
+    SCORE = "Alder achieves a score of 8 on this benchmark."
+    ONLY = "Alder uses 8 GPUs with no dropout during training."
+
+    @pytest.mark.parametrize(
+        ("text", "sentence", "status"),
+        [
+            (HOURS, "Alder tourne pendant huit heures et demie.", "withdrawn"),
+            (HOURS, "Alder tourne pendant 8 heures et demie sur deux GPU.", "withdrawn"),
+            (HOURS, "Alder utilise deux GPU pendant une demi-heure.", "withdrawn"),
+            (HOURS, "Alder tourne pendant une quinzaine de jours.", "withdrawn"),
+            (HOURS, "Alder utilise deux GPU à la onzième étape.", "withdrawn"),
+            (HOURS, "Alder utilise deux GPU pendant un semestre.", "withdrawn"),
+            (HOURS, "Alder utilise deux dizaines de GPU.", "withdrawn"),
+            (HOURS, "Alder utilise 8 / 2 GPU.", "withdrawn"),
+            (HOURS, "Alder utilise 2 GPU sur 8.", "withdrawn"),
+            (HOURS, "Alder utilise 2 GPU par jour.", "withdrawn"),
+            (HOURS, "Alder consomme 8 kilojoules.", "withdrawn"),
+            (HOURS, "Alder traite des millions de mots.", "withdrawn"),
+            (HOURS, "Alder tourne pendant huit heures sur deux GPU.", "text"),
+            (HOURS, "Le masque met à −∞ les valeurs interdites.", "to_check"),
+            (HOURS, "Les produits sont divisés par √dk.", "to_check"),
+            (HOURS, "Alder utilise √8 GPU.", "withdrawn"),
+            (SCORE, "Alder a un score de moins huit.", "withdrawn"),
+            (SCORE, "Alder a un score de − huit.", "withdrawn"),
+            (SCORE, "Alder obtient un score de (− 8).", "withdrawn"),
+            (SCORE, "Alder obtient un score de huit centièmes.", "withdrawn"),
+            (SCORE, "Alder obtient un score négatif de 8.", "withdrawn"),
+            (SCORE, "Alder obtient un score de 8 au maximum.", "withdrawn"),
+            (SCORE, "Alder obtient un score de 8.", "text"),
+            (ONLY, "Alder n’utilise pas 8 GPU.", "withdrawn"),
+            (ONLY, "Alder n’utilise jamais 8 GPU.", "withdrawn"),
+            (ONLY, "Alder utilise 8 GPU de moins.", "withdrawn"),
+            (ONLY, "Alder utilise au minimum 8 GPU.", "withdrawn"),
+            (ONLY, "Alder utilise davantage de GPU que 8.", "withdrawn"),
+            (ONLY, "Alder utilise 8 GPU et n’a pas de dropout.", "text"),
+            (
+                "Alder only uses 8 GPUs in total during training.",
+                "Alder n’utilise au total que 8 GPU.",
+                "text",
+            ),
+            (
+                "Alder gains 8 percent relative to Birch, which is large.",
+                "Alder gagne 8 points par rapport à Birch.",
+                "withdrawn",
+            ),
+            (
+                "Alder uses 8 GPUs at most during the whole training.",
+                "Alder utilise 8 GPU au maximum.",
+                "text",
+            ),
+            (
+                "Alder reads 8 tokens per second on this machine.",
+                "Alder lit 8 tokens par seconde.",
+                "text",
+            ),
+        ],
+    )
+    def test_a_text(self, text, sentence, status):
+        assert check(Claim(sentence, 1), text_page(text)).status == status
+
+    def test_a_quantity_in_letters_is_not_a_missing_part(self):
+        passages = text_page(self.HOURS)
+        passages[0]["id"] = 1
+        question = "Combien de GPU utilise Alder et quelle latence moyenne atteint ce modèle ?"
+        claims = [Claim("Alder utilise deux GPU.", 1)]
+        for part, shown in (
+            ("La latence moyenne du modèle atteint un quart de ms", None),
+            ("La latence moyenne du modèle", "La latence moyenne du modèle"),
+        ):
+            answer, _ = assemble(question, claims, "aucune", part, passages, passages)
+            assert answer["missing"] == shown

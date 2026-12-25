@@ -170,6 +170,8 @@ _ENGLISH = {word: value for value, word in enumerate(_ENGLISH_UNITS.split())} | 
     "hundred": 100,
     "thousand": 1000,
 }
+# To see a sign before a number in letters: « moins huit ».
+FRENCH_NUMBERS = sorted(set(_FRENCH) - {"un", "une"}, key=len, reverse=True)
 # Not figures, unless a unit follows (ADR 0004): « une couche », « one layer ».
 _ARTICLES = {"un", "une", "a", "an", "one"}
 _BOUNDS = {
@@ -192,12 +194,16 @@ _BOUNDS = {
     "smaller than": "<",
     "worse than": "<",
     "au plus": "<",
+    "au maximum": "<",
+    "at most": "<",
+    "a maximum of": "<",
+    "au minimum": ">",
+    "a minimum of": ">",
     "jusqu’à": "<",
     "less than": "<",
     "fewer than": "<",
     "below": "<",
     "under": "<",
-    "at most": "<",
     "up to": "<",
     "plus de": ">",
     "supérieur à": ">",
@@ -402,8 +408,11 @@ def _digits(text: str, language: str) -> list[Figure]:
             continue
         if raised := _RAISED.match(text, end):
             if match["number"] != "10" or match["power"] or match["exponent"]:
-                continue  # « 8² » is not 8
+                at = raised.end()
+                continue  # « 8² » is neither 8 nor 2
             end = raised.end()
+        if match["fraction"] and not int(match["fraction"][1:]):
+            continue  # « 8/0 » is no number
         value = _value(match, language)
         if raised:
             value = value.scaleb(int(_plain(raised[0].lstrip("^"))) - 1)
@@ -423,7 +432,7 @@ def _value(match: re.Match, language: str) -> Decimal:
     number = re.sub(_SPACE, "", match["number"])
     number = number.replace(",", "." if language == "fr" else "")
     value = Decimal(number)
-    if match["fraction"] and int(match["fraction"][1:]):
+    if match["fraction"]:
         value /= int(match["fraction"][1:])
     if match["power"]:
         value = value.scaleb(int(_plain(match["power"])))
@@ -534,6 +543,25 @@ def _below_hundred(values: _Values, at: int, language: str) -> tuple[int | None,
     return value, at
 
 
+# « 8 GPU au maximum », « more GPUs than 8 ».
+_BOUND_AFTER = re.compile(
+    r"^\s*(?:[^\W\d_][\w’'-]*\s+){0,3}?(?:(?P<most>au maximum|au plus|ou moins|at most|or fewer"
+    r"|or less|maximum)|(?P<least>au minimum|au moins|ou plus|at least|or more|minimum))\b"
+    r"(?!\s+(?:\d|de\b|d’|of\b|un|deux|trois|quatre|cinq|six|sept|huit|neuf|dix|two|three))",
+    re.I,
+)
+_BOUND_THAN = re.compile(
+    r"\b(?:(?P<least>plus|davantage|supérieure?s?|more|higher|greater)"
+    r"|(?P<most>moins|inférieure?s?|less|fewer|lower))\b[^.;:,]{0,40}\b(?:que|qu’|than)\s*$",
+    re.I,
+)
+
+
+def _far_bound(text: str, start: int, end: int) -> str:
+    found = _BOUND_AFTER.match(text[end:]) or _BOUND_THAN.search(_lower(text[:start]))
+    return "" if not found else "<" if found["most"] else ">"
+
+
 def _figure(text: str, start: int, end: int, value: Decimal, unit: str) -> Figure:
     before = _lower(text[:start])
     kind = "value"
@@ -549,5 +577,5 @@ def _figure(text: str, start: int, end: int, value: Decimal, unit: str) -> Figur
     bound = _BOUND.search(before)
     word = re.search(r"([^\W\d_][\w-]*)[ \u00a0-]$", text[:start])
     glued = squash(f"{word[1]}{text[start:end]}") if word and word[1][:1].isupper() else ""
-    sign = _BOUNDS[bound["bound"]] if bound else ""
+    sign = _BOUNDS[bound["bound"]] if bound else _far_bound(text, start, end)
     return Figure(value, unit, start, end, text[start:end], kind, sign, glued)
