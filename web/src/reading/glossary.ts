@@ -275,7 +275,7 @@ export const GLOSSARY: Term[] = [
   {
     english: "FLOPs",
     french: "opérations en virgule flottante",
-    text: "Une façon de compter les calculs. Attention : « FLOPS » peut aussi désigner une vitesse, en opérations par seconde.",
+    text: "Une mesure de vitesse de calcul, en opérations par seconde. Certains articles écrivent « FLOPs » pour un simple nombre d’opérations : regarde le contexte.",
     source: "wikipedia",
     page: "Floating_point_operations_per_second",
     also: ["FLOPS", "FLOP"],
