@@ -48,6 +48,14 @@ _Avoid_: Chiffre vérifié, affirmation étayée
 Un chiffre rédigé que la **Structure ambiguë** du tableau ou une **Lecture douteuse** empêche de contrôler. Il n'est pas affiché : l'étudiant est invité à le lire lui-même dans le tableau ou dans le **Passage**. Il est compté à part.
 _Avoid_: Affirmation retirée, affirmation à vérifier, preuve non trouvée
 
+**Deux valeurs dans l'article**:
+Le statut d'une **Affirmation** dont le chiffre est retrouvé, mais dont l'**Article** donne ailleurs une autre valeur pour le même modèle, la même mesure et la même condition. Les deux **Passages** sont montrés, sans choisir. Son absence ne prouve pas qu'il n'y a aucune divergence.
+_Avoid_: Contradiction, erreur de l'article
+
+**Provenance**:
+Les repères en texte d'une **Affirmation** : ligne, mesure, condition, tableau ou section, page. Un repère inconnu est omis.
+_Avoid_: Source, métadonnées
+
 **Affirmation à vérifier**:
 Une **Affirmation** sans nombre reconnu, dont seule l'existence du **Passage** cité est contrôlée. « Un », « une », « a », « an » et « one » ne comptent pas comme des nombres, sauf devant une unité de mesure reconnue.
 _Avoid_: Affirmation douteuse
@@ -123,6 +131,24 @@ _Avoid_: Mot-clé, concept
 **Repère de lecture**:
 Une des six questions fixes proposées pour aborder un **Article**. Elle mène à des **Passages proches**, jamais à une réponse toute faite.
 _Avoid_: Résumé, question suggérée
+
+### Interface
+
+**Bibliothèque**:
+Les **Articles** importés, présentés comme une pile vue par la tranche.
+_Avoid_: Collection, historique
+
+**Marque-page**:
+La dernière page lue d'un **Article**.
+_Avoid_: Favori, signet
+
+**Fil**:
+Le trait qui relie une **Affirmation** choisie à l'endroit de sa **Preuve** : continu pour un **Chiffre retrouvé**, en tirets pour une **Affirmation à vérifier**. Il longe un rail et ne traverse pas le texte.
+_Avoid_: Flèche, lien
+
+**Plomb**:
+Le poids au bout du **Fil**. Posé, il garantit un emplacement. Vide, il signale une **Preuve non trouvée**.
+_Avoid_: Coche, validation
 
 ### Évaluation
 

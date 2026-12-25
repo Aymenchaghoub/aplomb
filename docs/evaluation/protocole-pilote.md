@@ -1,6 +1,6 @@
 # Protocole du pilote
 
-Statut : fixé le 24 décembre 2026, avant toute mesure. Résultats exploratoires, sans portée générale. Complété le 25 décembre 2026, toujours avant toute mesure : les chiffres non contrôlés sont comptés à part. Aucun seuil ne change.
+Statut : fixé le 24 décembre 2026, avant toute mesure. Résultats exploratoires, sans portée générale. Complété le 25 décembre 2026, toujours avant toute mesure : les chiffres non contrôlés sont comptés à part. Aucun seuil ne change. Le même jour, un cas de contrôle hors pilote est ajouté pour deux valeurs divergentes dans un article.
 
 ## Articles
 
@@ -55,6 +55,7 @@ Les durées se mesurent sur la machine de l'auteur du projet, en CPU, avec un ar
 - Une affirmation est **étayée** si une personne juge que son passage la justifie réellement. Un chiffre retrouvé automatiquement ne suffit pas.
 - Nombre de chiffres retrouvés, d'affirmations à vérifier, d'affirmations étayées, d'affirmations retirées et d'unités oubliées.
 - Nombre de **chiffres non contrôlés**, à part : le chiffre n'est pas affiché, car la structure du tableau est ambiguë ou sa lecture est douteuse. Ils ne comptent ni comme affirmations retirées, ni comme affirmations à vérifier, ni comme abstentions.
+- Nombre d'affirmations signalées « Deux valeurs dans l'article », à part, avec un jugement humain : les deux valeurs portent-elles vraiment sur le même modèle, la même mesure et la même condition ?
 - Nombre d'abstentions, de pannes et de sorties invalides.
 - **Abstentions à tort** sur les 12 questions avec réponse. Celles où un passage attendu avait été fourni au modèle sont comptées à part : les autres viennent de la recherche.
 - Au moins un étudiant observé : distinguer preuve, passage proche et aide de lecture.
@@ -68,6 +69,15 @@ Les durées se mesurent sur la machine de l'auteur du projet, en CPU, avec un ar
 - Les nombres d'affirmations retirées et d'abstentions à tort sont publiés.
 
 Si un critère échoue, la V1 sort en lecture seule, sans rédaction.
+
+## Cas de contrôle : deux valeurs dans l'article
+
+*Attention Is All You Need* (`1706.03762v7`) donne deux scores BLEU en anglais-français pour le Transformer (big), page 8 : **41,8** dans le tableau 2 et **41,0** dans la section 6.1. Les deux valeurs ont été relues dans le PDF le 25 décembre 2026.
+
+- L'article reste l'article de mise au point : ce cas ne compte pas dans les 15 questions ni dans les critères.
+- **Attendu :** si les deux passages sont fournis et retrouvés, la réponse affiche « Deux valeurs dans l'article », montre les deux passages et n'en choisit aucun.
+- **Interdit :** présenter une seule des deux valeurs comme la bonne en signalant l'autre comme une erreur, ou réunir deux valeurs qui ne portent pas sur le même modèle, la même mesure et la même condition.
+- Le compte rendu dit si le cas a été détecté. Aplomb ne promet pas de détecter toutes les divergences.
 
 ## Règles
 
