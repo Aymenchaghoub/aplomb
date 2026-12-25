@@ -51,6 +51,7 @@ class FakeArxiv(httpx.BaseTransport):
         self.papers = {paper.arxiv_id: paper for paper in papers}
         self.requests: list[tuple[float, str]] = []
         self.down = False
+        self.busy = 0  # number of next requests answered with 503
         self.oai_down = False
         self.hold_pdf: threading.Event | None = None
 
@@ -58,6 +59,9 @@ class FakeArxiv(httpx.BaseTransport):
         self.requests.append((time.monotonic(), str(request.url)))
         if self.down:
             raise httpx.ConnectError("no network", request=request)
+        if self.busy:
+            self.busy -= 1
+            return httpx.Response(503)
         if request.url.host == "oaipmh.arxiv.org":
             return self._versions(request)
         if request.url.path == "/api/query":
