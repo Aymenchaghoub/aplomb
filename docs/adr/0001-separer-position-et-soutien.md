@@ -78,3 +78,9 @@ La couche texte d'un PDF peut perdre un exposant : page 8 d'*Attention Is All Yo
 
 - Les tableaux donneront souvent une position incertaine si leur structure n'est pas retrouvée. C'est voulu.
 - Le contrôle du soutien est décrit dans l'ADR 0004.
+
+## Deuxième relecture, dans le navigateur
+
+L'extraction (PyMuPDF) et l'affichage (PDF.js) sont deux lecteurs différents. Avant d'entourer un passage, l'interface relit la zone avec PDF.js, caractère par caractère, sur la page affichée. Les lettres et les chiffres doivent être les mêmes, dans le même ordre. Seuls de petits caractères (exposants, indices) peuvent dépasser un peu de la zone. Sinon, l'interface écrit « Position incertaine » et n'entoure rien.
+
+Mesure sur quatre articles réels (1706.03762v7, 1609.02907v4, 1707.06347v2, 2305.14314v1) : sur 611 passages dont la position était sûre à l'import, 609 sont confirmés. Les 2 refusés contiennent des formules. Les mêmes zones descendues d'une ligne environ sont toutes refusées.

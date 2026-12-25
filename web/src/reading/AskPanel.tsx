@@ -49,6 +49,14 @@ export function AskPanel({ articleId, chosen, onChoose }: Props) {
     };
   }, [listAsked]);
 
+  // The notice has just left with the focus: give it to the field it was hiding.
+  const field = useRef<HTMLTextAreaElement>(null);
+  const wasWaiting = useRef(false);
+  useEffect(() => {
+    if (!encoder.isReady) wasWaiting.current = encoder.status !== null;
+    else if (wasWaiting.current && document.activeElement === document.body) field.current?.focus();
+  }, [encoder.isReady, encoder.status]);
+
   async function search(question: string) {
     const text = question.trim();
     if (!text) return;
@@ -97,6 +105,7 @@ export function AskPanel({ articleId, chosen, onChoose }: Props) {
       <form className="ask" onSubmit={submit}>
         <label htmlFor={id}>Ta question sur cet article</label>
         <textarea
+          ref={field}
           id={id}
           rows={2}
           maxLength={2000}

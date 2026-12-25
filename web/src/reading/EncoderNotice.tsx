@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { api, type EncoderStatus, type Failure as FailureData, failureOf } from "../api";
 import { Failure } from "../components/Failure";
 
@@ -59,6 +59,7 @@ export function useEncoder(): EncoderState {
 
 export function EncoderNotice({ encoder }: { encoder: EncoderState }) {
   const { status, failure } = encoder;
+  const title = useRef<HTMLHeadingElement>(null);
   if (failure)
     return (
       <Failure failure={failure}>
@@ -68,10 +69,17 @@ export function EncoderNotice({ encoder }: { encoder: EncoderState }) {
       </Failure>
     );
   if (!status) return null;
+  // Each button gives way to the other one: the focus waits on the title.
+  const act = (action: () => void) => {
+    title.current?.focus();
+    action();
+  };
   const share = Math.floor((100 * status.done) / status.total);
   return (
     <section className="notice" aria-labelledby="notice-title">
-      <h2 id="notice-title">Poser des questions sur l’article</h2>
+      <h2 id="notice-title" ref={title} tabIndex={-1}>
+        Poser des questions sur l’article
+      </h2>
       <p>
         Aplomb a besoin d’un modèle de langue pour comparer ta question aux passages. Il se
         télécharge une seule fois. Ensuite, la recherche marche sans connexion, et tes questions
@@ -100,12 +108,16 @@ export function EncoderNotice({ encoder }: { encoder: EncoderState }) {
             Téléchargement : {size(status.done)} sur {size(status.total)}
             <progress max={100} value={share} />
           </label>
-          <button type="button" className="button button--quiet" onClick={encoder.cancel}>
+          <button
+            type="button"
+            className="button button--quiet"
+            onClick={() => act(encoder.cancel)}
+          >
             Annuler
           </button>
         </>
       ) : (
-        <button type="button" className="button button--main" onClick={encoder.download}>
+        <button type="button" className="button button--main" onClick={() => act(encoder.download)}>
           Télécharger le modèle
         </button>
       )}

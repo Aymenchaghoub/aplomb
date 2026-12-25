@@ -1,5 +1,12 @@
 import { type FormEvent, useCallback, useEffect, useId, useRef, useState } from "react";
-import { type Article, api, type Failure as FailureData, failureOf, type Passage } from "../api";
+import {
+  type Article,
+  api,
+  type Box,
+  type Failure as FailureData,
+  failureOf,
+  type Passage,
+} from "../api";
 import { Failure } from "../components/Failure";
 import { IdentityDialog } from "../components/IdentityDialog";
 import { type PdfHandle, PdfView, WrongFileError } from "../components/PdfView";
@@ -8,6 +15,14 @@ import { AskPanel } from "../reading/AskPanel";
 import { NearMark } from "../reading/NearMark";
 import { isInPlace } from "../reading/zone";
 import { Link } from "../router";
+
+/** The smallest zone that holds both. */
+const around = (a: Box, b: Box): Box => [
+  Math.min(a[0], b[0]),
+  Math.min(a[1], b[1]),
+  Math.max(a[2], b[2]),
+  Math.max(a[3], b[3]),
+];
 
 const ZOOMS = [0.5, 0.75, 1, 1.25, 1.5, 2, 3];
 
@@ -95,6 +110,11 @@ export function ReaderPage({ id }: { id: number }) {
     };
   }, []);
 
+  // On a small screen the list of passages has just been hidden: the focus follows the reader.
+  useEffect(() => {
+    if (chosen && window.matchMedia("(max-width: 62rem)").matches) pdf.current?.focus();
+  }, [chosen]);
+
   // The page opens at once. The highlight waits for the second reading of the zone.
   useEffect(() => {
     setIsPlaced(null);
@@ -105,7 +125,7 @@ export function ReaderPage({ id }: { id: number }) {
       pdf.current?.goTo(chosen.page);
       return;
     }
-    pdf.current?.goTo(chosen.page, chosen.rects[0]);
+    pdf.current?.goTo(chosen.page, chosen.rects.reduce(around));
     let isCurrent = true;
     isInPlace(page, chosen).then(
       (found) => isCurrent && setIsPlaced(found),
@@ -208,6 +228,9 @@ export function ReaderPage({ id }: { id: number }) {
               </button>
             </fieldset>
           </div>
+          <p className="visually-hidden" role="status">
+            {chosen && isPlaced && `Passage entouré, page ${chosen.page}.`}
+          </p>
           <p className="reader__doubt" role="status">
             {chosen && isPlaced === false && (
               <>
@@ -223,6 +246,7 @@ export function ReaderPage({ id }: { id: number }) {
             initialPage={article.last_page}
             zoom={zoom}
             onScale={setScale}
+            onZoom={setZoom}
             onPage={setPage}
             onError={refuse}
             onOpen={() => setIsPdfOpen(true)}

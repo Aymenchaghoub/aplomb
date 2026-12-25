@@ -143,6 +143,41 @@ class TestNothingIsCut:
             assert vector == pytest.approx(encoder.passages([text])[0], abs=1e-6)
 
 
+class TestQuestions:
+    def test_the_last_question_comes_first_and_is_kept_once(self, app, article):
+        for question in (LIMITS, "Quel corpus ?", LIMITS):
+            app.search(article, question)
+        kept = app.http.get(f"/api/articles/{article}/questions").json()
+        assert [question["text"] for question in kept] == [LIMITS, "Quel corpus ?"]
+
+    def test_a_refused_question_is_not_kept(self, app, article):
+        app.http.post(f"/api/articles/{article}/search", json={"question": "mot " * 600})
+        assert app.http.get(f"/api/articles/{article}/questions").json() == []
+
+    def test_a_forgotten_question_leaves_the_disk(self, app, article):
+        app.search(article, "Où est le secret zanzibar ?")
+        kept = app.http.get(f"/api/articles/{article}/questions").json()
+        address = f"/api/articles/{article}/questions/{kept[0]['id']}"
+        assert app.http.delete(address).status_code == 204
+        assert app.http.delete(address).status_code == 204, "forgetting twice is not an error"
+        assert app.http.get(f"/api/articles/{article}/questions").json() == []
+        for path in app.settings.data_dir.glob("aplomb.sqlite3*"):
+            assert b"zanzibar" not in path.read_bytes(), path.name
+
+    def test_a_question_belongs_to_its_article(self, settings, hub):
+        papers = FakeArxiv(Paper(), Paper(arxiv_id="2401.00002"))
+        with running(settings, papers, hub) as app:
+            app.get_encoder()
+            first, second = (app.run(i)["article_id"] for i in ("2401.00001", "2401.00002"))
+            app.search(first, LIMITS)
+            kept = app.http.get(f"/api/articles/{first}/questions").json()
+            assert app.http.get(f"/api/articles/{second}/questions").json() == []
+            app.http.delete(f"/api/articles/{second}/questions/{kept[0]['id']}")
+            assert app.http.get(f"/api/articles/{first}/questions").json() == kept
+            app.http.delete(f"/api/articles/{first}")
+            assert app.http.get(f"/api/articles/{first}/questions").status_code == 404
+
+
 class TestDownload:
     def test_the_size_and_the_source_are_known_before(self, app, hub):
         status = app.http.get("/api/encoder").json()

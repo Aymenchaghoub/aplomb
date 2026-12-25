@@ -184,8 +184,7 @@ class Library:
         """The questions asked on this article, the last one first."""
         with self._row(article_id) as (connection, _):
             rows = connection.execute(
-                "SELECT id, text, asked_at FROM questions WHERE article_id = ?"
-                " ORDER BY asked_at DESC, id DESC",
+                "SELECT id, text, asked_at FROM questions WHERE article_id = ? ORDER BY id DESC",
                 (article_id,),
             )
             return [dict(row) for row in rows]
@@ -193,8 +192,8 @@ class Library:
     def remember_question(self, article_id: int, text: str) -> None:
         with self._row(article_id) as (connection, _):
             connection.execute(
-                "INSERT INTO questions (article_id, text, asked_at) VALUES (?, ?, ?)"
-                " ON CONFLICT (article_id, text) DO UPDATE SET asked_at = excluded.asked_at",
+                # Asked again, a question takes a new number: the highest one is the last asked.
+                "INSERT OR REPLACE INTO questions (article_id, text, asked_at) VALUES (?, ?, ?)",
                 (article_id, text, now()),
             )
 

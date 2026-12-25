@@ -1,0 +1,185 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, type Page, test } from "@playwright/test";
+
+const question = (page: Page) => page.getByLabel("Ta question sur cet article");
+const cards = (page: Page) => page.locator(".passage");
+const outline = (page: Page) => page.locator(".near-mark__outline");
+
+/** The tests share one library, where the first one imports the article and gets the model. */
+async function open(page: Page) {
+  await page.goto("/bibliotheque");
+  await page.getByRole("link", { name: /^Quillon/ }).click();
+  await expect(page).toHaveURL(/\/article\/\d+$/);
+  await expect(page.locator(".pdf__page").first()).toBeAttached();
+}
+
+test.beforeAll(async ({ request }) => {
+  const known = await (await request.get("/api/articles")).json();
+  if (known.length) return;
+  await request.post("/api/imports", { data: { reference: "2401.00001" } });
+  await expect.poll(async () => (await (await request.get("/api/articles")).json()).length).toBe(1);
+});
+
+async function ask(page: Page, text: string) {
+  await question(page).fill(text);
+  await question(page).press("Enter");
+  await expect(cards(page).first()).toBeVisible();
+}
+
+async function violations(page: Page) {
+  const { violations } = await new AxeBuilder({ page })
+    // The text layer of PDF.js is transparent on purpose: the page image shows the text.
+    .exclude(".textLayer")
+    .analyze();
+  return violations.map(({ id, nodes }) => [id, ...nodes.map((node) => node.html.slice(0, 120))]);
+}
+
+test("the model is offered with its size and source, then the question field takes the focus", async ({
+  page,
+}) => {
+  await open(page);
+  const notice = page.getByRole("region", { name: "Poser des questions sur l’article" });
+  await expect(notice).toContainText("Taille");
+  await expect(notice).toContainText("huggingface.co");
+  await expect(notice).toContainText("Tu peux lire l’article sans attendre.");
+  expect(await violations(page)).toEqual([]);
+
+  await notice.getByRole("button", { name: "Télécharger le modèle" }).click();
+  await expect(notice.getByRole("button", { name: "Annuler" })).toBeVisible();
+  await notice.getByRole("button", { name: "Annuler" }).click();
+  await notice.getByRole("button", { name: "Télécharger le modèle" }).click();
+  await expect(question(page)).toBeFocused();
+});
+
+test("a French question brings English passages, and the chosen one is outlined", async ({
+  page,
+}) => {
+  await open(page);
+  await ask(page, "Quelles sont les limites ?");
+  await expect(cards(page)).toHaveCount(5);
+  await expect(page.getByText("Ils ne répondent peut-être pas à ta question.")).toBeVisible();
+  const card = cards(page).filter({ hasText: "The gate looks at one token" });
+  await expect(card).toContainText("Page 3, 4 Limitations");
+  await expect(outline(page)).toHaveCount(0);
+
+  await card.click();
+  await expect(card).toHaveAttribute("aria-current", "true");
+  await expect(outline(page)).toHaveCount(1);
+  await expect(outline(page)).toBeInViewport({ ratio: 1 });
+  await expect(page.getByLabel("Page", { exact: true })).toHaveValue("3");
+  await expect(page.getByText("Passage entouré, page 3.")).toBeAttached();
+  expect(await violations(page)).toEqual([]);
+
+  // The outline surrounds the very words of the passage.
+  const words = page.locator('[data-page="3"] .textLayer span', { hasText: "The gate looks at" });
+  const [inside, around] = await Promise.all([words.boundingBox(), outline(page).boundingBox()]);
+  if (!inside || !around) throw new Error("nothing on screen");
+  expect(inside.y).toBeGreaterThan(around.y);
+  expect(inside.y + inside.height).toBeLessThan(around.y + around.height);
+  expect(inside.x).toBeGreaterThan(around.x);
+
+  await page.getByRole("button", { name: "Agrandir" }).click();
+  await expect(outline(page)).toBeInViewport();
+});
+
+test("a table is named by its number, and outlined with its caption", async ({ page }) => {
+  await open(page);
+  await ask(page, "Quels sont les scores BLEU et le coût ?");
+  const card = cards(page).filter({ hasText: "Table 1: BLEU scores" });
+  await expect(card).toContainText("Page 2, Table 1");
+  await card.click();
+  await expect(outline(page)).toHaveCount(2);
+});
+
+test("a passage read with doubt opens its page without any mark", async ({ page }) => {
+  await page.route("**/search", async (route) => {
+    const response = await route.fetch();
+    const answer = await response.json();
+    answer[0].problem = "Invented doubt.";
+    await route.fulfill({ response, json: answer });
+  });
+  await open(page);
+  await ask(page, "Quelles sont les limites ?");
+  await expect(cards(page).first()).toContainText("Position incertaine");
+  await cards(page).first().click();
+  await expect(page.getByText("Position incertaine.", { exact: true })).toBeVisible();
+  await expect(outline(page)).toHaveCount(0);
+});
+
+test("a wrong position is caught by the second reading, in the browser", async ({ page }) => {
+  await page.route("**/search", async (route) => {
+    const response = await route.fetch();
+    const answer = await response.json();
+    for (const passage of answer)
+      passage.rects = passage.rects.map(([a, b, c, d]: number[]) => [a, b - 30, c, d - 30]);
+    await route.fulfill({ response, json: answer });
+  });
+  await open(page);
+  await ask(page, "Quelles sont les limites ?");
+  await cards(page).first().click();
+  await expect(page.getByText("Position incertaine.", { exact: true })).toBeVisible();
+  await expect(outline(page)).toHaveCount(0);
+});
+
+test("the six reading marks, the former questions, and forgetting one", async ({ page }) => {
+  await open(page);
+  const marks = page.getByRole("region", { name: "Par où commencer ?" });
+  await expect(marks.getByRole("button")).toHaveCount(6);
+  await marks
+    .getByRole("button", { name: "Quelles limites les auteurs reconnaissent-ils ?" })
+    .click();
+  await expect(question(page)).toHaveValue("Quelles limites les auteurs reconnaissent-ils ?");
+  await expect(cards(page).first()).toBeVisible();
+
+  await page.reload();
+  const former = page.getByRole("region", { name: "Tes dernières questions" });
+  const mark = former.getByRole("button", {
+    name: "Quelles limites les auteurs reconnaissent-ils ?",
+    exact: true,
+  });
+  await expect(mark).toBeVisible();
+  await former
+    .getByRole("button", { name: "Oublier la question : Quelles limites les auteurs" })
+    .click();
+  await expect(mark).toHaveCount(0);
+  await page.reload();
+  await expect(marks).toBeVisible();
+  await expect(mark).toHaveCount(0);
+});
+
+test("on a small screen, a passage opens the page at a readable size", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 740 });
+  await open(page);
+  await ask(page, "Quelles sont les limites ?");
+  expect(await violations(page)).toEqual([]);
+  await page.screenshot({ path: test.info().outputPath("ask-375.png") });
+  await cards(page).filter({ hasText: "The gate looks at one token" }).click();
+  await expect(outline(page)).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole("region", { name: "PDF de l’article" })).toBeFocused();
+  await expect(page.getByRole("button", { name: "Article", exact: true })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  const spare = await page
+    .locator("html")
+    .evaluate((element) => element.scrollWidth - element.clientWidth);
+  expect(spare).toBeLessThanOrEqual(0);
+  await page.screenshot({ path: test.info().outputPath("page-375.png") });
+
+  await page.getByRole("button", { name: "Questions", exact: true }).click();
+  await expect(cards(page).first()).toBeVisible();
+});
+
+test("the whole search works with the keyboard alone", async ({ page }) => {
+  await open(page);
+  await question(page).focus();
+  await page.keyboard.type("Quelles sont les limites ?");
+  await page.keyboard.press("Enter");
+  await expect(cards(page).first()).toBeVisible();
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Tab");
+  await expect(cards(page).first()).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(outline(page).first()).toBeInViewport();
+  await expect(cards(page).first()).toBeFocused();
+});
