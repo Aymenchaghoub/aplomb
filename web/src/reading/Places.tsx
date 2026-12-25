@@ -89,6 +89,7 @@ export function Places({ articleId, target, onChoose }: Props) {
                 type="button"
                 className="passage"
                 aria-current={target?.passage === place.passage ? "true" : undefined}
+                data-thread={target?.passage === place.passage || undefined}
                 onClick={() => onChoose(targetOf(place))}
               >
                 <span className="passage__place">

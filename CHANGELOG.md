@@ -9,7 +9,7 @@ Première version d'Aplomb. Elle n'est pas encore publiée : aucun tag n'existe.
 - **Importer un article arXiv** par son identifiant ou son lien, dans une version précise. Aplomb vérifie que le PDF reçu est le bon.
 - **Lire** le PDF, avec le plan de l'article et la reprise à la dernière page lue.
 - **Savoir par où commencer.** Six questions fixes montrent les sections où lire, d'après les titres de l'article. Quand aucun titre ne convient, Aplomb le dit et revient à la recherche.
-- **Chercher en français** dans un article en anglais, et voir les passages proches entourés sur la vraie page.
+- **Chercher en français** dans un article en anglais, et voir les passages proches surlignés sur la vraie page.
 - **Retrouver un chiffre** dans le texte et les tableaux lus.
 - **Copier** un passage avec sa page et sa référence APA.
 

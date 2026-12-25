@@ -3,11 +3,11 @@
 Aplomb aide à lire un article arXiv en anglais et à vérifier ce qu'on en dit. Tout se passe sur ta machine : l'article, tes questions et leurs réponses n'en sortent pas.
 
 - Colle un identifiant arXiv. Aplomb vérifie que le PDF reçu est bien le bon article, dans la bonne version.
-- Pose une question en français. Aplomb montre les passages proches et les entoure dans le PDF.
+- Pose une question en français. Aplomb montre les passages proches et les surligne dans le PDF.
 - Copie un passage avec sa page et sa référence APA.
 - Un doute sur une position, un tableau ou un chiffre est toujours écrit.
 
-![Une question en français, ses passages proches, et l'un d'eux entouré dans le PDF](docs/captures/chercher.png)
+![Une question en français, ses passages proches, et l'un d'eux surligné dans le PDF](docs/captures/chercher.png)
 
 *Les captures montrent « Quillon », un faux article écrit pour tester Aplomb. Ses chiffres sont inventés. La recherche et la réponse, elles, viennent des vrais modèles.*
 
@@ -17,9 +17,9 @@ Aplomb aide à lire un article arXiv en anglais et à vérifier ce qu'on en dit.
 |---|---|
 | Vérifie que le PDF reçu est le bon article, dans la bonne version | Chercher des articles à ta place |
 | Cherche en français dans un article en anglais | Traduire l'article |
-| Entoure les passages sur la vraie page | Garantir qu'un passage proche répond à ta question |
+| Surligne les passages sur la vraie page | Garantir qu'un passage proche répond à ta question |
 | Retrouve un chiffre rédigé dans la cellule ou la phrase citée | Dire si une phrase est vraie |
-| Écrit quand il doute, et n'entoure alors rien | Donner un score de confiance |
+| Écrit quand il doute, et ne surligne alors rien | Donner un score de confiance |
 
 ## Installer et lancer
 
@@ -54,9 +54,9 @@ Tes articles, tes PDF, tes marque-pages et tes questions restent. Les réponses 
 2. **Lis.** Le PDF s'ouvre à la page où tu l'as laissé. La fiche d'identité donne les auteurs, les versions et les éventuels retraits.
 3. **Commence par une question de départ, ou pose la tienne en français.** La première fois, Aplomb propose de télécharger ses modèles de recherche : environ 623 Mo, une seule fois. Six questions de départ montrent les sections où lire, d'après les titres de l'article.
 
-   ![Pour « Quelles limites les auteurs reconnaissent-ils ? », les deux sections où lire, et la première entourée dans le PDF](docs/captures/commencer.png)
+   ![Pour « Quelles limites les auteurs reconnaissent-ils ? », les deux sections où lire, et la première surlignée dans le PDF](docs/captures/commencer.png)
 
-4. **Ouvre un passage.** Aplomb le relit dans la page avant de l'entourer. S'il doute, il ouvre la page sans rien entourer.
+4. **Ouvre un passage.** Aplomb le relit dans la page avant de le surligner. S'il doute, il ouvre la page sans rien surligner.
 5. **Copie avec la référence.** Le passage part avec sa page et sa référence APA.
 6. **Ouvre une section.** « Plan de l'article » liste les titres reconnus dans le PDF, avec leur page. Il peut en manquer.
 7. **Retrouve un chiffre.** « Où est ce chiffre ? » liste jusqu'à 60 endroits où Aplomb retrouve un nombre, dans le texte et les tableaux qu'il a pu lire. La bibliographie n'en fait pas partie. Aucun modèle n'est nécessaire.
@@ -133,7 +133,7 @@ flowchart LR
 
 - Un seul serveur Python (FastAPI) sert l'API et l'interface (React, PDF.js). Chaque PDF est lu dans un processus à part.
 - Les modèles de recherche tournent sur le processeur avec onnxruntime.
-- Avant d'entourer un passage, le navigateur relit la zone et compare les mots.
+- Avant de surligner un passage, le navigateur relit la zone et compare les mots.
 - Un texte que personne ne peut voir dans le PDF n'est jamais lu.
 
 Les choix et leurs raisons sont dans [`docs/adr/`](docs/adr/).

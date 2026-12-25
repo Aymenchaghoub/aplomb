@@ -353,31 +353,6 @@
   display: none;
 }
 
-.near-mark {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  mix-blend-mode: multiply;
-}
-
-.near-mark i {
-  position: absolute;
-}
-
-.near-mark__line {
-  background: var(--proche);
-}
-
-.near-mark__outline {
-  border: 2px dotted var(--plan);
-  border-radius: 3px;
-}
-
-.near-mark__figure {
-  border: 2px solid var(--plan);
-  border-radius: 3px;
-}
-
 .places__form {
   display: grid;
   gap: 0.35rem;
@@ -471,7 +446,7 @@
     grid-area: 1 / 1;
   }
 
-  .reader__body[data-side="ask"] .reader__main,
+  .reader__body[data-side="ask"] :is(.reader__main, .thread),
   .reader__body[data-side="page"] .reader__ask {
     visibility: hidden;
   }

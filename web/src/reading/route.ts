@@ -1,8 +1,9 @@
 /**
  * The way of the thread on the page, in the coordinates of the page on screen.
  *
- * It comes down beside the figure, never on it. If it had to cross text, it comes down in the
- * margin, or between two columns, and a horizontal line joins it to the figure.
+ * It hangs from the ruler above the page, and never runs over something printed. To a figure of a
+ * table, it comes down beside it, or in the margin with a line that joins it to the figure. To a
+ * line of a paragraph, it comes straight down in the margin, at its height, without any line.
  */
 
 export type Zone = { left: number; top: number; right: number; bottom: number };
@@ -11,8 +12,6 @@ export type Route = {
   points: Point[];
   /** Where the plumb hangs. */
   plumb: Point;
-  /** False if no free way leads to the figure: the thread then stops in the margin, facing it. */
-  touches: boolean;
 };
 
 /** Half of the plumb, and a little air. */
@@ -25,70 +24,95 @@ const FARTHEST = 160;
 const crosses = (zones: Zone[], left: number, right: number, top: number, bottom: number) =>
   zones.filter((z) => z.left < right && left < z.right && z.top < bottom && top < z.bottom);
 
-export function route(text: Zone[], figure: Zone, isTopInView: boolean): Route {
+const isFree = (text: Zone[], x: number, half: number, top: number, bottom: number) =>
+  !crosses(text, x - half, x + half, top, bottom).length;
+
+/** The margin of the page: nothing is printed on its left, from the ruler down to the figure. */
+const marginOf = (text: Zone[], figure: Zone, from: number) =>
+  Math.min(
+    figure.left,
+    ...crosses(text, 0, figure.left, from, figure.bottom + BELOW).map((zone) => zone.left),
+  ) -
+  HALF -
+  5;
+
+/** Straight down to this point, or along the margin and across between two lines. */
+function descend(
+  text: Zone[],
+  [x, y]: Point,
+  half: number,
+  margin: number,
+  from: number,
+): Point[] | null {
+  if (isFree(text, x, half, from, y))
+    return [
+      [x, from],
+      [x, y],
+    ];
+  for (let across = y - STEP; across > y - FARTHEST; across -= 1) {
+    if (!isFree(text, x, half, across, y)) return null;
+    if (crosses(text, margin, x, across - 1, across + 1).length) continue;
+    return [
+      [margin, from],
+      [margin, across],
+      [x, across],
+      [x, y],
+    ];
+  }
+  return null;
+}
+
+/** To a figure of a table. « from » is where the thread appears, at the page top or above it. */
+export function routeToCell(text: Zone[], figure: Zone, from = 0): Route {
   const middle = (figure.top + figure.bottom) / 2;
   const beside = figure.left - HALF - 2;
-  if (isTopInView && !crosses(text, beside - HALF, beside + HALF, 0, figure.bottom).length)
+  if (isFree(text, beside, HALF, from, figure.bottom))
     return {
       points: [
-        [beside, 0],
+        [beside, from],
         [beside, middle],
       ],
       plumb: [beside, middle],
-      touches: true,
     };
 
-  // Text that turns along the margin, such as the mark of arXiv, does not move the margin.
-  const near = crosses(text, 0, figure.left, figure.top - FARTHEST, figure.bottom + BELOW);
-  const margin = Math.min(figure.left, ...near.map((zone) => zone.left)) - HALF - 5;
-
+  const margin = marginOf(text, figure, from);
   // A line just under the figure, where nothing is printed.
   for (let y = figure.bottom + 1; y <= figure.bottom + BELOW; y += STEP) {
     const blocking = crosses(text, margin, figure.right, y - 0.5, y + 0.5);
-    if (!blocking.length)
-      return {
-        points: [
-          [margin, 0],
-          [margin, y],
-          [figure.right, y],
-        ],
-        plumb: [margin, y],
-        touches: true,
-      };
-    // Another column is in the way: come down between the two columns.
-    const gap = Math.max(...blocking.map((zone) => zone.right)) + HALF + 1;
-    if (gap + HALF > figure.left) continue;
-    if (crosses(text, gap, figure.right, y - 0.5, y + 0.5).length) continue;
-    for (let across = y - STEP; across > y - FARTHEST; across -= 1) {
-      if (crosses(text, margin, gap, across - 1, across + 1).length) continue;
-      if (crosses(text, gap - HALF, gap + HALF, across, y).length) break;
-      return {
-        points: [
-          [margin, 0],
-          [margin, across],
-          [gap, across],
-          [gap, y],
-          [figure.right, y],
-        ],
-        plumb: [gap, y],
-        touches: true,
-      };
-    }
+    // Another column may be in the way: come down between the two columns.
+    const x = blocking.length ? Math.max(...blocking.map((z) => z.right)) + HALF + 1 : margin;
+    if (blocking.length && x + HALF > figure.left) continue;
+    const way = descend(text, [x, y], blocking.length ? HALF : 0, margin, from);
+    if (way) return { points: [...way, [figure.right, y]], plumb: [x, y] };
   }
   return {
     points: [
-      [margin, 0],
+      [margin, from],
       [margin, middle],
     ],
     plumb: [margin, middle],
-    touches: false,
   };
 }
 
-/** Without a figure to join, the thread ends at the edge of the passage: nothing is underlined. */
-export function routeToPassage(text: Zone[], firstLine: Zone): Route {
-  const edge = { ...firstLine, left: firstLine.left - 1, right: firstLine.left - 1 };
-  return route(text, edge, false);
+/**
+ * To a line of a paragraph, as wide as its column. « from » is the top of the view: what is
+ * hidden above it is not crossed. The thread is straight, beside its own column when it can be.
+ */
+export function routeToLine(text: Zone[], line: Zone, from = 0): Route {
+  const middle = (line.top + line.bottom) / 2;
+  const beside = [
+    [line.left - HALF - 5, HALF],
+    [line.left - 10, 5], // the space between two columns may be narrow
+    [line.right + HALF + 5, HALF],
+  ].find(([x, half]) => isFree(text, x, half, from, line.bottom));
+  const x = beside ? beside[0] : marginOf(text, line, from);
+  return {
+    points: [
+      [x, from],
+      [x, middle],
+    ],
+    plumb: [x, middle],
+  };
 }
 
 /** A path with rounded corners. */

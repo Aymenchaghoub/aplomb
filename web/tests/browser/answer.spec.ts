@@ -8,7 +8,7 @@ const LIMITS = "Quelles limites les auteurs reconnaissent-ils ?";
 const claims = (page: Page) => page.locator(".claim");
 const main = (page: Page, rank: number) => page.locator(".claim__main").nth(rank);
 const thread = (page: Page) => page.locator(".thread__line");
-const framed = (page: Page) => page.locator(".proof-mark__figure");
+const framed = (page: Page) => page.locator(".mark__figure");
 
 test.beforeAll(async ({ request }) => {
   await request.post("/api/imports", { data: { reference: "2401.00001" } });
@@ -211,7 +211,7 @@ test("the passages do not wait for the model, and the article is read meanwhile"
 }) => {
   const address = await writeSlowly(page);
   await page.locator(".passage").nth(1).click();
-  await expect(page.locator(".near-mark").first()).toBeAttached();
+  await expect(page.locator(".mark").first()).toBeAttached();
   expect(["reading", "writing"]).toContain(await stateOf(page, address));
   expect(await violations(page)).toEqual([]);
   // The next test must not wait behind this answer.
@@ -248,14 +248,49 @@ test("the last of five quick choices wins", async ({ page }) => {
   await expect(main(page, 1)).not.toHaveAttribute("aria-current", "true");
 });
 
-test("reading elsewhere leaves the thread on the rail, without any plumb", async ({ page }) => {
+test("the thread runs along the ruler, follows the reading, and leaves with its figure", async ({
+  page,
+}) => {
   await write(page, SCORES);
   await main(page, 0).click();
-  await expect(page.locator(".thread__plumb")).toHaveCount(1);
+  const plumb = page.locator(".thread__plumb");
+  const carriage = page.locator(".thread__carriage");
+  const pdf = page.locator(".pdf");
+  await expect(plumb).toHaveCount(1);
+  const [ruler, top, hung] = await Promise.all([
+    box(page.locator(".ruler")),
+    box(carriage),
+    box(plumb),
+  ]);
+  expect(top.y).toBeGreaterThanOrEqual(ruler.y - 2);
+  expect(top.y + top.height).toBeLessThanOrEqual(ruler.y + ruler.height + 2);
+
+  // The plumb follows its line, and the carriage stays on the ruler.
+  await pdf.evaluate((element) => element.scrollBy(0, 60));
+  await expect.poll(async () => (await box(plumb)).y).toBeCloseTo(hung.y - 60, 0);
+  expect((await box(carriage)).y).toBeCloseTo(top.y, 0);
+  await page.getByRole("button", { name: "Agrandir" }).click();
+  await expect(page.getByLabel("Niveau de zoom")).toHaveText("125 %");
+  await framed(page).scrollIntoViewIfNeeded();
+  await expect
+    .poll(async () => {
+      const [figure, weight] = await Promise.all([box(framed(page)), box(plumb)]);
+      return Math.abs(weight.y + weight.height / 2 - figure.y - figure.height / 2);
+    })
+    .toBeLessThan(18);
+
+  // Out of the view, the figure takes its thread away. It comes back with it.
+  const { height } = await box(pdf);
+  await pdf.evaluate((element, far) => element.scrollBy(0, -far), height);
+  await expect(thread(page)).toHaveCount(0);
+  await expect(framed(page)).toHaveCount(1);
+  await pdf.evaluate((element, far) => element.scrollBy(0, far), height);
+  await expect(thread(page)).toHaveCount(1);
+
   await page.getByLabel("Page", { exact: true }).fill("1");
   await page.keyboard.press("Enter");
-  await expect(page.locator(".thread__plumb")).toHaveCount(0);
-  await expect(thread(page)).toHaveCount(1);
+  await expect(thread(page)).toHaveCount(0);
+  await expect(carriage).toHaveCount(0);
 });
 
 test("two values are both shown, and Aplomb does not choose", async ({ page }) => {

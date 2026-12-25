@@ -1,6 +1,6 @@
 import type { PDFPageProxy } from "pdfjs-dist";
 import { type RefObject, useEffect, useId, useState } from "react";
-import { draw, type Point, route, routeToPassage, type Zone } from "./route";
+import { draw, type Point, routeToCell, routeToLine, type Zone } from "./route";
 
 type Item = { str: string; width: number; transform: number[] };
 
@@ -33,106 +33,126 @@ function zonesOf(items: Item[], page: PDFPageProxy, scale: number): Zone[] {
     });
 }
 
-type Shape = { path: string; plumb: Point | null; clip: Zone };
+/** What is printed: on the page of the figure, and on the page before, which may be seen above. */
+type Printed = { here: Zone[]; before: Zone[] };
+type Shape = { path: string; plumb: Point; carriage: Point };
 
 const clamp = (value: number, low: number, high: number) => Math.min(Math.max(value, low), high);
+const shift = (zone: Zone, x: number, y: number): Zone => ({
+  left: zone.left + x,
+  top: zone.top + y,
+  right: zone.right + x,
+  bottom: zone.bottom + y,
+});
 
-/** Everything is measured on screen: scrolling, zooming or resizing gives a new shape. */
-function measure(body: HTMLElement, text: Zone[]): Shape | null {
-  const figure = body.querySelector("[data-lead]")?.getBoundingClientRect();
-  const sheet = body.querySelector("[data-lead]")?.closest(".pdf__page")?.getBoundingClientRect();
+/**
+ * Everything is measured on screen: scrolling, zooming or resizing gives a new shape. Null when
+ * the figure or the place of the plumb is out of the view: a thread always leads to something.
+ */
+function measure(body: HTMLElement, text: Printed, isCell: boolean): Shape | null {
+  const lead = body.querySelector("[data-lead]");
+  const sheetElement = lead?.closest(".pdf__page");
+  const figure = lead?.getBoundingClientRect();
+  const sheet = sheetElement?.getBoundingClientRect();
   const view = body.querySelector(".pdf")?.getBoundingClientRect();
-  const claim = body.querySelector("[data-thread]")?.getBoundingClientRect();
-  const panel = body.querySelector(".reader__ask")?.getBoundingClientRect();
-  const rail = body.querySelector(".reader__rail")?.getBoundingClientRect();
-  if (!figure || !sheet || !view || !claim || !panel) return null;
+  const ruler = body.querySelector(".ruler")?.getBoundingClientRect();
+  if (!lead || !figure || !sheet || !view || !ruler) return null;
+  const isSeen = (x: number, y: number) =>
+    x > view.left + 4 && x < view.right - 4 && y > view.top + 4 && y < view.bottom - 4;
+  if (!isSeen((figure.left + figure.right) / 2, (figure.top + figure.bottom) / 2)) return null;
+
+  // Zoomed far out, a third page is seen above: the thread would cross it without knowing its text.
+  const third = sheetElement?.previousElementSibling?.previousElementSibling;
+  if (third && third.getBoundingClientRect().bottom > view.top) return null;
+  const previous = sheetElement?.previousElementSibling?.getBoundingClientRect();
+  const printed = previous
+    ? [
+        ...text.here,
+        ...text.before.map((z) => shift(z, previous.left - sheet.left, previous.top - sheet.top)),
+      ]
+    : text.here;
+  const from = view.top - sheet.top;
+  const onPage = shift(figure, -sheet.left, -sheet.top);
+  // The lines of its column: the first line of a paragraph starts farther than the others.
+  const column = [...body.querySelectorAll(".mark__line")]
+    .map((line) => line.getBoundingClientRect())
+    .filter((line) => line.left < figure.right && figure.left < line.right);
+  const way = isCell
+    ? routeToCell(printed, onPage, Math.min(from, 0)) // the same way while the page is scrolled
+    : routeToLine(
+        printed,
+        {
+          ...onPage,
+          left: Math.min(figure.left, ...column.map((line) => line.left)) - sheet.left,
+          right: Math.max(figure.right, ...column.map((line) => line.right)) - sheet.left,
+        },
+        from,
+      );
+
   const at = body.getBoundingClientRect();
-  const onPage: Zone = {
-    left: figure.left - sheet.left,
-    top: figure.top - sheet.top,
-    right: figure.right - sheet.left,
-    bottom: figure.bottom - sheet.top,
-  };
-  const isFramed = body.querySelector(".proof-mark__figure") !== null;
-  const way = isFramed
-    ? route(text, onPage, sheet.top > view.top + 4)
-    : routeToPassage(text, onPage);
-  const points = way.points.map(
-    ([x, y]): Point => [x + sheet.left - at.left, y + sheet.top - at.top],
-  );
-  const top = view.top - at.top;
-  const bottom = top + view.height;
-  const plumb: Point = [way.plumb[0] + sheet.left - at.left, way.plumb[1] + sheet.top - at.top];
-  const isLow = plumb[1] > bottom - 4;
-  const isHigh = plumb[1] < top + 4;
-  const clip = { left: 0, top: 0, right: at.width, bottom: at.height };
+  const moved = ([x, y]: Point): Point => [x + sheet.left - at.left, y + sheet.top - at.top];
+  const plumb = moved(way.plumb);
+  if (!isSeen(plumb[0] + at.left, plumb[1] + at.top)) return null;
+  const rail = (ruler.top + ruler.bottom) / 2 - at.top;
+  const carriage: Point = [moved(way.points[0])[0], rail];
+  const points = [carriage, ...way.points.slice(1).map(moved)];
 
-  // On a small screen, one side at a time: the thread hangs from the top of the page.
-  if (!rail?.width) {
-    if (isLow || isHigh) return null;
-    points[0] = [points[0][0], Math.max(points[0][1], top)];
-    return { path: draw(points), plumb, clip: { ...clip, top } };
+  // On a small screen, one side at a time: the thread hangs from the ruler alone.
+  const gap = body.querySelector(".reader__rail")?.getBoundingClientRect();
+  const chosen = body.querySelector("[data-thread]")?.getBoundingClientRect();
+  const panel = body.querySelector(".reader__ask")?.getBoundingClientRect();
+  if (gap?.width && chosen?.width && panel) {
+    const x = gap.left - at.left + gap.width / 2;
+    const y = clamp(chosen.top + 22, panel.top + 6, panel.bottom - 6) - at.top;
+    points.unshift([chosen.right - at.left, y], [x, y], [x, rail]);
   }
-
-  const from: Point = [
-    claim.right - at.left,
-    clamp(claim.top + 22 - at.top, panel.top - at.top + 6, panel.bottom - at.top - 6),
-  ];
-  const railX = rail.left - at.left + rail.width / 2;
-  if (isLow || isHigh) {
-    // The figure is out of the view: the rail shows on which side it is.
-    const edge = isLow ? bottom - 6 : top + 6;
-    return { path: draw([from, [railX, from[1]], [railX, edge]]), plumb: null, clip };
-  }
-  // The last stretch always comes down, as a plumb line does.
-  const [downX, downY] = points[1];
-  const crossing = Math.max(points[0][1] - 9, top + 6);
-  const across = clamp(Math.min(from[1], downY - 28), Math.min(crossing, downY), downY);
-  const isInMargin = points.length > 2 || !way.touches;
-  const turn = isInMargin ? across : Math.min(crossing, downY);
-  return {
-    path: draw([from, [railX, from[1]], [railX, turn], [downX, turn], ...points.slice(1)]),
-    plumb,
-    clip,
-  };
+  return { path: draw(points), plumb, carriage };
 }
 
 type Props = {
   body: RefObject<HTMLElement | null>;
   page: PDFPageProxy;
+  /** The page above, if there is one. */
+  previous?: PDFPageProxy;
   scale: number;
+  /** A figure of a table: the thread comes to it, not only to its line. */
+  isCell: boolean;
   /** Dashes: the claim has to be read against its passage. */
   isDashed: boolean;
 };
 
-/** From the claim to the figure: along the rail, then down beside it. Decorative: words say it. */
-export function Thread({ body, page, scale, isDashed }: Props) {
+/** From what is chosen to the figure: along the ruler, then down. Decorative: words say it. */
+export function Thread({ body, page, previous, scale, isCell, isDashed }: Props) {
   const id = useId();
   const [shape, setShape] = useState<Shape | null>(null);
 
   useEffect(() => {
     const element = body.current;
     if (!element) return;
-    let text: Zone[] | null = null;
+    let text: Printed | null = null;
     let frame = 0;
     let isGone = false;
     const update = () => {
       frame = 0;
-      if (text) setShape(measure(element, text));
+      if (text) setShape(measure(element, text, isCell));
     };
     const plan = () => {
       frame ||= window.requestAnimationFrame(update);
     };
-    printed(page).then(
-      (items) => {
+    Promise.all([printed(page), previous ? printed(previous) : []]).then(
+      ([here, before]) => {
         if (isGone) return;
-        text = zonesOf(items, page, scale);
+        text = {
+          here: zonesOf(here, page, scale),
+          before: previous ? zonesOf(before, previous, scale) : [],
+        };
         plan();
       },
       () => undefined, // no thread: the claim keeps its page and its passage
     );
     const sizes = new ResizeObserver(plan);
-    for (const part of element.querySelectorAll(".answer, .reader__ask, .pdf")) sizes.observe(part);
+    for (const part of element.querySelectorAll(".answer, .fold, .reader__ask, .pdf"))
+      sizes.observe(part);
     element.addEventListener("scroll", plan, { capture: true, passive: true });
     window.addEventListener("resize", plan);
     return () => {
@@ -142,40 +162,31 @@ export function Thread({ body, page, scale, isDashed }: Props) {
       element.removeEventListener("scroll", plan, { capture: true });
       window.removeEventListener("resize", plan);
     };
-  }, [body, page, scale]);
+  }, [body, page, previous, scale, isCell]);
 
   if (!shape) return null;
-  const { path, plumb, clip } = shape;
+  const { path, plumb, carriage } = shape;
   return (
     <svg className="thread" aria-hidden="true">
-      <defs>
-        <clipPath id={`${id}-clip`}>
-          <rect
-            x={clip.left}
-            y={clip.top}
-            width={clip.right - clip.left}
-            height={Math.max(0, clip.bottom - clip.top)}
-          />
-        </clipPath>
-        <mask id={`${id}-drawn`} maskUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%">
-          <path className="thread__drawn" d={path} pathLength={1} />
-        </mask>
-      </defs>
-      <g clipPath={`url(#${id}-clip)`}>
-        <path
-          className="thread__line"
-          d={path}
-          data-dashed={isDashed || undefined}
-          mask={`url(#${id}-drawn)`}
-        />
-        {plumb && (
-          <path
-            className="thread__plumb"
-            d="M-4 -7h8v6l-4 8l-4 -8z"
-            transform={`translate(${plumb[0]} ${plumb[1]})`}
-          />
-        )}
-      </g>
+      <mask id={id} maskUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%">
+        <path className="thread__drawn" d={path} pathLength={1} />
+      </mask>
+      <path
+        className="thread__line"
+        d={path}
+        data-dashed={isDashed || undefined}
+        mask={`url(#${id})`}
+      />
+      <path
+        className="thread__carriage"
+        d="M-9 -5h18v7h-18z"
+        transform={`translate(${carriage[0]} ${carriage[1]})`}
+      />
+      <path
+        className="thread__plumb"
+        d="M-4 -7h8v6l-4 8l-4 -8z"
+        transform={`translate(${plumb[0]} ${plumb[1]})`}
+      />
     </svg>
   );
 }

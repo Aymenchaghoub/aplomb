@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { draw, type Route, route, type Zone } from "../../src/reading/route";
+import { draw, type Route, routeToCell, routeToLine, type Zone } from "../../src/reading/route";
 
 /** A line of text, given by its left, its right and its baseline. */
 const line = (left: number, right: number, base: number): Zone => ({
@@ -26,56 +26,76 @@ function crossed({ points }: Route, text: Zone[]): Zone[] {
   );
 }
 
-test("in a paragraph, the thread comes down in the margin and runs under the line", () => {
+test("to a line of a paragraph, it hangs in the margin and underlines nothing", () => {
   const text = lines(100, 500, 100, 12);
-  const figure = { left: 300, right: 322, top: 161, bottom: 172 };
-  const way = route(text, figure, true);
+  const way = routeToLine(text, { left: 100, right: 500, top: 161, bottom: 172 });
   expect(crossed(way, text)).toEqual([]);
-  expect(way.touches).toBe(true);
-  expect(way.plumb[0]).toBeLessThan(100);
-  expect(way.points.at(-1)).toEqual([322, way.plumb[1]]);
-  expect(way.plumb[1]).toBeGreaterThan(figure.bottom);
+  expect(way.points).toHaveLength(2);
+  expect(way.plumb).toEqual([86, 166.5]);
 });
 
 test("with nothing above and beside the figure, it comes straight down", () => {
-  const figure = line(300, 322, 90);
-  const way = route([line(100, 200, 90), line(300, 322, 90)], figure, true);
+  const text = [line(100, 200, 90), line(300, 322, 90)];
+  const way = routeToCell(text, text[1]);
   expect(way.points).toHaveLength(2);
   expect(way.plumb[0]).toBeLessThan(300);
   expect(way.plumb[0]).toBeGreaterThan(200);
-  // The top of the page is out of the view: coming from there would run over the page.
-  expect(route([line(100, 200, 90)], figure, false).points).toHaveLength(3);
 });
 
-test("in the right column, it comes down between the columns", () => {
-  const left = [...lines(60, 280, 100, 4), ...lines(60, 280, 170, 12)];
-  const right = lines(306, 530, 105, 16);
-  const figure = { left: 400, right: 420, top: 236, bottom: 247 };
-  const way = route([...left, ...right], figure, false);
-  expect(way.touches).toBe(true);
-  expect(crossed(way, [...left, ...right])).toEqual([]);
-  expect(way.plumb[0]).toBeGreaterThan(280);
-  expect(way.plumb[0]).toBeLessThan(306);
+test("what is seen of the page before is not crossed either", () => {
+  const before = lines(100, 500, -60, 3);
+  const text = [...before, line(100, 200, 90), line(300, 322, 90)];
+  const way = routeToCell(text, line(300, 322, 90), -80);
+  expect(crossed(way, text)).toEqual([]);
+  expect(way.points[0][1]).toBe(-80);
+  expect(way.plumb[0]).toBeLessThan(100);
 });
 
-test("without any free way, it stops in the margin instead of crossing the text", () => {
+test("in a full table, it hangs in the margin and a line joins it to the figure", () => {
+  const row = [line(100, 180, 200), line(220, 244, 200), line(262, 286, 200)];
+  const text = [...lines(100, 300, 100, 5), ...row, ...lines(100, 300, 216, 4, 16)];
+  const [, first, second] = row;
+  for (const figure of [first, second]) {
+    const way = routeToCell(text, figure);
+    expect(crossed(way, text)).toEqual([]);
+    expect(way.plumb[0]).toBeLessThan(100);
+    // Two neighbouring figures do not get the same end.
+    expect(way.points.at(-1)).toEqual([figure.right, way.plumb[1]]);
+  }
+});
+
+test("when the line would run over the text, there is none", () => {
   const wall = [{ left: 60, right: 280, top: 40, bottom: 700 }, ...lines(284, 530, 100, 30, 11)];
-  const figure = { left: 400, right: 420, top: 201, bottom: 212 };
-  const way = route(wall, figure, false);
-  expect(way.touches).toBe(false);
+  const way = routeToCell(wall, { left: 400, right: 420, top: 201, bottom: 212 });
+  expect(way.points).toHaveLength(2);
   expect(crossed(way, wall)).toEqual([]);
   expect(way.plumb[0]).toBeLessThan(60);
 });
 
-test("two neighbouring figures of a table do not get the same end", () => {
-  const row = [line(100, 180, 200), line(220, 244, 200), line(262, 286, 200)];
-  const text = [...lines(100, 300, 100, 5), ...row, ...lines(100, 300, 216, 4, 16)];
-  const [, first, second] = row;
-  const [one, two] = [route(text, first, false), route(text, second, false)];
-  expect(one.points.at(-1)?.[0]).toBe(first.right);
-  expect(two.points.at(-1)?.[0]).toBe(second.right);
-  expect(crossed(one, text)).toEqual([]);
-  expect(crossed(two, text)).toEqual([]);
+test("in the right column, it hangs between the columns", () => {
+  const left = [...lines(60, 280, 100, 4), ...lines(60, 280, 170, 12)];
+  const right = lines(306, 530, 105, 16);
+  const title = line(60, 530, 60);
+  const figure = { left: 400, right: 420, top: 236, bottom: 247 };
+  for (const text of [
+    [...left, ...right],
+    [title, ...left, ...right], // it cannot come straight down any more
+  ]) {
+    const way = routeToCell(text, figure);
+    expect(crossed(way, text)).toEqual([]);
+    expect(way.plumb[0]).toBeGreaterThan(280);
+    expect(way.plumb[0]).toBeLessThan(306);
+  }
+
+  // To a paragraph it is always straight: between the columns, or on the other side.
+  const text = [title, ...left, ...right];
+  const own = { left: 306, right: 530, top: 236, bottom: 247 };
+  const scrolled = routeToLine(text, own, 70);
+  expect(scrolled.plumb).toEqual([292, 241.5]);
+  const whole = routeToLine(text, own, 0);
+  expect(whole.points).toHaveLength(2);
+  expect(whole.plumb[0]).toBeGreaterThan(530);
+  expect(crossed(whole, text)).toEqual([]);
 });
 
 test("a path goes through its ends", () => {
