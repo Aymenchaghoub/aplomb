@@ -109,6 +109,10 @@
   flex-basis: 100%;
 }
 
+.claim__values .button {
+  gap: 0.35rem;
+}
+
 .claim__values .button[aria-pressed="true"] {
   border-color: var(--fil-clair);
   box-shadow: inset 0 -3px 0 var(--fil-clair);

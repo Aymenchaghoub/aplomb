@@ -199,7 +199,9 @@ async function writeSlowly(page: Page) {
   );
   await page.getByRole("button", { name: "Rédiger une réponse" }).click();
   const { id } = await (await started).json();
-  await expect(page.getByText("Compte 30 à 60 secondes, parfois plus.")).toBeVisible();
+  await expect(
+    page.getByText("Compte 30 à 60 secondes, le double si ta machine est occupée."),
+  ).toBeVisible();
   return `/api/answers/${id}`;
 }
 
@@ -275,6 +277,7 @@ test("two values are both shown, and Aplomb does not choose", async ({ page }) =
   await expect(claim).toContainText("Deux valeurs dans l’article");
   await expect(claim).toContainText("Il ne choisit pas");
   const other = claim.getByRole("button", { name: /27\.53 dans le texte, page 1/ });
+  await expect(other).toHaveCSS("column-gap", "5.6px");
   await other.click();
   await expect(other).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByLabel("Page", { exact: true })).toHaveValue("1");

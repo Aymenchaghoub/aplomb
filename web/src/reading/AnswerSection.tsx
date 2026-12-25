@@ -268,8 +268,9 @@ export function AnswerSection(props: Props) {
       {progress && (
         <>
           <p className="answer__note">
-            Compte 30 à 60 secondes, parfois plus. Les passages proches sont déjà plus bas&nbsp;: tu
-            peux lire l’article en attendant. Une autre question arrête cette rédaction.
+            Compte 30 à 60 secondes, le double si ta machine est occupée. Les passages proches sont
+            déjà plus bas&nbsp;: tu peux lire l’article en attendant. Une autre question arrête
+            cette rédaction.
           </p>
           <button
             type="button"
@@ -325,7 +326,7 @@ export function AnswerSection(props: Props) {
           {!answer && !failure && (
             <p className="answer__note">
               Expérimental. {status.model} écrit sur ta machine, à partir des passages proches.
-              Compte 30 à 60 secondes sans carte graphique, parfois plus.
+              Compte 30 à 60 secondes sans carte graphique, le double si ta machine est occupée.
             </p>
           )}
           <button
