@@ -89,7 +89,7 @@ Un exemple où le modèle a répondu juste, ce qui n'est pas le cas le plus cour
 
 ## Limites
 
-- **Recherche.** Sur 48 questions d'essai, un bon passage était parmi les cinq premiers 34 fois. Près d'une question sur trois échoue donc. Sept articles seulement, et des annotations encore provisoires : voir les [résultats](docs/evaluation/resultats-recherche.md). Sur l'article d'essai des captures, « Quelles limites les auteurs reconnaissent-ils ? » ne ramène pas la section *Limitations* : ouvre-la depuis « Plan de l'article ».
+- **Recherche.** Sur 48 questions d'essai, un bon passage était parmi les cinq premiers 34 fois. Près d'une question sur trois échoue donc. Sept articles seulement, et des annotations encore provisoires : voir les [résultats](docs/evaluation/resultats-recherche.md). Dans une revue qui imprime ses références sans titre, elles peuvent prendre la place de bons passages. Sur l'article d'essai des captures, « Quelles limites les auteurs reconnaissent-ils ? » ne ramène pas la section *Limitations* : ouvre-la depuis « Plan de l'article ».
 - **Tableaux.** Un tableau sans filets, ou à la structure ambiguë, n'est pas interprété. Aplomb le dit et ouvre la page.
 - **Formules et figures.** Elles se lisent dans le PDF, mais la recherche les ignore.
 - **PDF scannés.** Refusés : sans texte imprimé, il n'y a rien à vérifier.

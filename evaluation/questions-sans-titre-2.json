@@ -1,0 +1,581 @@
+{
+  "statut": "provisoires, à valider par Aymen",
+  "articles": [
+    {
+      "id": "hensen",
+      "arxiv": "1508.05949v1",
+      "sha256": "c4acd5fca880cdc64fd3273f6d80e0c7d3055954b4522f1aa89111891f212d06"
+    },
+    {
+      "id": "gw170817",
+      "arxiv": "1710.05832v1",
+      "sha256": "0fcadae9d35e72c6c903ce6466e105e6ea84358397384a88471080acfbd2d024"
+    },
+    {
+      "id": "vqe",
+      "arxiv": "1304.3061v1",
+      "sha256": "9a931faa3adedab5bb3a28440354ff8ba796ee62dd0086956afaac6c3e270694"
+    },
+    {
+      "id": "graphene",
+      "arxiv": "cond-mat/0410550v1",
+      "sha256": "eae1b7c8c60ca6ef036aff539b8ea91f21d3129ecae8ce70f3f89c44a95d69f7"
+    }
+  ],
+  "questions": [
+    {
+      "id": "hensen-1",
+      "article": "hensen",
+      "type": "tableau",
+      "question": "Quelle fidélité a été mesurée pour l'état intriqué des deux spins électroniques distants dans le test de Bell sans échappatoire ?",
+      "attendus": [
+        {
+          "page": 5,
+          "debut": "after the photons have travelled through"
+        }
+      ],
+      "indispensables": [
+        "fidélité de 0,92 ± 0,03 par rapport à l'état idéal ψ−"
+      ],
+      "remarque": "Valeur estimée à partir du contraste d'interférence et des corrélations spin-photon, pas mesurée directement."
+    },
+    {
+      "id": "hensen-2",
+      "article": "hensen",
+      "type": "méthode",
+      "question": "Comment le schéma « event-ready » signale-t-il que les deux spins électroniques distants sont intriqués ?",
+      "attendus": [
+        {
+          "page": 2,
+          "debut": "FIG. 1. Bell test schematic and"
+        },
+        {
+          "page": 3,
+          "debut": "An elegant approach for realizing a"
+        },
+        {
+          "page": 3,
+          "debut": "We generate entanglement between the two"
+        },
+        {
+          "page": 4,
+          "debut": "FIG. 2. Space-time analysis of the"
+        }
+      ],
+      "indispensables": [
+        "chaque spin est intriqué avec un photon envoyé au site C",
+        "détection en C de deux photons, un précoce et un tardif, dans des sorties différentes",
+        "cette détection annonce l'intrication et valide l'essai"
+      ],
+      "remarque": "21 est le passage principal ; 19 ne donne que le principe."
+    },
+    {
+      "id": "hensen-3",
+      "article": "hensen",
+      "type": "méthode",
+      "question": "Comment les bases de mesure sont-elles choisies au hasard à chaque essai du test de Bell sur des spins électroniques distants ?",
+      "attendus": [
+        {
+          "page": 2,
+          "debut": "FIG. 1. Bell test schematic and"
+        },
+        {
+          "page": 2,
+          "debut": "A fast switch (Sw) transmits only"
+        },
+        {
+          "page": 3,
+          "debut": "The separation of the spins by"
+        },
+        {
+          "page": 4,
+          "debut": "FIG. 2. Space-time analysis of the"
+        }
+      ],
+      "indispensables": [
+        "générateur quantique rapide de nombres aléatoires sur chaque site",
+        "un bit très aléatoire extrait de 32 bits bruts en 160 ns",
+        "le bit commande un commutateur qui choisit l'une de deux impulsions micro-ondes"
+      ],
+      "remarque": "22 est le passage principal ; 23 n'apporte qu'une réponse partielle."
+    },
+    {
+      "id": "hensen-4",
+      "article": "hensen",
+      "type": "condition",
+      "question": "Combien de temps dure la lecture du spin électronique dans le test de Bell réalisé entre deux sites distants ?",
+      "attendus": [
+        {
+          "page": 3,
+          "debut": "The separation of the spins by"
+        },
+        {
+          "page": 4,
+          "debut": "The x-axis denotes the distance along"
+        }
+      ],
+      "indispensables": [
+        "3,7 µs"
+      ],
+      "remarque": ""
+    },
+    {
+      "id": "hensen-5",
+      "article": "hensen",
+      "type": "limite",
+      "question": "Quelles hypothèses reste-t-il nécessaire d'admettre pour conclure du test de Bell sur spins électroniques que le réalisme local est rejeté ?",
+      "attendus": [
+        {
+          "page": 7,
+          "debut": "theories that accept that the number"
+        },
+        {
+          "page": 7,
+          "debut": "Strictly speaking, no Bell experiment can"
+        }
+      ],
+      "indispensables": [
+        "les générateurs produisent à temps un bit aléatoire libre",
+        "les résultats sont définitifs une fois enregistrés par l'électronique",
+        "on ne peut pas prouver quand et où ces bits et résultats apparaissent"
+      ],
+      "remarque": "La phrase de 41 commence en 38, qui ne cite que les hypothèses devenues inutiles. 6, 8 et 14 posent le cadre général de l'inégalité : cas limites non retenus."
+    },
+    {
+      "id": "hensen-6",
+      "article": "hensen",
+      "type": "explication",
+      "question": "Pourquoi une lecture efficace des spins permet-elle de se passer de l'hypothèse d'échantillonnage équitable dans un test de Bell ?",
+      "attendus": [
+        {
+          "page": 3,
+          "debut": "Violating Bell’s inequality with entangled particles"
+        },
+        {
+          "page": 3,
+          "debut": "The fair sampling assumption thus opens"
+        },
+        {
+          "page": 3,
+          "debut": "We implement an event-ready Bell setup16,17"
+        },
+        {
+          "page": 5,
+          "debut": "conditions of the Bell setup, while"
+        }
+      ],
+      "indispensables": [
+        "écarter les essais sans résultat permettrait une sélection selon le réglage d'entrée",
+        "le sous-ensemble retenu pourrait violer l'inégalité sans que l'ensemble le fasse",
+        "la lecture en un seul coup donne un résultat à chaque essai"
+      ],
+      "remarque": "L'explication se déduit de plusieurs passages. 4 affirme le fait sans l'expliquer : non retenu."
+    },
+    {
+      "id": "gw170817-1",
+      "article": "gw170817",
+      "type": "tableau",
+      "question": "Quel rapport signal sur bruit a été obtenu dans chacun des détecteurs LIGO et Virgo pour le signal GW170817 ?",
+      "attendus": [
+        {
+          "page": 3,
+          "debut": "The combined SNR of GW170817 is"
+        },
+        {
+          "page": 4,
+          "debut": "LIGO-Livingston, and Virgo data respectively, making"
+        }
+      ],
+      "indispensables": [
+        "LIGO-Hanford : 18,8",
+        "LIGO-Livingston : 26,4",
+        "Virgo : 2,0"
+      ],
+      "remarque": "Phrase coupée entre 30 et 33 : 30 donne les valeurs, 33 la fin de la liste des détecteurs."
+    },
+    {
+      "id": "gw170817-2",
+      "article": "gw170817",
+      "type": "méthode",
+      "question": "Quelle technique de recherche a servi à repérer le signal GW170817 dans les données des détecteurs ?",
+      "attendus": [
+        {
+          "page": 1,
+          "debut": "Toward the end of the O2"
+        },
+        {
+          "page": 3,
+          "debut": "GW170817 was initially identified as a"
+        },
+        {
+          "page": 4,
+          "debut": "LIGO-Livingston, and Virgo data respectively, making"
+        }
+      ],
+      "indispensables": [
+        "filtrage adapté",
+        "comparaison à des formes d'onde post-newtoniennes"
+      ],
+      "remarque": "27 (inspection visuelle) et 29 (réanalyse de confirmation) : cas limites non retenus."
+    },
+    {
+      "id": "gw170817-3",
+      "article": "gw170817",
+      "type": "méthode",
+      "question": "Comment le taux de fausses alarmes de GW170817 a-t-il été estimé ?",
+      "attendus": [
+        {
+          "page": 4,
+          "debut": "LIGO-Livingston, and Virgo data respectively, making"
+        },
+        {
+          "page": 4,
+          "debut": "GW170817 was identified as the most"
+        }
+      ],
+      "indispensables": [
+        "deux recherches par filtrage adapté sur 5,9 jours de données LIGO",
+        "statistique de détection attribuée à chaque événement",
+        "taux auquel le bruit produit une statistique au moins aussi élevée"
+      ],
+      "remarque": "34 donne surtout les valeurs obtenues et précise que Virgo n'a pas servi. 3 ne donne que la valeur : non retenu."
+    },
+    {
+      "id": "gw170817-4",
+      "article": "gw170817",
+      "type": "condition",
+      "question": "Quelle plage de fréquences des données a été utilisée pour estimer les paramètres de la source de GW170817 ?",
+      "attendus": [
+        {
+          "page": 4,
+          "debut": "The properties of gravitational-wave sources are"
+        }
+      ],
+      "indispensables": [
+        "30 à 2048 Hz"
+      ],
+      "remarque": ""
+    },
+    {
+      "id": "gw170817-5",
+      "article": "gw170817",
+      "type": "limite",
+      "question": "Les ondes gravitationnelles seules suffisent-elles à établir que les deux objets à l'origine de GW170817 sont des étoiles à neutrons ?",
+      "attendus": [
+        {
+          "page": 2,
+          "debut": "Gravitational-wave observations alone are able to"
+        },
+        {
+          "page": 6,
+          "debut": "From M and q, we obtain"
+        }
+      ],
+      "indispensables": [
+        "non, elles n'excluent pas des objets plus compacts (étoiles à quarks, trous noirs)",
+        "elles mesurent les masses et bornent la compacité",
+        "les observations électromagnétiques et la cohérence des masses appuient l'hypothèse"
+      ],
+      "remarque": "15 tire des seules masses un indice en faveur d'étoiles à neutrons, sans traiter la limite : cas limite non retenu."
+    },
+    {
+      "id": "gw170817-6",
+      "article": "gw170817",
+      "type": "explication",
+      "question": "Pourquoi l'intervalle estimé pour les masses des composantes de GW170817 dépend-il de l'hypothèse faite sur leurs spins ?",
+      "attendus": [
+        {
+          "page": 5,
+          "debut": "While the chirp mass is well"
+        }
+      ],
+      "indispensables": [
+        "dégénérescence entre le rapport de masses et les spins alignés",
+        "la masse de chirp reste bien contrainte"
+      ],
+      "remarque": "51 et 58 montrent l'effet du choix de spin sur l'intervalle sans en donner la cause : non retenus."
+    },
+    {
+      "id": "vqe-1",
+      "article": "vqe",
+      "type": "tableau",
+      "question": "Quelle énergie de l'état fondamental de la molécule He-H+ a été obtenue expérimentalement avec le processeur quantique photonique ?",
+      "attendus": [
+        {
+          "page": 4,
+          "debut": "Fig. 4. This allows for the"
+        }
+      ],
+      "indispensables": [
+        "-2,865 ± 0,008 MJ/mol",
+        "à la distance d'équilibre de 92,3 ± 0,1 pm"
+      ],
+      "remarque": "Énergie électronique, corrigée de l'erreur expérimentale."
+    },
+    {
+      "id": "vqe-2",
+      "article": "vqe",
+      "type": "méthode",
+      "question": "Comment la valeur moyenne de l'énergie d'un hamiltonien est-elle évaluée sur le processeur quantique dans le solveur variationnel de valeurs propres ?",
+      "attendus": [
+        {
+          "page": 1,
+          "debut": "for real h where Roman indices"
+        },
+        {
+          "page": 2,
+          "debut": "FIG. 1. Architecture of the quantum-variational"
+        },
+        {
+          "page": 2,
+          "debut": "are well approximated as a sum"
+        },
+        {
+          "page": 2,
+          "debut": "As the expectation value of a"
+        },
+        {
+          "page": 3,
+          "debut": "FIG. 2. Experimental implementation of our"
+        },
+        {
+          "page": 3,
+          "debut": "Prototype demonstration We have implemented the"
+        },
+        {
+          "page": 7,
+          "debut": "γ⟩, ..., on |ψn⟩for all terms"
+        },
+        {
+          "page": 9,
+          "debut": "We wish to find the average"
+        },
+        {
+          "page": 10,
+          "debut": "Count rate In our experiment the"
+        }
+      ],
+      "indispensables": [
+        "hamiltonien décomposé en somme de produits d'opérateurs de Pauli",
+        "valeur moyenne de chaque terme mesurée par répétition sur le processeur quantique",
+        "somme pondérée calculée sur le processeur classique"
+      ],
+      "remarque": "13 est le passage principal. Les équations manquent dans le texte : 9 est partiel et 8, tronqué, n'est pas retenu. 89 (hamiltoniens k-creux, autre méthode) : cas limite non retenu."
+    },
+    {
+      "id": "vqe-3",
+      "article": "vqe",
+      "type": "méthode",
+      "question": "Quel algorithme d'optimisation classique ajuste les paramètres de l'état préparé dans le solveur variationnel de valeurs propres ?",
+      "attendus": [
+        {
+          "page": 7,
+          "debut": "γ⟩, ..., on |ψn⟩for all terms"
+        },
+        {
+          "page": 8,
+          "debut": "Classical optimization algorithm For the classical"
+        },
+        {
+          "page": 8,
+          "debut": "We verified that the gradient descent"
+        }
+      ],
+      "indispensables": [
+        "algorithme de Nelder-Mead",
+        "méthode de recherche directe fondée sur un simplexe",
+        "préféré à la descente de gradient, gênée par le bruit"
+      ],
+      "remarque": "76 ne cite Nelder-Mead que comme exemple, avec la descente de gradient. 94 ne parle que du coût : non retenu."
+    },
+    {
+      "id": "vqe-4",
+      "article": "vqe",
+      "type": "condition",
+      "question": "Combien de qubits compte le processeur photonique utilisé pour calculer l'énergie de He-H+ ?",
+      "attendus": [
+        {
+          "page": 3,
+          "debut": "Prototype demonstration We have implemented the"
+        },
+        {
+          "page": 3,
+          "debut": "The ability to prepare an arbitrary"
+        }
+      ],
+      "indispensables": [
+        "deux qubits"
+      ],
+      "remarque": "20, 42 et 108 le laissent seulement deviner : non retenus."
+    },
+    {
+      "id": "vqe-5",
+      "article": "vqe",
+      "type": "limite",
+      "question": "Quel inconvénient le solveur variationnel de valeurs propres présente-t-il par rapport à l'estimation de phase quantique ?",
+      "attendus": [
+        {
+          "page": 2,
+          "debut": "As the expectation value of a"
+        },
+        {
+          "page": 2,
+          "debut": "O(1). In essence, we dramatically reduce"
+        },
+        {
+          "page": 5,
+          "debut": "to the number of terms in"
+        }
+      ],
+      "indispensables": [
+        "nombre de répétitions plus élevé, de façon polynomiale",
+        "sensibilité aux variations de préparation de l'état entre les calculs"
+      ],
+      "remarque": "Deux inconvénients distincts : 15 et 16 pour les répétitions, 40 pour la sensibilité."
+    },
+    {
+      "id": "vqe-6",
+      "article": "vqe",
+      "type": "explication",
+      "question": "Pourquoi le solveur variationnel de valeurs propres exige-t-il un temps de cohérence plus court que l'estimation de phase quantique ?",
+      "attendus": [
+        {
+          "page": 1,
+          "debut": "Recent developments in the field of"
+        },
+        {
+          "page": 2,
+          "debut": "As the expectation value of a"
+        },
+        {
+          "page": 2,
+          "debut": "O(1). In essence, we dramatically reduce"
+        },
+        {
+          "page": 2,
+          "debut": "Algorithm 2: Quantum variational eigensolver The"
+        },
+        {
+          "page": 5,
+          "debut": "Algorithm 1 uses relatively few"
+        },
+        {
+          "page": 5,
+          "debut": "We have developed and experimentally implemented"
+        }
+      ],
+      "indispensables": [
+        "l'estimation de phase enchaîne O(1/p) applications successives de l'évolution",
+        "le solveur remplace une longue évolution cohérente par beaucoup de courtes",
+        "temps de cohérence en O(1) par mesure"
+      ],
+      "remarque": "La phrase de 15 finit en 16. 2, 3 et 7 affirment la réduction sans l'expliquer : non retenus."
+    },
+    {
+      "id": "graphene-1",
+      "article": "graphene",
+      "type": "tableau",
+      "question": "Quelle distance les porteurs de charge parcourent-ils sans collision dans le graphène à température ambiante ?",
+      "attendus": [
+        {
+          "page": 1,
+          "debut": "One-sentence summary: We report a naturally-occurring"
+        },
+        {
+          "page": 1,
+          "debut": "Here we report the electric field"
+        },
+        {
+          "page": 2,
+          "debut": "Carrier mobilities in FLG were determined"
+        }
+      ],
+      "indispensables": [
+        "libre parcours moyen d'environ 0,4 µm",
+        "transport balistique sur des distances submicroniques, même à température ambiante"
+      ],
+      "remarque": "14 donne la valeur sans préciser la température, mais dit la mobilité presque indépendante de celle-ci ; 3 mentionne la température ambiante ; 6 est partiel."
+    },
+    {
+      "id": "graphene-2",
+      "article": "graphene",
+      "type": "méthode",
+      "question": "Comment les films de graphène d'épaisseur atomique ont-ils été préparés ?",
+      "attendus": [
+        {
+          "page": 1,
+          "debut": "The reported graphene films were made"
+        }
+      ],
+      "indispensables": [
+        "exfoliation mécanique par pelages répétés",
+        "à partir de graphite pyrolytique hautement orienté"
+      ],
+      "remarque": "Le détail est renvoyé au supplément en ligne."
+    },
+    {
+      "id": "graphene-4",
+      "article": "graphene",
+      "type": "condition",
+      "question": "Sur quel substrat les films de carbone ont-ils été déposés pour fabriquer le transistor à effet de champ ?",
+      "attendus": [
+        {
+          "page": 1,
+          "debut": "The reported graphene films were made"
+        },
+        {
+          "page": 2,
+          "debut": "Our measurements can be explained quantitatively"
+        }
+      ],
+      "indispensables": [
+        "substrat de silicium oxydé",
+        "couche de SiO2 de 300 nm"
+      ],
+      "remarque": "11 ne donne que la couche d'oxyde et son épaisseur."
+    },
+    {
+      "id": "graphene-5",
+      "article": "graphene",
+      "type": "limite",
+      "question": "Quel inconvénient le transistor à effet de champ entièrement métallique en graphène présente-t-il par rapport à un transistor à semi-conducteur ?",
+      "attendus": [
+        {
+          "page": 3,
+          "debut": "As concerns the metallic transistor, graphene"
+        }
+      ],
+      "indispensables": [
+        "rapport marche-arrêt modeste, moins d'environ 30 à 300 K",
+        "dû aux porteurs excités thermiquement, faute de bande interdite suffisante"
+      ],
+      "remarque": "Le passage parle de tout matériau sans bande interdite supérieure à kBT, sans nommer le transistor à semi-conducteur."
+    },
+    {
+      "id": "graphene-6",
+      "article": "graphene",
+      "type": "explication",
+      "question": "Pourquoi un champ électrique peut-il moduler la conduction d'un film de graphène alors que celui-ci est métallique ?",
+      "attendus": [
+        {
+          "page": 1,
+          "debut": "However, this would require atomically thin"
+        },
+        {
+          "page": 2,
+          "debut": "Our measurements can be explained quantitatively"
+        },
+        {
+          "page": 2,
+          "debut": "The resistivity also follows the standard"
+        }
+      ],
+      "indispensables": [
+        "film assez mince pour que le champ ne soit pas écranté",
+        "faible recouvrement des bandes de conduction et de valence",
+        "la tension de grille induit des charges et déplace le niveau de Fermi, donc la concentration de porteurs"
+      ],
+      "remarque": "5 donne la condition générale pour les métaux, 11 le mécanisme. 2 résume l'effet sans vraiment l'expliquer : cas limite non retenu."
+    }
+  ]
+}

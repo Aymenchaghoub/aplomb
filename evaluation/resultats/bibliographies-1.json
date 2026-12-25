@@ -1,0 +1,68 @@
+{
+ "cgcnn": {
+  "passages": 108,
+  "references": 33,
+  "reconnues": 33,
+  "manquees": [],
+  "ecartes_a_tort": [],
+  "notes_ecartees": "1 sur 1"
+ },
+ "carleo": {
+  "passages": 106,
+  "references": 41,
+  "reconnues": 40,
+  "manquees": [
+   {
+    "page": 6,
+    "debut": "∗gcarleo@ethz.ch [1] Ceperley, D. & Alder,"
+   }
+  ],
+  "ecartes_a_tort": [],
+  "notes_ecartees": "0 sur 0"
+ },
+ "pulsar": {
+  "passages": 235,
+  "references": 52,
+  "reconnues": 52,
+  "manquees": [],
+  "ecartes_a_tort": [
+   {
+    "page": 49,
+    "debut": "Envelope binding energies of stars with"
+   },
+   {
+    "page": 49,
+    "debut": "∗Note, that intermediate-mass donor stars on"
+   },
+   {
+    "page": 54,
+    "debut": ". J.A. is a member of"
+   },
+   {
+    "page": 54,
+    "debut": "VSD, TRM and ULTRACAM are supported"
+   },
+   {
+    "page": 54,
+    "debut": "The National Radio Astronomy Observatory is"
+   }
+  ],
+  "notes_ecartees": "1 sur 1"
+ },
+ "resnet": {
+  "passages": 180,
+  "references": 47,
+  "reconnues": 47,
+  "manquees": [],
+  "ecartes_a_tort": [],
+  "notes_ecartees": "0 sur 0"
+ },
+ "elmo": {
+  "passages": 197,
+  "references": 72,
+  "reconnues": 72,
+  "manquees": [],
+  "ecartes_a_tort": [],
+  "notes_ecartees": "0 sur 0"
+ }
+}

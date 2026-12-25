@@ -425,3 +425,11 @@ def test_the_name_of_a_section_inside_a_sentence_does_not_cut_it(word: str):
     page.write(72, 142, word)
     page.write(72, 154, "of the picture was removed before the leaves were counted by hand.")
     assert f"the {word} of the picture" in read(page)[-1]["text"]
+
+
+def test_a_figure_printed_after_the_references_is_still_read():
+    page = Page()
+    page.write(72, 130, "References", bold=True)
+    page.write(72, 160, "A. Alder and B. Birch, Journal of Invented Trees 4, 12 (2011).")
+    page.write(72, 200, "Figure 2: Height of the trees that were invented for this test.")
+    assert [passage["kind"] for passage in read(page)] == ["paragraph", "reference", "caption"]

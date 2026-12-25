@@ -13,6 +13,7 @@ from dataclasses import dataclass, field
 
 import pymupdf
 
+from aplomb.pdf.references import reference_places
 from aplomb.pdf.tables import (
     Table,
     find_frames,
@@ -54,7 +55,6 @@ _NAMES = (
     "|references|bibliography|acknowledge?ments?"
 )
 _ALONE = re.compile(rf"(?:\d{{1,2}}\.?\s+|[IVX]+\.\s+)?(?P<name>{_NAMES}):?", re.I)
-_REFERENCES = re.compile(r"(?:[\dIVX]+\.?\s+)?(?:references|bibliography)", re.I)
 
 
 @dataclass
@@ -465,8 +465,6 @@ def read_passages(
                 continue  # title, authors and affiliations: they are on the identity sheet
             is_caption = _is_caption(group[0])
             kind = "caption" if is_caption else "paragraph"
-            if section and _REFERENCES.fullmatch(section):
-                kind = "reference"
             chars = [char for line in group for char in line.chars]
             if not is_caption and not _is_prose(raw_text(chars)):
                 continue
@@ -481,6 +479,8 @@ def read_passages(
                     passage.table = _claim(tables, group, page)
                     passage.kind = "table"
                 passages.append(passage)
+    for i in reference_places([vars(passage) for passage in passages]):
+        passages[i].kind = "reference"
     return passages
 
 
