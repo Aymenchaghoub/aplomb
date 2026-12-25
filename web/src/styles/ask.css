@@ -3,7 +3,7 @@
 .reader__body {
   display: grid;
   flex: 1;
-  grid-template: minmax(0, 1fr) / minmax(22rem, 28rem) minmax(0, 1fr);
+  grid-template: minmax(0, 1fr) / minmax(22rem, 28rem) 28px minmax(0, 1fr);
   min-height: 0;
 }
 

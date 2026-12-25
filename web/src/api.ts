@@ -50,6 +50,72 @@ export type Passage = {
 
 export type Question = { id: number; text: string; asked_at: string };
 
+export type WritingStatus = {
+  /** An address outside this machine is refused, unless it was allowed on purpose. */
+  state: "refused" | "absent" | "no_model" | "ready";
+  model: string;
+  enabled: boolean;
+};
+
+/** Where a claim comes from. What is not known is absent, never invented. */
+export type Provenance = {
+  page: number;
+  section?: string | null;
+  row?: string;
+  column?: string;
+  group?: string | null;
+  table?: string | null;
+  value?: string;
+  unit?: string | null;
+  unit_from?: "cell" | "header" | "caption" | "passage" | null;
+  unit_is_missing?: boolean;
+};
+
+export type Claim = {
+  status: "table" | "text" | "two_values" | "to_check" | "uncheckable";
+  sentence: string;
+  /** Said instead of a sentence whose figure could not be checked. */
+  message: string;
+  passage_id: number;
+  page: number;
+  provenance: Provenance;
+  figures: { start: number; end: number }[];
+  rects: Box[];
+  place_is_sure: boolean;
+  other: {
+    passage_id: number;
+    page: number;
+    section: string | null;
+    value: string;
+    /** The value of the sentence, as the article prints it. */
+    claimed: string;
+    rects: Box[];
+    /** Where the other value is, when it is in a table. */
+    table: string | null;
+    place: string | null;
+  } | null;
+};
+
+export type Answer = {
+  question: string;
+  model: string;
+  written_at: string;
+  state: "answer" | "not_found" | "withdrawn";
+  claims: Claim[];
+  /** The part of the question the writer declared without an answer. */
+  missing: string | null;
+  withdrawn: { passage_id: number; page: number }[];
+  passage_ids: number[];
+  passages: Passage[];
+};
+
+export type AnswerJob = {
+  id: string;
+  state: "waiting" | "reading" | "writing" | "done" | "failed" | "cancelled";
+  answer: Answer | null;
+  error: Failure | null;
+};
+
 export type EncoderStatus = {
   state: "absent" | "downloading" | "ready";
   name: string;
@@ -168,6 +234,17 @@ export const api = {
     call<Question[]>("GET", `/articles/${id}/questions`, undefined, signal),
   forgetQuestion: (id: number, question: number) =>
     call<void>("DELETE", `/articles/${id}/questions/${question}`),
+  writing: (signal?: AbortSignal) => call<WritingStatus>("GET", "/writing", undefined, signal),
+  switchWriting: (enabled: boolean) => call<WritingStatus>("PUT", "/writing", { enabled }),
+  write: (id: number, question: string, passage_ids: number[]) =>
+    call<AnswerJob>("POST", `/articles/${id}/answers`, { question, passage_ids }),
+  answerJob: (id: string, signal?: AbortSignal) =>
+    call<AnswerJob>("GET", `/answers/${id}`, undefined, signal),
+  /** Sent even while the page closes: the model must not go on for nobody. */
+  cancelAnswer: (id: string) =>
+    call<AnswerJob>("DELETE", `/answers/${id}`, undefined, undefined, true),
+  keptAnswer: (id: number, question: string, signal?: AbortSignal) =>
+    call<Answer | null>("POST", `/articles/${id}/answers/kept`, { question }, signal),
   startImport: (reference: string) => call<ImportJob>("POST", "/imports", { reference }),
   importStatus: (id: string, signal?: AbortSignal) =>
     call<ImportJob>("GET", `/imports/${id}`, undefined, signal),

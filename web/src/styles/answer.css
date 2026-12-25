@@ -1,0 +1,405 @@
+/* The written answer, its proof on the page, and the thread between them. */
+
+.reader__body {
+  position: relative;
+}
+
+.reader__rail {
+  position: relative;
+  background: var(--voile);
+}
+
+.reader__rail::before {
+  position: absolute;
+  inset: 0 auto 0 50%;
+  width: 1px;
+  background: var(--table);
+  content: "";
+}
+
+.answer {
+  display: grid;
+  gap: 0.9rem;
+  justify-items: start;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--table);
+}
+
+.answer > :is(ol, details, .not-found, .failure) {
+  width: 100%;
+}
+
+.answer h2:focus {
+  outline: none;
+}
+
+.answer__note,
+.claim__limit {
+  color: var(--texte-second);
+}
+
+.answer__claims {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.claim__main {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.35rem 0.6rem;
+  width: 100%;
+  padding: 0.75rem;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.claim__main:hover {
+  background: var(--voile);
+}
+
+.claim__main[aria-current] {
+  border-color: var(--fil-clair);
+}
+
+.claim__number {
+  font-weight: 700;
+}
+
+.claim__sentence {
+  font-family: var(--titre);
+  font-size: 1.125rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.claim__sentence strong {
+  font-weight: 700;
+}
+
+/* Shape and words tell the statuses apart, not colour: no tick, no green. */
+.claim__status {
+  grid-column: 2;
+  justify-self: start;
+  padding: 0.15rem 0.55rem;
+  border: 1.5px solid var(--preuve);
+  border-radius: 3px;
+  background: var(--preuve);
+  font-weight: 700;
+}
+
+.claim[data-status="to_check"] .claim__status {
+  border: 1.5px dashed var(--fil-clair);
+  background: transparent;
+}
+
+.claim__values {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0.25rem 0.75rem 0.75rem 2.4rem;
+}
+
+.claim__values p {
+  flex-basis: 100%;
+}
+
+.claim__values .button[aria-pressed="true"] {
+  border-color: var(--fil-clair);
+  box-shadow: inset 0 -3px 0 var(--fil-clair);
+}
+
+.claim__detail {
+  display: grid;
+  gap: 0.9rem;
+  justify-items: start;
+  padding: 0.75rem 0.75rem 0.75rem 2.4rem;
+}
+
+.claim__detail .tools {
+  width: 100%;
+  padding: 0.25rem 0 0;
+}
+
+.origin {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.origin > div {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr);
+  gap: 0.75rem;
+}
+
+.origin dt {
+  color: var(--texte-second);
+}
+
+.origin dd {
+  overflow-wrap: anywhere;
+}
+
+.unconfirmed summary {
+  min-height: 44px;
+  padding: 0.65rem 0.25rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.unconfirmed li {
+  display: grid;
+  gap: 0.5rem;
+  justify-items: start;
+  padding: 0.75rem 0.25rem;
+  border-top: 1px solid var(--table);
+}
+
+.not-found {
+  display: flex;
+  gap: 1rem;
+}
+
+.not-found h3 {
+  margin-bottom: 0.25rem;
+  font-size: 1.15rem;
+}
+
+.not-found__part {
+  margin: 0.35rem 0;
+}
+
+.empty-plumb {
+  flex: none;
+  width: 20px;
+  height: 64px;
+  fill: none;
+  stroke: var(--encre);
+  stroke-width: 1.75;
+}
+
+.switch p {
+  margin: 0.6rem 0;
+}
+
+.switch code {
+  padding: 0.1rem 0.35rem;
+  background: var(--voile);
+  overflow-wrap: anywhere;
+}
+
+.proof-mark {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.proof-mark i {
+  position: absolute;
+}
+
+.proof-mark__line {
+  background: var(--preuve);
+  mix-blend-mode: multiply;
+}
+
+.proof-mark__figure {
+  border-radius: 2px;
+  background: var(--preuve);
+  box-shadow: 0 0 0 2px var(--fil-clair);
+  mix-blend-mode: multiply;
+}
+
+.thread {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.thread path {
+  fill: none;
+  stroke: var(--fil-clair);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.thread__line {
+  animation: settle 0.4s 0.9s forwards;
+}
+
+.thread__line[data-dashed] {
+  stroke-dasharray: 7 5;
+}
+
+.thread .thread__drawn {
+  stroke: #fff;
+  stroke-width: 6;
+  stroke-dasharray: 1;
+  animation: draw 0.6s ease-in-out backwards;
+}
+
+.thread .thread__plumb {
+  fill: var(--fil-clair);
+  stroke: none;
+  animation: land 0.15s 0.5s backwards;
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+@keyframes settle {
+  to {
+    opacity: 0.45;
+  }
+}
+
+@keyframes land {
+  from {
+    opacity: 0;
+  }
+}
+
+.unfolded {
+  width: min(64rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+  overflow: auto;
+}
+
+/* Drawn in a fixed order, the page first: no shared 3D space that would cut the sheets. */
+.planes {
+  position: relative;
+  display: grid;
+  gap: 1.75rem;
+  max-width: 44rem;
+  margin: 1.5rem auto 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.plane {
+  position: relative;
+  padding: 1rem 1.25rem;
+  background: var(--voile);
+  box-shadow: 0 10px 24px rgb(16 49 47 / 18%);
+}
+
+.plane:nth-child(1) {
+  z-index: 3;
+}
+
+.plane:nth-child(2) {
+  z-index: 2;
+}
+
+.plane h3 {
+  margin-bottom: 0.4rem;
+  font-family: var(--texte);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.plane > p[lang] {
+  font-family: var(--titre);
+}
+
+.plane__cell {
+  margin-top: 0.6rem;
+  font-weight: 700;
+}
+
+.plane__sentence {
+  margin-bottom: 0.4rem;
+  font-family: var(--titre);
+  font-size: 1.25rem;
+}
+
+.plane mark {
+  color: inherit;
+  background: var(--preuve);
+  box-shadow: 0 0 0 2px var(--fil-clair);
+}
+
+.plane:not(:last-child)::after {
+  position: absolute;
+  bottom: -1.75rem;
+  left: 2.5rem;
+  height: 1.75rem;
+  border-left: 2px solid var(--fil-clair);
+  content: "";
+}
+
+.planes[data-dashed] .plane::after {
+  border-left-style: dashed;
+}
+
+.strip {
+  position: relative;
+  overflow: hidden;
+  background: var(--page);
+}
+
+.strip canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.strip i {
+  position: absolute;
+  background: var(--preuve);
+  mix-blend-mode: multiply;
+}
+
+.strip i[data-framed] {
+  box-shadow: 0 0 0 2px var(--fil-clair);
+}
+
+@media (min-width: 62rem) and (prefers-reduced-motion: no-preference) {
+  .plane {
+    transform: perspective(1500px) rotateX(16deg) rotateY(-9deg);
+    animation: unfold 0.6s ease-out backwards;
+  }
+}
+
+@keyframes unfold {
+  from {
+    transform: perspective(1500px) translateY(calc(var(--rank, 0) * -60%)) rotateX(0) rotateY(0);
+    opacity: 0;
+  }
+}
+
+.plane:nth-child(2) {
+  --rank: 1;
+}
+
+.plane:nth-child(3) {
+  --rank: 2;
+}
+
+@media (max-width: 62rem) {
+  .reader__rail {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .thread path,
+  .plane {
+    animation: none;
+  }
+
+  .thread__line {
+    opacity: 0.45;
+  }
+}

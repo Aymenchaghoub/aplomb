@@ -43,6 +43,45 @@ const place = ({ left, top, right, bottom }: Zone, margin = 0) => ({
   height: bottom - top + 2 * margin,
 });
 
+/**
+ * The proof of a claim: the passage in orange without an outline, and each figure in a frame.
+ * The thread comes down beside the first figure, or beside the passage when there is none.
+ */
+export function ProofMark({
+  passage,
+  figures,
+  page,
+  scale,
+}: {
+  passage: Passage;
+  figures: Box[];
+  page: PDFPageProxy;
+  scale: number;
+}) {
+  const lines = passage.rects.map((rect) => onScreen(page, scale, rect));
+  const frames = figures.map((rect) => onScreen(page, scale, rect));
+  return (
+    <div className="proof-mark" aria-hidden="true">
+      {lines.map((line, rank) => (
+        <i
+          key={`${line.left} ${line.top}`}
+          className="proof-mark__line"
+          data-lead={(!frames.length && rank === 0) || undefined}
+          style={place(line, 1)}
+        />
+      ))}
+      {frames.map((frame, rank) => (
+        <i
+          key={`${frame.left} ${frame.top}`}
+          className="proof-mark__figure"
+          data-lead={rank === 0 || undefined}
+          style={place(frame, 1)}
+        />
+      ))}
+    </div>
+  );
+}
+
 /** A near passage: pale green and a dotted outline. It is not a proof, so it is never orange. */
 export function NearMark({
   passage,

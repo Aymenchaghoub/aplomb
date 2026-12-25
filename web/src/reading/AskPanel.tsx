@@ -8,10 +8,13 @@ import {
   type Question,
 } from "../api";
 import { Failure } from "../components/Failure";
+import { AnswerSection, WritingSwitch } from "./AnswerSection";
 import { EncoderNotice, useEncoder } from "./EncoderNotice";
 import { Glossary } from "./Glossary";
 import { PassageCard } from "./PassageCard";
 import { PassageTools } from "./PassageTools";
+import type { Target } from "./target";
+import { useWriting } from "./useWriting";
 
 /** The six reading marks of the spec. Each one is sent alone to the search, and can be changed. */
 const MARKS = [
@@ -27,12 +30,15 @@ type Found = { question: string; passages: Passage[] };
 
 type Props = {
   article: Article;
-  chosen: Passage | null;
+  target: Target | null;
   isPlaced: boolean | null;
-  onChoose: (passage: Passage | null) => void;
+  onChoose: (target: Target | null) => void;
+  onUnfold: () => void;
 };
 
-export function AskPanel({ article, chosen, isPlaced, onChoose }: Props) {
+const NOTHING: Passage[] = [];
+
+export function AskPanel({ article, target, isPlaced, onChoose, onUnfold }: Props) {
   const articleId = article.id;
   const id = useId();
   const encoder = useEncoder();
@@ -42,6 +48,9 @@ export function AskPanel({ article, chosen, isPlaced, onChoose }: Props) {
   const [failure, setFailure] = useState<FailureData | null>(null);
   const [asked, setAsked] = useState<Question[]>([]);
   const request = useRef<AbortController | null>(null);
+  const passages = found?.passages ?? NOTHING;
+  const writing = useWriting(articleId, found?.question ?? null, passages);
+  const chosen = target?.kind === "near" ? target.passage : null;
 
   const listAsked = useCallback(
     (signal?: AbortSignal) =>
@@ -153,11 +162,23 @@ export function AskPanel({ article, chosen, isPlaced, onChoose }: Props) {
       {failure && <Failure failure={failure} />}
 
       {found && (
+        <AnswerSection
+          writing={writing}
+          article={article}
+          passages={passages}
+          target={target}
+          isPlaced={isPlaced}
+          onChoose={onChoose}
+          onUnfold={onUnfold}
+        />
+      )}
+
+      {found && (
         <section className="near" aria-labelledby={`${id}-near`}>
           {found.passages.length ? (
             <>
               <h2 id={`${id}-near`}>Passages les plus proches</h2>
-              <p className="near__asked">Pour : « {found.question} »</p>
+              <p className="near__asked">Pour&nbsp;: «&nbsp;{found.question}&nbsp;»</p>
               <p className="near__note">Ils ne répondent peut-être pas à ta question.</p>
               <ol>
                 {found.passages.map((passage) => (
@@ -165,7 +186,7 @@ export function AskPanel({ article, chosen, isPlaced, onChoose }: Props) {
                     <PassageCard
                       passage={passage}
                       isChosen={chosen?.id === passage.id}
-                      onChoose={() => onChoose(passage)}
+                      onChoose={() => onChoose({ kind: "near", passage })}
                     />
                     {chosen?.id === passage.id && (
                       <PassageTools article={article} passage={passage} isPlaced={isPlaced} />
@@ -181,7 +202,7 @@ export function AskPanel({ article, chosen, isPlaced, onChoose }: Props) {
       )}
 
       <section className="marks" aria-labelledby={`${id}-marks`}>
-        <h2 id={`${id}-marks`}>Par où commencer ?</h2>
+        <h2 id={`${id}-marks`}>Par où commencer&nbsp;?</h2>
         <ul>
           {MARKS.map((mark) => (
             <li key={mark}>
@@ -205,7 +226,7 @@ export function AskPanel({ article, chosen, isPlaced, onChoose }: Props) {
                 <button
                   type="button"
                   className="marks__forget"
-                  aria-label={`Oublier la question : ${question.text}`}
+                  aria-label={`Oublier la question\u00a0: ${question.text}`}
                   onClick={() => forget(question)}
                 >
                   Oublier
@@ -216,6 +237,7 @@ export function AskPanel({ article, chosen, isPlaced, onChoose }: Props) {
         </section>
       )}
       <Glossary />
+      <WritingSwitch writing={writing} />
     </>
   );
 }
