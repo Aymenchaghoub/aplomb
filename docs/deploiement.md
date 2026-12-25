@@ -1,0 +1,73 @@
+# Installer Aplomb ailleurs, et ce qu'il faut savoir avant
+
+Aplomb est fait pour **une personne, sur sa propre machine**. Ce guide explique les installations possibles et ce qui manque pour aller plus loin. Rien ici n'a été déployé : seules les deux premières parties ont été essayées.
+
+## Sur ta machine, sans Docker
+
+C'est l'installation conseillée. C'est aussi la seule où la rédaction avec Ollama marche sans réglage.
+
+```bash
+make setup
+make run
+```
+
+Pour changer de port :
+
+```bash
+uv run python -m aplomb --port 8500
+```
+
+## Sur ta machine, avec Docker
+
+```bash
+make docker-up
+```
+
+L'image se construit sur ta machine. Le projet n'en distribue aucune : la raison est dans l'[ADR 0005](adr/0005-licence-agpl.md).
+
+- Le port est publié sur `127.0.0.1` seulement.
+- Le conteneur tourne sans droits particuliers, avec un système de fichiers en lecture seule.
+- **Pas de rédaction dans Docker par défaut.** Depuis un conteneur, `127.0.0.1` désigne le conteneur lui-même : l'Ollama de ta machine n'est pas joignable. Pour rédiger, lance plutôt `make run`.
+
+## Réglages
+
+Tous ont une valeur par défaut. Ils se donnent par des variables d'environnement.
+
+| Variable | Défaut | Rôle |
+|---|---|---|
+| `APLOMB_DATA` | `data/aplomb` | Dossier de la bibliothèque |
+| `APLOMB_OLLAMA` | `http://127.0.0.1:11434` | Adresse d'Ollama |
+| `APLOMB_WRITING_MODEL` | `qwen3.5:4b` | Modèle de rédaction |
+| `APLOMB_REMOTE_WRITING` | `no` | `yes` autorise un Ollama situé sur une autre machine. Tes questions et des passages des articles y sont alors envoyés |
+
+## Sauvegarder et déplacer la bibliothèque
+
+Tout est dans le dossier `data/aplomb/`. Arrête Aplomb, puis copie le dossier entier : base SQLite, PDF et modèles de recherche.
+
+Le sous-dossier `models/` peut être laissé de côté : Aplomb propose de le télécharger de nouveau.
+
+## Sur un serveur, pour plusieurs personnes
+
+**Déconseillé en l'état.** Il manque :
+
+- **Des comptes.** Aplomb n'a ni connexion ni mot de passe. Toute personne qui l'atteint peut lire et supprimer la bibliothèque.
+- **Une séparation des données.** Il n'y a qu'une bibliothèque, commune à tous.
+- **Le chiffrement.** Aplomb parle en HTTP simple.
+- **Des limites.** Une personne peut occuper toute la file d'import, ou le modèle de rédaction.
+
+Aplomb refuse d'ailleurs toute adresse autre que `127.0.0.1` ou `localhost` (contrôle de l'en-tête `Host`). Ce refus est voulu : ne le contourne pas pour l'exposer.
+
+Pour y accéder depuis une autre de **tes** machines, un tunnel SSH suffit et n'expose rien :
+
+```bash
+ssh -L 8400:127.0.0.1:8400 ma-machine
+```
+
+Ouvre ensuite http://127.0.0.1:8400 sur l'autre machine.
+
+### Avant toute ouverture à d'autres
+
+1. **Licence.** Aplomb est sous AGPL 3.0. Si d'autres l'utilisent par le réseau, tu dois leur proposer le code source de la version qui tourne, modifications comprises (article 13). C'est une lecture technique, pas un avis juridique.
+2. **Articles.** Un article arXiv garde la licence choisie par ses auteurs. La licence arXiv par défaut ne permet pas de redistribuer le PDF.
+3. **arXiv.** Les règles d'accès valent pour l'ensemble des personnes : une requête à la fois, trois secondes entre deux.
+4. **PDF.** La lecture se fait dans un processus séparé, limité en mémoire et en durée, mais pas isolé du réseau ni du disque.
