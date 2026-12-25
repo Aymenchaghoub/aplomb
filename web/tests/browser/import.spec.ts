@@ -105,6 +105,7 @@ for (const [reference, title] of refused) {
     await importArticle(page, reference);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
     await expect(page.getByRole("alert")).toContainText(/rien n’a été enregistré/i);
+    await expect(page.locator(".plumb[data-empty]")).toBeVisible();
     await page.goto("/");
     await expect(page.getByLabel("Lien ou identifiant arXiv")).toBeVisible();
     await expect(page.getByRole("list").getByRole("link")).toHaveCount(1);

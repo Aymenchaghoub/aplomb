@@ -26,6 +26,14 @@ async function ask(page: Page, text: string) {
   await expect(cards(page).first()).toBeVisible();
 }
 
+/** How far the panel around it was scrolled, and how much of a text is cut. */
+const scrolled = (element: Element) => {
+  let far = 0;
+  for (let up: Element | null = element; up; up = up.parentElement) far += up.scrollTop;
+  return far;
+};
+const hidden = (element: Element) => element.scrollHeight - element.clientHeight;
+
 async function violations(page: Page) {
   const { violations } = await new AxeBuilder({ page })
     // The text layer of PDF.js is transparent on purpose: the page image shows the text.
@@ -161,10 +169,14 @@ test("a French question brings English passages, and the chosen one is outlined"
   await expect(outline(page)).toHaveCount(0);
   await expect(page.locator(".passage[aria-current]")).toHaveCount(0);
   for (const rank of [0, 1, 2]) await expect(cards(page).nth(rank)).toBeInViewport({ ratio: 1 });
+  expect(await page.locator(".near").evaluate(scrolled)).toBe(0);
+  const text = card.locator(".passage__text");
+  expect(await text.evaluate(hidden)).toBeGreaterThan(0); // three lines, then the rest once chosen
   await expect(page.getByRole("button", { name: "Copier avec la référence" })).toHaveCount(0);
 
   await card.click();
   await expect(card).toHaveAttribute("aria-current", "true");
+  expect(await text.evaluate(hidden)).toBe(0);
   await expect(outline(page)).toHaveCount(1);
   await expect(outline(page)).toBeInViewport({ ratio: 1 });
   await expect(page.getByLabel("Page", { exact: true })).toHaveValue("3");
@@ -292,7 +304,12 @@ test("the six reading marks, the former questions, and forgetting one", async ({
   await marks
     .getByRole("button", { name: "Quelles limites les auteurs reconnaissent-ils ?" })
     .click();
+  const sent = page.waitForRequest((request) => request.url().endsWith("/search"));
   await places.getByRole("button", { name: "Chercher dans tout l’article" }).click();
+  // The search receives the plain question, without the space made for the screen.
+  expect((await sent).postDataJSON().question).toBe(
+    "Quelles limites les auteurs reconnaissent-ils ?",
+  );
   await expect(cards(page).first()).toBeVisible();
   await expect(places).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Chercher", exact: true })).toBeFocused();

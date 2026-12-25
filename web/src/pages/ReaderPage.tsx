@@ -37,7 +37,8 @@ function zonesOf(target: Target): Box[] {
     return table ? [around(title, table), title] : [title];
   const [figure] = target.figures;
   const [left, bottom, right, top] = figure;
-  const row: Box = [Math.min(title[0], left), bottom, Math.max(title[2], right), top];
+  const [start, , end] = table ?? title;
+  const row: Box = [Math.min(start, left), bottom, Math.max(end, right), top];
   if (!table) return [row, figure];
   // From its first line, which names the columns, down to the figure.
   const columns = around([table[0], table[3], table[2], table[3]], row);

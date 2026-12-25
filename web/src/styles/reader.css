@@ -191,7 +191,9 @@
   }
 
   .reader__bar .wordmark {
+    justify-content: center;
     gap: 0;
+    min-width: 24px;
     font-size: 0;
   }
 
