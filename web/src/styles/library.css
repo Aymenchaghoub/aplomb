@@ -1,0 +1,243 @@
+/* A pile of articles, seen from the side. */
+
+.library__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1.5rem 3rem;
+  padding-top: clamp(1.5rem, 5vh, 3.5rem);
+}
+
+.library__title {
+  font-size: clamp(2.4rem, 5vw, 3.6rem);
+  letter-spacing: -0.02em;
+}
+
+.library__tools {
+  display: flex;
+  flex: 0 1 40rem;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.library__tools label {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.library__tools label:first-child {
+  flex: 1 1 18rem;
+}
+
+.library__tools input,
+.library__tools select {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 0.9rem;
+  border: 0;
+  border-radius: 4px;
+  color: var(--encre);
+  background: #fff;
+}
+
+.library__count {
+  margin: 1.25rem 0 0.75rem;
+  color: var(--texte-doux);
+}
+
+.library__none {
+  display: grid;
+  justify-items: start;
+  gap: 1.25rem;
+  padding: 2rem 0;
+  font-family: var(--titre);
+  font-size: 1.5rem;
+}
+
+.library__none .button {
+  font-family: var(--texte);
+  font-size: 1rem;
+}
+
+.pile {
+  max-width: 72rem;
+  padding-right: 3.25rem;
+}
+
+.slab {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  margin-left: var(--shift);
+  color: var(--encre);
+  background:
+    linear-gradient(90deg, var(--page) calc(100% - 9rem), transparent calc(100% - 4rem)),
+    repeating-linear-gradient(var(--page) 0 3px, var(--table) 3px 4px);
+  border-bottom: 3px solid var(--fond);
+  border-radius: 3px 0 0 3px;
+}
+
+.slab__link {
+  display: grid;
+  scroll-margin: 16px 0;
+  flex: 1;
+  align-content: center;
+  min-width: 0;
+  padding: calc(0.35rem + 0.6 * var(--thickness)) 1.25rem;
+  color: inherit;
+  text-decoration: none;
+}
+
+.slab__link strong {
+  font-family: var(--titre);
+  font-size: 1.25rem;
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+.slab__link span {
+  color: var(--texte-second);
+}
+
+.slab__link:hover strong {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.slab__link:focus-visible {
+  outline: 3px solid var(--encre);
+  outline-offset: -6px;
+}
+
+/* The ribbon comes out at the height of the last page read. */
+.slab__bookmark {
+  position: absolute;
+  top: calc((100% - 14px) * var(--read));
+  left: 100%;
+  width: 2.75rem;
+  height: 14px;
+  background: var(--table);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 9px) 50%, 100% 100%, 0 100%);
+}
+
+.slab__menu {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding-right: 0.75rem;
+}
+
+.slab__menu > button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--page);
+  cursor: pointer;
+}
+
+.slab__menu > button:hover,
+.slab__menu > button[aria-expanded="true"] {
+  background: var(--voile);
+}
+
+.slab__menu button:focus-visible {
+  outline-color: var(--encre);
+  outline-offset: 0;
+}
+
+.slab__menu svg {
+  width: 24px;
+  fill: currentColor;
+}
+
+.slab__menu > div:not([hidden]) {
+  position: absolute;
+  z-index: 1;
+  top: calc(50% + 26px);
+  right: 0.75rem;
+  display: grid;
+  min-width: 11rem;
+  padding: 0.35rem;
+  border: 1px solid var(--texte-second);
+  border-radius: 4px;
+  background: var(--page);
+}
+
+.slab__menu > div button {
+  min-height: 44px;
+  padding: 0 0.9rem;
+  border: 0;
+  border-radius: 3px;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.slab__menu > div button:hover {
+  background: var(--voile);
+}
+
+.dialog {
+  --focus: var(--encre);
+  width: min(34rem, calc(100vw - 2rem));
+  padding: 1.75rem;
+  border: 0;
+  border-radius: 6px;
+  color: var(--encre);
+  background: var(--page);
+}
+
+.dialog::backdrop {
+  background: rgb(10 40 38 / 70%);
+}
+
+.dialog h2 {
+  margin-bottom: 0.9rem;
+  font-size: 1.6rem;
+}
+
+.dialog strong {
+  font-family: var(--titre);
+  font-weight: 500;
+}
+
+.dialog .failure {
+  margin-top: 1rem;
+  border-color: var(--fil-clair);
+  background: var(--voile);
+}
+
+.dialog__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+.button--erase {
+  color: #fff;
+  background: var(--encre);
+}
+
+.button--erase:hover {
+  background: var(--fond);
+}
+
+@media (max-width: 46rem) {
+  .pile {
+    padding-right: 1.25rem;
+  }
+
+  .slab__bookmark {
+    width: 1.25rem;
+  }
+
+  .slab {
+    background: var(--page);
+  }
+}

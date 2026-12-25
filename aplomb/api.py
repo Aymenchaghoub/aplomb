@@ -172,6 +172,11 @@ def article(article_id: int, request: Request) -> dict:
     return _library(request).article(article_id)
 
 
+@router.delete("/articles/{article_id}", status_code=204, response_model=None)
+def delete_article(article_id: int, request: Request) -> None:
+    _library(request).delete(article_id)
+
+
 @router.get("/articles/{article_id}/passages")
 def article_passages(article_id: int, request: Request) -> list[dict]:
     return _library(request).passages(article_id)

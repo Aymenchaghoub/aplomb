@@ -112,6 +112,9 @@ export function ReaderPage({ id }: { id: number }) {
             {article.arxiv_id}, version {article.version}
           </p>
         </div>
+        <nav aria-label="Principale">
+          <Link href="/bibliotheque">Bibliothèque</Link>
+        </nav>
       </header>
       <main className="reader__main">
         <div className="reader__tools">

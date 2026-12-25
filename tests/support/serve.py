@@ -12,7 +12,9 @@ import uvicorn
 
 from aplomb.api import create_app
 from aplomb.config import Settings
+from aplomb.library import Library
 from tests.support.fake_arxiv import FakeArxiv, Paper, scanned, stamped
+from tests.support.pile import fill
 
 
 def papers() -> list[Paper]:
@@ -31,8 +33,14 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--port", type=int, default=8410)
     parser.add_argument("--data", type=Path, required=True)
+    parser.add_argument("--articles", type=int, default=0, help="articles already imported")
     options = parser.parse_args()
-    app = create_app(Settings(data_dir=options.data, arxiv_delay=0), FakeArxiv(*papers()))
+    settings = Settings(data_dir=options.data, arxiv_delay=0)
+    if options.articles and not settings.database.exists():
+        library = Library(settings)
+        fill(library, options.articles)
+        library.close()
+    app = create_app(settings, FakeArxiv(*papers()))
     uvicorn.run(app, host="127.0.0.1", port=options.port, log_level="warning")
 
 

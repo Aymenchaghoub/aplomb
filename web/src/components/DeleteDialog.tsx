@@ -1,0 +1,59 @@
+import { useEffect, useRef, useState } from "react";
+import { type Article, api, type Failure as FailureData, failureOf } from "../api";
+import { Failure } from "./Failure";
+
+export function DeleteDialog({
+  article,
+  onKeep,
+  onDeleted,
+}: {
+  article: Article;
+  onKeep: () => void;
+  onDeleted: () => void;
+}) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [isBusy, setIsBusy] = useState(false);
+  const [failure, setFailure] = useState<FailureData | null>(null);
+
+  useEffect(() => dialog.current?.showModal(), []);
+
+  async function erase() {
+    setIsBusy(true);
+    try {
+      await api.deleteArticle(article.id);
+      onDeleted();
+    } catch (error) {
+      setFailure(failureOf(error));
+      setIsBusy(false);
+    }
+  }
+
+  return (
+    <dialog
+      ref={dialog}
+      className="dialog"
+      aria-labelledby="delete-title"
+      aria-describedby="delete-text"
+      onCancel={(event) => {
+        event.preventDefault();
+        if (!isBusy) onKeep();
+      }}
+    >
+      <h2 id="delete-title">Supprimer cet article ?</h2>
+      <p id="delete-text">
+        <strong lang="en">{article.title}</strong>, version {article.version}. Son PDF, ses passages
+        et ta page de lecture seront effacés de cette machine. Tu pourras l’importer de nouveau
+        depuis arXiv.
+      </p>
+      {failure && <Failure failure={failure} />}
+      <div className="dialog__actions">
+        <button type="button" className="button button--quiet" onClick={onKeep} disabled={isBusy}>
+          Garder
+        </button>
+        <button type="button" className="button button--erase" onClick={erase} disabled={isBusy}>
+          Supprimer
+        </button>
+      </div>
+    </dialog>
+  );
+}
