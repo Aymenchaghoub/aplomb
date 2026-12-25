@@ -1,0 +1,183 @@
+/* Light screen: the article is the main thing. */
+
+.reader {
+  --focus: var(--encre);
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  color: var(--encre);
+  background: var(--table);
+}
+
+.reader__bar {
+  --focus: #fff;
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  min-height: 68px;
+  padding: 0 1.5rem;
+  color: #fff;
+  background: var(--fond);
+}
+
+.reader__title {
+  flex: 1;
+  min-width: 0;
+}
+
+.reader__title h1 {
+  overflow: hidden;
+  font-size: 1.125rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.reader__title p {
+  font-size: 0.95rem;
+  color: var(--texte-doux);
+}
+
+.reader__main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.reader__tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 1.5rem;
+  min-height: 56px;
+  padding: 0.25rem 1.5rem;
+  background: var(--voile);
+}
+
+.page-field {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.page-field input {
+  min-height: 44px;
+  padding: 0 0.5rem;
+  border: 1px solid var(--texte-second);
+  border-radius: 4px;
+  background: #fff;
+  text-align: center;
+}
+
+.zoom {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.zoom button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 0.75rem;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.zoom button:hover:not(:disabled) {
+  background: var(--table);
+}
+
+.zoom button[aria-pressed="true"] {
+  border-color: var(--plan);
+}
+
+.zoom button:disabled {
+  color: var(--texte-second);
+  cursor: default;
+}
+
+.zoom output {
+  min-width: 4rem;
+  text-align: center;
+}
+
+.pdf {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overflow-anchor: none;
+  padding: 24px 24px 4px;
+  background: var(--table);
+}
+
+.pdf:focus-visible {
+  outline-offset: -3px;
+}
+
+.pdf__wait {
+  padding: 3rem;
+  text-align: center;
+}
+
+.pdf__page {
+  position: relative;
+  margin: 0 auto 20px;
+  background: var(--page);
+}
+
+.pdf__canvas canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.pdf__canvas {
+  position: absolute;
+  inset: 0;
+}
+
+/* Invisible text over the page image, needed to select and to read aloud. From PDF.js. */
+.textLayer {
+  --min-font-size: 1;
+  --text-scale-factor: calc(var(--total-scale-factor) * var(--min-font-size));
+  --min-font-size-inv: calc(1 / var(--min-font-size));
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  line-height: 1;
+  text-align: initial;
+  text-size-adjust: none;
+  forced-color-adjust: none;
+  transform-origin: 0 0;
+}
+
+.textLayer :is(span, br) {
+  position: absolute;
+  color: transparent;
+  white-space: pre;
+  cursor: text;
+  transform-origin: 0% 0%;
+}
+
+.textLayer > :not(.markedContent),
+.textLayer .markedContent span:not(.markedContent) {
+  --font-height: 0;
+  --scale-x: 1;
+  --rotate: 0deg;
+  z-index: 1;
+  font-size: calc(var(--text-scale-factor) * var(--font-height));
+  transform: rotate(var(--rotate)) scaleX(var(--scale-x)) scale(var(--min-font-size-inv));
+}
+
+.textLayer .markedContent {
+  display: contents;
+}
+
+.textLayer ::selection {
+  background: rgb(29 107 100 / 30%);
+}

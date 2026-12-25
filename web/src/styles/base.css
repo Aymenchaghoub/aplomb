@@ -1,0 +1,408 @@
+@import "./reader.css";
+
+:root {
+  --fond: #0f4a46;
+  --plan: #1d6b64;
+  --preuve: #ffb37a;
+  --fil: #ff8f45;
+  --fil-clair: #b84e0e;
+  --page: #ffffff;
+  --table: #c9ddd7;
+  --encre: #10312f;
+  --texte-doux: #d5e8e3;
+  --voile: #edf5f2;
+  --texte-second: #47645f;
+  --proche: #ddf1eb;
+  --titre: "Literata", Georgia, serif;
+  --texte: "Familjen Grotesk", system-ui, sans-serif;
+  --focus: #ffffff;
+  font-family: var(--texte);
+  font-size: 100%;
+  line-height: 1.5;
+  color: var(--encre);
+  background: var(--fond);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+dl,
+dd,
+fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+ul {
+  list-style: none;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--titre);
+  font-weight: 500;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+h1:focus {
+  outline: none;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 1.4rem;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.button--main {
+  background: var(--preuve);
+  color: var(--encre);
+}
+
+.button--main:hover {
+  background: #ffc598;
+}
+
+.button--quiet {
+  background: transparent;
+  border-color: currentColor;
+  color: inherit;
+}
+
+.button--quiet:hover {
+  background: rgb(255 255 255 / 10%);
+}
+
+/* Green screens */
+
+.shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  padding: 0 clamp(1.25rem, 5vw, 5rem);
+  color: #fff;
+  background: var(--fond);
+}
+
+.shell__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  min-height: 88px;
+}
+
+.shell main {
+  flex: 1;
+}
+
+.shell__foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 2rem;
+  justify-content: space-between;
+  padding: 2rem 0;
+  font-size: 0.95rem;
+  color: var(--texte-doux);
+}
+
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 44px;
+  font-family: var(--titre);
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: inherit;
+  text-decoration: none;
+}
+
+.wordmark svg {
+  height: 30px;
+  fill: currentColor;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+
+.home {
+  max-width: 58rem;
+  padding: clamp(2rem, 9vh, 7rem) 0 clamp(2.5rem, 8vh, 5rem);
+}
+
+.home h1 {
+  font-size: clamp(2.6rem, 7vw, 4.75rem);
+  letter-spacing: -0.02em;
+}
+
+.home__lead {
+  max-width: 36rem;
+  margin: 1.5rem 0 2.5rem;
+  font-size: 1.25rem;
+  color: var(--texte-doux);
+}
+
+.import-form {
+  max-width: 44rem;
+}
+
+.import-form label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-weight: 500;
+}
+
+.import-form__row {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.import-form input {
+  flex: 1;
+  min-width: 0;
+  min-height: 56px;
+  padding: 0 1rem;
+  border: 0;
+  border-radius: 4px;
+  background: #fff;
+  color: var(--encre);
+  font-size: 1.125rem;
+}
+
+.import-form input::placeholder {
+  color: var(--texte-second);
+}
+
+.import-form input[aria-invalid="true"] {
+  box-shadow: inset 0 0 0 3px var(--fil-clair);
+}
+
+.import-form .button {
+  min-height: 56px;
+}
+
+.import-form__help,
+.import-form__error {
+  margin-top: 0.75rem;
+}
+
+.import-form__help {
+  color: var(--texte-doux);
+}
+
+.import-form__error {
+  padding-left: 0.9rem;
+  border-left: 3px solid #fff;
+  font-weight: 500;
+}
+
+.resume h2 {
+  margin-bottom: 0.75rem;
+  font-size: 1.5rem;
+}
+
+.resume li + li {
+  border-top: 1px solid var(--plan);
+}
+
+.resume a {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 2rem;
+  padding: 1rem 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.resume strong {
+  font-family: var(--titre);
+  font-size: 1.2rem;
+  font-weight: 500;
+}
+
+.resume a:hover strong {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.resume span {
+  color: var(--texte-doux);
+}
+
+.failure {
+  max-width: 44rem;
+  padding: 1rem 1.25rem;
+  border-left: 3px solid #fff;
+  background: var(--plan);
+}
+
+.message {
+  display: grid;
+  gap: 1.5rem;
+  justify-items: start;
+  max-width: 48rem;
+  padding: clamp(2rem, 9vh, 6rem) 0;
+  font-size: 1.125rem;
+}
+
+.message h1 {
+  font-size: clamp(2rem, 4.5vw, 3rem);
+}
+
+.message .import-form {
+  width: 100%;
+  margin-top: 1rem;
+}
+
+.versions ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+.importing {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(12rem, 24rem);
+  gap: 3rem;
+  min-height: 68vh;
+}
+
+.importing__text {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 1.25rem;
+  font-size: 1.125rem;
+}
+
+.importing h1 {
+  font-size: clamp(2rem, 4.5vw, 3.4rem);
+}
+
+.importing__reference,
+.importing__note {
+  color: var(--texte-doux);
+}
+
+.importing__note {
+  font-size: 1rem;
+}
+
+.plumbline {
+  --length: calc(100% - 9rem);
+  position: relative;
+  min-height: 24rem;
+}
+
+.plumbline__thread {
+  position: absolute;
+  top: -88px;
+  left: 50%;
+  width: 3px;
+  height: calc(var(--length) + 88px);
+  margin-left: -1.5px;
+  background: var(--fil);
+  transform: scaleY(calc(0.2 + 0.8 * var(--depth)));
+  transform-origin: top;
+  transition: transform 0.4s ease-out;
+}
+
+.plumbline__weight {
+  position: absolute;
+  top: calc(-88px + (var(--length) + 88px) * (0.2 + 0.8 * var(--depth)));
+  left: 50%;
+  width: 26px;
+  height: 40px;
+  margin-left: -13px;
+  background: var(--fil);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  transition: top 0.4s ease-out;
+}
+
+.plumbline__stack {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  height: 6rem;
+  gap: 1px;
+}
+
+.plumbline__stack i {
+  flex: 0 1 4px;
+  min-height: 0;
+  background: #fff;
+}
+
+@media (max-width: 46rem) {
+  .import-form__row {
+    flex-direction: column;
+  }
+
+  .importing {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  .plumbline {
+    min-height: 16rem;
+    order: -1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}

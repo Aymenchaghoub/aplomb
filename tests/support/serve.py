@@ -1,0 +1,39 @@
+"""Run the real application against the fake arXiv, for browser tests and manual checks.
+
+uv run python -m tests.support.serve --port 8410 --data /tmp/aplomb-demo
+"""
+
+from __future__ import annotations
+
+import argparse
+from pathlib import Path
+
+import uvicorn
+
+from aplomb.api import create_app
+from aplomb.config import Settings
+from tests.support.fake_arxiv import FakeArxiv, Paper, stamped
+
+
+def papers() -> list[Paper]:
+    return [
+        Paper(),
+        Paper(arxiv_id="2401.00002", versions=3, title="Marl: A Second Invented Article"),
+        Paper(arxiv_id="2401.00003", versions=2, withdrawn=(2,), comment="Withdrawn: invented."),
+        Paper(arxiv_id="2401.00004", pdf=None),
+        Paper(arxiv_id="2401.00005", pdf=stamped("2401.99999v1")),
+        Paper(arxiv_id="2401.00006", pdf=b"%PDF-1.7 broken"),
+    ]
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--port", type=int, default=8410)
+    parser.add_argument("--data", type=Path, required=True)
+    options = parser.parse_args()
+    app = create_app(Settings(data_dir=options.data, arxiv_delay=0), FakeArxiv(*papers()))
+    uvicorn.run(app, host="127.0.0.1", port=options.port, log_level="warning")
+
+
+if __name__ == "__main__":
+    main()

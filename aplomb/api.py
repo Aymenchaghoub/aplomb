@@ -1,0 +1,185 @@
+"""HTTP API and web interface, served from one local address."""
+
+from __future__ import annotations
+
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
+import httpx
+from fastapi import APIRouter, FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import FileResponse, JSONResponse, Response
+from pydantic import BaseModel, Field
+from starlette.exceptions import HTTPException
+
+from aplomb import __version__
+from aplomb.arxiv import ArxivClient
+from aplomb.config import Settings
+from aplomb.errors import AplombError
+from aplomb.imports import Importer
+from aplomb.library import Library
+
+LOCAL_NAMES = {"127.0.0.1", "localhost", "[::1]"}
+# The interface loads nothing from the network. PDF.js needs a worker and blob images.
+CONTENT_SECURITY_POLICY = "; ".join(
+    [
+        "default-src 'self'",
+        "script-src 'self' 'wasm-unsafe-eval'",
+        "worker-src 'self' blob:",
+        "style-src 'self' 'unsafe-inline'",
+        "img-src 'self' data: blob:",
+        "font-src 'self' data: blob:",
+        "connect-src 'self'",
+        "object-src 'none'",
+        "base-uri 'none'",
+        "form-action 'none'",
+        "frame-ancestors 'none'",
+    ]
+)
+
+
+class ImportRequest(BaseModel):
+    reference: str = Field(max_length=300)
+
+
+class PageRequest(BaseModel):
+    page: int = Field(ge=1)
+
+
+def create_app(
+    settings: Settings | None = None, arxiv_transport: httpx.BaseTransport | None = None
+) -> FastAPI:
+    settings = settings or Settings()
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        library = Library(settings)
+        arxiv = ArxivClient(settings.arxiv_delay, settings.arxiv_timeout, arxiv_transport)
+        importer = Importer(settings, library, arxiv)
+        app.state.library, app.state.importer = library, importer
+        yield
+        importer.close()
+        arxiv.close()
+
+    app = FastAPI(
+        title="Aplomb", version=__version__, lifespan=lifespan, docs_url=None, redoc_url=None
+    )
+    app.include_router(router, prefix="/api")
+
+    @app.middleware("http")
+    async def protect(request: Request, call_next) -> Response:
+        """Only this machine and this page may talk to Aplomb.
+
+        Checking the Host header stops a web page whose domain name was pointed at 127.0.0.1.
+        Checking the Origin header stops any other site open in the same browser.
+        """
+        host = request.headers.get("host", "")
+        name = host if host.endswith("]") else host.rsplit(":", 1)[0]
+        origin = request.headers.get("origin")
+        if name not in LOCAL_NAMES or (
+            request.method not in {"GET", "HEAD"}
+            and (
+                origin not in {None, f"http://{host}"}
+                or request.headers.get("sec-fetch-site") in {"cross-site", "same-site"}
+            )
+        ):
+            return JSONResponse(
+                {"code": "forbidden", "message": "Aplomb répond seulement à sa propre page."}, 403
+            )
+        response = await call_next(request)
+        response.headers["Content-Security-Policy"] = CONTENT_SECURITY_POLICY
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["Referrer-Policy"] = "no-referrer"
+        response.headers["Cross-Origin-Resource-Policy"] = "same-origin"
+        return response
+
+    @app.exception_handler(AplombError)
+    async def expected(_: Request, error: AplombError) -> JSONResponse:
+        return JSONResponse(error.as_dict(), error.status)
+
+    @app.exception_handler(RequestValidationError)
+    async def invalid(_: Request, error: RequestValidationError) -> JSONResponse:
+        return JSONResponse(
+            {"code": "invalid_request", "message": "Cette demande est incomplète ou trop longue."},
+            422,
+        )
+
+    web = settings.web_dir.resolve()
+
+    @app.get("/{path:path}", include_in_schema=False)
+    async def interface(path: str) -> Response:
+        """Files of the interface. Any other address opens the interface itself."""
+        if path.startswith("api/"):
+            raise HTTPException(404)
+        file = (web / path).resolve()
+        if path and file.is_relative_to(web) and file.is_file():
+            cache = "public, max-age=31536000, immutable" if "assets/" in path else "no-cache"
+            return FileResponse(file, headers={"Cache-Control": cache})
+        index = web / "index.html"
+        if not index.is_file():
+            return JSONResponse(
+                {
+                    "code": "no_interface",
+                    "message": "L’interface n’est pas construite. Lance « make web », "
+                    "puis recharge la page.",
+                },
+                503,
+            )
+        return FileResponse(index, headers={"Cache-Control": "no-cache"})
+
+    return app
+
+
+router = APIRouter()
+
+
+def _library(request: Request) -> Library:
+    return request.app.state.library
+
+
+def _importer(request: Request) -> Importer:
+    return request.app.state.importer
+
+
+@router.get("/health")
+def health() -> dict:
+    return {"status": "ok"}
+
+
+@router.post("/imports", status_code=202)
+def start_import(body: ImportRequest, request: Request) -> dict:
+    return _importer(request).start(body.reference)
+
+
+@router.get("/imports/{job_id}")
+def import_status(job_id: str, request: Request) -> dict:
+    return _importer(request).status(job_id)
+
+
+@router.delete("/imports/{job_id}")
+def cancel_import(job_id: str, request: Request) -> dict:
+    return _importer(request).cancel(job_id)
+
+
+@router.get("/articles")
+def articles(request: Request) -> list[dict]:
+    return _library(request).articles()
+
+
+@router.get("/articles/{article_id}")
+def article(article_id: int, request: Request) -> dict:
+    return _library(request).article(article_id)
+
+
+@router.get("/articles/{article_id}/pdf")
+def article_pdf(article_id: int, request: Request) -> FileResponse:
+    return FileResponse(
+        _library(request).pdf(article_id),
+        media_type="application/pdf",
+        headers={"Cache-Control": "no-cache"},
+    )
+
+
+@router.put("/articles/{article_id}/page")
+def remember_page(article_id: int, body: PageRequest, request: Request) -> dict:
+    return _library(request).remember_page(article_id, body.page)

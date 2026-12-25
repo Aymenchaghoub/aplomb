@@ -1,0 +1,99 @@
+export type Article = {
+  id: number;
+  arxiv_id: string;
+  version: number;
+  title: string;
+  authors: string[];
+  page_count: number;
+  sha256: string;
+  imported_at: string;
+  last_page: number;
+  opened_at: string | null;
+};
+
+export type Failure = {
+  code: string;
+  message: string;
+  comment?: string | null;
+  arxiv_id?: string;
+  other_versions?: number[];
+};
+
+export type ImportState =
+  "waiting" | "identity" | "download" | "reading" | "done" | "failed" | "cancelled";
+
+export type ImportJob = {
+  id: string;
+  reference: string;
+  state: ImportState;
+  title: string | null;
+  version: number | null;
+  done: number;
+  total: number | null;
+  article_id: number | null;
+  already_present: boolean;
+  error: Failure | null;
+};
+
+export class ApiError extends Error {
+  readonly failure: Failure;
+
+  constructor(failure: Failure) {
+    super(failure.message);
+    this.failure = failure;
+  }
+}
+
+const OFFLINE: Failure = {
+  code: "aplomb_stopped",
+  message: "Aplomb ne répond plus. Vérifie qu’il est toujours lancé, puis recharge la page.",
+};
+
+async function call<T>(method: string, path: string, body?: unknown, signal?: AbortSignal) {
+  let response: Response;
+  try {
+    response = await fetch(`/api${path}`, {
+      method,
+      signal,
+      headers: body === undefined ? undefined : { "Content-Type": "application/json" },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+  } catch (error) {
+    if (signal?.aborted) throw error;
+    throw new ApiError(OFFLINE);
+  }
+  if (response.status === 204) return undefined as T;
+  const answer = await response.json().catch(() => OFFLINE);
+  if (!response.ok) throw new ApiError(answer as Failure);
+  return answer as T;
+}
+
+export function failureOf(error: unknown): Failure {
+  return error instanceof ApiError
+    ? error.failure
+    : { code: "unexpected", message: "Une erreur inattendue est survenue. Recharge la page." };
+}
+
+export const api = {
+  articles: (signal?: AbortSignal) => call<Article[]>("GET", "/articles", undefined, signal),
+  article: (id: number, signal?: AbortSignal) =>
+    call<Article>("GET", `/articles/${id}`, undefined, signal),
+  rememberPage: (id: number, page: number) =>
+    call<Article>("PUT", `/articles/${id}/page`, { page }),
+  startImport: (reference: string) => call<ImportJob>("POST", "/imports", { reference }),
+  importStatus: (id: string, signal?: AbortSignal) =>
+    call<ImportJob>("GET", `/imports/${id}`, undefined, signal),
+  cancelImport: (id: string) => call<ImportJob>("DELETE", `/imports/${id}`),
+};
+
+export async function fetchPdf(id: number, signal: AbortSignal): Promise<ArrayBuffer> {
+  let response: Response;
+  try {
+    response = await fetch(`/api/articles/${id}/pdf`, { signal });
+  } catch (error) {
+    if (signal.aborted) throw error;
+    throw new ApiError(OFFLINE);
+  }
+  if (!response.ok) throw new ApiError((await response.json()) as Failure);
+  return response.arrayBuffer();
+}

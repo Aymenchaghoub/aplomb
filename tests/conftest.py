@@ -1,6 +1,13 @@
 from __future__ import annotations
 
+from collections.abc import Iterator
+from pathlib import Path
+
 import pytest
+
+from aplomb.config import Settings
+from tests.support.app import App, running
+from tests.support.fake_arxiv import FakeArxiv, Paper
 
 
 def _not_checked(reporter: pytest.TerminalReporter) -> list[pytest.TestReport]:
@@ -19,3 +26,19 @@ def pytest_terminal_summary(terminalreporter: pytest.TerminalReporter) -> None:
     for report in _not_checked(terminalreporter):
         reason = getattr(report, "wasxfail", "") or report.longrepr
         terminalreporter.write_line(f"NOT CHECKED, not allowed: {report.nodeid} {reason}", red=True)
+
+
+@pytest.fixture
+def arxiv() -> FakeArxiv:
+    return FakeArxiv(Paper())
+
+
+@pytest.fixture
+def settings(tmp_path: Path) -> Settings:
+    return Settings(data_dir=tmp_path / "data", web_dir=tmp_path / "web", arxiv_delay=0)
+
+
+@pytest.fixture
+def app(settings: Settings, arxiv: FakeArxiv) -> Iterator[App]:
+    with running(settings, arxiv) as app:
+        yield app
