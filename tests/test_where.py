@@ -103,6 +103,16 @@ class TestReviewed:
         table = small_table("Table 1: Results.", "Score", "Alder|8 / 10", "Birch|- 8", "Cedar|8")
         assert [bool(problem) for _, _, problem in found("8", table)] == [True, True, False]
 
+    @pytest.mark.parametrize("typed", ["-8", "- 8", "− 8", " – 8 "])
+    def test_a_sign_is_never_dropped(self, typed):
+        table = small_table("Table 1: Results.", "Score", "Alder|-8", "Birch|8")
+        assert [value for value, _, _ in found(typed, table)] == ["-8"]
+
+    @pytest.mark.parametrize("typed", ["41,8 ‰", "± 8", "> 8", "8 / 10", "8 + 2"])
+    def test_a_sign_it_cannot_read_is_refused(self, typed):
+        with pytest.raises(NotOneNumberError):
+            places(typed, [])
+
     def test_a_percentage_is_not_a_count(self):
         page = text_page("Alder has 90 layers and is trained with 90% dropout in this experiment.")
         assert [value for value, _, _ in found("90 %", page)] == ["90%"]

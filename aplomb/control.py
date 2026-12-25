@@ -103,6 +103,8 @@ _MEASURED = {
     r"pertes?": {"loss"},
 }
 
+_MEASURES = ("bleu", "accuracy", "f1", "perplexity", "rouge", "error rate", "elo", "wer", "score")
+
 # An address, a link or a tag, however it is written: the sentence is shown to the reader.
 ADDRESS = re.compile(
     r"\w+://|\b(?:https?|mailto|javascript):|\bwww\.|\S@[\w-]+\.[a-z]|(?<!\S)@\w|</?\w+|\]\("
@@ -624,9 +626,13 @@ def _check_words(sentence: str, main: Figure, column: dict, passage: dict) -> No
         raise Withdrawn(f"« {name} » n’est pas dans le tableau")
 
 
+def _pair_of(column: dict) -> list[str]:
+    return _languages(column["name"]) or _languages(column["group"] or "")
+
+
 def _check_languages(sentence: str, column: dict) -> None:
     """« En français » or « de l’allemand à l’anglais » must be the pair of the column."""
-    pair = _languages(column["name"]) or _languages(column["group"] or "")
+    pair = _pair_of(column)
     if len(pair) == 2 and not _is_pair(sentence, pair):
         raise Withdrawn("La phrase parle d’une autre paire de langues que la colonne")
 
@@ -785,13 +791,18 @@ def _unit(read: Figure, column: dict, table: dict, caption: str) -> tuple[str, s
     return "", None
 
 
+_MEASURE_WORDS = set(_MEASURES) | set().union(*_MEASURED.values())
+
+
 def _is_for(column: dict, table: dict, caption: str) -> bool:
     """« Accuracy (in percent) and parameter count »: the unit is only the one of the accuracy."""
     for match in re.finditer(r"\(([^()]*)\)", caption):
         if _only_unit(match[0]):
             before = set(re.findall(r"\w+", caption[: match.start()].lower())[-2:])
             named = [one for one in table["columns"] if _header_words(one) & before]
-            return not named or column in named
+            # « Prior work (in percent) » says nothing of the columns that name a measure.
+            is_named = any(_header_words(one) & _MEASURE_WORDS for one in table["columns"])
+            return column in named if named else not is_named
     return True
 
 
@@ -858,7 +869,6 @@ def _beside(sentence: str, figure: Figure) -> set[str]:
 # Two values for the same thing
 
 
-_MEASURES = ("bleu", "accuracy", "f1", "perplexity", "rouge", "error rate", "elo", "wer", "score")
 # A sentence that adds one of these words is not about the cell, unless the table says it too.
 _CONDITIONS = frozenset(
     "ensemble ensembles without dev development validation single average averaged half only never "
@@ -987,6 +997,9 @@ def _is_about(sentence: str, row: dict, header: dict, table: dict, caption: str)
     if not own <= said and not _is_ours(sentence, row["label"], own, distinctive):
         return False
     if not _is_said(_plain(header["name"]), sentence.lower(), ""):
+        return False
+    pair = _pair_of(header) or _languages(caption)
+    if (theirs := _languages(sentence)) and theirs != pair:
         return False
     text = sentence.lower()
     for other in table["columns"]:

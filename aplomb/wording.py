@@ -40,12 +40,15 @@ _CHANGE = (
 _CHANGE_BEFORE = re.compile(
     rf"\b(?:{_CHANGE}\s+(?:(?:(?:le|la|les|son|sa|ses)\s+)?\w+\s+)?(?:de\s+|d[’'])"
     r"|(?:gagn|perd[srua])\w*\s+(?:\w+\s+){0,2}"
+    r"|\b(?:écarts?|hausses?|baisses?|gains?|pertes? de|différences?|réductions?|augmentations?"
+    r"|diminutions?|améliorations?|chutes?)\b[^.;:]*\b(?:est|atteint|sont)\s+(?:de\s+|d[’'])?"
     r"|(?:dépass|surpass|devanc|bat)\w*\s+(?:(?!avec|en|par|score)\w+\s+){1,8}?(?:de\s+|d[’']))$",
     re.I,
 )
 _CHANGE_AFTER = re.compile(r"^\s*(?:\w+\s+)?(?:de plus|de moins|supplémentaires?)\b", re.I)
 _CHANGE_IN_ENGLISH = re.compile(
-    r"\b(?:improv|gain|increas|decreas|reduc|drop(?!out)|differ|chang|delta|more|less|fewer|higher|lower"
+    r"\b(?:gaps?\b|margin|improv|gain|increas|decreas|reduc|drop(?!out)|differ|chang|delta"
+    r"|more|less|fewer|higher|lower"
     r"|better|worse|faster|slower|outperform|exceed|surpass|additional|extra|rais|sav)|Δ",
     re.I,
 )
@@ -113,6 +116,10 @@ def absent_quantity(sentence: str, texts: list[str]) -> str:
         said = re.search(rf"\b(?:{french})\b", sentence, re.I)
         if said and not re.search(english, text, re.I):
             return said[0]
+    if (said := re.search(r"\bpremi(?:er|ère)s?\b", sentence, re.I)) and not re.search(
+        r"\b(?:first|1st|initial\w*|one)\b", text, re.I
+    ):
+        return said[0]
     # « La seconde couche » is a rank, « une seconde » is a duration.
     if said := re.search(
         r"\b(?:le|la|sa|son|ce|cette|au|du)\s+seconde?\s+(?!pour|par|avec|dans|sur)[^\W\d_]{3,}",
@@ -160,13 +167,22 @@ _JOINED_IN_ENGLISH = re.compile(
 )
 
 
+def _sentence_at(text: str, at: int) -> str:
+    ends = [0, *(match.end() for match in re.finditer(r"[.!?]\s+(?=[A-Z])", text)), len(text)]
+    return next((text[a:b] for a, b in zip(ends, ends[1:], strict=False) if a <= at < b), "")
+
+
 def absent_relation(sentence: str, values: list[Figure], text: str) -> str:
     """« 8 par jour », « 2 sur 12 » or « 8 × 12 » says more than the two figures."""
+    read = figures(text, "en")
     for figure in values:
         found = _PER.match(sentence[figure.end :])
-        if found and not _PER_IN_ENGLISH.search(text):
+        if not found:
+            continue
+        # « Each step takes 1 second » says nothing of the 8 GPUs of the sentence before.
+        own = [_sentence_at(text, one.start) for one in read if one.value == figure.value]
+        if not any(_PER_IN_ENGLISH.search(one) for one in own):
             return found[0].strip()
-    read = figures(text, "en")
     joined = {
         (a.value, b.value, bool(link["sign"]))
         for a, b in zip(read, read[1:], strict=False)
@@ -179,6 +195,8 @@ def absent_relation(sentence: str, values: list[Figure], text: str) -> str:
     }
     for a, b in zip(values, values[1:], strict=False):
         between = sentence[a.end : b.start]
+        if a.unit and not between.strip():  # « 4 h 30 » is one duration
+            return f"{a.text} {a.unit} {b.text}"
         before = sentence[: a.start]
         is_range = re.search(r"\b(?:de|entre)\s*$", before, re.I) and not _GOES_FROM.search(before)
         if is_range and _RANGE.match(between) and (a.value, b.value) not in ranges:

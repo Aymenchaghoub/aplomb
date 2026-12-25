@@ -198,12 +198,12 @@ _BOUNDS = {
     "au plus": "<",
     "au maximum": "<",
     "maximum": "<",
-    "un maximum de": "<",
+    "maximum de": "<",
     "at most": "<",
     "a maximum of": "<",
     "au minimum": ">",
     "minimum": ">",
-    "un minimum de": ">",
+    "minimum de": ">",
     "au-delà de": ">",
     "au delà de": ">",
     "a minimum of": ">",
@@ -553,8 +553,8 @@ def _below_hundred(values: _Values, at: int, language: str) -> tuple[int | None,
 
 # « 8 GPU au maximum », « more GPUs than 8 ».
 _BOUND_AFTER = re.compile(
-    r"^\s*(?:[^\W\d_][\w’'-]*\s+){0,3}?(?:(?P<most>au maximum|au plus|ou moins|at most|or fewer"
-    r"|or less|maximum)|(?P<least>au minimum|au moins|ou plus|at least|or more|minimum))\b"
+    r"^\s*,?\s*(?:[^\W\d_][\w’'-]*\s+){0,3}?(?:(?P<most>au maximum|au plus|ou moins|at most"
+    r"|or fewer|or less|maximum)|(?P<least>au minimum|au moins|ou plus|at least|or more|minimum))\b"
     r"(?!\s+(?:\d|de\b|d’|of\b|un|deux|trois|quatre|cinq|six|sept|huit|neuf|dix|two|three))",
     re.I,
 )

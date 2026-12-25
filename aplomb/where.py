@@ -52,9 +52,11 @@ def places(text: str, passages: list[dict]) -> dict:
 
 def _number(text: str) -> _Wanted:
     """« 41,8 », « 41.8 », « 90 % » or « huit »: one number, and nothing else."""
-    text = text.strip()
+    text = re.sub(r"^\s*([-−–])\s+(?=\d)", r"\1", text).strip()
     read = [figure for figure in figures(text, "fr") if figure.kind == "value"]
-    if len(read) != 1 or re.search(r"\w", text[: read[0].start] + text[read[0].end :]):
+    if len(read) != 1 or re.search(
+        r"[^\s.,;:!?«»\"'()]", text[: read[0].start] + text[read[0].end :]
+    ):
         raise NotOneNumberError
     (one,) = read
     if match := _TWO_READINGS.match(text):

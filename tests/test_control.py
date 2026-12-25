@@ -1245,3 +1245,64 @@ class TestReviewedAFifthTime:
         }.items():
             answer, _ = assemble(question, claims, "aucune", part, passages, passages)
             assert answer["missing"] == shown
+
+
+class TestReviewedByAnotherModel:
+    SCORE = "Alder achieves a score of 8 on this benchmark."
+
+    @pytest.mark.parametrize(
+        ("text", "sentence"),
+        [
+            ("We train Alder for 4 hours on 30 GPUs here.", "L’entraînement dure 4 h 30."),
+            (SCORE, "L’écart d’Alder au modèle de référence est de 8 points."),
+            (SCORE, "La hausse du score d’Alder est de 8."),
+            (SCORE, "Alder obtient un score de 8, au maximum."),
+            (SCORE, "Alder obtient un maximum de 8."),
+            (
+                "Alder runs for 12 hours on 8 GPUs. Each step takes 1 second.",
+                "Alder utilise 8 GPU par étape.",
+            ),
+            ("The second layer uses 8 GPUs in this case.", "La première couche utilise 8 GPU."),
+            ("The third layer uses 8 GPUs in this case.", "La seconde couche utilise 8 GPU."),
+        ],
+    )
+    def test_a_wrong_sentence_is_withdrawn(self, text, sentence):
+        assert check(Claim(sentence, 1), text_page(text)).status == "withdrawn"
+
+    @pytest.mark.parametrize(
+        ("text", "sentence"),
+        [
+            ("The first layer uses 8 GPUs in this case.", "La première couche utilise 8 GPU."),
+            (
+                "The gap between Alder and Birch is 8 points.",
+                "L’écart entre les modèles est de 8 points.",
+            ),
+            ("Alder uses 8 GPUs. Each step uses 2 GPUs.", "Alder utilise 2 GPU par étape."),
+            ("Alder reaches a score of at most 8 here.", "Alder obtient un maximum de 8."),
+        ],
+    )
+    def test_the_right_one_is_kept(self, text, sentence):
+        assert check(Claim(sentence, 1), text_page(text)).status == "text"
+
+    @pytest.mark.parametrize(
+        ("pair", "status"), [("English-to-French", "table"), ("English-to-German", "two_values")]
+    )
+    def test_two_values_have_the_same_languages(self, pair, status):
+        (table,) = small_table(
+            "Table 2: BLEU scores on English-to-German.",
+            "BLEU",
+            "Transformer (base)|27.3",
+            "Transformer (big)|28.4",
+        )
+        (text,) = text_page(f"On {pair}, our big model has a BLEU score of 41.0 today.")
+        table["id"], text["id"] = 1, 2
+        claims = [Claim("Le grand Transformer obtient 28,4.", 1)]
+        answer, _ = assemble("", claims, "aucune", "", [table], [table, text])
+        assert [claim["status"] for claim in answer["claims"]] == [status]
+
+    def test_the_unit_of_the_caption_is_not_given_to_a_count(self):
+        caption = "Table 1: Comparison with prior work (in percent)."
+        table = small_table(caption, "Params|Accuracy", "Alder|65|90", "Birch|7|80")
+        result = check(Claim("Alder utilise 65 paramètres.", 1, "Alder", "Params", "", "65"), table)
+        assert result.provenance["unit"] is None
+        assert result.provenance["unit_is_missing"]
