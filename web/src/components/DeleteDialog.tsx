@@ -18,12 +18,19 @@ export function DeleteDialog({
   useEffect(() => dialog.current?.showModal(), []);
 
   async function erase() {
+    if (isBusy) return;
     setIsBusy(true);
     try {
       await api.deleteArticle(article.id);
       onDeleted();
     } catch (error) {
-      setFailure(failureOf(error));
+      const reason = failureOf(error);
+      // Already deleted from another tab: the wish is granted.
+      if (reason.code === "no_article") {
+        onDeleted();
+        return;
+      }
+      setFailure(reason);
       setIsBusy(false);
     }
   }
@@ -47,10 +54,20 @@ export function DeleteDialog({
       </p>
       {failure && <Failure failure={failure} />}
       <div className="dialog__actions">
-        <button type="button" className="button button--quiet" onClick={onKeep} disabled={isBusy}>
+        <button
+          type="button"
+          className="button button--quiet"
+          onClick={() => isBusy || onKeep()}
+          aria-disabled={isBusy}
+        >
           Garder
         </button>
-        <button type="button" className="button button--dark" onClick={erase} disabled={isBusy}>
+        <button
+          type="button"
+          className="button button--dark"
+          onClick={erase}
+          aria-disabled={isBusy}
+        >
           Supprimer
         </button>
       </div>

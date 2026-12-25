@@ -77,3 +77,25 @@ test("the sheet fits a small screen", async ({ page }) => {
   }
   await page.screenshot({ path: test.info().outputPath("sheet-375.png") });
 });
+
+test("a later withdrawal is told to who reads an older version", async ({ page }) => {
+  const sheet = await openSheet(page, "2401.00003v1");
+  await expect(sheet).toContainText("arXiv signale l’article comme retiré depuis la version 2.");
+  await expect(sheet).toContainText("qu’Aplomb n’a pas consultée");
+  await sheet.getByRole("button", { name: "Fermer" }).click();
+  await expect(page.getByRole("button", { name: "Fiche d’identité" })).toBeFocused();
+});
+
+test("a history without the version being read proves nothing about it", async ({ page }) => {
+  await page.route("**/identity", async (route) => {
+    const response = await route.fetch();
+    const sheet = await response.json();
+    sheet.identity.versions = sheet.identity.versions.slice(0, 1);
+    await route.fulfill({ response, json: sheet });
+  });
+  const sheet = await openSheet(page, "2401.00009v3");
+  await expect(sheet).toContainText(
+    "Non vérifié : l’historique reçu ne contient pas la version 3.",
+  );
+  await expect(sheet).not.toContainText("arXiv n’en signalait aucun");
+});

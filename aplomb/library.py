@@ -8,6 +8,7 @@ import json
 import os
 import shutil
 import sqlite3
+import threading
 from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
@@ -53,6 +54,7 @@ class Library:
         self.settings = settings
         settings.data_dir.mkdir(parents=True, exist_ok=True)
         self._lock = _lock(settings.data_dir / "lock")
+        self._files = threading.Lock()  # a stored PDF and its article change together
         self.db = Database(settings.database)
         settings.pdf_dir.mkdir(parents=True, exist_ok=True)
         # Whatever an interrupted import left behind belongs to no article.
@@ -119,6 +121,12 @@ class Library:
         self, record: Record, versions: list[Version] | None, pdf: Path, reading: Reading
     ) -> tuple[int, bool]:
         """Store everything in one transaction. Return the article and whether it is new."""
+        with self._files:
+            return self._add(record, versions, pdf, reading)
+
+    def _add(
+        self, record: Record, versions: list[Version] | None, pdf: Path, reading: Reading
+    ) -> tuple[int, bool]:
         sha256 = file_sha256(pdf)
         identity = {"stamp": reading.stamp, **_consulted(record, versions)}
         target = self._pdf(sha256)
@@ -193,15 +201,15 @@ class Library:
 
     def delete(self, article_id: int) -> None:
         """Erase the article and everything attached to it: PDF, passages, reading position."""
-        with self._row(article_id) as (connection, row):
-            connection.execute("DELETE FROM articles WHERE id = ?", (article_id,))
-            shared = connection.execute(
-                "SELECT 1 FROM articles WHERE sha256 = ?", (row["sha256"],)
-            ).fetchone()
-        # A crash here leaves a file without article: it is removed at the next start.
-        if not shared:
-            self._pdf(row["sha256"]).unlink(missing_ok=True)
-        self.db.erase_journal()
+        with self._files:
+            with self._row(article_id) as (connection, row):
+                connection.execute("DELETE FROM articles WHERE id = ?", (article_id,))
+                shared = connection.execute(
+                    "SELECT 1 FROM articles WHERE sha256 = ?", (row["sha256"],)
+                ).fetchone()
+            # A crash here leaves a file without article: it is removed at the next start.
+            if not shared:
+                self._pdf(row["sha256"]).unlink(missing_ok=True)
 
     def remember_page(self, article_id: int, page: int) -> dict:
         with self._row(article_id) as (connection, row):

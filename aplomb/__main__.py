@@ -16,7 +16,14 @@ def main() -> None:
     parser.add_argument("--host", default="127.0.0.1", help=argparse.SUPPRESS)
     options = parser.parse_args()
     print(f"Aplomb : http://127.0.0.1:{options.port}")
-    uvicorn.run(create_app(), host=options.host, port=options.port, log_level="warning")
+    uvicorn.run(
+        create_app(),
+        host=options.host,
+        port=options.port,
+        log_level="warning",
+        # Then the application stops its own work: import, download, wait for arXiv.
+        timeout_graceful_shutdown=2,
+    )
 
 
 if __name__ == "__main__":

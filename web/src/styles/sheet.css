@@ -72,7 +72,7 @@
   flex: 1 1 14rem;
 }
 
-.button--dark:disabled {
+.button--dark[aria-disabled="true"] {
   background: var(--texte-second);
   cursor: default;
 }

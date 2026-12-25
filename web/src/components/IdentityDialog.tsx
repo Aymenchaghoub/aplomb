@@ -46,6 +46,14 @@ function Fact({ name, children }: { name: string; children: ReactNode }) {
 function withdrawal(sheet: Sheet): string {
   const { versions } = sheet.identity;
   if (!versions) return UNKNOWN;
+  if (!versions.some((v) => v.number === sheet.version))
+    return `${UNKNOWN} : l’historique reçu ne contient pas la version ${sheet.version}.`;
+  const last = versions[versions.length - 1];
+  if (last.withdrawn && last.number > sheet.version)
+    return (
+      `arXiv signale l’article comme retiré depuis la version ${last.number}. ` +
+      "La raison est normalement dans la notice de cette version, qu’Aplomb n’a pas consultée."
+    );
   const gone = versions.filter((v) => v.withdrawn).map((v) => v.number);
   if (gone.length === 0) return "arXiv n’en signalait aucun à cette date.";
   if (gone.includes(sheet.version))
@@ -161,6 +169,7 @@ export function IdentityDialog({ id, onClose }: { id: number; onClose: () => voi
   }, [id]);
 
   async function refresh() {
+    if (isBusy || !sheet) return;
     setIsBusy(true);
     setFailure(null);
     setSaid("Consultation d’arXiv en cours…");
@@ -183,7 +192,11 @@ export function IdentityDialog({ id, onClose }: { id: number; onClose: () => voi
     <dialog ref={dialog} className="dialog sheet" aria-labelledby="sheet-title" onClose={onClose}>
       <div className="sheet__head">
         <h2 id="sheet-title">Fiche d’identité</h2>
-        <button type="button" className="button button--quiet" onClick={onClose}>
+        <button
+          type="button"
+          className="button button--quiet"
+          onClick={() => dialog.current?.close()}
+        >
           Fermer
         </button>
       </div>
@@ -198,7 +211,7 @@ export function IdentityDialog({ id, onClose }: { id: number; onClose: () => voi
           type="button"
           className="button button--dark"
           onClick={refresh}
-          disabled={isBusy || !sheet}
+          aria-disabled={isBusy || !sheet}
         >
           Actualiser depuis arXiv
         </button>

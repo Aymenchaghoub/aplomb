@@ -95,6 +95,9 @@ def create_app(
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["Referrer-Policy"] = "no-referrer"
         response.headers["Cross-Origin-Resource-Policy"] = "same-origin"
+        if request.url.path.startswith("/api/"):
+            # A deleted article must not stay in the cache of the browser.
+            response.headers["Cache-Control"] = "no-store"
         return response
 
     @app.exception_handler(AplombError)
@@ -213,7 +216,6 @@ def article_pdf(article_id: int, request: Request) -> FileResponse:
     return FileResponse(
         _library(request).pdf(article_id),
         media_type="application/pdf",
-        headers={"Cache-Control": "no-cache"},
     )
 
 

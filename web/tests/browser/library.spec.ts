@@ -103,3 +103,22 @@ for (const width of [1440, 375]) {
     expect(overflow).toBe(0);
   });
 }
+
+test("an article already deleted from another tab leaves the pile", async ({ page }) => {
+  await page.goto("/bibliotheque");
+  const before = await slabs(page).count();
+  const title = (await slabs(page).first().locator("strong").textContent()) as string;
+  await page.route("**/api/articles/*", async (route) => {
+    if (route.request().method() === "DELETE") await route.fetch();
+    await route.continue();
+  });
+  await page
+    .getByRole("button", { name: /^Options de/ })
+    .first()
+    .click();
+  await page.getByRole("button", { name: "Supprimer" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Supprimer" }).click();
+  await expect(page.getByRole("dialog")).toBeHidden();
+  await expect(slabs(page)).toHaveCount(before - 1);
+  await expect(slabs(page).filter({ hasText: title })).toHaveCount(0);
+});
