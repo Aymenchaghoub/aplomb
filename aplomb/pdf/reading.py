@@ -62,12 +62,8 @@ def read(path: Path, max_pages: int, progress: Callable[[int, int], None]) -> Re
                 f"Ce PDF a {pdf.page_count} pages. Aplomb en accepte {max_pages} au plus.",
             )
         chars = 0
-        stamp = None
-        for number, page in enumerate(pdf, 1):
-            text = page.get_text("text")
-            chars += sum(char.isalnum() for char in text)
-            if number == 1 and (match := STAMP.search(" ".join(text.split()))):
-                stamp = f"{match['id']}v{match['version']}"
+        for page in pdf:
+            chars += sum(char.isalnum() for char in page.get_text("text"))
         if chars < MIN_CHARS_PER_PAGE * pdf.page_count:
             raise _refuse(
                 "no_text",
@@ -75,7 +71,12 @@ def read(path: Path, max_pages: int, progress: Callable[[int, int], None]) -> Re
                 "Aplomb ne peut pas y chercher de passage.",
             )
         passages = [passage.as_dict() for passage in read_passages(pdf, progress)]
-        return Reading(page_count=pdf.page_count, stamp=stamp, passages=passages)
+        return Reading(page_count=pdf.page_count, stamp=_stamp(pdf), passages=passages)
+
+
+def _stamp(pdf: pymupdf.Document) -> str | None:
+    match = STAMP.search(" ".join(pdf[0].get_text("text").split()))
+    return f"{match['id']}v{match['version']}" if match else None
 
 
 def _child(path: str, max_pages: int, memory: int) -> None:
@@ -86,11 +87,36 @@ def _child(path: str, max_pages: int, memory: int) -> None:
     def send(**message) -> None:
         print(json.dumps(message), flush=True)
 
+    if max_pages == 0:  # only the stamp
+        pymupdf.TOOLS.mupdf_display_errors(False)
+        with pymupdf.open(path, filetype="pdf") as pdf:
+            return send(stamp=_stamp(pdf))
     try:
         reading = read(Path(path), max_pages, lambda page, count: send(page=page, count=count))
         send(result=asdict(reading))
     except AplombError as error:
         send(refused=[error.code, error.message])
+
+
+def _command(path: Path, max_pages: int, memory: int) -> dict:
+    command = [sys.executable, "-m", "aplomb.pdf.reading", str(path.resolve())]
+    return {
+        "args": [*command, str(max_pages), str(memory)],
+        "stdin": subprocess.DEVNULL,
+        "stdout": subprocess.PIPE,
+        "stderr": subprocess.DEVNULL,
+        "cwd": Path(__file__).parents[2],
+        "env": {"PYTHONPATH": str(Path(__file__).parents[2]), "PYTHONUTF8": "1"},
+    }
+
+
+def stamp_in_child(path: Path, memory: int, timeout: float = 20) -> str | None:
+    """The identifier printed by arXiv on the first page, if this PDF can be read."""
+    try:
+        done = subprocess.run(**_command(path, 0, memory), timeout=timeout, check=True)
+        return json.loads(done.stdout)["stamp"]
+    except (subprocess.SubprocessError, ValueError):
+        return None
 
 
 def read_in_child(
@@ -102,16 +128,7 @@ def read_in_child(
     progress: Callable[[int, int], None],
 ) -> Reading:
     """Read the PDF in another process, killed on timeout and on cancellation."""
-    command = [sys.executable, "-m", "aplomb.pdf.reading", str(path.resolve())]
-    command += [str(max_pages), str(memory)]
-    process = subprocess.Popen(
-        command,
-        stdin=subprocess.DEVNULL,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.DEVNULL,
-        cwd=Path(__file__).parents[2],
-        env={"PYTHONPATH": str(Path(__file__).parents[2]), "PYTHONUTF8": "1"},
-    )
+    process = subprocess.Popen(**_command(path, max_pages, memory))
     lines: queue.SimpleQueue[bytes | None] = queue.SimpleQueue()
 
     def listen() -> None:

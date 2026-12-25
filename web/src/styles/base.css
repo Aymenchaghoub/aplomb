@@ -300,6 +300,39 @@ nav a[aria-current] {
   color: var(--texte-doux);
 }
 
+.aside {
+  max-width: 48rem;
+  margin-top: 3rem;
+  padding: 1.25rem 1.5rem;
+  background: var(--plan);
+}
+
+.aside > * + * {
+  margin-top: 0.75rem;
+}
+
+.aside h2 {
+  font-size: 1.35rem;
+}
+
+.aside__folder {
+  font-family: monospace;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+.aside li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 1.5rem;
+  min-height: 44px;
+  padding: 0.5rem 0;
+  border-top: 1px solid var(--texte-doux);
+  overflow-wrap: anywhere;
+}
+
 .failure {
   max-width: 44rem;
   padding: 1rem 1.25rem;

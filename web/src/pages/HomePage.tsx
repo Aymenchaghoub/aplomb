@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { type Article, api, type Failure as FailureData, failureOf } from "../api";
 import { Failure } from "../components/Failure";
 import { ImportForm } from "../components/ImportForm";
+import { SetAsideNotice } from "../components/SetAsideNotice";
 import { Shell } from "../components/Shell";
 import { Link } from "../router";
 
@@ -33,6 +34,7 @@ export function HomePage() {
         <ImportForm />
       </section>
       {failure && <Failure failure={failure} />}
+      <SetAsideNotice />
       {articles.length > 0 && (
         <section className="resume" aria-labelledby="resume-title">
           <h2 id="resume-title">Reprendre</h2>

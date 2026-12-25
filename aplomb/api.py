@@ -297,6 +297,11 @@ def cancel_answer(job_id: str, request: Request) -> dict:
     return request.app.state.writing.cancel(job_id)
 
 
+@router.get("/set-aside")
+def set_aside(request: Request) -> dict:
+    return _library(request).set_aside()
+
+
 @router.get("/articles")
 def articles(request: Request) -> list[dict]:
     return _library(request).articles()
