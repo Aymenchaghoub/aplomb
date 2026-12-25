@@ -1,0 +1,177 @@
+"""The library: articles kept on this machine, with their PDF."""
+
+from __future__ import annotations
+
+import fcntl
+import hashlib
+import json
+import os
+import shutil
+import sqlite3
+from collections.abc import Iterator
+from contextlib import contextmanager
+from pathlib import Path
+
+from aplomb.arxiv import Record, Reference, Version, now
+from aplomb.config import Settings
+from aplomb.db import Database
+from aplomb.errors import AplombError, NotFoundError
+from aplomb.pdf.reading import Reading
+
+
+def _article(row: sqlite3.Row) -> dict:
+    return {
+        "id": row["id"],
+        "arxiv_id": row["arxiv_id"],
+        "version": row["version"],
+        "title": row["title"],
+        "authors": json.loads(row["authors"]),
+        "page_count": row["page_count"],
+        "sha256": row["sha256"],
+        "imported_at": row["imported_at"],
+        "last_page": row["last_page"],
+        "opened_at": row["opened_at"],
+    }
+
+
+class Library:
+    def __init__(self, settings: Settings) -> None:
+        self.settings = settings
+        settings.data_dir.mkdir(parents=True, exist_ok=True)
+        self._lock = _lock(settings.data_dir / "lock")
+        self.db = Database(settings.database)
+        settings.pdf_dir.mkdir(parents=True, exist_ok=True)
+        # Whatever an interrupted import left behind belongs to no article.
+        shutil.rmtree(settings.import_dir, ignore_errors=True)
+        settings.import_dir.mkdir(parents=True)
+        self._remove_orphans()
+
+    def close(self) -> None:
+        self._lock.close()
+
+    def _pdf(self, sha256: str) -> Path:
+        """The name comes from the content, never from arXiv or from the reader."""
+        return self.settings.pdf_dir / f"{sha256}.pdf"
+
+    def _remove_orphans(self) -> None:
+        with self.db.connect() as connection:
+            kept = {row[0] for row in connection.execute("SELECT sha256 FROM articles")}
+        for path in self.settings.pdf_dir.glob("*.pdf"):
+            if path.stem not in kept:
+                path.unlink()
+
+    @contextmanager
+    def _row(self, article_id: int) -> Iterator[tuple[sqlite3.Connection, sqlite3.Row]]:
+        with self.db.connect() as connection:
+            row = connection.execute(
+                "SELECT * FROM articles WHERE id = ?", (article_id,)
+            ).fetchone()
+            if row is None:
+                raise NotFoundError("no_article", "Cet article n’est plus dans ta bibliothèque.")
+            yield connection, row
+
+    def articles(self) -> list[dict]:
+        with self.db.connect() as connection:
+            rows = connection.execute("SELECT * FROM articles ORDER BY imported_at DESC, id DESC")
+            return [_article(row) for row in rows]
+
+    def article(self, article_id: int) -> dict:
+        with self._row(article_id) as (_, row):
+            return _article(row)
+
+    def find(self, reference: Reference) -> dict | None:
+        if reference.version is None:
+            return None
+        with self.db.connect() as connection:
+            row = connection.execute(
+                "SELECT * FROM articles WHERE arxiv_id = ? AND version = ?",
+                (reference.arxiv_id, reference.version),
+            ).fetchone()
+        return _article(row) if row else None
+
+    def pdf(self, article_id: int) -> Path:
+        """The stored PDF, only if it is still the imported one."""
+        with self._row(article_id) as (_, row):
+            path = self._pdf(row["sha256"])
+        if not path.is_file() or file_sha256(path) != row["sha256"]:
+            raise AplombError(
+                "pdf_changed",
+                "Le PDF enregistré a été modifié ou a disparu. Supprime cet article, "
+                "puis importe-le de nouveau.",
+            )
+        return path
+
+    def add(
+        self, record: Record, versions: list[Version] | None, pdf: Path, reading: Reading
+    ) -> tuple[int, bool]:
+        """Store everything in one transaction. Return the article and whether it is new."""
+        sha256 = file_sha256(pdf)
+        identity = {
+            "record": record.as_dict(),
+            "versions": [vars(version) for version in versions] if versions else None,
+            "stamp": reading.stamp,
+            "checked_at": now(),
+        }
+        target = self._pdf(sha256)
+        is_new_file = not target.exists()
+        size = pdf.stat().st_size
+        try:
+            with self.db.connect() as connection:
+                present = connection.execute(
+                    "SELECT id FROM articles WHERE arxiv_id = ? AND version = ?",
+                    (record.arxiv_id, record.version),
+                ).fetchone()
+                if present:
+                    return present["id"], False
+                article_id = connection.execute(
+                    "INSERT INTO articles (arxiv_id, version, title, authors, abstract,"
+                    " page_count, sha256, size, imported_at, identity)"
+                    " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                    (
+                        record.arxiv_id,
+                        record.version,
+                        record.title,
+                        json.dumps(record.authors, ensure_ascii=False),
+                        record.abstract,
+                        reading.page_count,
+                        sha256,
+                        size,
+                        now(),
+                        json.dumps(identity, ensure_ascii=False),
+                    ),
+                ).lastrowid
+                os.replace(pdf, target)
+        except BaseException:
+            if is_new_file:
+                target.unlink(missing_ok=True)
+            raise
+        return article_id, True
+
+    def remember_page(self, article_id: int, page: int) -> dict:
+        with self._row(article_id) as (connection, row):
+            if not 1 <= page <= row["page_count"]:
+                raise AplombError("invalid_page", "Cette page n’existe pas dans l’article.")
+            connection.execute(
+                "UPDATE articles SET last_page = ?, opened_at = ? WHERE id = ?",
+                (page, now(), article_id),
+            )
+        return self.article(article_id)
+
+
+def _lock(path: Path):
+    """Two applications on the same library would clean up each other's files."""
+    file = path.open("w")
+    try:
+        fcntl.flock(file, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError as error:
+        file.close()
+        raise AplombError(
+            "already_running",
+            "Aplomb est déjà lancé avec cette bibliothèque. Ferme l’autre avant de recommencer.",
+        ) from error
+    return file
+
+
+def file_sha256(path: Path) -> str:
+    with path.open("rb") as file:
+        return hashlib.file_digest(file, "sha256").hexdigest()

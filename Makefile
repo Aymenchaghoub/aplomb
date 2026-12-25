@@ -1,7 +1,14 @@
-.PHONY: setup dev docker-up docker-down docker-delete-data test lint ingest fixture-pdf
+.PHONY: web run setup dev docker-up docker-down docker-delete-data test lint ingest fixture-pdf
 
 setup:
 	uv sync
+
+# Aplomb: build the interface, then start the application on http://127.0.0.1:8400
+web:
+	cd web && npm ci && npm run build
+
+run:
+	uv run python -m aplomb
 
 dev:
 	uv run uvicorn app.api.main:app --reload

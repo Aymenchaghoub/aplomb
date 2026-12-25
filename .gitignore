@@ -26,3 +26,6 @@ Thumbs.db
 .vscode/
 .idea/
 
+
+# Aplomb: imported PDFs and database
+data/aplomb/
