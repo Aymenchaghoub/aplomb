@@ -205,6 +205,18 @@ def search(article_id: int, body: SearchRequest, request: Request) -> list[dict]
     return request.app.state.searcher.search(article_id, body.question)
 
 
+@router.get("/articles/{article_id}/questions")
+def questions(article_id: int, request: Request) -> list[dict]:
+    return _library(request).questions(article_id)
+
+
+@router.delete(
+    "/articles/{article_id}/questions/{question_id}", status_code=204, response_model=None
+)
+def forget_question(article_id: int, question_id: int, request: Request) -> None:
+    _library(request).forget_question(article_id, question_id)
+
+
 @router.get("/articles")
 def articles(request: Request) -> list[dict]:
     return _library(request).articles()

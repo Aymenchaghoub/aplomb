@@ -1,0 +1,199 @@
+import { type FormEvent, useCallback, useEffect, useId, useRef, useState } from "react";
+import { api, type Failure as FailureData, failureOf, type Passage, type Question } from "../api";
+import { Failure } from "../components/Failure";
+import { EncoderNotice, useEncoder } from "./EncoderNotice";
+import { PassageCard } from "./PassageCard";
+
+/** The six reading marks of the spec. Each one is sent alone to the search, and can be changed. */
+const MARKS = [
+  "Quel problème l’article veut-il résoudre ?",
+  "Quelle méthode les auteurs proposent-ils ?",
+  "Sur quelles données la méthode est-elle testée ?",
+  "Comment les auteurs mesurent-ils les performances de la méthode ?",
+  "Quels résultats la méthode obtient-elle, et par rapport à quelles autres méthodes ?",
+  "Quelles limites les auteurs reconnaissent-ils ?",
+];
+
+type Found = { question: string; passages: Passage[] };
+
+type Props = {
+  articleId: number;
+  chosen: Passage | null;
+  onChoose: (passage: Passage | null) => void;
+};
+
+export function AskPanel({ articleId, chosen, onChoose }: Props) {
+  const id = useId();
+  const encoder = useEncoder();
+  const [draft, setDraft] = useState("");
+  const [found, setFound] = useState<Found | null>(null);
+  const [searching, setSearching] = useState(false);
+  const [failure, setFailure] = useState<FailureData | null>(null);
+  const [asked, setAsked] = useState<Question[]>([]);
+  const request = useRef<AbortController | null>(null);
+
+  const listAsked = useCallback(
+    (signal?: AbortSignal) =>
+      api.questions(articleId, signal).then(setAsked, () => {
+        // The list is a shortcut. Without it, the search works all the same.
+      }),
+    [articleId],
+  );
+
+  useEffect(() => {
+    const listing = new AbortController();
+    listAsked(listing.signal);
+    return () => {
+      listing.abort();
+      request.current?.abort();
+    };
+  }, [listAsked]);
+
+  // The notice has just left with the focus: give it to the field it was hiding.
+  const field = useRef<HTMLTextAreaElement>(null);
+  const wasWaiting = useRef(false);
+  useEffect(() => {
+    if (!encoder.isReady) wasWaiting.current = encoder.status !== null;
+    else if (wasWaiting.current && document.activeElement === document.body) field.current?.focus();
+  }, [encoder.isReady, encoder.status]);
+
+  async function search(question: string) {
+    const text = question.trim();
+    if (!text) return;
+    request.current?.abort();
+    const mine = new AbortController();
+    request.current = mine;
+    setDraft(text);
+    setFailure(null);
+    setFound(null);
+    setSearching(true);
+    onChoose(null);
+    try {
+      const passages = await api.search(articleId, text, mine.signal);
+      if (mine.signal.aborted) return;
+      setFound({ question: text, passages });
+      listAsked();
+    } catch (error) {
+      if (mine.signal.aborted) return;
+      const reason = failureOf(error);
+      if (reason.code === "encoder_changed") encoder.reload();
+      setFailure(reason);
+    } finally {
+      if (!mine.signal.aborted) setSearching(false);
+    }
+  }
+
+  function submit(event: FormEvent) {
+    event.preventDefault();
+    search(draft);
+  }
+
+  async function forget(question: Question) {
+    try {
+      await api.forgetQuestion(articleId, question.id);
+      setAsked((list) => list.filter((other) => other.id !== question.id));
+    } catch (error) {
+      setFailure(failureOf(error));
+    }
+  }
+
+  if (!encoder.isReady) return <EncoderNotice encoder={encoder} />;
+
+  const former = asked.filter((question) => question.text !== found?.question).slice(0, 6);
+  return (
+    <>
+      <form className="ask" onSubmit={submit}>
+        <label htmlFor={id}>Ta question sur cet article</label>
+        <textarea
+          ref={field}
+          id={id}
+          rows={2}
+          maxLength={2000}
+          value={draft}
+          placeholder="Sur quelles données…"
+          onChange={(event) => setDraft(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key !== "Enter" || event.shiftKey || event.nativeEvent.isComposing) return;
+            event.preventDefault();
+            search(draft);
+          }}
+        />
+        <button type="submit" className="button button--main" disabled={!draft.trim()}>
+          Chercher
+        </button>
+      </form>
+
+      <p role="status" className="ask__status">
+        {searching && "Recherche en cours…"}
+        {found && (
+          <span className="visually-hidden">
+            {found.passages.length
+              ? `${found.passages.length} passages proches affichés`
+              : "Aucun passage trouvé"}
+          </span>
+        )}
+      </p>
+      {failure && <Failure failure={failure} />}
+
+      {found && (
+        <section className="near" aria-labelledby={`${id}-near`}>
+          {found.passages.length ? (
+            <>
+              <h2 id={`${id}-near`}>Passages les plus proches</h2>
+              <p className="near__note">Ils ne répondent peut-être pas à ta question.</p>
+              <ol>
+                {found.passages.map((passage) => (
+                  <li key={passage.id}>
+                    <PassageCard
+                      passage={passage}
+                      isChosen={chosen?.id === passage.id}
+                      onChoose={() => onChoose(passage)}
+                    />
+                  </li>
+                ))}
+              </ol>
+            </>
+          ) : (
+            <h2 id={`${id}-near`}>Aucun passage trouvé</h2>
+          )}
+        </section>
+      )}
+
+      <section className="marks" aria-labelledby={`${id}-marks`}>
+        <h2 id={`${id}-marks`}>Par où commencer ?</h2>
+        <ul>
+          {MARKS.map((mark) => (
+            <li key={mark}>
+              <button type="button" onClick={() => search(mark)}>
+                {mark}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {former.length > 0 && (
+        <section className="marks" aria-labelledby={`${id}-former`}>
+          <h2 id={`${id}-former`}>Tes dernières questions</h2>
+          <ul>
+            {former.map((question) => (
+              <li key={question.id}>
+                <button type="button" onClick={() => search(question.text)}>
+                  {question.text}
+                </button>
+                <button
+                  type="button"
+                  className="marks__forget"
+                  aria-label={`Oublier la question : ${question.text}`}
+                  onClick={() => forget(question)}
+                >
+                  Oublier
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </>
+  );
+}

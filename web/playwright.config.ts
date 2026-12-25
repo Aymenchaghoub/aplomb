@@ -7,6 +7,7 @@ import { defineConfig, devices } from "@playwright/test";
 const APPS = [
   { name: "app", port: 8410, articles: 0, testMatch: /import\.spec\.ts/ },
   { name: "sheet", port: 8412, articles: 0, testMatch: /identity\.spec\.ts/ },
+  { name: "read", port: 8415, articles: 0, testMatch: /reading\.spec\.ts/ },
   { name: "pile", port: 8411, articles: 100, testMatch: /library\.spec\.ts/ },
 ];
 const address = (port: number) => `http://127.0.0.1:${port}`;
@@ -17,7 +18,7 @@ export default defineConfig({
   testDir: "tests/browser",
   fullyParallel: false,
   // The files run side by side, each on its own application.
-  workers: 3,
+  workers: 4,
   retries: 0,
   forbidOnly: true,
   reporter: "list",

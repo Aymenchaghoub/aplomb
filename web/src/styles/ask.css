@@ -1,0 +1,284 @@
+/* The question and the passages, beside the page. */
+
+.reader__body {
+  display: grid;
+  flex: 1;
+  grid-template: minmax(0, 1fr) / minmax(22rem, 28rem) minmax(0, 1fr);
+  min-height: 0;
+}
+
+.reader__sides {
+  display: none;
+}
+
+.reader__ask {
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+  min-width: 0;
+  padding: 1.5rem;
+  overflow: auto;
+  overflow-wrap: break-word;
+  background: #fff;
+}
+
+.reader__ask h2 {
+  font-size: 1.35rem;
+}
+
+.ask {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.ask label {
+  font-weight: 700;
+}
+
+.ask textarea {
+  width: 100%;
+  min-height: 84px;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid var(--texte-second);
+  border-radius: 4px;
+  background: #fff;
+  font-family: var(--titre);
+  font-size: 1.2rem;
+  line-height: 1.35;
+  resize: vertical;
+  field-sizing: content;
+}
+
+.ask textarea::placeholder {
+  color: var(--texte-second);
+}
+
+.ask .button {
+  justify-self: start;
+}
+
+.button--main:disabled {
+  color: var(--texte-second);
+  background: var(--voile);
+  cursor: default;
+}
+
+.ask__status:empty {
+  display: none;
+}
+
+.reader__ask .ask__status:not(:has(:not(.visually-hidden))):has(.visually-hidden) {
+  position: absolute;
+}
+
+.near__note {
+  margin: 0.35rem 0 1rem;
+  color: var(--texte-second);
+}
+
+.near ol {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.passage {
+  display: grid;
+  gap: 0.4rem;
+  width: 100%;
+  padding: 0.85rem 1rem;
+  border: 2px dotted var(--plan);
+  border-radius: 4px;
+  background: var(--proche);
+  text-align: left;
+  cursor: pointer;
+}
+
+.passage:hover {
+  background: #cfe9e1;
+}
+
+.passage[aria-current] {
+  box-shadow: inset 6px 0 0 var(--plan);
+  padding-left: 1.4rem;
+}
+
+.passage__place {
+  font-weight: 700;
+}
+
+.passage__text {
+  display: -webkit-box;
+  overflow: hidden;
+  font-family: var(--titre);
+  line-height: 1.5;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+}
+
+.passage[aria-current] .passage__text {
+  display: block;
+}
+
+.passage__doubt {
+  font-weight: 500;
+}
+
+.marks ul {
+  margin-top: 0.5rem;
+}
+
+.marks li {
+  display: flex;
+  align-items: stretch;
+  border-top: 1px solid var(--table);
+}
+
+.marks li:last-child {
+  border-bottom: 1px solid var(--table);
+}
+
+.marks button {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0.6rem 0.25rem;
+  border: 0;
+  background: transparent;
+  font-family: var(--titre);
+  text-align: left;
+  cursor: pointer;
+}
+
+.marks button:hover {
+  background: var(--voile);
+}
+
+.marks .marks__forget {
+  flex: none;
+  min-width: 44px;
+  padding: 0 0.6rem;
+  font-family: var(--texte);
+  color: var(--texte-second);
+}
+
+.notice {
+  display: grid;
+  gap: 1rem;
+  justify-items: start;
+}
+
+.notice dl {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.notice dl div {
+  display: flex;
+  gap: 0.6rem;
+}
+
+.notice dt {
+  flex: none;
+  width: 4rem;
+  color: var(--texte-second);
+}
+
+.notice__error {
+  padding-left: 0.9rem;
+  border-left: 3px solid var(--fil-clair);
+}
+
+.notice__progress {
+  display: grid;
+  gap: 0.4rem;
+  width: 100%;
+}
+
+.notice progress {
+  width: 100%;
+  height: 10px;
+  accent-color: var(--plan);
+}
+
+.notice__later {
+  color: var(--texte-second);
+}
+
+.reader__ask .failure {
+  border-color: var(--fil-clair);
+  background: var(--voile);
+}
+
+.reader__ask .button--quiet:hover {
+  background: var(--voile);
+}
+
+.reader__doubt {
+  padding: 0.7rem 1.5rem;
+  background: #fff;
+  border-left: 6px dotted var(--plan);
+}
+
+.reader__doubt:empty {
+  display: none;
+}
+
+.near-mark {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+}
+
+.near-mark i {
+  position: absolute;
+}
+
+.near-mark__line {
+  background: var(--proche);
+}
+
+.near-mark__outline {
+  border: 2px dotted var(--plan);
+  border-radius: 3px;
+}
+
+/* One side at a time. The hidden one keeps its size, so the page stays where it was. */
+@media (max-width: 62rem) {
+  .reader__sides {
+    display: flex;
+    padding: 0.25rem 1rem;
+    background: var(--voile);
+  }
+
+  .reader__sides button {
+    flex: 1;
+    min-height: 44px;
+    border: 0;
+    border-bottom: 3px solid transparent;
+    background: transparent;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .reader__sides button[aria-pressed="true"] {
+    border-color: var(--plan);
+  }
+
+  .reader__body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .reader__ask,
+  .reader__main {
+    grid-area: 1 / 1;
+  }
+
+  .reader__body[data-side="ask"] .reader__main,
+  .reader__body[data-side="page"] .reader__ask {
+    visibility: hidden;
+  }
+}

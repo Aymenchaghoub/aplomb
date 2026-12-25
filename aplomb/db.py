@@ -48,6 +48,15 @@ MIGRATIONS = [
     );
     CREATE INDEX vectors_by_passage ON vectors (passage_id);
     """,
+    """
+    CREATE TABLE questions (
+        id INTEGER PRIMARY KEY,
+        article_id INTEGER NOT NULL REFERENCES articles (id) ON DELETE CASCADE,
+        text TEXT NOT NULL,
+        asked_at TEXT NOT NULL,
+        UNIQUE (article_id, text)
+    );
+    """,
 ]
 
 

@@ -180,6 +180,29 @@ class Library:
             )
             return [{"id": row["id"], **json.loads(row["content"])} for row in rows]
 
+    def questions(self, article_id: int) -> list[dict]:
+        """The questions asked on this article, the last one first."""
+        with self._row(article_id) as (connection, _):
+            rows = connection.execute(
+                "SELECT id, text, asked_at FROM questions WHERE article_id = ? ORDER BY id DESC",
+                (article_id,),
+            )
+            return [dict(row) for row in rows]
+
+    def remember_question(self, article_id: int, text: str) -> None:
+        with self._row(article_id) as (connection, _):
+            connection.execute(
+                # Asked again, a question takes a new number: the highest one is the last asked.
+                "INSERT OR REPLACE INTO questions (article_id, text, asked_at) VALUES (?, ?, ?)",
+                (article_id, text, now()),
+            )
+
+    def forget_question(self, article_id: int, question_id: int) -> None:
+        with self._row(article_id) as (connection, _):
+            connection.execute(
+                "DELETE FROM questions WHERE id = ? AND article_id = ?", (question_id, article_id)
+            )
+
     def is_indexed(self, article_id: int, encoder: str) -> bool:
         return bool(self._vectors(article_id, encoder, "1", "LIMIT 1"))
 

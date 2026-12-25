@@ -28,6 +28,34 @@ export type Sheet = Article & {
   };
 };
 
+/** Left, bottom, right, top, in the coordinates of the PDF. */
+export type Box = [number, number, number, number];
+
+export type Passage = {
+  id: number;
+  page: number;
+  section: string | null;
+  kind: "paragraph" | "caption" | "table" | "reference";
+  raw: string;
+  text: string;
+  rects: Box[];
+  /** Why the place on the page is not certain, or nothing. */
+  problem: string;
+  table: { problem: string; rect: Box } | null;
+};
+
+export type Question = { id: number; text: string; asked_at: string };
+
+export type EncoderStatus = {
+  state: "absent" | "downloading" | "ready";
+  name: string;
+  licence: string;
+  source: string;
+  done: number;
+  total: number;
+  error: string | null;
+};
+
 export type Failure = {
   code: string;
   message: string;
@@ -109,6 +137,15 @@ export const api = {
   /** The answer may arrive after the page is closed: the browser still sends the request. */
   rememberPage: (id: number, page: number) =>
     call<Article>("PUT", `/articles/${id}/page`, { page }, undefined, true),
+  encoder: (signal?: AbortSignal) => call<EncoderStatus>("GET", "/encoder", undefined, signal),
+  downloadEncoder: () => call<EncoderStatus>("POST", "/encoder"),
+  cancelEncoder: () => call<EncoderStatus>("DELETE", "/encoder"),
+  search: (id: number, question: string, signal?: AbortSignal) =>
+    call<Passage[]>("POST", `/articles/${id}/search`, { question }, signal),
+  questions: (id: number, signal?: AbortSignal) =>
+    call<Question[]>("GET", `/articles/${id}/questions`, undefined, signal),
+  forgetQuestion: (id: number, question: number) =>
+    call<void>("DELETE", `/articles/${id}/questions/${question}`),
   startImport: (reference: string) => call<ImportJob>("POST", "/imports", { reference }),
   importStatus: (id: string, signal?: AbortSignal) =>
     call<ImportJob>("GET", `/imports/${id}`, undefined, signal),

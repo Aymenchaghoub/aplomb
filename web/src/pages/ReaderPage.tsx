@@ -1,10 +1,28 @@
 import { type FormEvent, useCallback, useEffect, useId, useRef, useState } from "react";
-import { type Article, api, type Failure as FailureData, failureOf } from "../api";
+import {
+  type Article,
+  api,
+  type Box,
+  type Failure as FailureData,
+  failureOf,
+  type Passage,
+} from "../api";
 import { Failure } from "../components/Failure";
 import { IdentityDialog } from "../components/IdentityDialog";
 import { type PdfHandle, PdfView, WrongFileError } from "../components/PdfView";
 import { Shell, Wordmark } from "../components/Shell";
+import { AskPanel } from "../reading/AskPanel";
+import { NearMark } from "../reading/NearMark";
+import { isInPlace } from "../reading/zone";
 import { Link } from "../router";
+
+/** The smallest zone that holds both. */
+const around = (a: Box, b: Box): Box => [
+  Math.min(a[0], b[0]),
+  Math.min(a[1], b[1]),
+  Math.max(a[2], b[2]),
+  Math.max(a[3], b[3]),
+];
 
 const ZOOMS = [0.5, 0.75, 1, 1.25, 1.5, 2, 3];
 
@@ -49,6 +67,10 @@ export function ReaderPage({ id }: { id: number }) {
   const [zoom, setZoom] = useState<number | null>(null);
   const [scale, setScale] = useState(1);
   const [isSheetOpen, setIsSheetOpen] = useState(false);
+  const [chosen, setChosen] = useState<Passage | null>(null);
+  const [isPlaced, setIsPlaced] = useState<boolean | null>(null);
+  const [isPdfOpen, setIsPdfOpen] = useState(false);
+  const [side, setSide] = useState<"ask" | "page">("ask");
   const pdf = useRef<PdfHandle>(null);
 
   useEffect(() => {
@@ -86,6 +108,38 @@ export function ReaderPage({ id }: { id: number }) {
       window.removeEventListener("pagehide", leave);
       leave();
     };
+  }, []);
+
+  // On a small screen the list of passages has just been hidden: the focus follows the reader.
+  useEffect(() => {
+    if (chosen && window.matchMedia("(max-width: 62rem)").matches) pdf.current?.focus();
+  }, [chosen]);
+
+  // The page opens at once. The highlight waits for the second reading of the zone.
+  useEffect(() => {
+    setIsPlaced(null);
+    const page = chosen && isPdfOpen && pdf.current?.page(chosen.page);
+    if (!chosen || !page) return;
+    if (chosen.problem) {
+      setIsPlaced(false);
+      pdf.current?.goTo(chosen.page);
+      return;
+    }
+    pdf.current?.goTo(chosen.page, chosen.rects.reduce(around));
+    let isCurrent = true;
+    isInPlace(page, chosen).then(
+      (found) => isCurrent && setIsPlaced(found),
+      () => isCurrent && setIsPlaced(false),
+    );
+    return () => {
+      isCurrent = false;
+    };
+  }, [chosen, isPdfOpen]);
+
+  const choose = useCallback((passage: Passage | null) => {
+    // A new object each time: choosing the same passage again brings its page back.
+    setChosen(passage && { ...passage });
+    if (passage) setSide("page");
   }, []);
 
   const refuse = useCallback((error: unknown) => {
@@ -135,43 +189,74 @@ export function ReaderPage({ id }: { id: number }) {
           <Link href="/bibliotheque">Bibliothèque</Link>
         </nav>
       </header>
-      <main className="reader__main">
-        <div className="reader__tools">
-          <PageField page={page} count={article.page_count} onGo={(p) => pdf.current?.goTo(p)} />
-          <fieldset className="zoom">
-            <legend className="visually-hidden">Zoom</legend>
-            <button
-              type="button"
-              aria-label="Réduire"
-              disabled={scale <= ZOOMS[0] + 0.01}
-              onClick={() => setZoom(ZOOMS.findLast((step) => step < scale - 0.01) ?? ZOOMS[0])}
-            >
-              −
-            </button>
-            <output aria-label="Niveau de zoom">{Math.round(scale * 100)} %</output>
-            <button
-              type="button"
-              aria-label="Agrandir"
-              disabled={scale >= 2.99}
-              onClick={() => setZoom(ZOOMS.find((step) => step > scale + 0.01) ?? 3)}
-            >
-              +
-            </button>
-            <button type="button" aria-pressed={zoom === null} onClick={() => setZoom(null)}>
-              Largeur
-            </button>
-          </fieldset>
+      <div className="reader__sides">
+        <button type="button" aria-pressed={side === "ask"} onClick={() => setSide("ask")}>
+          Questions
+        </button>
+        <button type="button" aria-pressed={side === "page"} onClick={() => setSide("page")}>
+          Article
+        </button>
+      </div>
+      <main className="reader__body" data-side={side}>
+        <section className="reader__ask" aria-label="Questions">
+          <AskPanel articleId={article.id} chosen={chosen} onChoose={choose} />
+        </section>
+        <div className="reader__main">
+          <div className="reader__tools">
+            <PageField page={page} count={article.page_count} onGo={(p) => pdf.current?.goTo(p)} />
+            <fieldset className="zoom">
+              <legend className="visually-hidden">Zoom</legend>
+              <button
+                type="button"
+                aria-label="Réduire"
+                disabled={scale <= ZOOMS[0] + 0.01}
+                onClick={() => setZoom(ZOOMS.findLast((step) => step < scale - 0.01) ?? ZOOMS[0])}
+              >
+                −
+              </button>
+              <output aria-label="Niveau de zoom">{Math.round(scale * 100)} %</output>
+              <button
+                type="button"
+                aria-label="Agrandir"
+                disabled={scale >= 2.99}
+                onClick={() => setZoom(ZOOMS.find((step) => step > scale + 0.01) ?? 3)}
+              >
+                +
+              </button>
+              <button type="button" aria-pressed={zoom === null} onClick={() => setZoom(null)}>
+                Largeur
+              </button>
+            </fieldset>
+          </div>
+          <p className="visually-hidden" role="status">
+            {chosen && isPlaced && `Passage entouré, page ${chosen.page}.`}
+          </p>
+          <p className="reader__doubt" role="status">
+            {chosen && isPlaced === false && (
+              <>
+                <strong>Position incertaine.</strong> Le passage est à la page {chosen.page}, mais
+                Aplomb n’est pas sûr de l’endroit exact : il ne surligne rien.
+              </>
+            )}
+          </p>
+          <PdfView
+            ref={pdf}
+            articleId={article.id}
+            sha256={article.sha256}
+            initialPage={article.last_page}
+            zoom={zoom}
+            onScale={setScale}
+            onZoom={setZoom}
+            onPage={setPage}
+            onError={refuse}
+            onOpen={() => setIsPdfOpen(true)}
+            overlay={(sheet, scale) =>
+              chosen && isPlaced && sheet.pageNumber === chosen.page ? (
+                <NearMark passage={chosen} page={sheet} scale={scale} />
+              ) : null
+            }
+          />
         </div>
-        <PdfView
-          ref={pdf}
-          articleId={article.id}
-          sha256={article.sha256}
-          initialPage={article.last_page}
-          zoom={zoom}
-          onScale={setScale}
-          onPage={setPage}
-          onError={refuse}
-        />
       </main>
       {isSheetOpen && <IdentityDialog id={article.id} onClose={() => setIsSheetOpen(false)} />}
     </div>
