@@ -28,12 +28,20 @@ async function isWhereItWasRead(page: PDFPageProxy, target: Target): Promise<boo
   return isDrawnAt(page, target.figures[0], target.expected);
 }
 
-/** What has to be seen: the figure on the width of its passage, or the passage. */
-function zoneOf(target: Target): Box {
-  const whole = target.passage.rects.reduce(around);
-  if (target.kind === "unsure" || !target.figures?.length) return whole;
-  const [left, bottom, right, top] = target.figures[0];
-  return [Math.min(whole[0], left), bottom, Math.max(whole[2], right), top];
+/** What is best to see together, down to what must be seen. A table comes with its title. */
+function zonesOf(target: Target): Box[] {
+  const { passage } = target;
+  const title = passage.rects.reduce(around);
+  const table = passage.table && !passage.table.problem ? passage.table.rect : null;
+  if (target.kind === "unsure" || !target.figures?.length)
+    return table ? [around(title, table), title] : [title];
+  const [figure] = target.figures;
+  const [left, bottom, right, top] = figure;
+  const row: Box = [Math.min(title[0], left), bottom, Math.max(title[2], right), top];
+  if (!table) return [row, figure];
+  // From its first line, which names the columns, down to the figure.
+  const columns = around([table[0], table[3], table[2], table[3]], row);
+  return [around(title, columns), columns, row, figure];
 }
 
 const ZOOMS = [0.5, 0.75, 1, 1.25, 1.5, 2, 3];
@@ -140,7 +148,7 @@ export function ReaderPage({ id }: { id: number }) {
       pdf.current?.goTo(number);
       return;
     }
-    pdf.current?.goTo(number, zoneOf(target));
+    pdf.current?.goTo(number, zonesOf(target));
     let isCurrent = true;
     isWhereItWasRead(page, target).then(
       (found) => isCurrent && setIsPlaced(found),

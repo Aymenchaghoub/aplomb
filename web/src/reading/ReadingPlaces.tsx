@@ -50,7 +50,7 @@ export function ReadingPlaces({ question, reading, target, onChoose, onSearch }:
           </ul>
         </>
       )}
-      <button type="button" className="button near__search" onClick={onSearch}>
+      <button type="button" className="button button--quiet near__search" onClick={onSearch}>
         Chercher dans tout l’article
       </button>
     </section>

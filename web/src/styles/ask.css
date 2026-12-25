@@ -82,6 +82,11 @@
   color: var(--texte-second);
 }
 
+.near__warning {
+  margin: 0.35rem 0 0.75rem;
+  font-weight: 700;
+}
+
 .near__tables {
   margin: 1.25rem 0 0.5rem;
   font-size: 1rem;
@@ -130,7 +135,7 @@
   font-family: var(--titre);
   line-height: 1.5;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 4;
+  -webkit-line-clamp: 3;
 }
 
 .passage[aria-current] .passage__text {
@@ -180,13 +185,34 @@
 }
 
 .tools {
-  display: grid;
-  gap: 1.25rem;
-  padding: 1rem 0 0.75rem 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  padding: 0.6rem 0 0.25rem 1rem;
 }
 
-.tools h3 {
-  font-size: 1.1rem;
+.tools .button {
+  min-height: 44px;
+  padding: 0 1rem;
+}
+
+.tools__words {
+  align-content: center;
+}
+
+.tools__words[open] {
+  flex-basis: 100%;
+}
+
+.tools__words summary {
+  min-height: 44px;
+  padding: 0.6rem 0;
+  cursor: pointer;
+}
+
+.tools__words h3 {
+  display: inline;
+  font-size: 1rem;
 }
 
 .tools__said:empty {
