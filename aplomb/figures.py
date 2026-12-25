@@ -33,6 +33,19 @@ UNITS = {
     "mib": "Mio",
     "ko": "ko",
     "kb": "ko",
+    "kilooctets": "ko",
+    "kilobytes": "ko",
+    "mégaoctets": "Mo",
+    "megabytes": "Mo",
+    "gigaoctets": "Go",
+    "gigabytes": "Go",
+    "téraoctets": "To",
+    "terabytes": "To",
+    "kbit": "kbit",
+    "mbit": "Mbit",
+    "gbit": "Gbit",
+    "gbps": "Gbit/s",
+    "mbps": "Mbit/s",
     "octets": "octets",
     "octet": "octets",
     "bytes": "octets",
@@ -42,6 +55,15 @@ UNITS = {
     "ms": "ms",
     "millisecondes": "ms",
     "milliseconds": "ms",
+    "milliseconde": "ms",
+    "millisecond": "ms",
+    "µs": "µs",  # micro sign
+    "μs": "µs",  # Greek letter
+    "microsecondes": "µs",
+    "microseconds": "µs",
+    "ns": "ns",
+    "nanosecondes": "ns",
+    "nanoseconds": "ns",
     "secondes": "s",
     "seconde": "s",
     "seconds": "s",
@@ -78,6 +100,15 @@ UNITS = {
     "x": "fois",
     "kwh": "kWh",
     "watts": "W",
+    "watt": "W",
+    "kw": "kW",
+    "kilowatts": "kW",
+    "megawatts": "MW",
+    "mégawatts": "MW",
+    "hz": "Hz",
+    "khz": "kHz",
+    "mhz": "MHz",
+    "ghz": "GHz",
     "euros": "€",
     "€": "€",
     "dollars": "$",
@@ -244,10 +275,31 @@ _PLACE = re.compile(
 )
 
 
+_NAME = re.compile(r"(?<![\w])[^\W\d_][\w]*(?:-?\d[\w.]*\w|-?\d)(?:-[\w]+)*")
+_WORD = re.compile(r"[^\s()\[\]«»,;:!?]+")
+
+
 def names(text: str) -> list[str]:
     """Names that hold a digit, such as « A2C », « GPT-4 » or « NF4 ». They are not figures."""
-    found = re.findall(r"(?<![\w])[^\W\d_][\w]*(?:-?\d[\w.]*\w|-?\d)(?:-[\w]+)*", text)
-    return [name for name in found if not re.fullmatch(r"(?:1er|1re)", name)]
+    return _NAME.findall(text)
+
+
+def words_with_digits(text: str) -> set[str]:
+    return {squash(word) for word in _WORD.findall(text) if re.search(r"\d", word)}
+
+
+def unread(text: str, found: list[Figure]) -> list[str]:
+    """The words whose digits are neither a figure nor a name: « 4h30 », « 3D », « 6e »."""
+    spans = [(figure.start, figure.end) for figure in found]
+    spans += [match.span() for match in _NAME.finditer(text)]
+    return [
+        word[0].strip(".’'")
+        for word in _WORD.finditer(text)
+        if any(
+            not any(start <= word.start() + digit.start() < end for start, end in spans)
+            for digit in re.finditer(r"\d", word[0])
+        )
+    ]
 
 
 def figures(text: str, language: str) -> list[Figure]:

@@ -5,9 +5,11 @@ from __future__ import annotations
 import threading
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from typing import Annotated
 
 import httpx
 from fastapi import APIRouter, FastAPI, Request
+from fastapi import Path as PathParam
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse, Response
 from pydantic import BaseModel, Field
@@ -181,6 +183,7 @@ def create_app(
 
 
 router = APIRouter()
+RowId = Annotated[int, PathParam(ge=1, le=2**63 - 1)]  # what SQLite can hold
 
 
 def _library(request: Request) -> Library:
@@ -227,20 +230,22 @@ def cancel_encoder(request: Request) -> dict:
 
 
 @router.post("/articles/{article_id}/search")
-def search(article_id: int, body: SearchRequest, request: Request) -> list[dict]:
+def search(article_id: RowId, body: SearchRequest, request: Request) -> list[dict]:
     return request.app.state.searcher.search(article_id, body.question)
 
 
 @router.get("/articles/{article_id}/questions")
-def questions(article_id: int, request: Request) -> list[dict]:
+def questions(article_id: RowId, request: Request) -> list[dict]:
     return _library(request).questions(article_id)
 
 
 @router.delete(
     "/articles/{article_id}/questions/{question_id}", status_code=204, response_model=None
 )
-def forget_question(article_id: int, question_id: int, request: Request) -> None:
-    _library(request).forget_question(article_id, question_id)
+def forget_question(article_id: RowId, question_id: RowId, request: Request) -> None:
+    question = _library(request).forget_question(article_id, question_id)
+    if question is not None:
+        request.app.state.writing.forget(article_id, question)
 
 
 @router.get("/writing")
@@ -254,12 +259,12 @@ def switch_writing(body: WritingRequest, request: Request) -> dict:
 
 
 @router.post("/articles/{article_id}/answers", status_code=202)
-def write_answer(article_id: int, body: AnswerRequest, request: Request) -> dict:
+def write_answer(article_id: RowId, body: AnswerRequest, request: Request) -> dict:
     return request.app.state.writing.start(article_id, body.question, body.passage_ids)
 
 
 @router.post("/articles/{article_id}/answers/kept")
-def kept_answer(article_id: int, body: SearchRequest, request: Request) -> dict | None:
+def kept_answer(article_id: RowId, body: SearchRequest, request: Request) -> dict | None:
     """The answer already written for this question. A POST: a question never goes in an address."""
     return _library(request).answer(article_id, body.question)
 
@@ -280,22 +285,23 @@ def articles(request: Request) -> list[dict]:
 
 
 @router.get("/articles/{article_id}")
-def article(article_id: int, request: Request) -> dict:
+def article(article_id: RowId, request: Request) -> dict:
     return _library(request).article(article_id)
 
 
 @router.delete("/articles/{article_id}", status_code=204, response_model=None)
-def delete_article(article_id: int, request: Request) -> None:
+def delete_article(article_id: RowId, request: Request) -> None:
     _library(request).delete(article_id)
+    request.app.state.writing.forget(article_id)
 
 
 @router.get("/articles/{article_id}/identity")
-def identity(article_id: int, request: Request) -> dict:
+def identity(article_id: RowId, request: Request) -> dict:
     return _library(request).identity(article_id)
 
 
 @router.post("/articles/{article_id}/identity")
-def refresh_identity(article_id: int, request: Request) -> dict:
+def refresh_identity(article_id: RowId, request: Request) -> dict:
     """Ask arXiv again. Nothing changes if it does not answer."""
     library, arxiv = _library(request), request.app.state.arxiv
     article = library.article(article_id)
@@ -313,12 +319,12 @@ def refresh_identity(article_id: int, request: Request) -> dict:
 
 
 @router.get("/articles/{article_id}/passages")
-def article_passages(article_id: int, request: Request) -> list[dict]:
+def article_passages(article_id: RowId, request: Request) -> list[dict]:
     return _library(request).passages(article_id)
 
 
 @router.get("/articles/{article_id}/pdf")
-def article_pdf(article_id: int, request: Request) -> FileResponse:
+def article_pdf(article_id: RowId, request: Request) -> FileResponse:
     return FileResponse(
         _library(request).pdf(article_id),
         media_type="application/pdf",
@@ -326,5 +332,5 @@ def article_pdf(article_id: int, request: Request) -> FileResponse:
 
 
 @router.put("/articles/{article_id}/page")
-def remember_page(article_id: int, body: PageRequest, request: Request) -> dict:
+def remember_page(article_id: RowId, body: PageRequest, request: Request) -> dict:
     return _library(request).remember_page(article_id, body.page)

@@ -223,8 +223,16 @@ class TestPrompt:
         assert "ignore-les" in INSTRUCTIONS
 
     def test_the_model_can_only_cite_a_passage_it_received(self):
-        claims = shape(3)["properties"]["affirmations"]
-        assert claims["items"]["properties"]["passage"]["enum"] == [1, 2, 3]
+        for output_ in shape(3)["anyOf"]:
+            claims = output_["properties"]["affirmations"]
+            assert claims["items"]["properties"]["passage"]["enum"] == [1, 2, 3]
+
+    def test_an_empty_list_can_only_be_a_declared_abstention(self):
+        answers, abstention = (one["properties"] for one in shape(3)["anyOf"])
+        assert answers["affirmations"]["minItems"] == 1
+        assert answers["abstention"]["enum"] == ["aucune"]
+        assert abstention["affirmations"]["maxItems"] == 0
+        assert abstention["abstention"]["enum"] == ["totale"]
 
     @pytest.mark.parametrize(
         "sentence",
@@ -279,6 +287,19 @@ class TestCancel:
         writer.close()
         server.close()
 
+    def test_a_model_that_never_answers_blocks_neither_the_next_answer_nor_the_end(self):
+        """The request is sent, and even the first line of the answer never comes."""
+        server = socket.create_server(("127.0.0.1", 0))
+        cancelled = threading.Event()
+        threading.Timer(0.3, cancelled.set).start()
+        writer = Ollama(f"http://127.0.0.1:{server.getsockname()[1]}", MODEL, longest_wait=8)
+        begin = time.monotonic()
+        with pytest.raises(Cancelled):
+            writer.write("", "", {}, cancelled)
+        assert time.monotonic() - begin < 3
+        writer.close()
+        server.close()
+
 
 class TestKept:
     def kept(self, app: App, article: int, question: str = LIMITS) -> dict | None:
@@ -301,6 +322,29 @@ class TestKept:
         for path in app.settings.data_dir.glob("aplomb.sqlite3*"):
             assert b"zanzibar" not in path.read_bytes(), path.name
 
+    def test_forgetting_a_question_while_its_answer_is_written(self, app, article, ollama):
+        ollama.hold.clear()
+        job = start(app, article)
+        finish(app, job, ("writing",))
+        (question,) = app.http.get(f"/api/articles/{article}/questions").json()
+        app.http.delete(f"/api/articles/{article}/questions/{question['id']}")
+        assert app.http.get(f"/api/answers/{job['id']}").status_code == 404
+        ollama.hold.set()
+        written(app, article, SCORES)  # one at a time: the first one is over
+        assert self.kept(app, article) is None
+        assert [trace["question"] for trace in traces(app)] == [SCORES]
+
+    @pytest.mark.parametrize("what", ["question", "article"])
+    def test_a_finished_job_does_not_outlive_what_was_deleted(self, app, article, what):
+        job = start(app, article)
+        assert finish(app, job)["state"] == "done"
+        address = f"/api/articles/{article}"
+        if what == "question":
+            (question,) = app.http.get(f"{address}/questions").json()
+            address += f"/questions/{question['id']}"
+        app.http.delete(address)
+        assert app.http.get(f"/api/answers/{job['id']}").status_code == 404
+
     def test_deleting_the_article_erases_everything(self, app, article):
         written(app, article)
         app.http.delete(f"/api/articles/{article}")
@@ -321,3 +365,9 @@ class TestKept:
         with running(settings, arxiv, hub, ollama) as app:
             assert [trace["question"] for trace in traces(app)] == [SCORES]
             assert self.kept(app, article), "the answer itself is kept with the article"
+
+    def test_a_number_too_big_for_the_database_is_refused(self, app, article):
+        huge = 2**63
+        for address in ("", "/questions", "/passages", "/identity"):
+            assert app.http.get(f"/api/articles/{huge}{address}").status_code == 422, address
+        assert app.http.delete(f"/api/articles/{article}/questions/{huge}").status_code == 422

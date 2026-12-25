@@ -10,8 +10,8 @@ import json
 import re
 from dataclasses import replace
 
-from aplomb.control import Checked, Claim, check, other_value
-from aplomb.figures import figures, names
+from aplomb.control import ADDRESS, Checked, Claim, check, other_value, table_value
+from aplomb.figures import figures, names, words_with_digits
 
 MOST_CLAIMS = 4
 LONGEST_TABLE = 2600  # characters
@@ -62,18 +62,23 @@ def shape(count: int) -> dict:
         "valeur": text,
         "phrase": text,
     }
-    return {
-        "type": "object",
-        "properties": {
-            "affirmations": {
-                "type": "array",
-                "maxItems": MOST_CLAIMS,
-                "items": {"type": "object", "properties": claim, "required": list(claim)},
-            },
-            "abstention": {"type": "string", "enum": list(ABSTENTIONS)},
+    item = {"type": "object", "properties": claim, "required": list(claim)}
+
+    def output(claims: dict, abstention: str) -> dict:
+        fields = {
+            "affirmations": {"type": "array", "items": item, **claims},
+            "abstention": {"type": "string", "enum": [abstention]},
             "partie_sans_reponse": text,
-        },
-        "required": ["affirmations", "abstention", "partie_sans_reponse"],
+        }
+        return {"type": "object", "properties": fields, "required": list(fields)}
+
+    # Claims, or a declared abstention: an empty list with « aucune » says nothing usable.
+    none, total = ABSTENTIONS
+    return {
+        "anyOf": [
+            output({"minItems": 1, "maxItems": MOST_CLAIMS}, none),
+            output({"maxItems": 0}, total),
+        ]
     }
 
 
@@ -183,10 +188,13 @@ def assemble(
     trace: list[dict] = []
     withdrawn: list[dict] = []
     uncheckable = 0
+    refused: set = set()  # the figures that may not come back anywhere
     sentences: list[tuple[set[str], int]] = []
     for claim in claims:
         result = check(claim, passages, question)
         trace.append({"claim": vars(claim), "status": result.status, "reason": result.reason})
+        if result.status in {"withdrawn", "uncheckable"}:
+            refused |= {figure.value for figure in figures(claim.sentence, "fr")}
         if result.status == "withdrawn":
             if 0 < claim.passage <= len(passages):
                 cited = passages[claim.passage - 1]
@@ -198,14 +206,13 @@ def assemble(
             continue
         sentences.append((said, claim.passage))
         passage = passages[claim.passage - 1]
-        if result.status == "table" and (other := _other(claim, result, passage, article)):
+        if other := _other(claim, result, passage, article):
             result.status = "two_values"
             result.other = {
                 "passage_id": other["passage"]["id"],
                 "page": other["passage"]["page"],
                 "section": other["passage"]["section"],
-                "value": other["value"],
-                "rects": other["rects"],
+                **{key: other[key] for key in ("value", "claimed", "rects", "table", "place")},
             }
             trace[-1]["status"] = "two_values"
         shown.append(_shown(result, passage))
@@ -218,7 +225,7 @@ def assemble(
     answer = {
         "state": state,
         "claims": shown,
-        "missing": _part(part, question) if shown else None,
+        "missing": _part(part, question, refused) if shown else None,
         "withdrawn": withdrawn,
         "uncheckable": uncheckable,
         "passage_ids": [passage["id"] for passage in passages],
@@ -232,7 +239,12 @@ def _is_repeated(said: set[str], passage: int, former: set[str], cited: int) -> 
 
 
 def _other(claim: Claim, result: Checked, passage: dict, article: list[dict]) -> dict | None:
-    """The row and the column may have been found by the control: use the place it established."""
+    """Another value of the article for the same thing, whichever side the claim comes from."""
+    if result.status == "text":
+        return table_value(result.sentence, passage, article)
+    if result.status != "table":
+        return None
+    # The row and the column may have been found by the control: use the place it established.
     place = result.provenance
     settled = replace(claim, row=place["row"], column=place["column"], group=place["group"] or "")
     return other_value(settled, passage, article)
@@ -253,20 +265,23 @@ def _shown(result: Checked, passage: dict) -> dict:
     }
 
 
-def _part(part: str, question: str) -> str | None:
+def _part(part: str, question: str, refused: set) -> str | None:
     """The part of the question declared without an answer, if it names one.
 
     It is written by the model: a comment, a new figure, a new name, or the whole question again
     is not a part of the question. The small models tested write one of these most of the time.
     """
     part = " ".join(part.split()).strip(" .")
-    given = {figure.value for figure in figures(question, "fr")}
+    given = {(figure.value, figure.unit) for figure in figures(question, "fr")}
+    written = figures(part, "fr")
     words = set(re.findall(r"\w{4,}", part.lower()))
     asked = set(re.findall(r"\w{4,}", question.lower()))
     is_a_part = bool(words) and len(words & asked) >= 0.8 * len(words)
     is_whole = len(words & asked) > 0.7 * len(asked)
-    is_plain = len(part) <= 160 and not re.search(r"https?:|www\.|[<>`*\[\]]", part)
-    has_new_figure = any(figure.value not in given for figure in figures(part, "fr"))
+    is_plain = len(part) <= 160 and not ADDRESS.search(part) and not re.search(r"[<>`*\[\]]", part)
+    has_new_figure = any(
+        (f.value, f.unit) not in given or f.value in refused for f in written
+    ) or not words_with_digits(part) <= words_with_digits(question)
     has_new_name = any(name.lower() not in question.lower() for name in names(part))
     if is_a_part and is_plain and not (is_whole or has_new_figure or has_new_name):
         return part

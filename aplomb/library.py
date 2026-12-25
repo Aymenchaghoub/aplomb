@@ -214,20 +214,38 @@ class Library:
                 (article_id, text, now()),
             )
 
-    def forget_question(self, article_id: int, question_id: int) -> None:
+    def keep_question(self, article_id: int, text: str) -> None:
+        """An answer belongs to a question of the thread: this one is there, wherever it is."""
+        with self._row(article_id) as (connection, _):
+            connection.execute(
+                "INSERT OR IGNORE INTO questions (article_id, text, asked_at) VALUES (?, ?, ?)",
+                (article_id, text, now()),
+            )
+
+    @staticmethod
+    def _check_asked(connection: sqlite3.Connection, article_id: int, text: str) -> None:
+        """A question forgotten while its answer was written takes the answer with it."""
+        if not connection.execute(
+            "SELECT 1 FROM questions WHERE article_id = ? AND text = ?", (article_id, text)
+        ).fetchone():
+            raise NotFoundError("no_question", "Cette question a été oubliée.")
+
+    def forget_question(self, article_id: int, question_id: int) -> str | None:
+        """The text of the question that was forgotten, if there was one."""
         with self._row(article_id) as (connection, _):
             place = "WHERE id = ? AND article_id = ?"
             row = connection.execute(
                 f"SELECT text FROM questions {place}", (question_id, article_id)
             ).fetchone()
             if row is None:
-                return
+                return None
             connection.execute(f"DELETE FROM questions {place}", (question_id, article_id))
             for table in ("answers", "traces"):  # what was written for it goes with it
                 connection.execute(
                     f"DELETE FROM {table} WHERE article_id = ? AND question = ?",
                     (article_id, row["text"]),
                 )
+            return row["text"]
 
     def setting(self, name: str) -> str | None:
         with self.db.connect() as connection:
@@ -241,6 +259,7 @@ class Library:
 
     def save_answer(self, article_id: int, question: str, model: str, answer: dict) -> None:
         with self._row(article_id) as (connection, _):
+            self._check_asked(connection, article_id, question)
             connection.execute(
                 "INSERT OR REPLACE INTO answers (article_id, question, model, written_at, content)"
                 " VALUES (?, ?, ?, ?, ?)",
@@ -270,6 +289,7 @@ class Library:
     def save_trace(self, article_id: int, trace: dict) -> None:
         """What the model wrote, false values included. Never shown, and kept 30 days."""
         with self._row(article_id) as (connection, _):
+            self._check_asked(connection, article_id, trace["question"])
             connection.execute(
                 "INSERT INTO traces (article_id, question, written_at, content)"
                 " VALUES (?, ?, ?, ?)",

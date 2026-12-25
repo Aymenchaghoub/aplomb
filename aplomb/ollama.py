@@ -52,6 +52,8 @@ class Ollama:
         self._http = httpx.Client(
             base_url=address if self.is_allowed else "http://127.0.0.1",
             timeout=httpx.Timeout(longest_wait, connect=2),
+            # One connection for each request: cutting it is the only way to stop the model.
+            limits=httpx.Limits(max_keepalive_connections=0),
             transport=transport,
             trust_env=False,  # a proxy would carry the text away
             follow_redirects=False,
@@ -102,52 +104,54 @@ class Ollama:
             },
         }
         pieces: list[str] = []
-        closing = threading.Event()
+        finished = threading.Event()
+        streams: list = []
+
+        def trace(event: str, info: dict) -> None:
+            if event == "connection.connect_tcp.complete":
+                streams.append(info["return_value"])
+
+        # It starts before the request: the first line of the answer may take minutes to come.
+        watcher = threading.Thread(
+            target=_cut_when, args=(streams, cancelled, finished), daemon=True
+        )
+        watcher.start()
         try:
-            with self._http.stream("POST", "/api/chat", json=body) as response:
-                watcher = threading.Thread(
-                    target=self._close_when, args=(response, cancelled, closing), daemon=True
-                )
-                watcher.start()
-                try:
-                    if response.status_code != 200:
-                        raise WriterError(f"code {response.status_code}")
-                    for line in response.iter_lines():
-                        if cancelled.is_set():
-                            raise Cancelled
-                        if not line:
-                            continue
-                        part = json.loads(line)
-                        if "error" in part:
-                            raise WriterError(str(part["error"])[:200])
-                        pieces.append(part["message"]["content"])
-                        on_progress(len(pieces))
-                        if part.get("done"):
-                            return "".join(pieces), _cost(part)
-                finally:
-                    closing.set()
-                    watcher.join()
+            with self._http.stream(
+                "POST", "/api/chat", json=body, extensions={"trace": trace}
+            ) as response:
+                if response.status_code != 200:
+                    raise WriterError(f"code {response.status_code}")
+                for line in response.iter_lines():
+                    if cancelled.is_set():
+                        raise Cancelled
+                    if not line:
+                        continue
+                    part = json.loads(line)
+                    if "error" in part:
+                        raise WriterError(str(part["error"])[:200])
+                    pieces.append(part["message"]["content"])
+                    on_progress(len(pieces))
+                    if part.get("done"):
+                        return "".join(pieces), _cost(part)
         except (httpx.HTTPError, httpx.StreamError, ValueError, KeyError, TypeError) as error:
             if cancelled.is_set():
                 raise Cancelled from error
             raise WriterError(type(error).__name__) from error
+        finally:
+            finished.set()
+            watcher.join()
         if cancelled.is_set():
             raise Cancelled
         raise WriterError("réponse interrompue")
 
-    @staticmethod
-    def _close_when(
-        response: httpx.Response, cancelled: threading.Event, closing: threading.Event
-    ) -> None:
-        """Nothing arrives while the model reads the passages: do not wait for its first word."""
-        while not closing.wait(0.2):
-            if cancelled.is_set():
-                stream = response.extensions.get("network_stream")
-                if stream is not None:
-                    socket = stream.get_extra_info("socket")
-                    if socket is not None:
-                        _shut(socket)
-                return
+
+def _cut_when(streams: list, cancelled: threading.Event, finished: threading.Event) -> None:
+    """Nothing arrives while the model reads the passages: do not wait for its first word."""
+    while not finished.wait(0.2):
+        if cancelled.is_set():
+            for stream in streams:
+                _shut(stream.get_extra_info("socket"))
 
 
 def _shut(socket) -> None:

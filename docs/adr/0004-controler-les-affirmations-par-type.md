@@ -23,9 +23,23 @@ Observé sur de vraies sorties, avec *Attention Is All You Need* :
 - **Copie en anglais, remarque sur la question, phrase vide.** Ce ne sont pas des explications en français : elles sont retirées ou ignorées.
 - **Même fait répété.** Une seule des phrases presque identiques est affichée.
 
+### Ce que la phrase dit de la cellule
+
+La bonne cellule ne suffit pas : la phrase peut parler d'autre chose. Une affirmation est retirée si la phrase :
+
+- emploie un mot propre à une autre ligne, par exemple « grand » ou « ensemble » ;
+- nomme une autre paire de langues que la colonne, ou la même dans l'autre sens ;
+- nomme la mesure d'une autre colonne, par exemple « le coût » pour un score ;
+- donne une autre unité que l'article ;
+- contient des chiffres qu'Aplomb ne sait pas lire, comme « 4h30 », et que le passage ne contient pas.
+
+Ces règles comparent des mots connus. Une phrase fausse écrite avec d'autres mots peut passer : c'est pourquoi la ligne et la colonne retrouvées sont toujours affichées à côté.
+
 ### Deux valeurs dans l'article
 
 Quand le texte donne, pour la même ligne et la même condition, une valeur différente de celle du tableau, le statut devient « Deux valeurs dans l'article ». Les deux endroits sont montrés et Aplomb ne choisit pas. C'est le cas des scores 41,8 (tableau 2) et 41,0 (section 6.1) d'*Attention Is All You Need*.
+
+La comparaison marche dans les deux sens : la phrase peut reprendre la valeur du tableau ou celle du texte. « Our big model » désigne la ligne « Transformer (big) », mais « our big LSTM » désigne un autre modèle.
 
 La recherche est volontairement étroite : elle peut manquer un second endroit. L'interface ne dit donc jamais qu'il n'existe qu'une valeur.
 

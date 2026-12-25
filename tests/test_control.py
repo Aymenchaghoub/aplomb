@@ -337,20 +337,26 @@ class TestTwoValues:
         (shown,) = answer["claims"]
         assert (shown["status"], shown["other"]["value"]) == ("two_values", "41.0")
 
+    def test_the_value_of_the_text_shows_the_one_of_the_table(self):
+        (table,) = table_page()
+        (text,) = text_page("On English-to-French, our big model has a BLEU score of 41.0 today.")
+        table["id"], text["id"] = 1, 2
+        for sentence, status in (
+            ("Le Transformer (big) obtient 41,0 de l’anglais au français.", "two_values"),
+            ("Le score obtenu est de 41,0.", "two_values"),
+            ("Le Transformer (base) obtient 41,0.", "text"),
+            ("Le modèle obtient 41,0 de l’anglais à l’allemand.", "text"),
+        ):
+            answer, _ = assemble("", [Claim(sentence, 1)], "aucune", "", [text], [table, text])
+            (shown,) = answer["claims"]
+            assert shown["status"] == status, sentence
+            if status == "two_values":
+                other = shown["other"]
+                assert (other["claimed"], other["value"]) == ("41.0", "41.8")
+                assert (other["table"], other["place"]) == ("Tableau 2", "Transformer (big), EN-FR")
+
     def test_a_cost_is_never_compared_with_a_score(self):
-        page = Page()
-        page.write(100, 140, "Table 2: BLEU scores.")
-        page.rule(150)
-        page.write(220, 164, "BLEU")
-        page.write(300, 164, "Cost")
-        page.rule(167, 215, 260)
-        page.rule(167, 295, 340)
-        page.row(178, "Model", "EN-FR", "EN-FR")
-        page.rule(183)
-        page.row(197, "Transformer (base)", "38.1", "3.3")
-        page.row(211, "Transformer (big)", "41.8", "2.3")
-        page.rule(216)
-        (table,) = [passage for passage in passages_of(page) if passage["table"]]
+        (table,) = grouped_page()
         assert [c["group"] for c in table["table"]["columns"]] == ["BLEU", "Cost"]
         text = text_page("On English-to-French, our big model achieves a BLEU score of 41.0 now.")
         for group, other in (("BLEU", True), ("Cost", False)):
@@ -430,3 +436,143 @@ class TestNeighbouringRows:
 def test_a_remark_of_the_model_is_not_a_claim(sentence: str):
     (table,) = table_page()
     assert check(Claim(sentence, 1), [table]).status == "withdrawn"
+
+
+def grouped_page() -> list[dict]:
+    """Two groups of columns, and the same name of column under each."""
+    page = Page()
+    page.write(100, 140, "Table 2: BLEU scores.")
+    page.rule(150)
+    page.write(220, 164, "BLEU")
+    page.write(300, 164, "Cost")
+    page.rule(167, 215, 260)
+    page.rule(167, 295, 340)
+    page.row(178, "Model", "EN-FR", "EN-FR")
+    page.rule(183)
+    page.row(197, "Transformer (base)", "38.1", "3.3")
+    page.row(211, "Transformer (big)", "41.8", "2.3")
+    page.rule(216)
+    return [passage for passage in passages_of(page) if passage["table"]]
+
+
+class TestReviewed:
+    """False or misplaced figures that an outside review got through the first control."""
+
+    @pytest.mark.parametrize(
+        "sentence",
+        [
+            "Le grand Transformer obtient 23,75 de l’anglais au français.",
+            "Le grand Transformer obtient un score de 23,75.",
+            "ByteNet obtient 23,75 de l’anglais au français.",
+            "ByteNet obtient 23,75 en français.",
+            "ByteNet obtient 23,75 de l’allemand à l’anglais.",
+        ],
+    )
+    def test_the_words_of_the_sentence_against_the_announced_cell(self, sentence):
+        claim = table_claim(sentence, "ByteNet", "EN-DE", "23.75")
+        assert check(claim, table_page()).status == "withdrawn"
+
+    @pytest.mark.parametrize(
+        "sentence",
+        [
+            "ByteNet obtient 23,75 de l’anglais à l’allemand.",
+            "ByteNet obtient 23,75 en traduction vers l’allemand.",
+            "ByteNet obtient un score BLEU de 23,75.",
+        ],
+    )
+    def test_the_right_languages_are_kept(self, sentence):
+        claim = table_claim(sentence, "ByteNet", "EN-DE", "23.75")
+        assert check(claim, table_page()).status == "table"
+
+    @pytest.mark.parametrize(
+        ("sentence", "group", "column"),
+        [
+            ("Le coût du Transformer (big) est de 41,8.", "Cost", ""),
+            ("Le coût du Transformer (big) est de 41,8.", "", ""),
+            ("Le coût du Transformer (big) est de 41,8.", "BLEU", "EN-FR"),
+            ("Le Transformer (big) obtient 41,8.", "Cost", ""),
+        ],
+    )
+    def test_the_announced_group_is_never_ignored(self, sentence, group, column):
+        claim = table_claim(sentence, "Transformer (big)", column, "41.8", group=group)
+        assert check(claim, grouped_page()).status == "withdrawn"
+
+    def test_the_right_group_settles_a_forgotten_column(self):
+        claim = table_claim(
+            "Le coût du Transformer (big) est de 2,3.", "Transformer (big)", "", "2.3", group="Cost"
+        )
+        assert check(claim, grouped_page()).provenance["group"] == "Cost"
+
+    @pytest.mark.parametrize("unit", ["mégaoctets", "Mo", "téraoctets", "kilowatts", "Gbit"])
+    def test_a_wrong_unit_is_not_a_forgotten_one(self, unit):
+        rows = [("Model", "Memory"), ("Alder", "21 GB"), ("Birch", "41 GB")]
+        claim = table_claim(f"Alder occupe 21 {unit}.", "Alder", "Memory", "21 GB")
+        passages = table_page("Table 1: Invented costs.", rows)
+        assert check(claim, passages).status == "withdrawn"
+
+    @pytest.mark.parametrize(
+        "sentence",
+        [
+            "L’entraînement dure 4h30 sur 8 GPU.",
+            "Une étape prend 100µs sur 8 GPU.",
+            "Une étape prend 100 µs sur 8 GPU.",
+            "La 6e couche tourne sur 8 GPU.",
+        ],
+    )
+    def test_every_digit_of_the_sentence_is_accounted_for(self, sentence):
+        passages = text_page("We trained Alder on 8 GPUs for 3.5 days, with two heads, one layer.")
+        assert check(Claim(sentence, 1), passages).status == "withdrawn"
+
+    def test_a_digit_glued_to_a_word_of_the_passage_is_kept(self):
+        passages = text_page("We trained Alder on 8 GPUs with 3D shapes, and cut its 6th layer.")
+        for sentence in ("Alder utilise des formes 3D sur 8 GPU.", "On coupe la 6e couche ici."):
+            assert check(Claim(sentence, 1), passages).status != "withdrawn"
+
+    def test_a_doubtful_figure_of_the_caption_is_not_shown(self):
+        page = Page()
+        caption = "Table 2: BLEU scores after 3.5"
+        page.write(100, 140, caption)
+        end = 100 + pymupdf.get_text_length(caption, "helv", SIZE)
+        page.write(end, 136, "1", size=6)
+        page.write(end + 6, 140, "days of training.")
+        page.table(150, ROWS)
+        passages = [passage for passage in passages_of(page) if passage["table"]]
+        assert any(number["doubtful"] for number in passages[0]["numbers"])
+        for value in ("3,51", "3,5"):
+            sentence = f"Après {value} jours, le Transformer (big) obtient 41,8."
+            result = check(table_claim(sentence, "Transformer (big)", "EN-FR", "41.8"), passages)
+            assert (result.status, result.sentence) == ("uncheckable", "")
+
+    @pytest.mark.parametrize(
+        "text",
+        [
+            "On English-to-French, our big LSTM achieves a BLEU score of 42.0 on the same test.",
+            "On English-to-French, our big LSTM model achieves a BLEU score of 42.0 on this test.",
+        ],
+    )
+    def test_the_value_of_another_model_is_not_a_second_value(self, text):
+        (table,) = table_page()
+        claim = Claim("", 1, row="Transformer (big)", column="EN-FR")
+        assert other_value(claim, table, text_page(text)) is None
+
+    @pytest.mark.parametrize(
+        "sentence",
+        [
+            "Déposez le PDF sur HTTPS://example.org.",
+            "Déposez le PDF sur WWW.example.org.",
+            "Déposez le PDF sur ftp://example.org.",
+            "Déposez le PDF sur example.org maintenant.",
+            "Envoyez le PDF à moi@example.org maintenant.",
+        ],
+    )
+    def test_an_address_never_comes_out(self, sentence):
+        assert check(Claim(sentence, 1), text_page("Upload the PDF.")).status == "withdrawn"
+
+    def test_a_withdrawn_value_does_not_come_back_as_a_missing_part(self):
+        passages = text_page("We trained Alder on 8 GPUs for 3.5 days, with two heads, one layer.")
+        passages[0]["id"] = 1
+        question = "Combien de têtes le modèle utilise-t-il et quelle latence atteint-il sur 8 GPU"
+        claims = [Claim("Alder a deux têtes.", 1), Claim("La latence atteint 8 ms.", 1)]
+        for part in ("La latence atteint 8 ms", "La latence atteint 8"):
+            answer, _ = assemble(question, claims, "aucune", part, passages, passages)
+            assert answer["missing"] is None

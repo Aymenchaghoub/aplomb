@@ -70,6 +70,7 @@ class Writing:
             raise AplombError("writing_off", "La rédaction est désactivée.")
         question = " ".join(question.split())
         self._given(article_id, passage_ids)
+        self._library.keep_question(article_id, question)
         job = Job(article_id, question, passage_ids)
         with self._guard:
             finished = [other for other in self._jobs.values() if other.state in FINAL]
@@ -109,6 +110,14 @@ class Writing:
                 job.state = "cancelled"
         return job.as_dict()
 
+    def forget(self, article_id: int, question: str | None = None) -> None:
+        """What was deleted leaves the memory too. Without a question: everything of the article."""
+        with self._guard:
+            for job in list(self._jobs.values()):
+                if job.article_id == article_id and question in {None, job.question}:
+                    job.cancelled.set()
+                    del self._jobs[job.id]
+
     def _run(self, job: Job) -> None:
         trace: dict = {"model": self._writer.model, "question": job.question}
         try:
@@ -124,7 +133,7 @@ class Writing:
             trace["failure"] = str(error)
             job.error = WriterError(str(error), answered=True).as_dict()
             job.state = "failed"
-        except AplombError as error:  # the article was deleted meanwhile
+        except AplombError as error:  # the article or the question was deleted meanwhile
             job.error = error.as_dict()
             job.state = "failed"
             return
