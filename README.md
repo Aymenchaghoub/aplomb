@@ -26,7 +26,7 @@ Aplomb aide à lire un article arXiv en anglais et à vérifier ce qu'on en dit.
 Il faut Linux, `git`, `make`, [uv](https://docs.astral.sh/uv/) et [Node.js](https://nodejs.org/) 22. Python 3.11 est installé par uv s'il manque.
 
 ```bash
-git clone https://github.com/Aymenchaghoub/arxiv-rag-research-assistant.git aplomb
+git clone https://github.com/Aymenchaghoub/aplomb.git
 cd aplomb
 make setup
 make run
@@ -108,7 +108,7 @@ flowchart LR
 Les choix et leurs raisons sont dans [`docs/adr/`](docs/adr/).
 
 > [!NOTE]
-> Ce dépôt contenait un assistant RAG et un benchmark synthétique. Ils sont retirés : leurs scores ne mesuraient rien. Ils sont [archivés](archive/README.md) avec un avertissement.
+> Ce dépôt s'appelait `arxiv-rag-research-assistant`. Il contenait un assistant RAG et un benchmark synthétique. Ils sont retirés : leurs scores ne mesuraient rien. Ils sont [archivés](archive/README.md) avec un avertissement.
 
 ## Développer
 

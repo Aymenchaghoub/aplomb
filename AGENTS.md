@@ -2,7 +2,7 @@
 
 ### Issue tracker
 
-Issues and specs live as GitHub issues in `Aymenchaghoub/arxiv-rag-research-assistant` (public repo). See `docs/agents/issue-tracker.md`.
+Issues and specs live as GitHub issues in `Aymenchaghoub/aplomb` (public repo). See `docs/agents/issue-tracker.md`.
 
 ### Triage labels
 

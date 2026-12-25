@@ -58,7 +58,7 @@ Détail de l'étape 1 :
 - Trois cas ne sont pas détectés par le prototype. L'[ADR 0001](adr/0001-separer-position-et-soutien.md) rend leur test obligatoire à l'étape 3.
 - La relecture du texte ne voit pas une zone décalée de 3 pt vers le bas. Seule la mesure l'a vue.
 
-Le code, la méthode et les mesures restent sur la branche [`proto/pdf-highlight`](https://github.com/Aymenchaghoub/arxiv-rag-research-assistant/tree/proto/pdf-highlight/prototypes/pdf-highlight), conservée comme archive et jamais fusionnée. Détail dans les issues [#9](https://github.com/Aymenchaghoub/arxiv-rag-research-assistant/issues/9) et [#10](https://github.com/Aymenchaghoub/arxiv-rag-research-assistant/issues/10).
+Le code, la méthode et les mesures restent sur la branche [`proto/pdf-highlight`](https://github.com/Aymenchaghoub/aplomb/tree/proto/pdf-highlight/prototypes/pdf-highlight), conservée comme archive et jamais fusionnée. Détail dans les issues [#9](https://github.com/Aymenchaghoub/aplomb/issues/9) et [#10](https://github.com/Aymenchaghoub/aplomb/issues/10).
 
 ## CI
 
