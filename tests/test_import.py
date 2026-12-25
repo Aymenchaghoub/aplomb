@@ -5,10 +5,13 @@ from __future__ import annotations
 import dataclasses
 import hashlib
 import threading
+from pathlib import Path
 
+import httpx
 import pymupdf
 import pytest
 
+from aplomb.errors import AplombError
 from tests.support.app import App, running
 from tests.support.fake_arxiv import FIXTURE_PDF, FakeArxiv, Paper, scanned, stamped
 
@@ -60,6 +63,7 @@ def test_old_identifiers_are_recognised(settings):
         "https://arxiv.org.example.org/abs/2401.00001",
         "https://arxiv.org/list/cs.CL/recent",
         "file:///abs/2401.00001",
+        "https://[arxiv.org/abs/2401.00001",
         "2401.00001v0",
         "2401.00001/../../x",
     ],
@@ -125,6 +129,10 @@ class TestOnlyThisMachine:
             {"sec-fetch-site": "cross-site"},
         ],
     )
+    def test_another_site_cannot_read(self, app: App, headers: dict):
+        assert app.http.get("/api/articles", headers=headers).status_code == 403
+
+    @pytest.mark.parametrize("headers", [{"origin": "https://evil.example"}])
     def test_another_site_cannot_write(self, app: App, arxiv: FakeArxiv, headers: dict):
         answer = app.http.post("/api/imports", json={"reference": "2401.00001"}, headers=headers)
         assert answer.status_code == 403
@@ -232,6 +240,43 @@ class TestEveryStateIsExplained:
         answer = app.http.get("/api/imports/unknown")
         assert answer.status_code == 404
         assert answer.json()["code"] == "no_import"
+
+
+def test_a_redirect_cannot_substitute_another_version(settings):
+    with running(settings, FakeArxiv(Paper(versions=2, redirects_to="2401.00001v1"))) as app:
+        assert app.run("2401.00001v2")["error"]["code"] == "wrong_article"
+        assert app.run("2401.00001v1")["state"] == "done"
+
+
+def test_the_latest_version_wins_when_arxiv_services_disagree(settings):
+    with running(settings, FakeArxiv(Paper(versions=3, listed=2))) as app:
+        assert app.run("2401.00001")["version"] == 3
+        assert app.run("2401.00001v2")["version"] == 2
+
+
+def test_real_arxiv_answers_are_understood(settings):
+    """Answers recorded on arXiv on 24 December 2026, without the abstract."""
+    recorded = Path(__file__).parent / "fixtures" / "arxiv"
+
+    def answer(request: httpx.Request) -> httpx.Response:
+        if request.url.path == "/api/query":
+            return httpx.Response(200, content=(recorded / "record.xml").read_bytes())
+        if request.url.host == "oaipmh.arxiv.org":
+            return httpx.Response(200, content=(recorded / "versions.xml").read_bytes())
+        return httpx.Response(200, content=stamped("1706.03762v7"))
+
+    with running(settings, httpx.MockTransport(answer)) as app:
+        article = app.http.get(f"/api/articles/{app.run('1706.03762')['article_id']}").json()
+        assert (article["title"], article["version"]) == ("Attention Is All You Need", 7)
+        assert (len(article["authors"]), article["authors"][-1]) == (8, "Illia Polosukhin")
+
+
+def test_two_applications_cannot_share_a_library(settings, arxiv: FakeArxiv):
+    with running(settings, arxiv) as app:
+        app.run("2401.00001")
+        with pytest.raises(AplombError, match="déjà lancé"), running(settings, arxiv):
+            pass
+        assert len(app.files()) == 1
 
 
 class TestCancel:

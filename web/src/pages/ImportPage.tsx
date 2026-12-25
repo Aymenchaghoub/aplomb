@@ -5,7 +5,7 @@ import { ImportForm } from "../components/ImportForm";
 import { Shell } from "../components/Shell";
 import { Link, navigate } from "../router";
 
-const RUNNING = ["waiting", "identity", "download", "reading"];
+const RUNNING = ["waiting", "identity", "download", "reading", "saving"];
 
 const TITLES: Record<string, string> = {
   wrong_article: "arXiv a renvoyé un autre article",
@@ -30,6 +30,8 @@ function describe(job: ImportJob): string {
       return job.total
         ? `Téléchargement : ${megabytes(job.done)} Mo sur ${megabytes(job.total)} Mo.`
         : "Aplomb vérifie les versions, puis télécharge le PDF.";
+    case "saving":
+      return "Enregistrement dans ta bibliothèque.";
     default:
       return job.total ? `Lecture : page ${job.done} sur ${job.total}.` : "Lecture du PDF.";
   }
@@ -41,6 +43,7 @@ function depth(job: ImportJob): number {
   if (job.state === "identity") return 0.08;
   if (job.state === "download") return 0.15 + 0.4 * share;
   if (job.state === "reading") return 0.55 + 0.45 * share;
+  if (job.state === "saving") return 1;
   return 0;
 }
 

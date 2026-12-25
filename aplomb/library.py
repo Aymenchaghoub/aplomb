@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import fcntl
 import hashlib
 import json
 import os
@@ -36,12 +37,17 @@ def _article(row: sqlite3.Row) -> dict:
 class Library:
     def __init__(self, settings: Settings) -> None:
         self.settings = settings
+        settings.data_dir.mkdir(parents=True, exist_ok=True)
+        self._lock = _lock(settings.data_dir / "lock")
         self.db = Database(settings.database)
         settings.pdf_dir.mkdir(parents=True, exist_ok=True)
         # Whatever an interrupted import left behind belongs to no article.
         shutil.rmtree(settings.import_dir, ignore_errors=True)
         settings.import_dir.mkdir(parents=True)
         self._remove_orphans()
+
+    def close(self) -> None:
+        self._lock.close()
 
     def _pdf(self, sha256: str) -> Path:
         """The name comes from the content, never from arXiv or from the reader."""
@@ -150,6 +156,20 @@ class Library:
                 (page, now(), article_id),
             )
         return self.article(article_id)
+
+
+def _lock(path: Path):
+    """Two applications on the same library would clean up each other's files."""
+    file = path.open("w")
+    try:
+        fcntl.flock(file, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError as error:
+        file.close()
+        raise AplombError(
+            "already_running",
+            "Aplomb est déjà lancé avec cette bibliothèque. Ferme l’autre avant de recommencer.",
+        ) from error
+    return file
 
 
 def file_sha256(path: Path) -> str:

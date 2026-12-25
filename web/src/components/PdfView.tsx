@@ -24,6 +24,7 @@ GlobalWorkerOptions.workerSrc = workerUrl;
 const PRINTED = 96 / 72;
 const GAP = 20;
 const MARGIN = 24;
+const MAX_PIXELS = 24_000_000;
 
 type Loaded = { pdf: PDFDocumentProxy; pages: PDFPageProxy[] };
 
@@ -196,6 +197,7 @@ type PageProps = { page: PDFPageProxy; scale: number; active: boolean; children:
 function PdfPage({ page, scale, active, children }: PageProps) {
   const holder = useRef<HTMLDivElement>(null);
   const text = useRef<HTMLDivElement>(null);
+  const [failed, setFailed] = useState(false);
   const viewport = page.getViewport({ scale });
 
   useEffect(() => {
@@ -203,7 +205,9 @@ function PdfPage({ page, scale, active, children }: PageProps) {
     const layer = text.current;
     if (!active || !target || !layer) return;
     const view = page.getViewport({ scale });
-    const density = Math.min(window.devicePixelRatio || 1, 3);
+    // A page of any size gives a picture the browser can hold.
+    const largest = Math.sqrt(MAX_PIXELS / (view.width * view.height));
+    const density = Math.min(window.devicePixelRatio || 1, 3, largest);
     const canvas = document.createElement("canvas");
     canvas.width = Math.floor(view.width * density);
     canvas.height = Math.floor(view.height * density);
@@ -228,7 +232,9 @@ function PdfPage({ page, scale, active, children }: PageProps) {
         await words.render();
       })
       .catch((error) => {
-        if (!stopped) console.error(error);
+        if (stopped) return;
+        console.error(error);
+        setFailed(true);
       });
     return () => {
       stopped = true;
@@ -257,6 +263,11 @@ function PdfPage({ page, scale, active, children }: PageProps) {
     >
       <div className="pdf__canvas" ref={holder} aria-hidden="true" />
       <div className="textLayer" ref={text} lang="en" />
+      {failed && (
+        <p className="pdf__wait" role="alert">
+          Cette page ne s’affiche pas. Le reste de l’article reste lisible.
+        </p>
+      )}
       {children}
     </article>
   );

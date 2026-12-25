@@ -7,11 +7,11 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
 
+import httpx
 from fastapi.testclient import TestClient
 
 from aplomb.api import create_app
 from aplomb.config import Settings
-from tests.support.fake_arxiv import FakeArxiv
 
 FINAL = {"done", "failed", "cancelled"}
 
@@ -50,6 +50,6 @@ class App:
 
 
 @contextmanager
-def running(settings: Settings, arxiv: FakeArxiv) -> Iterator[App]:
+def running(settings: Settings, arxiv: httpx.BaseTransport) -> Iterator[App]:
     with TestClient(create_app(settings, arxiv), base_url="http://127.0.0.1:8400") as client:
         yield App(client, settings)

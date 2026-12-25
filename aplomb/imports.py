@@ -16,13 +16,14 @@ from aplomb.pdf.reading import read_in_child
 
 log = logging.getLogger("aplomb.imports")
 KEPT_JOBS = 50
+FINAL = {"done", "failed", "cancelled"}
 
 
 @dataclass
 class Job:
     wanted: Reference
     id: str = field(default_factory=lambda: uuid.uuid4().hex)
-    # waiting, identity, download, reading, done, failed, cancelled
+    # waiting, identity, download, reading, saving, done, failed, cancelled
     state: str = "waiting"
     title: str | None = None
     version: int | None = None
@@ -69,9 +70,7 @@ class Importer:
         if present := self._library.find(job.wanted):
             self._finish(job, present["id"], already_present=True)
         with self._guard:
-            finished = [
-                j for j in self._jobs.values() if j.state in {"done", "failed", "cancelled"}
-            ]
+            finished = [other for other in self._jobs.values() if other.state in FINAL]
             for old in finished[: max(0, len(self._jobs) - KEPT_JOBS + 1)]:
                 del self._jobs[old.id]
             if len(self._jobs) >= KEPT_JOBS:
@@ -95,10 +94,13 @@ class Importer:
         return self._job(job_id).as_dict()
 
     def cancel(self, job_id: str) -> dict:
+        """Ask for the end of the import. Once the article is being saved, it is too late."""
         job = self._job(job_id)
-        job.cancelled.set()
-        if job.state == "waiting":
-            job.state = "cancelled"
+        with self._guard:
+            if job.state not in {"saving", *FINAL}:
+                job.cancelled.set()
+            if job.state == "waiting":
+                job.state = "cancelled"
         return job.as_dict()
 
     def _finish(self, job: Job, article_id: int, already_present: bool) -> None:
@@ -130,22 +132,28 @@ class Importer:
 
     def _import(self, job: Job, file) -> None:
         def step(state: str) -> None:
-            if job.cancelled.is_set():
-                raise Cancelled
-            job.done, job.total = 0, None
-            job.state = state
+            with self._guard:
+                if job.cancelled.is_set():
+                    raise Cancelled
+                job.done, job.total = 0, None
+                job.state = state
 
         def progress(done: int, total: int | None) -> None:
             job.done, job.total = done, total
 
         step("identity")
         record = self._arxiv.fetch_record(job.wanted, job.cancelled)
+        versions = self._arxiv.fetch_versions(record.arxiv_id, job.cancelled)
+        latest = max((version.number for version in versions or []), default=record.version)
+        if job.wanted.version is None and latest > record.version:
+            # The two arXiv services are not updated at the same time.
+            newer = Reference(record.arxiv_id, latest)
+            record = self._arxiv.fetch_record(newer, job.cancelled)
         exact = Reference(record.arxiv_id, record.version)
         job.title, job.version = record.title, record.version
         if present := self._library.find(exact):
             self._finish(job, present["id"], already_present=True)
             return
-        versions = self._arxiv.fetch_versions(record.arxiv_id, job.cancelled)
 
         step("download")
         limit = self._settings.max_pdf_bytes
@@ -179,7 +187,6 @@ class Importer:
             printed_id, _, printed_version = reading.stamp.rpartition("v")
             check_same_article(exact, Reference(printed_id, int(printed_version)))
 
-        if job.cancelled.is_set():
-            raise Cancelled
+        step("saving")
         article_id, is_new = self._library.add(record, versions, file, reading)
         self._finish(job, article_id, already_present=not is_new)

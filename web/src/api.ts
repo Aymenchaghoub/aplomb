@@ -20,7 +20,7 @@ export type Failure = {
 };
 
 export type ImportState =
-  "waiting" | "identity" | "download" | "reading" | "done" | "failed" | "cancelled";
+  "waiting" | "identity" | "download" | "reading" | "saving" | "done" | "failed" | "cancelled";
 
 export type ImportJob = {
   id: string;

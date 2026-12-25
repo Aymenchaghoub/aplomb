@@ -39,6 +39,8 @@ class Paper:
     pdf: bytes | None = field(default_factory=stamped)
     withdrawn: tuple[int, ...] = ()
     slow: float = 0  # seconds between the two halves of the PDF
+    redirects_to: str | None = None  # the PDF address sends elsewhere
+    listed: int | None = None  # versions known by the slower of the two services
     answers_as: str | None = None  # identifier returned instead of the requested one
 
 
@@ -65,7 +67,7 @@ class FakeArxiv(httpx.BaseTransport):
     def _paper(self, reference: str) -> tuple[Paper | None, int]:
         arxiv_id, _, version = reference.partition("v")
         paper = self.papers.get(arxiv_id)
-        number = int(version) if version else (paper.versions if paper else 0)
+        number = int(version) if version else ((paper.listed or paper.versions) if paper else 0)
         return (paper if paper and number <= paper.versions else None), number
 
     def _record(self, request: httpx.Request) -> httpx.Response:
@@ -112,6 +114,9 @@ class FakeArxiv(httpx.BaseTransport):
         paper, version = self._paper(request.url.path.removeprefix("/pdf/"))
         if paper is None or paper.pdf is None or version in paper.withdrawn:
             return httpx.Response(404)
+        if paper.redirects_to and not request.url.path.endswith(paper.redirects_to):
+            address = f"https://arxiv.org/pdf/{paper.redirects_to}"
+            return httpx.Response(301, headers={"location": address})
         content = paper.pdf
 
         def body():

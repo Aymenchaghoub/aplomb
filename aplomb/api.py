@@ -60,6 +60,7 @@ def create_app(
         yield
         importer.close()
         arxiv.close()
+        library.close()
 
     app = FastAPI(
         title="Aplomb", version=__version__, lifespan=lifespan, docs_url=None, redoc_url=None
@@ -77,7 +78,7 @@ def create_app(
         name = host if host.endswith("]") else host.rsplit(":", 1)[0]
         origin = request.headers.get("origin")
         if name not in LOCAL_NAMES or (
-            request.method not in {"GET", "HEAD"}
+            request.url.path.startswith("/api/")
             and (
                 origin not in {None, f"http://{host}"}
                 or request.headers.get("sec-fetch-site") in {"cross-site", "same-site"}

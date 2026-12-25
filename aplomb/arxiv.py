@@ -75,9 +75,13 @@ def parse_reference(text: str) -> Reference:
     """Accept an identifier, `arXiv:…`, or an arxiv.org link. Refuse anything else."""
     text = text.strip()
     if "://" in text or re.match(r"(?:www\.|export\.)?arxiv\.org/", text, re.I):
-        url = urlsplit(text if "://" in text else f"https://{text}")
-        path = re.fullmatch(r"/(?:abs|pdf|html)/(.+?)(?:\.pdf)?/?", url.path)
-        if url.scheme not in {"http", "https"} or url.hostname not in HOSTS or not path:
+        try:
+            url = urlsplit(text if "://" in text else f"https://{text}")
+            is_arxiv = url.scheme in {"http", "https"} and url.hostname in HOSTS
+        except ValueError:
+            is_arxiv = False
+        path = is_arxiv and re.fullmatch(r"/(?:abs|pdf|html)/(.+?)(?:\.pdf)?/?", url.path)
+        if not path:
             raise AplombError(
                 "invalid_reference",
                 "Ce lien ne mène pas à un article arXiv. "
@@ -109,12 +113,14 @@ class ArxivClient:
         self, delay: float, timeout: float, transport: httpx.BaseTransport | None = None
     ) -> None:
         self._http = httpx.Client(
-            headers={"User-Agent": USER_AGENT},
+            # Without compression, the size limit holds for what is really received.
+            headers={"User-Agent": USER_AGENT, "Accept-Encoding": "identity"},
             timeout=timeout,
             transport=transport,
             follow_redirects=False,
         )
         self._delay = delay
+        self._total_timeout = 10 * timeout
         self._turn = threading.Lock()
         self._last = -delay
 
@@ -129,8 +135,13 @@ class ArxivClient:
         write: Callable[[bytes], object],
         cancelled: threading.Event,
         progress: Callable[[int, int | None], None] | None = None,
+        wanted: Reference | None = None,
     ) -> int:
-        """Send the body to `write` and return the HTTP status. Redirects stay on arXiv."""
+        """Send the body to `write` and return the HTTP status.
+
+        Redirects stay on arXiv. For a PDF, they must lead to the `wanted` version.
+        """
+        deadline = time.monotonic() + self._total_timeout
         with self._turn:
             for _ in range(5):
                 if cancelled.wait(max(0.0, self._last + self._delay - time.monotonic())):
@@ -145,18 +156,25 @@ class ArxivClient:
                                     "arxiv_unexpected",
                                     "arXiv a renvoyé vers un autre site. Rien n’a été enregistré.",
                                 )
+                            if wanted:
+                                check_same_article(wanted, parse_reference(target))
                             url, params = target, None
                             continue
                         if response.status_code == 429 or response.status_code >= 500:
                             raise _unreachable()
                         if response.status_code != 200:
                             return response.status_code
+                        if response.headers.get("content-encoding", "identity") != "identity":
+                            raise _unreachable()
                         total = response.headers.get("content-length", "")
                         expected = int(total) if total.isdigit() else None
                         size = 0
-                        for chunk in response.iter_bytes(64 * 1024):
+                        # Fragments as they come: a slow answer can still be cancelled.
+                        for chunk in response.iter_bytes():
                             if cancelled.is_set():
                                 raise Cancelled
+                            if time.monotonic() > deadline:
+                                raise _unreachable()
                             size += len(chunk)
                             if size > limit:
                                 raise AplombError(
@@ -271,7 +289,7 @@ class ArxivClient:
         """Download the PDF of one exact version. False if arXiv has none."""
         with target.open("wb") as file:
             status = self._download(
-                f"{PDF_URL}/{wanted}", None, limit, file.write, cancelled, progress
+                f"{PDF_URL}/{wanted}", None, limit, file.write, cancelled, progress, wanted
             )
         if status != 200:
             return False
