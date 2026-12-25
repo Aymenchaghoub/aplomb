@@ -110,6 +110,16 @@ export function LibraryPage() {
     focusArticle(list.current, next.id, true);
   }
 
+  // The focus moves once the confirmation has left the page: before that, nothing else can take it.
+  const awaiting = useRef<{ article: number | null } | null>(null);
+  useEffect(() => {
+    if (toDelete || !awaiting.current) return;
+    const { article } = awaiting.current;
+    awaiting.current = null;
+    if (article === null) (field.current ?? document.querySelector("h1"))?.focus();
+    else focusArticle(list.current, article);
+  });
+
   function forget(deleted: Article) {
     const at = shown.findIndex((a) => a.id === deleted.id);
     const next = shown[at + 1] ?? shown[at - 1];
@@ -117,11 +127,7 @@ export function LibraryPage() {
     setToDelete(null);
     setCurrent(next?.id ?? null);
     setSaid(`« ${deleted.title} » est supprimé.`);
-    window.requestAnimationFrame(() =>
-      next
-        ? focusArticle(list.current, next.id)
-        : (field.current ?? document.querySelector("h1"))?.focus(),
-    );
+    awaiting.current = { article: next?.id ?? null };
   }
 
   if (failure) {
@@ -235,9 +241,8 @@ export function LibraryPage() {
         <DeleteDialog
           article={toDelete}
           onKeep={() => {
-            const kept = toDelete.id;
+            awaiting.current = { article: toDelete.id };
             setToDelete(null);
-            window.requestAnimationFrame(() => focusArticle(list.current, kept));
           }}
           onDeleted={() => forget(toDelete)}
         />
