@@ -7,29 +7,105 @@ Aplomb aide à lire un article arXiv en anglais et à vérifier ce qu'on en dit.
 - Copie un passage avec sa page et sa référence APA.
 - Un doute sur une position, un tableau ou un chiffre est toujours écrit.
 
-> [!NOTE]
-> Aplomb est en construction. L'ancien assistant RAG et son benchmark synthétique sont retirés : ses scores ne mesuraient rien. Ils sont [archivés](archive/README.md) avec un avertissement.
+![Une question en français, ses passages proches, et l'un d'eux entouré dans le PDF](docs/captures/chercher.png)
+
+*Les captures montrent « Quillon », un faux article écrit pour tester Aplomb. Ses chiffres sont inventés. La recherche et la réponse, elles, viennent des vrais modèles.*
+
+## Ce qu'Aplomb fait, et ce qu'il ne fait pas
+
+| Il fait | Il ne fait pas |
+|---|---|
+| Vérifie que le PDF reçu est le bon article, dans la bonne version | Chercher des articles à ta place |
+| Cherche en français dans un article en anglais | Traduire l'article |
+| Entoure les passages sur la vraie page | Garantir qu'un passage proche répond à ta question |
+| Retrouve un chiffre rédigé dans la cellule ou la phrase citée | Dire si une phrase est vraie |
+| Écrit quand il doute, et n'entoure alors rien | Donner un score de confiance |
 
 ## Installer et lancer
 
-Il faut [uv](https://docs.astral.sh/uv/) et [Node.js](https://nodejs.org/) 22.
+Il faut Linux, `git`, `make`, [uv](https://docs.astral.sh/uv/) et [Node.js](https://nodejs.org/) 22. Python 3.11 est installé par uv s'il manque.
 
 ```bash
+git clone https://github.com/Aymenchaghoub/arxiv-rag-research-assistant.git aplomb
+cd aplomb
 make setup
 make run
 ```
 
-Ouvre ensuite http://127.0.0.1:8400. La bibliothèque est dans `data/aplomb/`.
+Ouvre ensuite http://127.0.0.1:8400. Pour arrêter : `Ctrl+C` dans le terminal. La bibliothèque est dans `data/aplomb/` : tu la retrouves au prochain lancement.
 
-### Avec Docker
+Docker marche aussi, avec `make docker-up`. Les autres installations, les réglages et les sauvegardes sont dans le [guide de déploiement](docs/deploiement.md).
+
+## Utiliser
+
+1. **Importe un article.** Colle un identifiant (`1706.03762`), un identifiant avec version (`1706.03762v7`) ou un lien arXiv. L'import prend en général moins d'une minute : arXiv demande d'attendre entre deux requêtes.
+2. **Lis.** Le PDF s'ouvre à la page où tu l'as laissé. La fiche d'identité donne les auteurs, les versions et les éventuels retraits.
+3. **Pose une question en français.** La première fois, Aplomb propose de télécharger ses modèles de recherche : environ 623 Mo, une seule fois. Six questions de départ aident à lire un article.
+4. **Ouvre un passage.** Aplomb le relit dans la page avant de l'entourer. S'il doute, il ouvre la page sans rien entourer.
+5. **Copie avec la référence.** Le passage part avec sa page et sa référence APA.
+
+Une fois l'article et les modèles sur ta machine, tout marche sans connexion.
+
+### Rédiger une réponse (expérimental, facultatif)
+
+Aplomb est complet sans cette partie. Avec [Ollama](https://ollama.com/), un petit modèle peut écrire une réponse à partir des passages proches :
 
 ```bash
-make docker-up
+ollama pull qwen3.5:4b
 ```
 
-L'adresse est la même. La bibliothèque est alors dans un volume Docker, séparé de `data/aplomb/`. `make docker-down` arrête l'application et garde les données. `make docker-delete-data` les supprime, après confirmation.
+Recharge la page, puis ouvre « Rédaction expérimentale » sous la question et active-la. Elle est **désactivée au départ, parce que l'essai a échoué** : une seule réponse jugée utile et bien appuyée sur 12, pour un seuil fixé à 8. Le détail est dans les [résultats](docs/evaluation/resultats-redaction.md).
 
-Si tu utilisais l'ancienne version, ses conteneurs et ses volumes ne sont pas touchés.
+Sans carte graphique, une réponse prend environ 33 secondes (médiane de l'essai), et 62 au plus. Sur une machine déjà occupée, une réponse a pris 113 secondes. Les passages s'affichent sans attendre, et tu peux lire ou annuler pendant ce temps.
+
+| Statut affiché | Ce qu'il veut dire |
+|---|---|
+| Chiffre retrouvé dans le tableau | La valeur est dans la cellule de cette ligne et de cette colonne |
+| Chiffre retrouvé dans le passage | La valeur est dans la phrase citée. À qui elle se rapporte reste à vérifier |
+| Deux valeurs dans l'article | Le texte et un tableau donnent deux valeurs. Aplomb montre les deux et ne choisit pas |
+| À vérifier dans le passage | Aucun chiffre à contrôler : lis le passage |
+
+Une affirmation qui échoue au contrôle est retirée. **Le sens d'une phrase n'est jamais contrôlé.**
+
+Un exemple où le modèle a répondu juste, ce qui n'est pas le cas le plus courant :
+
+![Une réponse rédigée, et le fil qui relie son chiffre à la cellule du tableau](docs/captures/reponse.png)
+
+![« Déplier la preuve » : la phrase, le passage, puis la vraie page](docs/captures/preuve.png)
+
+## Limites
+
+- **Recherche.** Sur 24 questions d'essai, le bon passage était parmi les cinq premiers 17 fois. Trois articles seulement, et des annotations encore provisoires : voir les [résultats](docs/evaluation/resultats-recherche.md). Sur l'article d'essai des captures, « Quelles limites les auteurs reconnaissent-ils ? » ne ramène pas la section *Limitations*.
+- **Tableaux.** Un tableau sans filets, ou à la structure ambiguë, n'est pas interprété. Aplomb le dit et ouvre la page.
+- **Formules et figures.** Elles se lisent dans le PDF, mais la recherche les ignore.
+- **PDF scannés.** Refusés : sans texte imprimé, il n'y a rien à vérifier.
+- **Machine.** Essayé sous Linux, avec 32 Go de mémoire et sans carte graphique. La recherche en utilise environ 1,4 Go. macOS et Windows n'ont pas été essayés.
+- **Une personne, une machine.** Pas de compte ni de mot de passe : Aplomb n'écoute que sur `127.0.0.1`.
+
+## Comment ça marche
+
+```mermaid
+flowchart LR
+  A[arXiv] -->|notice, versions, PDF| B[Import]
+  B -->|processus séparé| C[Passages, tableaux, positions]
+  C --> D[(SQLite et PDF)]
+  Q[Question en français] --> E[Encodeur, puis relecture des 20 premiers]
+  D --> E --> F[Cinq passages proches]
+  F -.->|facultatif| G[Ollama]
+  G -.-> H[Contrôle des chiffres par le code]
+  F --> I[Page du PDF]
+  H -.-> I
+```
+
+- Un seul serveur Python (FastAPI) sert l'API et l'interface (React, PDF.js). Chaque PDF est lu dans un processus à part.
+- Les modèles de recherche tournent sur le processeur avec onnxruntime.
+- Avant d'entourer un passage, le navigateur relit la zone et compare les mots.
+- Un texte que personne ne peut voir dans le PDF n'est jamais lu.
+
+Les choix et leurs raisons sont dans [`docs/adr/`](docs/adr/).
+
+> [!NOTE]
+> Ce dépôt contenait un assistant RAG et un benchmark synthétique. Ils sont retirés : leurs scores ne mesuraient rien. Ils sont [archivés](archive/README.md) avec un avertissement.
 
 ## Développer
 
