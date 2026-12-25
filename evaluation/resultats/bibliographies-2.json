@@ -1,0 +1,97 @@
+{
+ "hensen": {
+  "passages": 74,
+  "references": 29,
+  "reconnues": 29,
+  "manquees": [],
+  "ecartes_a_tort": [],
+  "notes_ecartees": "0 sur 0"
+ },
+ "gw170817": {
+  "passages": 260,
+  "references": 136,
+  "reconnues": 136,
+  "manquees": [],
+  "ecartes_a_tort": [],
+  "notes_ecartees": "0 sur 0"
+ },
+ "vqe": {
+  "passages": 125,
+  "references": 40,
+  "reconnues": 37,
+  "manquees": [
+   {
+    "page": 6,
+    "debut": "[3] T. D. Crawford, C. D."
+   },
+   {
+    "page": 6,
+    "debut": "Janssen, E. T. Seidl, J. P."
+   },
+   {
+    "page": 6,
+    "debut": "[33] S. J. Szarek, Phys. Rev."
+   }
+  ],
+  "ecartes_a_tort": [
+   {
+    "page": 7,
+    "debut": "γ⟩, ..., on |ψn⟩for all terms"
+   },
+   {
+    "page": 8,
+    "debut": "efficient algorthim for finding the locations"
+   },
+   {
+    "page": 9,
+    "debut": "Contrasting this to the situation where"
+   },
+   {
+    "page": 9,
+    "debut": "Statistical errors Statistical errors due to"
+   },
+   {
+    "page": 10,
+    "debut": "Finally, unbalanced input and output coupling"
+   },
+   {
+    "page": 10,
+    "debut": "Count rate In our experiment the"
+   },
+   {
+    "page": 10,
+    "debut": "Brighter single photon sources will considerably"
+   }
+  ],
+  "notes_ecartees": "1 sur 2"
+ },
+ "graphene": {
+  "passages": 28,
+  "references": 4,
+  "reconnues": 4,
+  "manquees": [],
+  "ecartes_a_tort": [],
+  "notes_ecartees": "3 sur 3"
+ },
+ "roberta": {
+  "passages": 196,
+  "references": 64,
+  "reconnues": 64,
+  "manquees": [],
+  "ecartes_a_tort": [
+   {
+    "page": 12,
+    "debut": "Appendix for “RoBERTa: A Robustly Optimized"
+   }
+  ],
+  "notes_ecartees": "0 sur 0"
+ },
+ "maskrcnn": {
+  "passages": 138,
+  "references": 10,
+  "reconnues": 10,
+  "manquees": [],
+  "ecartes_a_tort": [],
+  "notes_ecartees": "0 sur 0"
+ }
+}
