@@ -45,7 +45,7 @@ uv run uvicorn app.api.main:app --reload --port 8001
 ### 3. Run The Streamlit UI
 
 ```bash
-uv run streamlit run frontend/streamlit_app.py
+uv run streamlit run frontend/streamlit_app.py --server.address 127.0.0.1
 ```
 
 ### 4. Run With Docker Compose
@@ -53,6 +53,10 @@ uv run streamlit run frontend/streamlit_app.py
 ```bash
 docker compose up --build
 ```
+
+The UI is on http://127.0.0.1:8501 and the API on http://127.0.0.1:8001. Every port listens on `127.0.0.1` only. The `.env` file is optional: copy `.env.example` to set your own keys.
+
+PyTorch is installed in its CPU version, without any NVIDIA package.
 
 ## Main API Endpoints
 
