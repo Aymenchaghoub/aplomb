@@ -95,6 +95,10 @@ MIGRATIONS = [
     );
     CREATE INDEX traces_by_article ON traces (article_id);
     """,
+    # The answers kept until now may hold sentences that the control no longer accepts.
+    """
+    DELETE FROM answers;
+    """,
 ]
 
 

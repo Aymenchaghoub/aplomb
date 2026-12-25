@@ -312,6 +312,20 @@ class TestKept:
         assert {p["id"] for p in answer["passages"]} == set(answer["passage_ids"])
         assert self.kept(app, article, "Autre question ?") is None
 
+    def test_an_answer_of_the_former_control_does_not_come_back(self, settings, arxiv, hub, ollama):
+        with running(settings, arxiv, hub, ollama) as former:
+            former.get_encoder()
+            former.http.put("/api/writing", json={"enabled": True})
+            article = former.run("2401.00001")["article_id"]
+            written(former, article)
+            assert self.kept(former, article) is not None
+        connection = sqlite3.connect(settings.data_dir / "aplomb.sqlite3")
+        connection.execute("PRAGMA user_version = 7")  # before the correction of the control
+        connection.close()
+        with running(settings, arxiv, hub, ollama) as updated:
+            assert self.kept(updated, article) is None
+            assert len(updated.http.get(f"/api/articles/{article}/questions").json()) == 1
+
     def test_forgetting_the_question_erases_its_answer_and_its_traces(self, app, article, ollama):
         ollama.text = output(claim("Le mot zanzibar est cité par les auteurs."))
         written(app, article, "Où est zanzibar ?")

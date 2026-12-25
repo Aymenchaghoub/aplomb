@@ -71,7 +71,7 @@ _FRENCH_SYMBOLS = {
 _UNIT_WORDS = {
     word: name
     for name, words in {
-        "%": "%|percent|per cent|pour cent",
+        "%": "%|percent|per cent|pour cent|pourcents|pourcent",
         "points de pourcentage": "points de pourcentage|point de pourcentage"
         "|percentage points|percentage point",
         "octets": "octets|octet|bytes|byte",
@@ -95,6 +95,8 @@ _UNIT_WORDS = {
         "kW": "kilowatts|kilowatt",
         "MW": "mégawatts|mégawatt|megawatts|megawatt",
         "V": "volts|volt",
+        "J": "joules|joule",
+        "kJ": "kilojoules|kilojoule",
         "kg": "kilogrammes|kilogramme|kilograms|kilogram|kilos|kilo",
         "km": "kilomètres|kilomètre|kilometers|kilometer|kilometres|kilometre",
         "degrés": "degrés|degré|degrees|degree",
@@ -195,9 +197,15 @@ _BOUNDS = {
     "worse than": "<",
     "au plus": "<",
     "au maximum": "<",
+    "maximum": "<",
+    "maximum de": "<",
     "at most": "<",
     "a maximum of": "<",
     "au minimum": ">",
+    "minimum": ">",
+    "minimum de": ">",
+    "au-delà de": ">",
+    "au delà de": ">",
     "a minimum of": ">",
     "jusqu’à": "<",
     "less than": "<",
@@ -545,8 +553,8 @@ def _below_hundred(values: _Values, at: int, language: str) -> tuple[int | None,
 
 # « 8 GPU au maximum », « more GPUs than 8 ».
 _BOUND_AFTER = re.compile(
-    r"^\s*(?:[^\W\d_][\w’'-]*\s+){0,3}?(?:(?P<most>au maximum|au plus|ou moins|at most|or fewer"
-    r"|or less|maximum)|(?P<least>au minimum|au moins|ou plus|at least|or more|minimum))\b"
+    r"^\s*,?\s*(?:[^\W\d_][\w’'-]*\s+){0,3}?(?:(?P<most>au maximum|au plus|ou moins|at most"
+    r"|or fewer|or less|maximum)|(?P<least>au minimum|au moins|ou plus|at least|or more|minimum))\b"
     r"(?!\s+(?:\d|de\b|d’|of\b|un|deux|trois|quatre|cinq|six|sept|huit|neuf|dix|two|three))",
     re.I,
 )

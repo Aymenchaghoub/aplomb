@@ -11,8 +11,7 @@ import re
 from dataclasses import replace
 
 from aplomb.control import ADDRESS, Checked, Claim, check, other_value, table_value
-from aplomb.figures import figures, names, words_with_digits
-from aplomb.wording import quantity_words
+from aplomb.figures import figures
 
 MOST_CLAIMS = 4
 LONGEST_TABLE = 2600  # characters
@@ -203,6 +202,8 @@ def assemble(
             continue
         uncheckable += result.status == "uncheckable"
         said = set(re.findall(r"\w{3,}", (result.sentence or result.message).lower()))
+        if result.status == "table":  # two lines of a table differ by their cell only
+            said = {f"{result.rects}"}
         if any(_is_repeated(said, claim.passage, *former) for former in sentences):
             continue
         sentences.append((said, claim.passage))
@@ -267,28 +268,18 @@ def _shown(result: Checked, passage: dict) -> dict:
 
 
 def _part(part: str, question: str, refused: set) -> str | None:
-    """The part of the question declared without an answer, if it names one.
+    """The part of the question declared without an answer: its own words, in the same order.
 
-    It is written by the model: a comment, a new figure, a new name, or the whole question again
-    is not a part of the question. The small models tested write one of these most of the time.
+    It is written by the model, and small models often write a comment or a claim there. Only what
+    the reader typed can be shown.
     """
-    part = " ".join(part.split()).strip(" .")
-    given = {(figure.value, figure.unit) for figure in figures(question, "fr")}
-    written = figures(part, "fr")
-    words = set(re.findall(r"\w{4,}", part.lower()))
-    asked = set(re.findall(r"\w{4,}", question.lower()))
-    is_a_part = bool(words) and len(words & asked) >= 0.8 * len(words)
-    is_whole = len(words & asked) > 0.7 * len(asked)
-    is_plain = len(part) <= 160 and not ADDRESS.search(part) and not re.search(r"[<>`*\[\]]", part)
-    has_new_figure = any(
-        (f.value, f.unit) not in given or f.value in refused for f in written
-    ) or not words_with_digits(part) <= words_with_digits(question)
-    has_new_name = any(name.lower() not in question.lower() for name in names(part))
-    has_new_quantity = not quantity_words(part) <= quantity_words(question)
-    if (
-        is_a_part
-        and is_plain
-        and not (is_whole or has_new_figure or has_new_name or has_new_quantity)
-    ):
-        return part
-    return None
+    part = " ".join(part.split()).strip(" .?!,;:")
+    asked = " ".join(question.split())
+    at = re.search(rf"(?<!\w){re.escape(part)}(?!\w)", asked, re.I)
+    words = re.findall(r"\w{4,}", part)
+    is_whole = len(words) > 0.7 * len(re.findall(r"\w{4,}", asked))
+    if not at or not words or is_whole or len(part) > 160 or ADDRESS.search(part):
+        return None
+    if any(figure.value in refused for figure in figures(part, "fr")):
+        return None
+    return at[0]

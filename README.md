@@ -55,13 +55,13 @@ Aplomb est complet sans cette partie. Avec [Ollama](https://ollama.com/), un pet
 ollama pull qwen3.5:4b
 ```
 
-Recharge la page, puis ouvre « Rédaction expérimentale » sous la question et active-la. Elle est **désactivée au départ, parce que l'essai a échoué** : une seule réponse jugée utile et bien appuyée sur 12, pour un seuil fixé à 8. Le détail est dans les [résultats](docs/evaluation/resultats-redaction.md).
+Recharge la page, puis ouvre « Rédaction expérimentale » sous la question et active-la. Elle est **désactivée au départ, parce que l'essai a échoué** : une seule réponse jugée utile et bien appuyée sur 12, pour un seuil fixé à 8. Le détail est dans les [résultats](docs/evaluation/resultats-redaction.md). Le contrôle a été corrigé depuis, et cette nouvelle version n'a pas encore été mesurée.
 
 Sans carte graphique, une réponse prend environ 33 secondes (médiane de l'essai), et 62 au plus. Sur une machine déjà occupée, une réponse a pris 113 secondes. Les passages s'affichent sans attendre, et tu peux lire ou annuler pendant ce temps.
 
 | Statut affiché | Ce qu'il veut dire |
 |---|---|
-| Chiffre retrouvé dans le tableau | La valeur est dans la cellule de cette ligne et de cette colonne |
+| Chiffre retrouvé dans le tableau | Aplomb recopie la case, avec sa ligne et sa colonne. Les mots du modèle ne sont pas affichés |
 | Chiffre retrouvé dans le passage | La valeur est dans la phrase citée. À qui elle se rapporte reste à vérifier |
 | Deux valeurs dans l'article | Le texte et un tableau donnent deux valeurs. Aplomb montre les deux et ne choisit pas |
 | À vérifier dans le passage | Aucun chiffre à contrôler : lis le passage |
