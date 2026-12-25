@@ -1,6 +1,6 @@
 # Contrôler chaque affirmation selon son type
 
-Statut : accepté, 24 décembre 2026. Corrigé le 25 décembre 2026 : l'incertitude du surlignage est séparée de celle de la structure du tableau. Complété le même jour : un chiffre dont la lecture est douteuse n'est pas affiché. Précisé ensuite : ce qui rend une lecture douteuse, et le message pour un chiffre situé dans une phrase.
+Statut : accepté, 24 décembre 2026. Corrigé le 25 décembre 2026 : l'incertitude du surlignage est séparée de celle de la structure du tableau. Complété le même jour : un chiffre dont la lecture est douteuse n'est pas affiché. Précisé ensuite : ce qui rend une lecture douteuse, et le message pour un chiffre situé dans une phrase. Complété à l'étape 6, après les premiers essais avec de vrais modèles : ligne ou colonne oubliée, ligne voisine, deux valeurs dans l'article.
 
 Vérifier qu'un chiffre figure dans le passage cité ne suffit pas : le 23,75 de ByteNet, attribué au Transformer pendant l'audit, était bien dans le passage. Le contrôle dépend donc du type d'affirmation, et son échec retire l'affirmation au lieu de la présenter comme une absence dans l'article.
 
@@ -13,6 +13,21 @@ Vérifier qu'un chiffre figure dans le passage cité ne suffit pas : le 23,75 de
 | Sans nombre reconnu | Le passage cité existe. | « À vérifier dans le passage » |
 
 Si le contrôle échoue, l'affirmation est retirée.
+
+### Ce que les petits modèles oublient ou confondent
+
+Observé sur de vraies sorties, avec *Attention Is All You Need* :
+
+- **Ligne ou colonne oubliée.** Le code la retrouve seulement si une seule possibilité existe. Pour la ligne : une seule ligne contient la valeur, et la phrase la nomme mieux que toutes les autres. Pour la colonne : la ligne ne contient la valeur qu'une fois. Sinon, l'affirmation est retirée. Rien n'est deviné.
+- **Ligne voisine.** « L'ensemble GNMT obtient 39,92 » cite la valeur du modèle seul. L'affirmation est retirée si la phrase nomme une autre ligne ou une autre colonne que celle de la valeur.
+- **Copie en anglais, remarque sur la question, phrase vide.** Ce ne sont pas des explications en français : elles sont retirées ou ignorées.
+- **Même fait répété.** Une seule des phrases presque identiques est affichée.
+
+### Deux valeurs dans l'article
+
+Quand le texte donne, pour la même ligne et la même condition, une valeur différente de celle du tableau, le statut devient « Deux valeurs dans l'article ». Les deux endroits sont montrés et Aplomb ne choisit pas. C'est le cas des scores 41,8 (tableau 2) et 41,0 (section 6.1) d'*Attention Is All You Need*.
+
+La recherche est volontairement étroite : elle peut manquer un second endroit. L'interface ne dit donc jamais qu'il n'existe qu'une valeur.
 
 ## Surlignage, structure ou lecture incertains
 
@@ -84,7 +99,7 @@ La sortie structurée contient des affirmations, des abstentions, ou les deux. U
 | Affirmations dont le contrôle réussit | Chacune avec son statut |
 | Chiffre non contrôlé | Le message de contrôle impossible et un bouton qui ouvre la page, jamais le chiffre |
 | Abstention sur toute la question | « Preuve non trouvée » et passages proches |
-| Abstention sur une partie | « Preuve non trouvée » pour cette partie, le reste suit ses propres contrôles |
+| Abstention sur une partie | « Preuve non trouvée » pour cette partie, le reste suit ses propres contrôles. La partie n'est affichée que si elle reprend les mots de la question : les petits modèles y écrivent souvent un commentaire |
 | Toutes les affirmations retirées | Message de retrait et passages proches, jamais « Preuve non trouvée » |
 | Sortie invalide | Panne de rédaction et passages proches |
 

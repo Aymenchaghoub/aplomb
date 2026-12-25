@@ -9,6 +9,7 @@ from __future__ import annotations
 import pymupdf
 import pytest
 
+from aplomb.answer import assemble
 from aplomb.control import NOT_IN_PASSAGE, NOT_IN_TABLE, Checked, Claim, check, other_value
 from aplomb.pdf.passages import read_passages
 from tests.support.pages import SIZE, Page
@@ -279,12 +280,16 @@ class TestSentence:
             "",
             "Voir https://example.org pour la suite.",
             "<b>Alder</b> est rapide.",
-            "Alder est **rapide**.",
             "Alder est rapide. " * 40,
+            "The model is faster than the others.",
         ],
     )
     def test_what_is_not_a_plain_sentence_is_withdrawn(self, sentence: str):
         assert check(Claim(sentence, 1), text_page(TestText.TEXT)).status == "withdrawn"
+
+    def test_bold_marks_are_removed_not_shown(self):
+        checked = check(Claim("Alder est **rapide** et *simple*.", 1), text_page(TestText.TEXT))
+        assert (checked.status, checked.sentence) == ("to_check", "Alder est rapide et simple.")
 
     @pytest.mark.parametrize("passage", [0, 2, -1])
     def test_a_passage_that_was_not_given(self, passage: int):
@@ -322,6 +327,15 @@ class TestTwoValues:
     )
     def test_anything_else_is_not_another_value(self, sentence: str):
         assert self.other(sentence) is None
+
+    def test_a_forgotten_row_and_column_still_show_both_values(self):
+        (table,) = table_page()
+        (text,) = text_page("On English-to-French, our big model has a BLEU score of 41.0 today.")
+        table["id"], text["id"] = 1, 2
+        claim = Claim("Le grand Transformer obtient un score de 41,8.", 1)
+        answer, _ = assemble("", [claim], "aucune", "", [table], [table, text])
+        (shown,) = answer["claims"]
+        assert (shown["status"], shown["other"]["value"]) == ("two_values", "41.0")
 
     def test_a_cost_is_never_compared_with_a_score(self):
         page = Page()
@@ -383,6 +397,30 @@ class TestNeighbouringRows:
     )
     def test_the_right_row_is_kept(self, sentence, row, value):
         assert self.checked(sentence, row, value).status == "table"
+
+    @pytest.mark.parametrize(
+        ("sentence", "value", "row"),
+        [
+            ("Le grand Transformer obtient un score de 41,8.", "41,8", "Transformer (big)"),
+            ("Le modèle de base obtient un score de 38,1.", "38,1", "Transformer (base)"),
+            ("L’ensemble Relay obtient un score de 41,16.", "41,16", "Relay + RL Ensemble"),
+        ],
+    )
+    def test_a_forgotten_row_is_found_when_the_sentence_names_it(self, sentence, value, row):
+        checked = self.checked(sentence, "", value)
+        assert (checked.status, checked.provenance.get("row")) == ("table", row)
+
+    @pytest.mark.parametrize(
+        ("sentence", "value"),
+        [
+            ("Le meilleur modèle obtient un score de 41,8.", "41,8"),
+            ("Le grand Transformer obtient un score de 38,1.", "38,1"),
+            ("Le Transformer obtient un score de 39,92.", "39,92"),
+            ("L’ensemble Relay obtient un score de 39,92.", "39,92"),
+        ],
+    )
+    def test_a_forgotten_row_is_never_guessed(self, sentence, value):
+        assert self.checked(sentence, "", value).status == "withdrawn"
 
 
 @pytest.mark.parametrize(

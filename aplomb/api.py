@@ -20,7 +20,9 @@ from aplomb.encoder import E5_SMALL, Model, ModelStore
 from aplomb.errors import AplombError, Cancelled, UnavailableError
 from aplomb.imports import Importer
 from aplomb.library import Library
-from aplomb.search import Searcher
+from aplomb.ollama import Ollama
+from aplomb.search import SHOWN, Searcher
+from aplomb.writing import Writing
 
 LOCAL_NAMES = {"127.0.0.1", "localhost", "[::1]"}
 # The interface loads nothing from the network. PDF.js needs a worker and blob images.
@@ -49,6 +51,14 @@ class SearchRequest(BaseModel):
     question: str = Field(max_length=2000, pattern=r"\S")
 
 
+class AnswerRequest(SearchRequest):
+    passage_ids: list[int] = Field(min_length=1, max_length=SHOWN)
+
+
+class WritingRequest(BaseModel):
+    enabled: bool
+
+
 class PageRequest(BaseModel):
     page: int = Field(ge=1)
 
@@ -58,6 +68,7 @@ def create_app(
     arxiv_transport: httpx.BaseTransport | None = None,
     model: Model = E5_SMALL,
     model_transport: httpx.BaseTransport | None = None,
+    writer_transport: httpx.BaseTransport | None = None,
 ) -> FastAPI:
     settings = settings or Settings()
 
@@ -71,12 +82,17 @@ def create_app(
         searcher = Searcher(library, store)
         importer = Importer(settings, library, arxiv, on_saved=searcher.prepare)
         app.state.store, app.state.searcher = store, searcher
+        writer = Ollama(
+            settings.ollama, settings.writing_model, settings.remote_writing, writer_transport
+        )
+        app.state.writing = Writing(library, writer)
         searcher.prepare()
         app.state.library, app.state.importer, app.state.arxiv = library, importer, arxiv
         app.state.stopping = threading.Event()
         yield
         app.state.stopping.set()
         importer.close()
+        app.state.writing.close()
         store.close()
         searcher.close()
         arxiv.close()
@@ -225,6 +241,37 @@ def questions(article_id: int, request: Request) -> list[dict]:
 )
 def forget_question(article_id: int, question_id: int, request: Request) -> None:
     _library(request).forget_question(article_id, question_id)
+
+
+@router.get("/writing")
+def writing_status(request: Request) -> dict:
+    return request.app.state.writing.status()
+
+
+@router.put("/writing")
+def switch_writing(body: WritingRequest, request: Request) -> dict:
+    return request.app.state.writing.switch(body.enabled)
+
+
+@router.post("/articles/{article_id}/answers", status_code=202)
+def write_answer(article_id: int, body: AnswerRequest, request: Request) -> dict:
+    return request.app.state.writing.start(article_id, body.question, body.passage_ids)
+
+
+@router.post("/articles/{article_id}/answers/kept")
+def kept_answer(article_id: int, body: SearchRequest, request: Request) -> dict | None:
+    """The answer already written for this question. A POST: a question never goes in an address."""
+    return _library(request).answer(article_id, body.question)
+
+
+@router.get("/answers/{job_id}")
+def answer_status(job_id: str, request: Request) -> dict:
+    return request.app.state.writing.job(job_id)
+
+
+@router.delete("/answers/{job_id}")
+def cancel_answer(job_id: str, request: Request) -> dict:
+    return request.app.state.writing.cancel(job_id)
 
 
 @router.get("/articles")

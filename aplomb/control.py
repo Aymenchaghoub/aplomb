@@ -16,6 +16,15 @@ LONGEST = 400
 NOT_IN_TABLE = "Un chiffre n’a pas pu être contrôlé : lis-le directement dans le tableau."
 NOT_IN_PASSAGE = "Un chiffre n’a pas pu être contrôlé : lis-le directement dans le passage."
 
+# Enough to tell a French sentence from an extract copied in English.
+_ENGLISH = frozenset(
+    "the of is are was were to and with we by from this that it its our as".split()
+)
+_FRENCH = frozenset(
+    "le la les l un une des du de d et est sont a ont avec pour par que qui en au aux dans sur "
+    "ce cette ces il elle ils elles nous on se son sa ses".split()
+)
+
 # How a French sentence names what a table abbreviates.
 _ALIASES = {
     "ende": (
@@ -117,19 +126,24 @@ def check(claim: Claim, passages: list[dict], question: str = "") -> Checked:
 
 
 def _clean(sentence: str) -> str:
-    sentence = " ".join(sentence.split())
+    sentence = re.sub(
+        r"\*+(?=\S)|(?<=\S)\*+|__|`", "", " ".join(sentence.split())
+    )  # bold, never shown
     # Some models repeat the number of the passage in the sentence.
     sentence = re.sub(
         r"\s*(?:\[\d+\]|\((?:passage|cf\. passage)\s*\d+\))", "", sentence, flags=re.I
     )
     if not sentence or len(sentence) > LONGEST:
         raise Withdrawn("La phrase est vide ou trop longue")
-    if re.search(r"https?:|www\.|</?\w+|\]\(|\*\*|`", sentence):
+    if re.search(r"https?:|www\.|</?\w+|\]\(", sentence):
         raise Withdrawn("La phrase contient un lien ou de la mise en forme")
     if len(sentence.split()) < 3:
         raise Withdrawn("Ce n’est pas une phrase")
     if re.search(r"\b(?:passages?|la question|abstention)\b", sentence, re.I):
         raise Withdrawn("La phrase parle de la question ou des passages, pas de l’article")
+    words = re.findall(r"[a-zà-ÿ]+", sentence.lower())
+    if sum(word in _ENGLISH for word in words) > sum(word in _FRENCH for word in words):
+        raise Withdrawn("La phrase est en anglais : c’est une copie, pas une explication")
     return sentence
 
 
@@ -273,7 +287,7 @@ def _check_table(claim: Claim, sentence: str, values: list[Figure], passage: dic
     main = _written_value(claim, values, table)
     if table["problem"]:
         raise Uncheckable(table["problem"])
-    row = _row(claim, table)
+    row = _row(claim, table) if claim.row.strip() else _only_row(main, sentence, table)
     column = _column(claim, table) if claim.column.strip() else _only_column(main, row)
     cell = next((c for c in row["cells"] if c["column"] == column), None)
     if cell is None:
@@ -339,6 +353,26 @@ def _row(claim: Claim, table: dict) -> dict:
     if len(rows) > 1:
         raise Uncheckable("Deux lignes portent le même intitulé")
     return rows[0]
+
+
+def _only_row(main: Figure, sentence: str, table: dict) -> dict:
+    """The writer forgot the row. The value settles it when one row prints it and is also named."""
+    holding = [
+        row
+        for row in table["rows"]
+        if any(f.value == main.value for cell in row["cells"] for f in figures(cell["text"], "en"))
+    ]
+    if len(holding) != 1:
+        raise Withdrawn("La ligne n’est pas donnée")
+    said, words = _label_words(sentence, is_french=True), _label_words(holding[0]["label"])
+    others = [row["label"] for row in table["rows"] if row is not holding[0]]
+    if not said & words or any(
+        len(said & _label_words(label)) > len(said & words) for label in others
+    ):
+        raise Withdrawn("La ligne n’est pas donnée, et la phrase ne la nomme pas")
+    if _plain(holding[0]["label"]) in map(_plain, others):
+        raise Uncheckable("Deux lignes portent le même intitulé")
+    return holding[0]
 
 
 def _column(claim: Claim, table: dict) -> int:

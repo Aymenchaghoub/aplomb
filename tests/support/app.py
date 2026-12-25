@@ -12,6 +12,7 @@ from fastapi.testclient import TestClient
 
 from aplomb.api import create_app
 from aplomb.config import Settings
+from tests.support.fake_ollama import FakeOllama
 from tests.support.tiny_encoder import TINY, FakeHub
 
 FINAL = {"done", "failed", "cancelled"}
@@ -71,8 +72,17 @@ class App:
 
 @contextmanager
 def running(
-    settings: Settings, arxiv: httpx.BaseTransport, hub: FakeHub | None = None
+    settings: Settings,
+    arxiv: httpx.BaseTransport,
+    hub: FakeHub | None = None,
+    ollama: FakeOllama | None = None,
 ) -> Iterator[App]:
-    application = create_app(settings, arxiv, model=TINY, model_transport=hub or FakeHub())
+    application = create_app(
+        settings,
+        arxiv,
+        model=TINY,
+        model_transport=hub or FakeHub(),
+        writer_transport=ollama or FakeOllama(),
+    )
     with TestClient(application, base_url="http://127.0.0.1:8400") as client:
         yield App(client, settings)

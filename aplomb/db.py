@@ -75,6 +75,26 @@ MIGRATIONS = [
     CREATE TABLE library (name TEXT NOT NULL);
     INSERT INTO library VALUES (lower(hex(randomblob(16))));
     """,
+    """
+    CREATE TABLE settings (name TEXT PRIMARY KEY, value TEXT NOT NULL);
+    CREATE TABLE answers (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        article_id INTEGER NOT NULL REFERENCES articles (id) ON DELETE CASCADE,
+        question TEXT NOT NULL,
+        model TEXT NOT NULL,
+        written_at TEXT NOT NULL,
+        content TEXT NOT NULL,
+        UNIQUE (article_id, question)
+    );
+    CREATE TABLE traces (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        article_id INTEGER NOT NULL REFERENCES articles (id) ON DELETE CASCADE,
+        question TEXT NOT NULL,
+        written_at TEXT NOT NULL,
+        content TEXT NOT NULL
+    );
+    CREATE INDEX traces_by_article ON traces (article_id);
+    """,
 ]
 
 

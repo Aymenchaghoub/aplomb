@@ -24,6 +24,11 @@ class Settings:
     reading_timeout: float = 180.0
     reading_memory: int = 2 * 1024**3
 
+    # Optional. The passages are sent to this address: another machine must be allowed on purpose.
+    ollama: str = field(default_factory=lambda: _env("OLLAMA", "http://127.0.0.1:11434"))
+    writing_model: str = field(default_factory=lambda: _env("WRITING_MODEL", "qwen3.5:4b"))
+    remote_writing: bool = field(default_factory=lambda: _env("REMOTE_WRITING", "no") == "yes")
+
     @property
     def database(self) -> Path:
         return self.data_dir / "aplomb.sqlite3"
