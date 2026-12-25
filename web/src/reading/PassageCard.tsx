@@ -31,13 +31,13 @@ export function PassageCard({ passage, isChosen, onChoose }: Props) {
       </span>
       {doubtful.length > 0 && (
         <span className="passage__doubt">
-          Lecture douteuse : {doubtful.map((text) => `« ${text} »`).join(", ")}. Lis{" "}
+          Lecture douteuse&nbsp;: {doubtful.map((text) => `«\u00a0${text}\u00a0»`).join(", ")}. Lis{" "}
           {doubtful.length > 1 ? "ces nombres" : "ce nombre"} dans le PDF.
         </span>
       )}
       {passage.problem && (
         <span className="passage__doubt">
-          Position incertaine : la page s’ouvre sans surlignage.
+          Position incertaine&nbsp;: la page s’ouvre sans surlignage.
         </span>
       )}
     </button>

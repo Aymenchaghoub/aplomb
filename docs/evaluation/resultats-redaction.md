@@ -70,7 +70,16 @@ Trois leçons :
 | Médiane | 33,3 s | 38,8 s |
 | Maximum | 62,1 s | 83,8 s |
 
-L'essentiel du temps sert à lire les passages : 58,9 s sur 62,1 s pour la réponse la plus longue. La mémoire d'Ollama est montée à 8,4 Go. Les passages proches s'affichent sans attendre la rédaction.
+L'essentiel du temps sert à lire les passages : 58,9 s sur 62,1 s pour la réponse la plus longue. La mémoire d'Ollama est montée à 8,4 Go.
+
+**Ces durées dépendent beaucoup de ce que la machine fait d'autre.** Plus tard, dans l'application, pendant qu'un autre programme occupait le processeur, une réponse a pris **113 s**.
+
+Vérifié le même jour dans un navigateur, avec le vrai modèle et *Attention Is All You Need* :
+
+- les passages s'affichent en 1 s environ, sans attendre la rédaction ;
+- on peut ouvrir un passage pendant que le modèle travaille ;
+- « Annuler la rédaction » arrête le calcul ;
+- une nouvelle question arrête aussi le calcul précédent.
 
 ## Choix du modèle
 

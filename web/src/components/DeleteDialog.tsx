@@ -46,7 +46,7 @@ export function DeleteDialog({
         if (!isBusy) onKeep();
       }}
     >
-      <h2 id="delete-title">Supprimer cet article ?</h2>
+      <h2 id="delete-title">Supprimer cet article&nbsp;?</h2>
       <p id="delete-text">
         <strong lang="en">{article.title}</strong>, version {article.version}. Son PDF, ses passages
         et ta page de lecture seront effacés de cette machine. Tu pourras l’importer de nouveau

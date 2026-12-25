@@ -18,10 +18,10 @@ test("facts, sources, dates, and the way to the newest version", async ({ page }
   await expect(sheet).toContainText("Ada Fictive, Bruno Inventé");
   await expect(sheet.locator("q")).toHaveText("3 pages, invented results");
   await expect(
-    sheet.getByText(/^Source : arXiv, notice de 2401\.00002v2, consultée le/),
+    sheet.getByText(/^Source\s: arXiv, notice de 2401\.00002v2, consultée le/),
   ).toBeVisible();
   await expect(
-    sheet.getByText(/^Source : arXiv, historique des versions, consulté le/),
+    sheet.getByText(/^Source\s: arXiv, historique des versions, consulté le/),
   ).toBeVisible();
   await expect(sheet).toContainText("celle que tu lis");
   await expect(sheet).toContainText("arXiv n’en signalait aucun à cette date.");

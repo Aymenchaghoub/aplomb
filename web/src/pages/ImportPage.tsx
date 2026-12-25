@@ -99,12 +99,12 @@ function Refused({ job, failure }: { job: ImportJob | null; failure: FailureData
       <Failure failure={again ?? failure} />
       {failure.comment && (
         <p>
-          Commentaire des auteurs, cité tel quel : <q lang="en">{failure.comment}</q>
+          Commentaire des auteurs, cité tel quel&nbsp;: <q lang="en">{failure.comment}</q>
         </p>
       )}
       {failure.arxiv_id && !!failure.other_versions?.length && (
         <div className="versions">
-          <p>Aplomb n’en choisit pas une autre à ta place. Versions disponibles :</p>
+          <p>Aplomb n’en choisit pas une autre à ta place. Versions disponibles&nbsp;:</p>
           <ul>
             {failure.other_versions.map((version) => (
               <li key={version}>

@@ -14,7 +14,9 @@ from aplomb.api import create_app
 from aplomb.config import Settings
 from aplomb.library import Library
 from tests.support.fake_arxiv import FakeArxiv, Paper, scanned, stamped
+from tests.support.fake_ollama import FakeOllama
 from tests.support.pile import fill
+from tests.support.recorded import recorded
 from tests.support.tiny_encoder import TINY, FakeHub
 
 
@@ -43,7 +45,21 @@ def main() -> None:
         library = Library(settings)
         fill(library, options.articles)
         library.close()
-    app = create_app(settings, FakeArxiv(*papers()), model=TINY, model_transport=FakeHub(slow=1))
+    writer = FakeOllama()
+
+    def script(prompt: str) -> str:
+        # Long enough to see it work, and to cancel it. « lentement » is for what happens meanwhile.
+        writer.pace = 0.3 if "lentement" in prompt.lower() else 0.02
+        return recorded(prompt)
+
+    writer.script = script
+    app = create_app(
+        settings,
+        FakeArxiv(*papers()),
+        model=TINY,
+        model_transport=FakeHub(slow=1),
+        writer_transport=writer,
+    )
     uvicorn.run(app, host="127.0.0.1", port=options.port, log_level="warning")
 
 

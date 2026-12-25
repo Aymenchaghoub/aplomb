@@ -1,5 +1,5 @@
 import { OPS, type PDFPageProxy, Util } from "pdfjs-dist";
-import type { Passage } from "../api";
+import type { Box, Passage } from "../api";
 
 /**
  * Read a zone of the page again with PDF.js, the program that draws it (ADR 0001, check 3).
@@ -191,6 +191,16 @@ function without(text: string, other: string): string {
 }
 
 const letters = (marks: Mark[]) => marks.map((mark) => mark.text).join("");
+
+/** Whether the digits drawn in a zone are those of a figure, in the same order. */
+export async function isDrawnAt(page: PDFPageProxy, zone: Box, figure: string): Promise<boolean> {
+  const [left, bottom, right, top] = zone;
+  const drawn = (await marksOf(page))
+    .filter((m) => left <= m.x && m.x <= right && bottom <= m.y && m.y <= top)
+    .sort((a, b) => a.x - b.x);
+  const digits = figure.replace(/\D/g, "");
+  return digits !== "" && letters(drawn).replace(/\D/g, "") === digits;
+}
 
 /** Whether PDF.js draws the passage, and nothing else, where the import found it. */
 export async function isInPlace(page: PDFPageProxy, passage: Passage): Promise<boolean> {

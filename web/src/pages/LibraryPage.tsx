@@ -126,7 +126,7 @@ export function LibraryPage() {
     setArticles((all) => (all ?? []).filter((a) => a.id !== deleted.id));
     setToDelete(null);
     setCurrent(next?.id ?? null);
-    setSaid(`« ${deleted.title} » est supprimé.`);
+    setSaid(`«\u00a0${deleted.title}\u00a0» est supprimé.`);
     awaiting.current = { article: next?.id ?? null };
   }
 
@@ -154,7 +154,7 @@ export function LibraryPage() {
       <Shell>
         <section className="message">
           <h1 tabIndex={-1}>Ta bibliothèque est vide</h1>
-          <p>Importe un premier article : il restera lisible ici, même sans connexion.</p>
+          <p>Importe un premier article&nbsp;: il restera lisible ici, même sans connexion.</p>
           <ImportForm />
           <p role="status" className="visually-hidden">
             {said}
@@ -207,7 +207,7 @@ export function LibraryPage() {
       </p>
       {shown.length === 0 ? (
         <div className="library__none">
-          <p>Aucun article ne correspond à « {wanted} ».</p>
+          <p>Aucun article ne correspond à «&nbsp;{wanted}&nbsp;».</p>
           <button
             type="button"
             className="button button--quiet"

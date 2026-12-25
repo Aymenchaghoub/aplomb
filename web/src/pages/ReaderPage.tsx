@@ -1,19 +1,16 @@
+import type { PDFPageProxy } from "pdfjs-dist";
 import { type FormEvent, useCallback, useEffect, useId, useRef, useState } from "react";
-import {
-  type Article,
-  api,
-  type Box,
-  type Failure as FailureData,
-  failureOf,
-  type Passage,
-} from "../api";
+import { type Article, api, type Box, type Failure as FailureData, failureOf } from "../api";
 import { Failure } from "../components/Failure";
 import { IdentityDialog } from "../components/IdentityDialog";
 import { type PdfHandle, PdfView, WrongFileError } from "../components/PdfView";
 import { Shell, Wordmark } from "../components/Shell";
 import { AskPanel } from "../reading/AskPanel";
-import { NearMark } from "../reading/NearMark";
-import { isInPlace } from "../reading/zone";
+import { NearMark, ProofMark } from "../reading/NearMark";
+import { Thread } from "../reading/Thread";
+import type { Target } from "../reading/target";
+import { Unfolded } from "../reading/Unfolded";
+import { isDrawnAt, isInPlace } from "../reading/zone";
 import { Link } from "../router";
 
 /** The smallest zone that holds both. */
@@ -23,6 +20,21 @@ const around = (a: Box, b: Box): Box => [
   Math.max(a[2], b[2]),
   Math.max(a[3], b[3]),
 ];
+
+/** Second reading with PDF.js: the passage, then the figure the control read in a table. */
+async function isWhereItWasRead(page: PDFPageProxy, target: Target): Promise<boolean> {
+  if (!(await isInPlace(page, target.passage))) return false;
+  if (target.kind !== "proof" || target.expected === null) return true;
+  return isDrawnAt(page, target.figures[0], target.expected);
+}
+
+/** What has to be seen: the figure on the width of its passage, or the passage. */
+function zoneOf(target: Target): Box {
+  const whole = target.passage.rects.reduce(around);
+  if (target.kind !== "proof" || !target.figures.length) return whole;
+  const [left, bottom, right, top] = target.figures[0];
+  return [Math.min(whole[0], left), bottom, Math.max(whole[2], right), top];
+}
 
 const ZOOMS = [0.5, 0.75, 1, 1.25, 1.5, 2, 3];
 
@@ -67,11 +79,13 @@ export function ReaderPage({ id }: { id: number }) {
   const [zoom, setZoom] = useState<number | null>(null);
   const [scale, setScale] = useState(1);
   const [isSheetOpen, setIsSheetOpen] = useState(false);
-  const [chosen, setChosen] = useState<Passage | null>(null);
+  const [target, setTarget] = useState<Target | null>(null);
+  const [isUnfolded, setIsUnfolded] = useState(false);
   const [isPlaced, setIsPlaced] = useState<boolean | null>(null);
   const [isPdfOpen, setIsPdfOpen] = useState(false);
   const [side, setSide] = useState<"ask" | "page">("ask");
   const pdf = useRef<PdfHandle>(null);
+  const body = useRef<HTMLElement>(null);
 
   useEffect(() => {
     const request = new AbortController();
@@ -112,34 +126,35 @@ export function ReaderPage({ id }: { id: number }) {
 
   // On a small screen the list of passages has just been hidden: the focus follows the reader.
   useEffect(() => {
-    if (chosen && window.matchMedia("(max-width: 62rem)").matches) pdf.current?.focus();
-  }, [chosen]);
+    if (target && window.matchMedia("(max-width: 62rem)").matches) pdf.current?.focus();
+  }, [target]);
 
   // The page opens at once. The highlight waits for the second reading of the zone.
   useEffect(() => {
     setIsPlaced(null);
-    const page = chosen && isPdfOpen && pdf.current?.page(chosen.page);
-    if (!chosen || !page) return;
-    if (chosen.problem) {
+    const number = target?.passage.page ?? 0;
+    const page = target && isPdfOpen && pdf.current?.page(number);
+    if (!target || !page) return;
+    if (target.passage.problem || target.kind === "unsure") {
       setIsPlaced(false);
-      pdf.current?.goTo(chosen.page);
+      pdf.current?.goTo(number);
       return;
     }
-    pdf.current?.goTo(chosen.page, chosen.rects.reduce(around));
+    pdf.current?.goTo(number, zoneOf(target));
     let isCurrent = true;
-    isInPlace(page, chosen).then(
+    isWhereItWasRead(page, target).then(
       (found) => isCurrent && setIsPlaced(found),
       () => isCurrent && setIsPlaced(false),
     );
     return () => {
       isCurrent = false;
     };
-  }, [chosen, isPdfOpen]);
+  }, [target, isPdfOpen]);
 
-  const choose = useCallback((passage: Passage | null) => {
+  const choose = useCallback((target: Target | null) => {
     // A new object each time: choosing the same passage again brings its page back.
-    setChosen(passage && { ...passage });
-    if (passage) setSide("page");
+    setTarget(target && { ...target });
+    if (target) setSide("page");
   }, []);
 
   const refuse = useCallback((error: unknown) => {
@@ -169,6 +184,9 @@ export function ReaderPage({ id }: { id: number }) {
     );
   }
   if (!article) return null;
+  const chosenPage = target?.passage.page;
+  const proofPage =
+    target?.kind === "proof" && isPlaced ? pdf.current?.page(target.passage.page) : undefined;
 
   return (
     <div className="reader">
@@ -197,10 +215,17 @@ export function ReaderPage({ id }: { id: number }) {
           Article
         </button>
       </div>
-      <main className="reader__body" data-side={side}>
+      <main className="reader__body" data-side={side} ref={body}>
         <section className="reader__ask" aria-label="Questions">
-          <AskPanel article={article} chosen={chosen} isPlaced={isPlaced} onChoose={choose} />
+          <AskPanel
+            article={article}
+            target={target}
+            isPlaced={isPlaced}
+            onChoose={choose}
+            onUnfold={() => setIsUnfolded(true)}
+          />
         </section>
+        <div className="reader__rail" aria-hidden="true" />
         <div className="reader__main">
           <div className="reader__tools">
             <PageField page={page} count={article.page_count} onGo={(p) => pdf.current?.goTo(p)} />
@@ -229,13 +254,22 @@ export function ReaderPage({ id }: { id: number }) {
             </fieldset>
           </div>
           <p className="visually-hidden" role="status">
-            {chosen && isPlaced && `Passage entouré, page ${chosen.page}.`}
+            {isPlaced &&
+              (target?.kind === "proof"
+                ? `Preuve surlignée, page ${chosenPage}.`
+                : `Passage entouré, page ${chosenPage}.`)}
           </p>
           <p className="reader__doubt" role="status">
-            {chosen && isPlaced === false && (
+            {target?.kind === "unsure" && (
               <>
-                <strong>Position incertaine.</strong> Le passage est à la page {chosen.page}, mais
-                Aplomb n’est pas sûr de l’endroit exact : il ne surligne rien.
+                <strong>Chiffre non contrôlé.</strong> Lis-le directement page {chosenPage}&nbsp;:
+                Aplomb ne surligne rien.
+              </>
+            )}
+            {target && target.kind !== "unsure" && isPlaced === false && (
+              <>
+                <strong>Position incertaine.</strong> Le passage est à la page {chosenPage}, mais
+                Aplomb n’est pas sûr de l’endroit exact&nbsp;: il ne surligne rien.
               </>
             )}
           </p>
@@ -251,13 +285,29 @@ export function ReaderPage({ id }: { id: number }) {
             onError={refuse}
             onOpen={() => setIsPdfOpen(true)}
             overlay={(sheet, scale) =>
-              chosen && isPlaced && sheet.pageNumber === chosen.page ? (
-                <NearMark passage={chosen} page={sheet} scale={scale} />
+              target && isPlaced && sheet.pageNumber === chosenPage ? (
+                target.kind === "proof" ? (
+                  <ProofMark {...target} page={sheet} scale={scale} />
+                ) : (
+                  <NearMark passage={target.passage} page={sheet} scale={scale} />
+                )
               ) : null
             }
           />
         </div>
+        {target?.kind === "proof" && proofPage && (
+          <Thread
+            key={target.key}
+            body={body}
+            page={proofPage}
+            scale={(scale * 96) / 72}
+            isDashed={target.isDashed}
+          />
+        )}
       </main>
+      {isUnfolded && target?.kind === "proof" && proofPage && (
+        <Unfolded target={target} page={proofPage} onClose={() => setIsUnfolded(false)} />
+      )}
       {isSheetOpen && <IdentityDialog id={article.id} onClose={() => setIsSheetOpen(false)} />}
     </div>
   );

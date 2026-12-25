@@ -255,8 +255,8 @@ test("the glossary is searched in French or in English", async ({ page }) => {
   await page.getByRole("heading", { name: "Glossaire" }).click();
   const field = page.getByLabel("Chercher un mot en français ou en anglais");
   await field.fill("ENTROPIE");
-  await expect(page.locator(".glossary .terms > li")).toHaveCount(1);
+  await expect(page.locator(".glossary:not(.switch) .terms > li")).toHaveCount(1);
   await field.fill("zzz");
-  await expect(page.locator(".glossary")).toContainText("Aucun mot ne correspond.");
+  await expect(page.locator(".glossary:not(.switch)")).toContainText("Aucun mot ne correspond.");
   expect(await violations(page)).toEqual([]);
 });
