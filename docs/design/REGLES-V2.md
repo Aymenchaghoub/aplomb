@@ -34,12 +34,14 @@ Les données d'articles visibles sur les maquettes sont des exemples non vérifi
 
 ## Import, étape 3
 
-États : lecture en cours avec annulation, mauvais article renvoyé, article déjà présent, PDF sans texte, arXiv qui ne répond pas.
+États : lecture en cours avec annulation, mauvais article renvoyé, article déjà présent, PDF sans texte, arXiv qui ne répond pas. Une erreur montre un plomb vide, rien de plus.
 
 ## Recherche, étape 4
 
-- « Chercher » affiche seulement les passages les plus proches, avec « Ils ne répondent peut-être pas à ta question. »
-- « Par où commencer ? » propose les six questions du cadrage. En choisir une la place dans le champ et montre des sections où lire, choisies d'après leurs titres. Si aucun titre ne convient, Aplomb le dit et lance la recherche. Le texte reste modifiable.
+- « Chercher » affiche seulement les passages les plus proches, avec « Ils ne répondent peut-être pas à ta question », bien visible. Aucun passage ne s'ouvre seul : l'étudiant choisit.
+- Un passage montre sa page, sa section et trois lignes. À 1440 × 900, trois passages sont visibles sans défiler. Le passage choisi montre son texte complet et « Copier avec la référence ». La référence APA n'apparaît qu'après la copie.
+- Un tableau choisi, ou un chiffre dans un tableau, s'affiche avec le titre et les en-têtes du tableau. Si tout ne tient pas, la ligne reste à l'écran et le panneau écrit les en-têtes.
+- « Par où commencer ? » propose les six questions du cadrage. En choisir une la place dans le champ et montre des sections où lire, choisies d'après leurs titres. Si aucun titre ne convient, Aplomb le dit et lance la recherche. Le texte reste modifiable. Les tableaux proposés sont ceux que ces sections citent ou contiennent, car un tableau est souvent imprimé avant le titre de sa section.
 - Le glossaire est signalé « Explication d'Aplomb, absente de l'article », avec sa source.
 
 ## Réponse, étape 6
@@ -61,6 +63,12 @@ Les données d'articles visibles sur les maquettes sont des exemples non vérifi
 - Environ 0,6 seconde, interruptible, sans mouvement si l'utilisateur réduit les animations.
 - Le fil s'atténue après s'être posé. L'affirmation et le chiffre restent bien visibles.
 - À tester : chiffres voisins, passage en bas de page, changement de page, cinq sélections rapides, zoom à 200 %.
+
+## Petit écran
+
+- Deux onglets, « Questions » et « Article ».
+- L'en-tête tient sur une ligne, les commandes du PDF aussi.
+- Choisir un passage ouvre l'article à sa taille imprimée, centré sur le passage. « Largeur » montre la page entière.
 
 ## Écarts connus avec les maquettes Figma
 

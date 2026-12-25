@@ -150,7 +150,7 @@ Titre d'accueil 76 px, question 38 px (30 px à plat), affirmation 18 à 19 px, 
 | Page à plat | Vue par défaut. Lire et vérifier dans le vrai PDF |
 | Lecture en volume | À partir de l'étape 6, sur demande. Comprendre d'où vient une affirmation |
 | Import et erreurs | Lecture en cours avec annulation, mauvais article, article déjà présent, PDF sans texte, arXiv qui ne répond pas, encodeur absent |
-| Téléphone | Réponse, passage et page empilés le long du fil |
+| Téléphone | Deux onglets, « Questions » et « Article ». Un passage choisi s'ouvre à une taille lisible |
 
 La page à plat s'ouvre toujours en premier. Le volume s'ouvre avec « Déplier la preuve » : il relie Réponse, Passage et Page, donc il n'existe qu'avec une réponse rédigée. Toute preuve doit être accessible sans la 3D.
 

@@ -26,6 +26,14 @@ async function ask(page: Page, text: string) {
   await expect(cards(page).first()).toBeVisible();
 }
 
+/** How far the panel around it was scrolled, and how much of a text is cut. */
+const scrolled = (element: Element) => {
+  let far = 0;
+  for (let up: Element | null = element; up; up = up.parentElement) far += up.scrollTop;
+  return far;
+};
+const hidden = (element: Element) => element.scrollHeight - element.clientHeight;
+
 async function violations(page: Page) {
   const { violations } = await new AxeBuilder({ page })
     // The text layer of PDF.js is transparent on purpose: the page image shows the text.
@@ -48,6 +56,11 @@ test("a number is found without any model, in its cell and in its sentence", asy
   const frame = page.locator(".near-mark__figure");
   await expect(frame).toHaveCount(1);
   await expect(frame).toBeInViewport({ ratio: 1 });
+  // With the title of the table and the names of its columns.
+  for (const text of [/^Table 1/, /^EN-DE$/])
+    await expect(
+      page.locator('[data-page="2"] .textLayer span', { hasText: text }).first(),
+    ).toBeInViewport({ ratio: 0.99 });
   // The frame is on the number itself, in the text layer of the page.
   const number = page.locator('[data-page="2"] .textLayer span', { hasText: /^27\.53$/ });
   const [inside, around] = await Promise.all([number.boundingBox(), frame.boundingBox()]);
@@ -152,10 +165,18 @@ test("a French question brings English passages, and the chosen one is outlined"
   await expect(page.getByText("Ils ne répondent peut-être pas à ta question.")).toBeVisible();
   const card = cards(page).filter({ hasText: "The gate looks at one token" });
   await expect(card).toContainText("Page 3, 4 Limitations");
+  // The reader chooses: nothing is opened for them, and three passages are there to compare.
   await expect(outline(page)).toHaveCount(0);
+  await expect(page.locator(".passage[aria-current]")).toHaveCount(0);
+  for (const rank of [0, 1, 2]) await expect(cards(page).nth(rank)).toBeInViewport({ ratio: 1 });
+  expect(await page.locator(".near").evaluate(scrolled)).toBe(0);
+  const text = card.locator(".passage__text");
+  expect(await text.evaluate(hidden)).toBeGreaterThan(0); // three lines, then the rest once chosen
+  await expect(page.getByRole("button", { name: "Copier avec la référence" })).toHaveCount(0);
 
   await card.click();
   await expect(card).toHaveAttribute("aria-current", "true");
+  expect(await text.evaluate(hidden)).toBe(0);
   await expect(outline(page)).toHaveCount(1);
   await expect(outline(page)).toBeInViewport({ ratio: 1 });
   await expect(page.getByLabel("Page", { exact: true })).toHaveValue("3");
@@ -262,7 +283,9 @@ test("the six reading marks, the former questions, and forgetting one", async ({
   await marks
     .getByRole("button", { name: "Quelles limites les auteurs reconnaissent-ils ?" })
     .click();
-  await expect(question(page)).toHaveValue("Quelles limites les auteurs reconnaissent-ils ?");
+  await expect(question(page)).toHaveValue(
+    "Quelles limites les auteurs reconnaissent-ils\u00a0?", // never alone on the next line
+  );
   const places = page.getByRole("region", { name: "Où lire dans l’article" });
   await expect(places).toContainText("Ce sont des endroits à lire, pas des réponses.");
   await expect(cards(page)).toHaveCount(0);
@@ -281,7 +304,12 @@ test("the six reading marks, the former questions, and forgetting one", async ({
   await marks
     .getByRole("button", { name: "Quelles limites les auteurs reconnaissent-ils ?" })
     .click();
+  const sent = page.waitForRequest((request) => request.url().endsWith("/search"));
   await places.getByRole("button", { name: "Chercher dans tout l’article" }).click();
+  // The search receives the plain question, without the space made for the screen.
+  expect((await sent).postDataJSON().question).toBe(
+    "Quelles limites les auteurs reconnaissent-ils ?",
+  );
   await expect(cards(page).first()).toBeVisible();
   await expect(places).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Chercher", exact: true })).toBeFocused();
@@ -333,7 +361,16 @@ test("on a small screen, a passage opens the page at a readable size", async ({ 
   expect(await violations(page)).toEqual([]);
   await page.screenshot({ path: test.info().outputPath("ask-375.png") });
   await cards(page).filter({ hasText: "The gate looks at one token" }).click();
-  await expect(outline(page)).toBeInViewport({ ratio: 1 });
+  // At its printed size, a line is wider than the screen: it opens on its first words.
+  await expect(page.getByLabel("Niveau de zoom")).toHaveText("100 %");
+  await expect(outline(page)).toBeInViewport({ ratio: 0.5 });
+  const [around, view] = await Promise.all([
+    outline(page).boundingBox(),
+    page.locator(".pdf").boundingBox(),
+  ]);
+  if (!around || !view) throw new Error("nothing on screen");
+  expect(around.x).toBeGreaterThanOrEqual(0);
+  expect(Math.abs(around.y + around.height / 2 - view.y - view.height / 2)).toBeLessThan(4);
   await expect(page.getByRole("region", { name: "PDF de l’article" })).toBeFocused();
   await expect(page.getByRole("button", { name: "Article", exact: true })).toHaveAttribute(
     "aria-pressed",
@@ -348,6 +385,28 @@ test("on a small screen, a passage opens the page at a readable size", async ({ 
   await page.getByRole("button", { name: "Questions", exact: true }).click();
   await expect(cards(page).first()).toBeVisible();
 });
+
+for (const width of [320, 360, 390]) {
+  test(`at ${width} pixels, the bar and the tools take one line each`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await open(page);
+    await page.getByRole("button", { name: "Article", exact: true }).click();
+    const bar = page.locator(".reader__bar");
+    const tools = page.locator(".reader__tools");
+    for (const line of [bar, tools]) {
+      const [height, spare] = await line.evaluate((element) => [
+        element.clientHeight,
+        element.scrollWidth - element.clientWidth,
+      ]);
+      expect(height).toBeLessThanOrEqual(56);
+      expect(spare).toBeLessThanOrEqual(0);
+    }
+    for (const name of ["Fiche d’identité", "Largeur"])
+      await expect(page.getByRole("button", { name })).toBeInViewport({ ratio: 1 });
+    await expect(page.getByRole("link", { name: "Bibliothèque" })).toBeInViewport({ ratio: 1 });
+    expect(await violations(page)).toEqual([]);
+  });
+}
 
 test("the whole search works with the keyboard alone", async ({ page }) => {
   await open(page);
@@ -373,15 +432,19 @@ test("a passage is copied with its page and reference, and its words are explain
   const card = cards(page).filter({ hasText: "Meadow, an invented parallel corpus" });
   await card.click();
   await expect(outline(page)).toHaveCount(1);
+  const reference = page.getByText("https://arxiv.org/abs/2401.00001v");
+  await expect(reference).toHaveCount(0);
   await page.getByRole("button", { name: "Copier avec la référence" }).click();
   await expect(page.getByText("Extrait et référence copiés.")).toBeVisible();
+  await expect(reference).toBeVisible();
   const copied = await page.evaluate(() => navigator.clipboard.readText());
   expect(copied).toMatch(/^« .*Meadow.* » \(Fictive & Inventé, 2024, p\. 2\)\n\nFictive, A\., & /s);
   expect(copied).toContain("https://arxiv.org/abs/2401.00001v");
 
-  const words = page.getByRole("region", { name: "Mots de ce passage" });
+  await page.getByRole("heading", { name: "Mots de ce passage" }).click();
+  const words = page.locator(".tools__words");
   await expect(words).toContainText("Explication d’Aplomb, absente de l’article.");
-  await words.getByText("encoder : encodeur").or(words.locator("summary").first()).first().click();
+  await words.locator(".terms summary").first().click();
   await expect(words.getByRole("link").first()).toHaveAttribute("href", /^https:/);
   expect(await violations(page)).toEqual([]);
   await page.screenshot({ path: test.info().outputPath("tools.png") });

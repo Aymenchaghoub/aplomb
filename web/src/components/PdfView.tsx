@@ -24,15 +24,18 @@ GlobalWorkerOptions.workerSrc = workerUrl;
 const PRINTED = 96 / 72;
 const GAP = 20;
 const MARGIN = 24;
-/** Under this zoom, the text of an article is hard to read. */
+/** Under this zoom, the text of an article is hard to read: a chosen passage opens at full size. */
 const READABLE = 0.7;
 const MAX_PIXELS = 24_000_000;
 
 type Loaded = { pdf: PDFDocumentProxy; pages: PDFPageProxy[] };
 
 export type PdfHandle = {
-  /** Without a zone, go to the top of the page. A zone too small to read is enlarged. */
-  goTo: (page: number, zone?: Box) => void;
+  /**
+   * Without zones, go to the top of the page. The zones go from what is best to see together to
+   * what must be seen: the first one that fits the view is shown, and the last one always is.
+   */
+  goTo: (page: number, zones?: Box[]) => void;
   /** The page itself, once the PDF is open. */
   page: (page: number) => PDFPageProxy | undefined;
   focus: () => void;
@@ -134,7 +137,7 @@ export function PdfView(props: Props) {
   }
   const layout = useRef({ tops, scale });
   const current = useRef({ page: initialPage, share: 0 });
-  const awaited = useRef<{ page: number; zone: Box } | null>(null);
+  const awaited = useRef<{ page: number; zones: Box[] } | null>(null);
 
   const measure = useCallback(() => {
     const element = box.current;
@@ -150,20 +153,40 @@ export function PdfView(props: Props) {
     setNear((old) => (old[0] === next[0] && old[1] === next[1] ? old : next));
   }, []);
 
-  const show = (number: number, zone: Box) => {
+  const show = (number: number, zones: Box[]) => {
     const element = box.current;
     const { tops, scale } = layout.current;
     const page = loaded?.pages[number - 1];
     if (!element || !page) return;
     const view = page.getViewport({ scale });
-    const [ax, ay] = view.convertToViewportPoint(zone[0], zone[1]);
-    const [bx, by] = view.convertToViewportPoint(zone[2], zone[3]);
-    // The passage lands in the upper part of the view, with a little of what precedes it.
     const { clientWidth, clientHeight, scrollWidth } = element;
+    const places = zones.map(([x0, y0, x1, y1]) => {
+      const [ax, ay] = view.convertToViewportPoint(x0, y0);
+      const [bx, by] = view.convertToViewportPoint(x1, y1);
+      return {
+        left: Math.min(ax, bx),
+        right: Math.max(ax, bx),
+        top: Math.min(ay, by),
+        height: Math.abs(ay - by),
+      };
+    });
+    const place =
+      places.find((p) => p.height + 2 * GAP <= clientHeight) ?? places[places.length - 1];
+    const must = places[places.length - 1];
+    // It lands in the upper part of the view, with a little of what precedes it. On a page wider
+    // than the screen, it lands in the middle.
+    const spare = Math.max(GAP, clientHeight - place.height - GAP);
+    const isWide = scrollWidth > clientWidth;
+    const above = isWide ? (clientHeight - place.height) / 2 : 0.22 * clientHeight;
     const side = Math.max(MARGIN, (scrollWidth - view.width) / 2);
+    const isNarrow = must.right - must.left + 2 * MARGIN <= clientWidth;
+    const left = Math.max(
+      place.left - MARGIN,
+      isNarrow ? must.right + MARGIN - clientWidth : must.left - MARGIN,
+    );
     element.scrollTo({
-      top: tops[number - 1] + Math.min(ay, by) - 0.22 * clientHeight,
-      left: scrollWidth > clientWidth ? side + Math.min(ax, bx) - MARGIN : 0,
+      top: tops[number - 1] + place.top - Math.min(Math.max(above, GAP), spare),
+      left: isWide ? side + left : 0,
     });
   };
 
@@ -181,7 +204,7 @@ export function PdfView(props: Props) {
     placed.current = true;
     const size = (tops[page] ?? height) - tops[page - 1];
     element.scrollTop = tops[page - 1] + share * size;
-    if (awaited.current) show(awaited.current.page, awaited.current.zone);
+    if (awaited.current) show(awaited.current.page, awaited.current.zones);
     awaited.current = null;
     measure();
   }, [isLoaded, scale, width === 0]);
@@ -196,21 +219,19 @@ export function PdfView(props: Props) {
     () => ({
       page: (number) => loaded?.pages[number - 1],
       focus: () => box.current?.focus({ preventScroll: true }),
-      goTo(number, zone) {
+      goTo(number, zones) {
         const element = box.current;
         const { tops, scale } = layout.current;
         if (!element || !loaded || !tops[number - 1]) return;
-        if (!zone) {
+        if (!zones?.length) {
           element.scrollTo({ top: tops[number - 1] - GAP });
           return;
         }
-        // On a small screen a whole page is too small to read: fit the width of the passage.
-        const fit = (element.clientWidth - 2 * MARGIN) / Math.abs(zone[2] - zone[0]) / PRINTED;
-        const wanted = Math.min(fit, 1);
-        if (scale / PRINTED < READABLE && wanted > scale / PRINTED + 0.05) {
-          awaited.current = { page: number, zone };
-          callbacks.current.onZoom(wanted);
-        } else show(number, zone);
+        // On a small screen a whole page is too small to read: open it at its printed size.
+        if (scale / PRINTED < READABLE) {
+          awaited.current = { page: number, zones };
+          callbacks.current.onZoom(1);
+        } else show(number, zones);
       },
     }),
     [loaded],

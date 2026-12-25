@@ -89,6 +89,11 @@ textarea {
   white-space: nowrap;
 }
 
+/* French quotes, with the spaces that keep them on the line of what they hold. */
+q {
+  quotes: "«\a0" "\a0»";
+}
+
 .button {
   display: inline-flex;
   align-items: center;
@@ -204,6 +209,42 @@ nav a[aria-current] {
   margin: 1.5rem 0 2.5rem;
   font-size: 1.25rem;
   color: var(--texte-doux);
+}
+
+/* A text, and the plumb line hanging beside it from the top of the screen. */
+.hung {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(12rem, 24rem);
+  gap: 3rem;
+}
+
+.plumb {
+  justify-self: center;
+  height: clamp(20rem, 58vh, 30rem);
+  overflow: visible;
+  pointer-events: none;
+  fill: none;
+  stroke: var(--texte-doux);
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+
+.plumb__weight {
+  fill: var(--texte-doux);
+}
+
+.plumb[data-empty] .plumb__weight {
+  fill: none;
+}
+
+@media (max-width: 62rem) {
+  .hung {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .plumb {
+    display: none;
+  }
 }
 
 .import-form {

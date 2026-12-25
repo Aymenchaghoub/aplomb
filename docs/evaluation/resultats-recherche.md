@@ -4,8 +4,9 @@ Mesuré le 25 décembre 2026, sur la machine de l'auteur du projet (AMD Ryzen 7 
 
 ## En bref
 
-- **Sur les questions vues une seule fois, la recherche trouve un bon passage 52 fois sur 65**, dans 11 articles. Une question sur cinq échoue.
-- **Une seule personne a jugé un passage affiché pour 24 de ces questions.** Il répond au moins en partie dans 17 cas sur 24, et vraiment dans au moins 10 cas sur 24. Tous les autres chiffres sont provisoires.
+- **Une seule personne a jugé un passage affiché pour 24 questions.** Il répond vraiment dans **10** cas sur 24, et au moins en partie dans **17** cas sur 24. Pour les autres, aucun bon passage n'a été jugé : elles sont **non jugées**, ce qui n'est pas un échec.
+- **Tous les autres chiffres sont provisoires**, dont les 41 autres questions vues une seule fois : 35 sur 41.
+- **La recherche n'est plus réglée sur ces questions.** Un prochain réglage demandera de nouvelles questions.
 - **Les six questions de départ** mènent au bon endroit dans 32 cas sur 39, dans huit autres articles. La recherche seule en réussit 19.
 - **L'écart entre articles est grand** : 6 sur 6 pour BERT, 2 sur 6 pour les ondes gravitationnelles.
 - Trois essais d'amélioration ont été **rejetés** par une règle écrite avant : l'ajout des titres de section, la reconnaissance des bibliographies par leur forme, et un avertissement fondé sur les notes basses.
@@ -26,13 +27,12 @@ Les questions n'ont pas toutes le même poids. Le premier groupe est le plus fia
 
 | Groupe | Bon passage dans les 5 premiers | Articles | Annotations |
 |---|---|---|---|
-| **Questions vues une seule fois** | **52 sur 65** | 11 | En partie validées |
-| – quatre nouveaux articles | 17 sur 24 | 4 | **Un passage affiché par question, jugé par une seule personne** |
-| – articles choisis pour leur bibliographie | 35 sur 41 | 7 | Provisoires |
+| **Questions vues une seule fois, quatre nouveaux articles** | **10 sur 24** en strict, **17 sur 24** avec « en partie » | 4 | **Un passage affiché par question, jugé par une seule personne** |
+| Questions vues une seule fois, articles choisis pour leur bibliographie | 35 sur 41 | 7 | Provisoires |
 | Questions de réglage | 17 sur 24 | 3 | Provisoires |
 | Six questions de départ (bon endroit proposé) | 32 sur 39 | 8 | Provisoires |
 
-- **« 69 sur 89 »**, le chiffre publié auparavant, additionnait les deux premiers groupes : 52 sur 65 et 17 sur 24. Les questions de départ n'en faisaient pas partie : elles se mesurent autrement.
+- **« 69 sur 89 »**, le chiffre publié auparavant, additionnait les questions vues une seule fois (17 sur 24 et 35 sur 41) et celles de réglage (17 sur 24). Ce total mêlait des jugements d'une personne et des annotations provisoires : il n'est plus utilisé. Les questions de départ n'en faisaient pas partie : elles se mesurent autrement.
 - **« Vue une seule fois »** veut dire que la recherche était déjà figée quand la question a été posée. Ces questions ont aussi servi à juger deux essais, les titres de section et les bibliographies reconnues par leur forme. Les deux ont été rejetés. Leurs articles ont aidé à corriger la lecture des bibliographies, sans changer le nombre de questions trouvées. Les scores ont ensuite été recalculés, pour vérifier que rien n'avait changé.
 - **Les questions de réglage** sont celles du pilote. Douze ont servi à régler la recherche retenue (8 sur 12). Les douze autres l'ont d'abord confirmée (9 sur 12), puis ont servi à régler l'essai des titres de section et la note stable. Elles sont donc comptées ici, et non avec les questions vues une seule fois.
 

@@ -183,22 +183,75 @@
 }
 
 @media (max-width: 46rem) {
+  /* The bar and the tools take one line each: the screen is for the article. */
   .reader__bar {
-    flex-wrap: wrap;
-    gap: 0 0.75rem;
-    padding: 0.25rem 1rem 0.5rem;
+    gap: 0.75rem;
+    min-height: 0;
+    padding: 0 0.75rem;
   }
 
   .reader__bar .wordmark {
-    margin-right: auto;
+    justify-content: center;
+    gap: 0;
+    min-width: 24px;
+    font-size: 0;
   }
 
-  .reader__title {
-    flex-basis: 100%;
-    order: 1;
+  .reader__bar .wordmark svg {
+    height: 28px;
+  }
+
+  .reader__bar nav a,
+  .reader__bar .reader__sheet {
+    padding: 0;
+    font-size: 0.95rem;
+  }
+
+  .reader__title h1 {
+    font-size: 1rem;
+  }
+
+  .reader__title p {
+    overflow: hidden;
+    font-size: 0.8rem;
+    line-height: 1.2;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .reader__tools {
-    padding: 0.25rem 1rem;
+    flex-wrap: nowrap;
+    gap: 0.25rem;
+    min-height: 0;
+    padding: 0 0.75rem 0.25rem;
+  }
+
+  .page-field {
+    gap: 0.35rem;
+    white-space: nowrap;
+  }
+
+  .page-field input {
+    width: 2.75rem;
+    padding: 0;
+  }
+
+  .zoom {
+    gap: 0;
+  }
+
+  .zoom button {
+    padding: 0 0.4rem;
+  }
+
+  .zoom output {
+    min-width: 3rem;
+  }
+}
+
+@media (max-width: 23rem) {
+  .page-field label {
+    position: absolute;
+    clip-path: inset(50%);
   }
 }

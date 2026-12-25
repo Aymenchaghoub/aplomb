@@ -10,6 +10,7 @@ import {
   type Reading,
 } from "../api";
 import { Failure } from "../components/Failure";
+import { plain, typeset } from "../typography";
 import { AnswerSection, WritingSwitch } from "./AnswerSection";
 import { EncoderNotice, useEncoder } from "./EncoderNotice";
 import { Glossary } from "./Glossary";
@@ -92,7 +93,7 @@ export function AskPanel({ article, target, isPlaced, onChoose, onUnfold }: Prop
     request.current?.abort();
     const mine = new AbortController();
     request.current = mine;
-    setDraft(text);
+    setDraft(typeset(text));
     setFailure(null);
     setFound(null);
     setGuide(null);
@@ -117,7 +118,7 @@ export function AskPanel({ article, target, isPlaced, onChoose, onUnfold }: Prop
   }
 
   async function search(question: string, hasNoSection = false) {
-    const text = question.trim();
+    const text = plain(question).trim();
     if (!text) return;
     const mine = begin(text);
     try {
@@ -194,7 +195,7 @@ export function AskPanel({ article, target, isPlaced, onChoose, onUnfold }: Prop
 
       {guide && (
         <ReadingPlaces
-          question={guide.question}
+          question={typeset(guide.question)}
           reading={guide.reading}
           target={target}
           onChoose={onChoose}
@@ -228,8 +229,8 @@ export function AskPanel({ article, target, isPlaced, onChoose, onUnfold }: Prop
           {found.passages.length ? (
             <>
               <h2 id={`${id}-near`}>Passages les plus proches</h2>
-              <p className="near__asked">Pour&nbsp;: «&nbsp;{found.question}&nbsp;»</p>
-              <p className="near__note">Ils ne répondent peut-être pas à ta question.</p>
+              <p className="near__asked">Pour&nbsp;: «&nbsp;{typeset(found.question)}&nbsp;»</p>
+              <p className="near__warning">Ils ne répondent peut-être pas à ta question.</p>
               <ol>
                 {found.passages.map((passage) => (
                   <li key={passage.id}>
@@ -257,7 +258,7 @@ export function AskPanel({ article, target, isPlaced, onChoose, onUnfold }: Prop
           {MARKS.map(([mark, question]) => (
             <li key={mark}>
               <button type="button" onClick={() => read(mark, question)}>
-                {question}
+                {typeset(question)}
               </button>
             </li>
           ))}
@@ -274,7 +275,7 @@ export function AskPanel({ article, target, isPlaced, onChoose, onUnfold }: Prop
             {former.map((question) => (
               <li key={question.id}>
                 <button type="button" onClick={() => search(question.text)}>
-                  {question.text}
+                  {typeset(question.text)}
                 </button>
                 <button
                   type="button"

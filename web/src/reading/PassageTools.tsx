@@ -11,7 +11,10 @@ type Props = {
   isPlaced: boolean | null;
 };
 
-/** What can be done with the chosen passage: quote it, and understand its words. */
+/**
+ * What can be done with the chosen passage: quote it, and understand its words. Both stay folded:
+ * the next passages, just below, may be better ones.
+ */
 export function PassageTools({ article, passage, isPlaced }: Props) {
   const [said, setSaid] = useState("");
   const terms = useMemo(() => termsIn(passage.text), [passage.text]);
@@ -34,17 +37,24 @@ export function PassageTools({ article, passage, isPlaced }: Props) {
         <p role="status" className="tools__said">
           {said}
         </p>
-        <p className="tools__reference">{reference(article)}</p>
-        <p className="tools__note">
-          Référence APA d’après la notice arXiv. L’ordre nom et prénom est déduit&nbsp;: vérifie-le.
-        </p>
+        {said && (
+          <>
+            <p className="tools__reference">{reference(article)}</p>
+            <p className="tools__note">
+              Référence APA d’après la notice arXiv. L’ordre nom et prénom est déduit&nbsp;:
+              vérifie-le.
+            </p>
+          </>
+        )}
       </section>
       {terms.length > 0 && (
-        <section aria-label="Mots de ce passage">
-          <h3>Mots de ce passage</h3>
+        <details className="tools__words">
+          <summary>
+            <h3>Mots de ce passage</h3>
+          </summary>
           <p className="tools__note">Explication d’Aplomb, absente de l’article.</p>
           <TermList terms={terms} />
-        </section>
+        </details>
       )}
     </div>
   );

@@ -14,6 +14,7 @@ from aplomb.pdf.references import is_bibliography_title
 
 MOST = 3  # sections for one mark
 MOST_TABLES = 4
+MOST_IN_A_RANGE = 20  # « Tables 3-8 »: above, it is not a range of tables
 LONGEST = 120  # characters: above, a table of contents was read as a title
 
 
@@ -69,6 +70,14 @@ _NOT_A_METHOD = (
 _ROMAN = re.compile(r"[IVX]+\.\s")
 _LETTER = re.compile(r"[A-Z]\.?\s")
 _DIGITS = re.compile(r"[A-Z]?\.?\d+(?:\.\d+)*")
+
+_NUMBER = r"(?:[A-Z]{0,2}\.?\d+(?:\.\d+)*|[IVX]+\b)"
+_LINK = r"\s*(?:,\s*and|,|and|&|-|–)\s*"
+_TABLE = re.compile(
+    rf"\b(?i:tab(?:les?|s?\.))\s*(?>(?P<first>{_NUMBER})(?P<others>(?:{_LINK}{_NUMBER})*))"
+    r"(?!\s+(?:of|in|from)\s+\[)"  # « Table 2 of [17] » is in another article
+)
+_NEXT_TABLE = re.compile(rf"\s*(,\s*and|,|and|&|-|–)\s*({_NUMBER})")
 
 
 @dataclass(frozen=True)
@@ -176,5 +185,34 @@ def _method(sections: list[Section]) -> list[Section]:
 
 
 def _tables(sections: list[Section], passages: list[dict]) -> list[dict]:
+    """The tables printed in these sections, and those that their text cites.
+
+    A table floats: LaTeX often prints it at the top of a page, before the title of its section.
+    Its place on the page does not tell where it belongs, the text that cites it does.
+    """
     inside = sorted({at for one in sections for at in range(one.first, one.end)})
-    return [passages[at] for at in inside if passages[at]["kind"] == "table"][:MOST_TABLES]
+    cited: dict[str, int] = {}
+    for at in inside:
+        if passages[at]["kind"] == "paragraph":
+            for name in _cited(passages[at]["text"]):
+                cited.setdefault(name, len(cited))
+    found = []
+    for at, passage in enumerate(passages):
+        name = _TABLE.match(passage["text"]) if passage["kind"] == "table" else None
+        rank = cited.get(name["first"]) if name else None
+        if rank is not None or (passage["kind"] == "table" and at in inside):
+            # Too many of them: those the text speaks of first are the most useful.
+            found.append((len(cited) if rank is None else rank, at))
+    return [passages[at] for at in sorted(at for _, at in sorted(found)[:MOST_TABLES])]
+
+
+def _cited(text: str) -> list[str]:
+    """The numbers of the tables a text speaks of: « Table 2 », « Tables 3, 4 and 6-8 »."""
+    names = []
+    for found in _TABLE.finditer(text):
+        names.append(found["first"])
+        for link, name in _NEXT_TABLE.findall(found["others"]):
+            if link in "-–" and names[-1].isdecimal() and name.isdecimal():
+                names += [str(n) for n in range(int(names[-1]) + 1, int(name))][:MOST_IN_A_RANGE]
+            names.append(name)
+    return names

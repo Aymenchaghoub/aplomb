@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import pytest
+
 from aplomb.marks import marks
 
 
@@ -63,6 +65,50 @@ def test_the_results_come_with_the_tables_printed_in_them():
     found = marks(USUAL)
     assert [table["text"] for table in found["results"]["tables"]] == ["Table 1: Scores."]
     assert found["problem"]["tables"] == []
+
+
+def floating(citation: str, *captions: str) -> list[str]:
+    """The tables shown when all of them are printed before the title of the results."""
+    passages = article("1 Introduction", "2 Quillon", "3 Results", tables={"2 Quillon": captions})
+    passages[-1]["text"] = citation
+    return [table["text"].split(":")[0] for table in marks(passages)["results"]["tables"]]
+
+
+def test_a_table_printed_before_the_title_belongs_to_the_text_that_cites_it():
+    """LaTeX moves a table to the top of the page: it may come before the title of its section."""
+    captions = ("Table 1: Sizes.", "Table 2: Scores.")
+    assert floating("Table 2 summarizes our results.", *captions) == ["Table 2"]
+    assert floating("Nothing is cited here.", *captions) == []
+
+
+@pytest.mark.parametrize(
+    ("citation", "shown"),
+    [
+        ("See Tables 1 and 3.", ["Table 1", "Table 3"]),
+        ("See Tables 1, 2, and 3.", ["Table 1", "Table 2", "Table 3"]),
+        ("See Tables 1–3.", ["Table 1", "Table 2", "Table 3"]),
+        ("As shown in Tab. 3, it works.", ["Table 3"]),
+        ("Table 12 is not here, nor is Table 1.2.", []),
+        ("Tables and 3 others", []),
+        ("See Table 2 of [17] and Table 3.", ["Table 3"]),
+        ("See Tables 1 and 2 of [17].", []),
+    ],
+)
+def test_the_ways_to_cite_a_table(citation, shown):
+    captions = ("Table 1: Sizes.", "Table 2: Costs.", "Table 3: Scores.")
+    assert floating(citation, *captions) == shown
+
+
+def test_other_numbers_of_tables():
+    assert floating("See Table 3.10.", "Table 3.1: Sizes.", "Table 3.10: Scores.") == ["Table 3.10"]
+    assert floating("See TABLE II.", "TABLE I: Sizes.", "TABLE II: Scores.") == ["TABLE II"]
+    assert floating("See Table A2.", "Table 2: Sizes.", "Table A2: Scores.") == ["Table A2"]
+
+
+def test_when_there_are_too_many_tables_the_first_cited_ones_are_kept_in_reading_order():
+    captions = [f"Table {n}: Scores." for n in range(1, 7)]
+    text = "Table 6 is the main one. Tables 2, 3 and 4 give the details, and Table 1 the sizes."
+    assert floating(text, *captions) == ["Table 2", "Table 3", "Table 4", "Table 6"]
 
 
 def test_a_missing_section_is_never_supposed():
