@@ -29,11 +29,12 @@ L'interface construite contient le texte des licences des paquets livrés, dans 
 
 ## Modèles
 
-Aucun modèle n'est livré. Aplomb télécharge celui-ci depuis l'interface, après accord, et vérifie son empreinte.
+Aucun modèle n'est livré. Aplomb télécharge ces deux-là ensemble depuis l'interface, après accord, et vérifie leur empreinte.
 
 | Modèle | Révision | Licence | Source |
 |---|---|---|---|
 | `intfloat/multilingual-e5-small` | `614241f` | MIT | [Fiche](https://huggingface.co/intfloat/multilingual-e5-small) |
+| `cross-encoder/mmarco-mMiniLMv2-L12-H384-v1` | `1427fd6` | Apache 2.0 | [Fiche](https://huggingface.co/cross-encoder/mmarco-mMiniLMv2-L12-H384-v1) |
 
 ## Polices et textes
 
