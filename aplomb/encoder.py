@@ -137,12 +137,16 @@ class Encoder:
             hidden = self._session.run(
                 None, {name: value for name, value in feed.items() if name in self._inputs}
             )[0]
-            weights = mask[:, :, None].astype(np.float32)
-            means = (hidden * weights).sum(axis=1) / weights.sum(axis=1)
-            norms = np.linalg.norm(means, axis=1, keepdims=True)
-            for i, vector in zip(batch, means / np.maximum(norms, 1e-9), strict=True):
+            pooled = self._pool(hidden, mask)
+            norms = np.linalg.norm(pooled, axis=1, keepdims=True)
+            for i, vector in zip(batch, pooled / np.maximum(norms, 1e-9), strict=True):
                 vectors[i] = vector.astype(np.float32)
         return np.stack([vectors[i] for i in range(len(texts))])
+
+    def _pool(self, hidden: np.ndarray, mask: np.ndarray) -> np.ndarray:
+        """One vector for a text: the mean of its tokens, as E5 was trained."""
+        weights = mask[:, :, None].astype(np.float32)
+        return (hidden * weights).sum(axis=1) / weights.sum(axis=1)
 
 
 class ModelStore:
