@@ -64,7 +64,7 @@ Une phrase sur un passage de texte ne peut pas suivre la même règle, car son v
 
 Un nom est comparé en entier : « ResNet-10 » n'est pas dans « ResNet-101 ».
 
-Cinq relectures ont cherché des phrases fausses acceptées. Chacune en a trouvé de nouvelles : la liste n'est donc pas complète. Une phrase fausse écrite autrement peut encore passer. Le statut « Chiffre retrouvé dans le passage » dit donc seulement que la valeur est dans le passage : à qui elle se rapporte reste à vérifier.
+Six relectures ont cherché des phrases fausses acceptées. Chacune en a trouvé de nouvelles : la liste n'est donc pas complète. Une phrase fausse écrite autrement peut encore passer. Le statut « Chiffre retrouvé dans le passage » dit donc seulement que la valeur est dans le passage : à qui elle se rapporte reste à vérifier.
 
 ### Deux valeurs dans l'article
 
