@@ -54,7 +54,10 @@ uv run streamlit run frontend/streamlit_app.py --server.address 127.0.0.1
 docker compose up --build
 ```
 
-The UI is on http://127.0.0.1:8501 and the API on http://127.0.0.1:8001. Every port listens on `127.0.0.1` only. The `.env` file is optional: copy `.env.example` to set your own keys.
+The UI is on http://127.0.0.1:8501 and the API on http://127.0.0.1:8001. Every port listens on `127.0.0.1` only. The `.env` file is optional: copy `.env.example` to set your own keys. Its `LANGCHAIN_TRACING_V2=true` line is meant to send traces to LangSmith once you add a key: set it to `false` to keep your questions local.
+
+> [!WARNING]
+> If you ran an earlier version of this stack, back up your index before starting this one: `docker compose cp chroma:/data ./chroma-backup`. The previous Chroma image stored its data inside the container, not in the volume, and Compose replaces that container. Chroma 0.5.23 may not be able to read this backup: you may have to ingest the articles again.
 
 PyTorch is installed in its CPU version, without any NVIDIA package.
 
