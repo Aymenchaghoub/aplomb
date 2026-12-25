@@ -126,6 +126,29 @@ Le code rejeté est dans la branche [`feat/search-titles`](https://github.com/Ay
 - Une question d'écart sur 24 peut venir du hasard. La mesure ne prouve pas que les titres nuisent, seulement que leur gain n'est pas démontré.
 - Ces 24 questions ont maintenant servi. Un prochain changement demandera de nouveaux articles.
 
+## Bibliographie sans titre : deux essais, deux échecs
+
+Certaines revues impriment leurs références sans titre. Aplomb les lit alors comme du texte, et elles prennent des places dans la recherche ([#70](https://github.com/Aymenchaghoub/aplomb/issues/70)). L'essai consistait à les reconnaître par leur forme : une longue suite numérotée ou triée par auteur. La règle, écrite [avant la mesure](protocole-pilote.md), demandait trois choses à la fois.
+
+| Point de la règle | Première mesure, cinq articles | Seconde mesure, six autres articles |
+|---|---|---|
+| Aucun texte écarté à tort | **5 passages** d'un article | **7 passages** d'un article, et le titre d'une annexe dans un autre |
+| Au moins 90 % des références reconnues, sans titre | 73 sur 74 | 206 sur 209 |
+| Pas moins de questions trouvées dans les 5 premiers | 14 contre 14, sur 18 | **20 contre 21**, sur 23 |
+
+**Décision : la reconnaissance par la forme est rejetée.** Elle retrouve presque toutes les références, mais dans *A variational eigenvalue solver*, elle a pris pour des références sept paragraphes d'une annexe, imprimée entre deux listes. Perdre un paragraphe est plus grave que voir passer une référence. Corriger encore en regardant ces articles, puis mesurer une troisième fois, reviendrait à chercher la mesure qui passe.
+
+Un article avait pourtant gagné beaucoup : `gw170817-6` passait du rang 35 au rang 1. Le code reste dans la branche [`feat/untitled-bibliography`](https://github.com/Aymenchaghoub/aplomb/tree/feat/untitled-bibliography).
+
+**Ce qui est gardé**, car aucune des comparaisons n'y montre de perte :
+
+- le titre « References and Notes », et quelques autres, sont reconnus ;
+- les figures, les tableaux, les annexes et les remerciements imprimés sous le titre « References » ne sont plus écartés de la recherche.
+
+Sur les 26 articles lus avant et après, les textes et leur découpage sont identiques. Deux bibliographies de plus sont reconnues, 30 passages sont rendus à la recherche, et aucun autre passage ne change. Un article déjà importé garde son ancienne lecture : pour en profiter, supprime-le et importe-le de nouveau.
+
+**À prendre avec prudence :** la question `graphene-3` a été retirée avant la mesure, car l'article n'y répond pas. Les annotations viennent d'agents d'IA et restent **provisoires, à valider par Aymen**. Détail : [`bibliographies-1.json`](../../evaluation/resultats/bibliographies-1.json), [`bibliographies-2.json`](../../evaluation/resultats/bibliographies-2.json), [`recherche-sans-titre-1.json`](../../evaluation/resultats/recherche-sans-titre-1.json) et [`recherche-sans-titre-2.json`](../../evaluation/resultats/recherche-sans-titre-2.json).
+
 ## Ce que la recherche rate encore
 
 Les sept échecs du pilote restent des échecs. Sept autres viennent des nouveaux articles :
