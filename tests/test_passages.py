@@ -123,6 +123,40 @@ class TestPlace:
         assert {"Abstract", "4 Limitations", "5 Conclusion", "References"} <= sections
         assert {p["kind"] for p in fixture if p["section"] == "References"} == {"reference"}
 
+    @pytest.mark.parametrize("lower", [0, 5, 7])
+    def test_a_fraction_inside_a_line_does_not_cut_the_sentence(self, lower: int):
+        page = Page()
+        page.write(72, 200, "The invented score is close to the first one, except for the factor")
+        page.write(72, 212, "of")
+        page.write(89, 208.5, "1", size=7)
+        page.write(86, 212 + lower, "d")
+        page.write(92, 213.5 + lower, "k", size=7)
+        page.write(98, 212, ". The second invented score needs a network with one layer and")
+        page.write(72, 224, "a longer training on the same invented corpus.")
+        (passage,) = [passage for passage in read(page) if "second" in passage["text"]]
+        assert passage["text"].startswith("The invented score")
+        assert passage["text"].endswith("invented corpus.")
+        assert "dk" in passage["text"]
+
+    def test_an_index_under_an_exponent_does_not_cut_the_sentence(self):
+        page = Page()
+        page.write(72, 200, "The second step treats the invented constants called c")
+        page.write(310, 196, "FP32", size=7)
+        page.write(310, 203, "2", size=7)
+        page.write(330, 200, "of the first step as")
+        page.write(72, 212, "inputs to a second step on the same invented corpus.")
+        (passage,) = [passage for passage in read(page) if "second" in passage["text"]]
+        assert passage["text"].endswith("invented corpus.")
+
+    def test_two_columns_are_not_joined(self):
+        page = Page()
+        for x, side in ((72, "left"), (310, "right")):
+            for i in range(4):
+                page.write(x, 200 + 12 * i, f"The {side} column has its own short words")
+        found = [passage["text"] for passage in read(page) if "column" in passage["text"]]
+        assert len(found) == 2
+        assert not any("left" in text and "right" in text for text in found)
+
     def test_a_long_paragraph_is_cut_between_sentences(self):
         page = Page()
         for i in range(24):
