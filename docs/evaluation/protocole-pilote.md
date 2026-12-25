@@ -1,6 +1,6 @@
 # Protocole du pilote
 
-Statut : fixé le 24 décembre 2026, avant toute mesure. Résultats exploratoires, sans portée générale. Complété le 25 décembre 2026, toujours avant toute mesure : les chiffres non contrôlés sont comptés à part. Aucun seuil ne change. Le même jour, un cas de contrôle hors pilote est ajouté pour deux valeurs divergentes dans un article.
+Statut : fixé le 24 décembre 2026, avant toute mesure. Compte rendu : [recherche](resultats-recherche.md). Résultats exploratoires, sans portée générale. Complété le 25 décembre 2026, toujours avant toute mesure : les chiffres non contrôlés sont comptés à part. Aucun seuil ne change. Le même jour, un cas de contrôle hors pilote est ajouté pour deux valeurs divergentes dans un article.
 
 ## Articles
 
@@ -86,6 +86,15 @@ Si un critère échoue, la V1 sort en lecture seule, sans rédaction.
 - Les repères de lecture ne comptent pas dans les résultats.
 - Toute modification d'un seuil après avoir vu des résultats est signalée ici, avec sa date et sa raison.
 - Les traces du pilote sont séparées des autres et ne contiennent aucune donnée personnelle. Un étudiant y est désigné par un code.
+
+## Écarts au protocole
+
+Notés le 25 décembre 2026. Aucun seuil n'a changé.
+
+- Les questions et les annotations sont écrites par des agents d'IA, et non par un étudiant et l'auteur du projet. Elles restent provisoires jusqu'à leur [validation](feuille-de-validation.html).
+- La relecture à quelques jours d'écart n'a pas eu lieu.
+- Aucun étudiant n'a encore été observé.
+- Après l'échec du premier essai, une seconde lecture des passages a été ajoutée, au lieu de la seule fusion prévue. Elle a été confirmée sur 12 nouvelles questions, écrites et annotées avant l'essai. Le protocole en demandait au moins 5.
 
 ## Limites
 

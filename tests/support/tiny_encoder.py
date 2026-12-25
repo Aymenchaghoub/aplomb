@@ -1,4 +1,4 @@
-"""An encoder of a few kilobytes, made for the tests, and the site that gives it.
+"""Two models of a few kilobytes, made for the tests, and the site that gives them.
 
 It runs through the same code as the real one: onnxruntime, tokenizers, checked download. It only
 knows a few words, and gives the same vector to a French word and to its English translation.
@@ -54,11 +54,14 @@ def _tokenizer() -> bytes:
     ).encode()
 
 
-def _network() -> bytes:
+def _table() -> onnx.TensorProto:
     rows = [np.eye(SIZE)[0] * 0.05]  # an unknown word weighs almost nothing
     for number, group in enumerate(SAME, start=1):
         rows += [np.eye(SIZE)[number]] * len(group.split())
-    table = numpy_helper.from_array(np.stack(rows).astype(np.float32), "table")
+    return numpy_helper.from_array(np.stack(rows).astype(np.float32), "table")
+
+
+def _network() -> bytes:
     graph = helper.make_graph(
         [helper.make_node("Gather", ["table", "input_ids"], ["last_hidden_state"])],
         "tiny",
@@ -68,15 +71,55 @@ def _network() -> bytes:
                 "last_hidden_state", TensorProto.FLOAT, ["batch", "tokens", SIZE]
             )
         ],
-        [table],
+        [_table()],
     )
+    return _checked(graph)
+
+
+def _reranker() -> bytes:
+    """The more meanings the question and the passage share, the higher the score."""
+    names = ["input_ids", "token_type_ids", "attention_mask"]
+    nodes = [
+        helper.make_node("Gather", ["table", "input_ids"], ["meanings"]),
+        helper.make_node("Cast", ["token_type_ids"], ["second"], to=TensorProto.FLOAT),
+        helper.make_node("Cast", ["attention_mask"], ["real"], to=TensorProto.FLOAT),
+        helper.make_node("Sub", ["real", "second"], ["first"]),
+        helper.make_node("Unsqueeze", ["first", "last"], ["of_question"]),
+        helper.make_node("Unsqueeze", ["second", "last"], ["of_passage"]),
+        helper.make_node("Mul", ["meanings", "of_question"], ["question"]),
+        helper.make_node("Mul", ["meanings", "of_passage"], ["passage"]),
+        helper.make_node("ReduceSum", ["question", "tokens"], ["asked"], keepdims=0),
+        helper.make_node("ReduceMax", ["passage"], ["said"], axes=[1], keepdims=0),
+        helper.make_node("Mul", ["asked", "said"], ["shared"]),
+        helper.make_node("ReduceSum", ["shared", "tokens"], ["logits"], keepdims=1),
+    ]
+    graph = helper.make_graph(
+        nodes,
+        "tiny-reranker",
+        [helper.make_tensor_value_info(n, TensorProto.INT64, ["batch", "tokens"]) for n in names],
+        [helper.make_tensor_value_info("logits", TensorProto.FLOAT, ["batch", 1])],
+        [
+            _table(),
+            numpy_helper.from_array(np.array([2], dtype=np.int64), "last"),
+            numpy_helper.from_array(np.array([1], dtype=np.int64), "tokens"),
+        ],
+    )
+    return _checked(graph)
+
+
+def _checked(graph: onnx.GraphProto) -> bytes:
     network = helper.make_model(graph, opset_imports=[helper.make_opsetid("", 17)])
     network.ir_version = 9
     onnx.checker.check_model(network)
     return network.SerializeToString()
 
 
-FILES = {"tokenizer.json": _tokenizer(), "model.onnx": _network()}
+FILES = {
+    "tokenizer.json": _tokenizer(),
+    "model.onnx": _network(),
+    "rerank-tokenizer.json": _tokenizer(),
+    "rerank.onnx": _reranker(),
+}
 TINY = Model(
     name="aplomb/tiny",
     revision="0123456789abcdef",

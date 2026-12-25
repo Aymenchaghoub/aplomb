@@ -1,6 +1,7 @@
-"""The multilingual encoder: downloaded once on demand, checked, then used without network.
+"""The two models of the search: downloaded once on demand, checked, then used without network.
 
-It turns a French question and English passages into vectors that can be compared (ADR 0002).
+The encoder turns a French question and English passages into vectors that can be compared. The
+second one reads the question beside each of the closest passages, to put them in order (ADR 0002).
 """
 
 from __future__ import annotations
@@ -31,11 +32,13 @@ class ModelFile:
     path: str
     size: int
     sha256: str
+    repository: str = ""  # those of the encoder, unless it says otherwise
+    revision: str = ""
 
 
 @dataclass(frozen=True)
 class Model:
-    """One exact revision of an encoder, with the fingerprint of its files."""
+    """One exact revision of the encoder and of its second reader, with their fingerprints."""
 
     name: str
     revision: str
@@ -55,13 +58,22 @@ class Model:
         return sum(file.size for file in self.files)
 
     def url(self, file: ModelFile) -> str:
-        return f"https://huggingface.co/{self.name}/resolve/{self.revision}/{file.path}"
+        repository, revision = file.repository or self.name, file.revision or self.revision
+        return f"https://huggingface.co/{repository}/resolve/{revision}/{file.path}"
+
+    @property
+    def names(self) -> str:
+        return " et ".join(dict.fromkeys(file.repository or self.name for file in self.files))
 
 
+_RERANKER = {
+    "repository": "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1",
+    "revision": "1427fd652930e4ba29e8149678df786c240d8825",
+}
 E5_SMALL = Model(
     name="intfloat/multilingual-e5-small",
     revision="614241f622f53c4eeff9890bdc4f31cfecc418b3",
-    licence="MIT",
+    licence="MIT et Apache 2.0",
     files=(
         ModelFile(
             "tokenizer.json",
@@ -75,8 +87,47 @@ E5_SMALL = Model(
             470_268_510,
             "ca456c06b3a9505ddfd9131408916dd79290368331e7d76bb621f1cba6bc8665",
         ),
+        ModelFile(
+            "rerank-tokenizer.json",
+            "tokenizer.json",
+            17_082_660,
+            "62c24cdc13d4c9952d63718d6c9fa4c287974249e16b7ade6d5a85e7bbb75626",
+            **_RERANKER,
+        ),
+        ModelFile(
+            "rerank.onnx",
+            "onnx/model_quint8_avx2.onnx",
+            118_620_016,
+            "6c2513767fb63d008a4377bef7a7a3555433d9436342bb53e35a3a72ffc52d4b",
+            **_RERANKER,
+        ),
     ),
 )
+
+
+def _session(path: Path) -> onnxruntime.InferenceSession:
+    options = onnxruntime.SessionOptions()
+    # Give the memory back after a computation: about 200 MB less while the reader reads.
+    options.enable_cpu_mem_arena = False
+    options.enable_mem_pattern = False
+    return onnxruntime.InferenceSession(str(path), options, providers=["CPUExecutionProvider"])
+
+
+def _run(session: onnxruntime.InferenceSession, encodings: Sequence) -> tuple:
+    """The first output of the network for one batch, and the mask of its real tokens."""
+    width = max(len(encoding.ids) for encoding in encodings)
+    feed = {
+        name: np.zeros((len(encodings), width), dtype=np.int64)
+        for name in ("input_ids", "attention_mask", "token_type_ids")
+    }
+    for row, encoding in enumerate(encodings):
+        length = len(encoding.ids)
+        feed["input_ids"][row, :length] = encoding.ids
+        feed["attention_mask"][row, :length] = 1
+        feed["token_type_ids"][row, :length] = encoding.type_ids
+    wanted = {item.name for item in session.get_inputs()}
+    output = session.run(None, {name: feed[name] for name in feed if name in wanted})[0]
+    return output, feed["attention_mask"]
 
 
 class Encoder:
@@ -88,14 +139,7 @@ class Encoder:
         # Nothing is cut in silence: the caller splits what is too long.
         self._tokenizer.no_truncation()
         self._tokenizer.no_padding()
-        options = onnxruntime.SessionOptions()
-        # Give the memory back after a computation: about 200 MB less while the reader reads.
-        options.enable_cpu_mem_arena = False
-        options.enable_mem_pattern = False
-        self._session = onnxruntime.InferenceSession(
-            str(folder / "model.onnx"), options, providers=["CPUExecutionProvider"]
-        )
-        self._inputs = {item.name for item in self._session.get_inputs()}
+        self._session = _session(folder / "model.onnx")
 
     def length(self, text: str) -> int:
         return len(self._tokenizer.encode(text).ids)
@@ -123,30 +167,42 @@ class Encoder:
             if cancelled and cancelled.is_set():
                 raise Cancelled
             batch = order[start : start + BATCH]
-            width = max(len(encodings[i].ids) for i in batch)
-            ids = np.zeros((len(batch), width), dtype=np.int64)
-            mask = np.zeros_like(ids)
-            for row, i in enumerate(batch):
-                ids[row, : len(encodings[i].ids)] = encodings[i].ids
-                mask[row, : len(encodings[i].ids)] = 1
-            feed = {
-                "input_ids": ids,
-                "attention_mask": mask,
-                "token_type_ids": np.zeros_like(ids),
-            }
-            hidden = self._session.run(
-                None, {name: value for name, value in feed.items() if name in self._inputs}
-            )[0]
-            weights = mask[:, :, None].astype(np.float32)
-            means = (hidden * weights).sum(axis=1) / weights.sum(axis=1)
-            norms = np.linalg.norm(means, axis=1, keepdims=True)
-            for i, vector in zip(batch, means / np.maximum(norms, 1e-9), strict=True):
+            hidden, mask = _run(self._session, [encodings[i] for i in batch])
+            pooled = self._pool(hidden, mask)
+            norms = np.linalg.norm(pooled, axis=1, keepdims=True)
+            for i, vector in zip(batch, pooled / np.maximum(norms, 1e-9), strict=True):
                 vectors[i] = vector.astype(np.float32)
         return np.stack([vectors[i] for i in range(len(texts))])
 
+    def _pool(self, hidden: np.ndarray, mask: np.ndarray) -> np.ndarray:
+        """One vector for a text: the mean of its tokens, as E5 was trained."""
+        weights = mask[:, :, None].astype(np.float32)
+        return (hidden * weights).sum(axis=1) / weights.sum(axis=1)
+
+
+class Reranker:
+    """Reads the question and one passage together: slower than the encoder, but more precise."""
+
+    def __init__(self, folder: Path, model: Model) -> None:
+        self._tokenizer = Tokenizer.from_file(str(folder / "rerank-tokenizer.json"))
+        self._tokenizer.no_padding()
+        # Only the order depends on it: the end of a very long passage may be left out here.
+        self._tokenizer.enable_truncation(model.max_tokens, strategy="only_second")
+        self._session = _session(folder / "rerank.onnx")
+
+    def scores(self, question: str, texts: Sequence[str]) -> list[float]:
+        encodings = [self._tokenizer.encode(question, text) for text in texts]
+        order = sorted(range(len(texts)), key=lambda i: len(encodings[i].ids))
+        found: dict[int, float] = {}
+        for start in range(0, len(order), BATCH // 2):
+            batch = order[start : start + BATCH // 2]
+            output, _ = _run(self._session, [encodings[i] for i in batch])
+            found |= dict(zip(batch, map(float, output.reshape(len(batch), -1)[:, 0]), strict=True))
+        return [found[i] for i in range(len(texts))]
+
 
 class ModelStore:
-    """The files of the encoder on this machine, and their download."""
+    """The files of the two models on this machine, and their download."""
 
     def __init__(
         self,
@@ -167,7 +223,7 @@ class ModelStore:
         self._on_ready = on_ready
         self._guard = threading.Lock()
         self._loading = threading.Lock()
-        self._encoder: Encoder | None = None
+        self._loaded: tuple[Encoder, Reranker] | None = None
         self._cancelled = threading.Event()
         self._worker: threading.Thread | None = None
         self._done = 0
@@ -192,7 +248,7 @@ class ModelStore:
         with self._guard:
             return {
                 "state": self._state,  # absent, downloading, ready
-                "name": self.model.name,
+                "name": self.model.names,
                 "licence": self.model.licence,
                 "source": "huggingface.co",
                 "done": self._done,
@@ -273,9 +329,12 @@ class ModelStore:
         raise _refused()
 
     def encoder(self) -> Encoder:
-        """The encoder, loaded at its first use. Its files are checked again each time."""
+        return self.models()[0]
+
+    def models(self) -> tuple[Encoder, Reranker]:
+        """The two models, loaded at their first use. Their files are checked again each time."""
         with self._loading:
-            if self._encoder is None:
+            if self._loaded is None:
                 if not self.is_ready:
                     raise UnavailableError(
                         "no_encoder",
@@ -291,8 +350,11 @@ class ModelStore:
                         "Les fichiers du modèle de recherche ont été modifiés. Aplomb les a "
                         "supprimés : télécharge-les de nouveau.",
                     )
-                self._encoder = Encoder(self._folder, self.model)
-            return self._encoder
+                self._loaded = (
+                    Encoder(self._folder, self.model),
+                    Reranker(self._folder, self.model),
+                )
+            return self._loaded
 
     def _is_intact(self, file: ModelFile) -> bool:
         path = self._folder / file.name
