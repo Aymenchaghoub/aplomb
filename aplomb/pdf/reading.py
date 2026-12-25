@@ -21,6 +21,7 @@ from pathlib import Path
 import pymupdf
 
 from aplomb.errors import AplombError, Cancelled
+from aplomb.pdf.passages import read_passages
 
 # Fewer readable characters than this per page on average: the PDF is made of images.
 MIN_CHARS_PER_PAGE = 100
@@ -34,6 +35,7 @@ STAMP = re.compile(
 class Reading:
     page_count: int
     stamp: str | None  # identifier printed by arXiv in the margin, if there is one
+    passages: list[dict]
 
 
 def _refuse(code: str, message: str) -> AplombError:
@@ -66,14 +68,14 @@ def read(path: Path, max_pages: int, progress: Callable[[int, int], None]) -> Re
             chars += sum(char.isalnum() for char in text)
             if number == 1 and (match := STAMP.search(" ".join(text.split()))):
                 stamp = f"{match['id']}v{match['version']}"
-            progress(number, pdf.page_count)
         if chars < MIN_CHARS_PER_PAGE * pdf.page_count:
             raise _refuse(
                 "no_text",
                 "Ce PDF ne contient pas de texte lisible : ses pages sont sans doute des images. "
                 "Aplomb ne peut pas y chercher de passage.",
             )
-        return Reading(page_count=pdf.page_count, stamp=stamp)
+        passages = [passage.as_dict() for passage in read_passages(pdf, progress)]
+        return Reading(page_count=pdf.page_count, stamp=stamp, passages=passages)
 
 
 def _child(path: str, max_pages: int, memory: int) -> None:
