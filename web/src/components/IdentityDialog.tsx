@@ -47,7 +47,7 @@ function withdrawal(sheet: Sheet): string {
   const { versions } = sheet.identity;
   if (!versions) return UNKNOWN;
   if (!versions.some((v) => v.number === sheet.version))
-    return `${UNKNOWN} : l’historique reçu ne contient pas la version ${sheet.version}.`;
+    return `${UNKNOWN}\u00a0: l’historique reçu ne contient pas la version ${sheet.version}.`;
   const last = versions[versions.length - 1];
   if (last.withdrawn && last.number > sheet.version)
     return (
@@ -82,7 +82,7 @@ function Facts({ sheet }: { sheet: Sheet }) {
     <>
       <Source
         title="Notice de l’article"
-        origin={`Source : arXiv, notice de ${sheet.arxiv_id}v${sheet.version}, consultée le ${at(
+        origin={`Source\u00a0: arXiv, notice de ${sheet.arxiv_id}v${sheet.version}, consultée le ${at(
           sheet.identity.record_checked_at,
         )}.`}
       >
@@ -97,7 +97,7 @@ function Facts({ sheet }: { sheet: Sheet }) {
           {record.comment ? (
             <q lang="en">{record.comment}</q>
           ) : (
-            `${UNKNOWN} : la notice n’en contient pas.`
+            `${UNKNOWN}\u00a0: la notice n’en contient pas.`
           )}
         </Fact>
       </Source>
@@ -140,7 +140,7 @@ function Facts({ sheet }: { sheet: Sheet }) {
       </Source>
       <Source
         title="Fichier"
-        origin={`Source : le PDF enregistré sur cette machine le ${at(sheet.imported_at)}.`}
+        origin={`Source\u00a0: le PDF enregistré sur cette machine le ${at(sheet.imported_at)}.`}
       >
         <Fact name="Repère imprimé">
           {stamp ? `arXiv:${stamp}` : `${UNKNOWN} : aucun repère arXiv lu en première page.`}

@@ -105,7 +105,7 @@ export function EncoderNotice({ encoder }: { encoder: EncoderState }) {
       {status.state === "downloading" ? (
         <>
           <label className="notice__progress">
-            Téléchargement : {size(status.done)} sur {size(status.total)}
+            Téléchargement&nbsp;: {size(status.done)} sur {size(status.total)}
             <progress max={100} value={share} />
           </label>
           <button

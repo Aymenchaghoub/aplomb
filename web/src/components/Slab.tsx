@@ -71,7 +71,7 @@ export function Slab({
           type="button"
           aria-expanded={isOpen}
           aria-controls={id}
-          aria-label={`Options de « ${article.title} »`}
+          aria-label={`Options de «\u00a0${article.title}\u00a0»`}
           tabIndex={isReachable ? 0 : -1}
           onClick={() => setIsOpen(!isOpen)}
         >

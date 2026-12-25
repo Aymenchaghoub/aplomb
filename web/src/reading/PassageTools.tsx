@@ -36,7 +36,7 @@ export function PassageTools({ article, passage, isPlaced }: Props) {
         </p>
         <p className="tools__reference">{reference(article)}</p>
         <p className="tools__note">
-          Référence APA d’après la notice arXiv. L’ordre nom et prénom est déduit : vérifie-le.
+          Référence APA d’après la notice arXiv. L’ordre nom et prénom est déduit&nbsp;: vérifie-le.
         </p>
       </section>
       {terms.length > 0 && (
