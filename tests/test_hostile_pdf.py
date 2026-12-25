@@ -130,12 +130,20 @@ def test_the_reading_ends_even_without_the_application(tmp_path: Path):
 
 
 ATTEMPTS = """
-import json, os, socket, sys
+import ctypes, json, os, socket, struct, sys
 from pathlib import Path
 from aplomb.pdf import reading
 from aplomb.pdf.confinement import confine
 
 pdf, other = Path(sys.argv[1]), Path(sys.argv[2])
+
+def queue_signal():
+    number = {"x86_64": 129, "aarch64": 138}[os.uname().machine]  # rt_sigqueueinfo
+    nothing = struct.pack("iii116x", 0, 0, -1)  # signal 0: only asks whether it is allowed
+    libc = ctypes.CDLL(None, use_errno=True)
+    if libc.syscall(number, os.getppid(), 0, nothing):
+        raise OSError(ctypes.get_errno(), "refused")
+
 attempts = {
     "read this PDF": lambda: pdf.read_bytes(),
     "read another file": lambda: other.read_bytes(),
@@ -150,6 +158,7 @@ attempts = {
     "start a program": lambda: os.execv(sys.executable, [sys.executable, "-V"]),
     "start a process": lambda: os.fork() or os._exit(0),
     "stop the application": lambda: os.kill(os.getppid(), 0),
+    "stop the application in another way": queue_signal,
 }
 missing, done = confine(pdf), []
 for name, attempt in attempts.items():
@@ -174,6 +183,15 @@ print(confine(Path("any.pdf")))
     command = reading._command(tmp_path, 400, 2048 * MEGABYTE, timeout=30)
     command["args"] = [sys.executable, "-c", program]
     assert subprocess.run(**command, timeout=30).stdout == b"['files', 'network']\n"
+
+
+def test_a_stamp_read_without_confinement_is_told_too(tmp_path: Path, monkeypatch, caplog):
+    command = reading._command
+    program = """print('{"unconfined": ["files"]}'); print('{"stamp": "2401.00001v1"}')"""
+    told = [sys.executable, "-c", program]
+    monkeypatch.setattr(reading, "_command", lambda *a: {**command(*a), "args": told})
+    assert reading.stamp_in_child(tmp_path / "any.pdf", 2048 * MEGABYTE) == "2401.00001v1"
+    assert "reading without confinement: files" in caplog.text
 
 
 def test_the_reading_reaches_nothing_but_the_pdf(tmp_path: Path):

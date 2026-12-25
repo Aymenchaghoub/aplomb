@@ -121,11 +121,18 @@ def _command(path: Path, max_pages: int, memory: int, timeout: float) -> dict:
     }
 
 
+def _warn(unconfined: list[str]) -> None:
+    log.warning("reading without confinement: %s", ", ".join(unconfined))
+
+
 def stamp_in_child(path: Path, memory: int, timeout: float = 20) -> str | None:
     """The identifier printed by arXiv on the first page, if this PDF can be read."""
     try:
         done = subprocess.run(**_command(path, 0, memory, timeout), timeout=timeout, check=True)
-        return json.loads(done.stdout.splitlines()[-1])["stamp"]
+        messages = [json.loads(line) for line in done.stdout.splitlines()]
+        for message in messages[:-1]:
+            _warn(message["unconfined"])
+        return messages[-1]["stamp"]
     except (subprocess.SubprocessError, ValueError, LookupError):
         return None
 
@@ -169,7 +176,7 @@ def read_in_child(
             except ValueError as error:  # cut in the middle by a crash or by the limit
                 raise _refuse("unreadable_pdf", "La lecture de ce PDF a échoué.") from error
             if "unconfined" in message:
-                log.warning("reading without confinement: %s", ", ".join(message["unconfined"]))
+                _warn(message["unconfined"])
                 continue
             if "result" in message:
                 return Reading(**message["result"])
