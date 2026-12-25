@@ -299,7 +299,7 @@ test("the results come with their tables", async ({ page }) => {
   const places = page.getByRole("region", { name: "Où lire dans l’article" });
   await expect(places.getByRole("heading", { name: "Tableaux de ces sections" })).toBeVisible();
   await places.getByRole("button", { name: "Table 1 page 2" }).click();
-  await expect(outline(page)).toBeInViewport();
+  await expect(outline(page).first()).toBeInViewport();
 });
 
 test("a mark without any section says so, and falls back to the search", async ({ page }) => {
