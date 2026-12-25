@@ -105,7 +105,6 @@ for (const width of [1440, 375]) {
 }
 
 test("an article already deleted from another tab leaves the pile", async ({ page }) => {
-  await page.goto("/bibliotheque");
   const before = await slabs(page).count();
   const title = (await slabs(page).first().locator("strong").textContent()) as string;
   await page.route("**/api/articles/*", async (route) => {
