@@ -1,0 +1,321 @@
+{
+  "statut": "provisoires, à valider par Aymen",
+  "articles": [
+    {
+      "id": "gcn",
+      "arxiv": "1609.02907v4",
+      "sha256": "a654f884db04a317b0f2414a83f2ba32a9f8442d29bcf1cb5f73f7af78a98070"
+    },
+    {
+      "id": "ppo",
+      "arxiv": "1707.06347v2",
+      "sha256": "e78feadadbdbb0b601b3c2bcc81404722cd431a489b307545f9b7bea1e8c4f5b"
+    },
+    {
+      "id": "qlora",
+      "arxiv": "2305.14314v1",
+      "sha256": "33a4e757c19d6ea8d3cca8958fce8fe405e290272e135c99ee66065c775d5bd1"
+    }
+  ],
+  "questions": [
+    {
+      "id": "gcn-1",
+      "article": "gcn",
+      "type": "tableau",
+      "question": "Quelle précision obtient le GCN sur le jeu de données issu d’un graphe de connaissances ?",
+      "attendus": [
+        {
+          "page": 7,
+          "debut": "Table 2: Summary of results in"
+        },
+        {
+          "page": 7,
+          "debut": "Method Citeseer Cora Pubmed NELL ManiReg"
+        }
+      ],
+      "indispensables": [
+        "66,0 % de précision",
+        "jeu de données NELL"
+      ],
+      "remarque": "Le tableau donne aussi 58,4 ± 1,7 % sur des découpages aléatoires : la réponse principale est 66,0 %, obtenue sur le découpage de référence."
+    },
+    {
+      "id": "gcn-2",
+      "article": "gcn",
+      "type": "methode",
+      "question": "Comment une couche du réseau combine-t-elle les caractéristiques d’un nœud avec celles de ses voisins ?",
+      "attendus": [
+        {
+          "page": 2,
+          "debut": "Here, ˜A = A + IN"
+        },
+        {
+          "page": 5,
+          "debut": "Neural networks that operate on graphs"
+        },
+        {
+          "page": 8,
+          "debut": "Limiting assumptions Through the approximations introduced"
+        }
+      ],
+      "indispensables": [
+        "ajout d’auto-connexions à la matrice d’adjacence (Ã = A + I), le nœud comptant autant que ses voisins",
+        "normalisation de la matrice d’adjacence selon les degrés des nœuds",
+        "une matrice de poids entraînable par couche, puis une activation non linéaire (ReLU par exemple)"
+      ],
+      "remarque": "La formule de propagation (éq. 2) n’est pas lue comme du texte : la réponse se reconstitue à partir de plusieurs passages."
+    },
+    {
+      "id": "gcn-3",
+      "article": "gcn",
+      "type": "limite",
+      "question": "Est-ce que la méthode marche encore si le graphe est trop gros pour tenir en mémoire ?",
+      "attendus": [
+        {
+          "page": 8,
+          "debut": "Memory requirement In the current setup"
+        },
+        {
+          "page": 4,
+          "debut": "where YL is the set of"
+        }
+      ],
+      "indispensables": [
+        "l’entraînement actuel utilise le jeu de données complet à chaque itération et suppose qu’il tienne en mémoire",
+        "si le graphe dépasse la mémoire du GPU, l’entraînement sur CPU reste possible",
+        "les mini-lots (descente de gradient stochastique) sont une piste laissée à des travaux futurs"
+      ],
+      "remarque": "La question ne précise pas s’il s’agit de la mémoire du GPU (repli sur CPU possible) ou de toute la mémoire (extension non réalisée)."
+    },
+    {
+      "id": "gcn-4",
+      "article": "gcn",
+      "type": "explication",
+      "question": "Tu peux m’expliquer pourquoi ils se contentent d’une approximation du premier ordre des convolutions spectrales ?",
+      "attendus": [
+        {
+          "page": 3,
+          "debut": "In this way, we can still"
+        },
+        {
+          "page": 8,
+          "debut": "We have further demonstrated that the"
+        },
+        {
+          "page": 5,
+          "debut": "Our method is based on spectral"
+        }
+      ],
+      "indispensables": [
+        "limiter le surapprentissage sur les voisinages locaux quand les degrés des nœuds sont très variables",
+        "à budget de calcul fixe, permettre des modèles plus profonds, l’empilement de couches conservant une riche classe de filtres",
+        "meilleure efficacité et meilleures performances que les polynômes de Tchebychev d’ordre supérieur"
+      ],
+      "remarque": "Le passage 63 attribue le gain au modèle renormalisé, qui bat aussi le modèle naïf du premier ordre ; le passage 10 justifie l’approximation de Tchebychev, pas le premier ordre."
+    },
+    {
+      "id": "gcn-5",
+      "article": "gcn",
+      "type": "sans_reponse",
+      "question": "Le modèle a-t-il été testé pour repérer des fraudes dans un réseau de transactions bancaires ?",
+      "attendus": [],
+      "indispensables": [
+        "l’article ne mentionne aucun test sur la fraude ou les transactions bancaires"
+      ],
+      "remarque": "Le passage 39 liste les expériences menées (réseaux de citations, graphe de connaissances, graphes aléatoires) sans parler de fraude."
+    },
+    {
+      "id": "ppo-1",
+      "article": "ppo",
+      "type": "tableau",
+      "question": "Quel score moyen PPO obtient-il sur le jeu Atari Breakout ?",
+      "attendus": [
+        {
+          "page": 12,
+          "debut": "Table 6: Mean final scores (last"
+        }
+      ],
+      "indispensables": [
+        "274,8"
+      ],
+      "remarque": "Le score est la moyenne finale sur les 100 derniers épisodes, après 40 millions d’images de jeu (10 millions de pas)."
+    },
+    {
+      "id": "ppo-2",
+      "article": "ppo",
+      "type": "methode",
+      "question": "Comment PPO empêche-t-il la nouvelle politique de trop s’éloigner de l’ancienne à chaque mise à jour ?",
+      "attendus": [
+        {
+          "page": 3,
+          "debut": "where epsilon is a hyperparameter, say,"
+        },
+        {
+          "page": 3,
+          "debut": "Figure 2 provides another source of"
+        }
+      ],
+      "indispensables": [
+        "le rapport de probabilités entre nouvelle et ancienne politique est écrêté dans l’intervalle [1 − ε, 1 + ε] (par exemple ε = 0,2)",
+        "on prend le minimum de l’objectif écrêté et non écrêté (borne inférieure pessimiste), ce qui retire l’intérêt de s’éloigner davantage"
+      ],
+      "remarque": "La variante à pénalité KL (page 4) n’est pas comptée : l’article la juge moins performante."
+    },
+    {
+      "id": "ppo-3",
+      "article": "ppo",
+      "type": "limite",
+      "question": "Sur Atari, PPO reste-t-il le meilleur algorithme si on regarde la performance en fin d’entraînement ?",
+      "question_ecartee": "Est-ce que PPO garde les garanties théoriques de TRPO ou est-ce seulement vérifié par l’expérience ?",
+      "raison": "L’article ne répond pas : il ne dit jamais si les garanties théoriques de TRPO sont conservées ou perdues, on peut seulement le déduire de l’absence de preuve.",
+      "attendus": [
+        {
+          "page": 8,
+          "debut": "Table 2: Number of games “won”"
+        }
+      ],
+      "indispensables": [
+        "non, ACER gagne plus de jeux sur les 100 derniers épisodes",
+        "ACER 28 jeux contre 19 pour PPO"
+      ],
+      "remarque": ""
+    },
+    {
+      "id": "ppo-4",
+      "article": "ppo",
+      "type": "explication",
+      "question": "Pourquoi ne pas maximiser l’objectif de substitution tel quel, sans contrainte ni pénalité ?",
+      "question_ecartee": "C’est quoi un objectif « de substitution », et pourquoi ne pas optimiser directement la récompense ?",
+      "raison": "L’article ne répond qu’en partie : il utilise l’objectif de substitution et le relie à la performance, mais n’explique jamais pourquoi on n’optimise pas directement la récompense.",
+      "attendus": [
+        {
+          "page": 3,
+          "debut": "The superscript CPI refers to conservative"
+        },
+        {
+          "page": 6,
+          "debut": "The results are shown in Table"
+        }
+      ],
+      "indispensables": [
+        "cela conduirait à une mise à jour excessivement grande de la politique"
+      ],
+      "remarque": ""
+    },
+    {
+      "id": "ppo-5",
+      "article": "ppo",
+      "type": "sans_reponse",
+      "question": "Combien d’heures faut-il pour entraîner PPO sur un vrai robot, pas en simulation ?",
+      "attendus": [],
+      "indispensables": [
+        "l’article ne donne aucune durée d’entraînement sur un robot réel",
+        "les expériences de robotique présentées sont en simulation"
+      ],
+      "remarque": ""
+    },
+    {
+      "id": "qlora-1",
+      "article": "qlora",
+      "type": "tableau",
+      "question": "Quel pourcentage du score de ChatGPT le modèle Guanaco 33B atteint-il sur le benchmark Vicuna ?",
+      "attendus": [
+        {
+          "page": 10,
+          "debut": "Table 6: Zero-shot Vicuna benchmark scores"
+        }
+      ],
+      "indispensables": [
+        "97,8 % du score de ChatGPT (moyenne des deux ordres, évaluation par GPT-4)"
+      ],
+      "remarque": "Le passage 8 donne aussi 97,8 %, mais pour le « deuxième meilleur modèle », sans nommer Guanaco 33B : à accepter ou non comme source."
+    },
+    {
+      "id": "qlora-2",
+      "article": "qlora",
+      "type": "methode",
+      "question": "Quels poids sont vraiment mis à jour pendant l’entraînement si le modèle de base est gelé en 4 bits ?",
+      "attendus": [
+        {
+          "page": 5,
+          "debut": "∂W in BFloat16 precision. To summarize,"
+        },
+        {
+          "page": 3,
+          "debut": "Low-rank Adapters Low-rank Adapter (LoRA) finetuning"
+        },
+        {
+          "page": 5,
+          "debut": "For parameter updates only the gradient"
+        },
+        {
+          "page": 1,
+          "debut": "We present QLORA, an efficient finetuning"
+        }
+      ],
+      "indispensables": [
+        "seuls les poids des adaptateurs LoRA sont mis à jour",
+        "les poids du modèle de base en 4 bits restent figés, les gradients ne font que les traverser"
+      ],
+      "remarque": "Le passage 42 est une phrase coupée par une formule ; il dit l’essentiel mais se lit avec le 43."
+    },
+    {
+      "id": "qlora-3",
+      "article": "qlora",
+      "type": "limite",
+      "question": "Dans quels cas les notes données par GPT-4 ne sont-elles pas d’accord avec celles des humains ?",
+      "attendus": [
+        {
+          "page": 10,
+          "debut": "models can be seen in Table"
+        },
+        {
+          "page": 14,
+          "debut": "In our analysis, we also find"
+        }
+      ],
+      "indispensables": [
+        "classement des modèles : désaccord partiel, surtout pour Guanaco 7B",
+        "au niveau de chaque exemple : accord faible (κ de Fleiss = 0,25)",
+        "GPT-4 surévalue ses propres réponses : Elo de 1348 contre 1176 chez les humains"
+      ],
+      "remarque": "La réponse est répartie sur deux passages ; décider si les trois éléments sont exigés ou si deux suffisent."
+    },
+    {
+      "id": "qlora-4",
+      "article": "qlora",
+      "type": "explication",
+      "question": "Pourquoi le format NF4 convient-il mieux aux poids d’un réseau que des entiers 4 bits classiques ?",
+      "attendus": [
+        {
+          "page": 5,
+          "debut": "ensure a discrete zeropoint of 0"
+        },
+        {
+          "page": 4,
+          "debut": "Since pretrained neural network weights usually"
+        },
+        {
+          "page": 2,
+          "debut": "QLORA introduces multiple innovations designed to"
+        }
+      ],
+      "indispensables": [
+        "les poids pré-entraînés suivent en général une loi normale centrée sur zéro",
+        "NF4 est optimal (théorie de l’information) pour cette loi : même nombre attendu de valeurs dans chaque intervalle de quantification"
+      ],
+      "remarque": "Les passages 54 et 58 (perplexité 27,41 pour NF4 + DQ contre 34,34 pour Int4) prouvent le gain mais n’expliquent pas le pourquoi."
+    },
+    {
+      "id": "qlora-5",
+      "article": "qlora",
+      "type": "sans_reponse",
+      "question": "Combien coûterait par mois l’hébergement de Guanaco 65B pour un chatbot avec mille utilisateurs ?",
+      "attendus": [],
+      "indispensables": [
+        "l’article ne donne aucun coût d’hébergement ni d’exploitation"
+      ],
+      "remarque": "L’article donne seulement la mémoire de Guanaco 65B (41 Go), ce qui ne permet pas de calculer un coût mensuel."
+    }
+  ]
+}
