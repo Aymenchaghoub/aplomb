@@ -54,7 +54,7 @@ Les durées se mesurent sur la machine de l'auteur du projet, en CPU, avec un ar
 - Si plusieurs modèles sont comparés, les réponses sont mélangées et jugées sans voir le nom du modèle.
 - Une affirmation est **étayée** si une personne juge que son passage la justifie réellement. Un chiffre retrouvé automatiquement ne suffit pas.
 - Nombre de chiffres retrouvés, d'affirmations à vérifier, d'affirmations étayées, d'affirmations retirées et d'unités oubliées.
-- Nombre de **chiffres non contrôlés**, à part : le chiffre n'est pas affiché, car la structure du tableau est ambiguë. Ils ne comptent ni comme affirmations retirées, ni comme affirmations à vérifier, ni comme abstentions.
+- Nombre de **chiffres non contrôlés**, à part : le chiffre n'est pas affiché, car la structure du tableau est ambiguë ou sa lecture est douteuse. Ils ne comptent ni comme affirmations retirées, ni comme affirmations à vérifier, ni comme abstentions.
 - Nombre d'abstentions, de pannes et de sorties invalides.
 - **Abstentions à tort** sur les 12 questions avec réponse. Celles où un passage attendu avait été fourni au modèle sont comptées à part : les autres viennent de la recherche.
 - Au moins un étudiant observé : distinguer preuve, passage proche et aide de lecture.

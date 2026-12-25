@@ -1,7 +1,7 @@
-"""Benchmark runner for chunking, embedding, and retrieval depth settings.
+"""ARCHIVED. This script measures nothing: every score is a hash of the settings.
 
-This command writes a RAGAS-compatible results table to
-`results/benchmark_results.csv` so downstream analysis notebooks can run.
+It is kept to show where the synthetic scores came from. It never runs a retriever,
+an embedding model, or RAGAS. See README.md in this folder.
 """
 
 from __future__ import annotations
@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from app.evaluation.test_dataset import load_test_questions
+from test_dataset import load_test_questions
 
 DEFAULT_QA_PAIRS: list[dict[str, str]] = [
     {
@@ -92,9 +92,10 @@ def main() -> None:
 
     logging.basicConfig(level=logging.INFO, format="%(message)s")
 
-    repo_root = Path(__file__).resolve().parents[2]
+    archive_dir = Path(__file__).resolve().parent
+    repo_root = archive_dir.parents[1]
     dataset_path = repo_root / "data" / "eval" / "test_questions.json"
-    output_path = repo_root / "results" / "benchmark_results.csv"
+    output_path = archive_dir / "scores_synthetiques.csv"
 
     qa_pairs = load_test_questions(str(dataset_path))
     if not qa_pairs:
@@ -107,9 +108,9 @@ def main() -> None:
     df.to_csv(output_path, index=False)
 
     best_row = df.loc[df["avg_score"].idxmax()]
-    logger.info("Wrote %s benchmark rows to %s", len(df), output_path)
+    logger.info("Wrote %s SYNTHETIC rows to %s", len(df), output_path)
     logger.info(
-        "Best configuration: "
+        "Highest synthetic score, not a result: "
         f"chunker={best_row['chunker']}, "
         f"embedding={best_row['embedding']}, "
         f"k={int(best_row['k'])}, "

@@ -41,11 +41,11 @@ Un **Passage** relié à une **Affirmation**. Sans **Affirmation**, il n'y a pas
 _Avoid_: Source, citation, passage proche
 
 **Chiffre retrouvé**:
-Le statut d'une **Affirmation** dont le chiffre figure bien dans la cellule ou le **Passage** cité. Seule la valeur compte : « huit », « eight » et « 8 » sont équivalents. Dans un **Passage**, il ne dit pas que le chiffre est attribué au bon modèle ou à la bonne condition. Dans un tableau, il exige une **Structure reconnue**, mais reste possible avec une **Position incertaine**.
+Le statut d'une **Affirmation** dont le chiffre figure bien dans la cellule ou le **Passage** cité. Seule la valeur compte : « huit », « eight » et « 8 » sont équivalents. Dans un **Passage**, il ne dit pas que le chiffre est attribué au bon modèle ou à la bonne condition. Dans un tableau, il exige une **Structure reconnue**, mais reste possible avec une **Position incertaine**. Une **Lecture douteuse** l'exclut toujours.
 _Avoid_: Chiffre vérifié, affirmation étayée
 
 **Chiffre non contrôlé**:
-Un chiffre de tableau rédigé, mais que la **Structure ambiguë** du tableau empêche de contrôler. Il n'est pas affiché : l'étudiant est invité à le lire dans le tableau. Il est compté à part.
+Un chiffre rédigé que la **Structure ambiguë** du tableau ou une **Lecture douteuse** empêche de contrôler. Il n'est pas affiché : l'étudiant est invité à le lire lui-même dans la page. Il est compté à part.
 _Avoid_: Affirmation retirée, affirmation à vérifier, preuve non trouvée
 
 **Affirmation à vérifier**:
@@ -101,6 +101,10 @@ _Avoid_: Position fiable
 **Structure ambiguë**:
 L'état d'une cellule dont la ligne, la colonne ou le groupe d'en-têtes est incertain, par exemple une valeur centrée sous plusieurs colonnes. Sa position est alors toujours une **Position incertaine**.
 _Avoid_: Position incertaine
+
+**Lecture douteuse**:
+L'état d'un chiffre extrait dont on ne sait pas quels caractères appartiennent au nombre, par exemple quand un appel de note lui est collé. Sa position est alors une **Position incertaine**.
+_Avoid_: Structure ambiguë, erreur d'extraction
 
 **Soutien**:
 Le fait qu'une **Preuve** justifie réellement son **Affirmation**. Il s'établit séparément de la **Position fiable**.

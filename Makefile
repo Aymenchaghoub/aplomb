@@ -1,4 +1,4 @@
-.PHONY: setup dev docker-up docker-down test lint ingest benchmark fixture-pdf
+.PHONY: setup dev docker-up docker-down test lint ingest fixture-pdf
 
 setup:
 	uv sync
@@ -20,9 +20,6 @@ lint:
 
 ingest:
 	curl -X POST localhost:8001/api/v1/ingest
-
-benchmark:
-	uv run python -m app.evaluation.run_benchmark
 
 # Pinned TeX Live image: the same source always gives the same PDF.
 TEXLIVE_IMAGE = registry.gitlab.com/islandoftex/images/texlive:TL2025-2025-08-10-small@sha256:efbc891a16fec59bf53d33f1e0a845b9964da2bfce4795eefd33b0a402c811f2

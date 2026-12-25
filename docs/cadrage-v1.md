@@ -22,7 +22,7 @@ Ce document rassemble ce que les ADR ne disent pas : périmètre, étapes et id�
 |---|---|---|
 | 1. CI | Inspecter les images déjà sur GHCR, retirer la publication, archiver l'ancien projet, avertir en haut du README, ajouter les licences | Rien n'est publié. La CI construit et teste seulement l'image de l'API. L'image Streamlit n'est plus construite, son code reste gelé jusqu'à l'étape 4 |
 | 2. Prototype | Surlignage d'une phrase simple, d'un passage sur deux lignes, d'un texte répété, d'une cellule et d'un exposant | Les trois premiers cas sont exacts à deux zooms. Cellule et exposant sont exacts ou signalés incertains |
-| 3. Import | Bon article, bonne version, passages localisés, fiche d'identité. Le paquet `app` devient `aplomb` | Un réimport ne crée pas de doublon, un échec ne casse pas l'existant. Les trois cas de tableau et de note que le prototype ne détecte pas sont testés et signalés, comme structure ambiguë ou position incertaine ([ADR 0001](adr/0001-separer-position-et-soutien.md)) |
+| 3. Import | Bon article, bonne version, passages localisés, fiche d'identité. Le paquet `app` devient `aplomb` | Un réimport ne crée pas de doublon, un échec ne casse pas l'existant. Les trois cas de tableau et de note que le prototype ne détecte pas sont testés et signalés, comme structure ambiguë, ou comme position incertaine et lecture douteuse ([ADR 0001](adr/0001-separer-position-et-soutien.md)) |
 | 4. Lecture | Passages proches, glossaire, repères de lecture, copie de la référence. Encodeur provisoire : `multilingual-e5-small` | Sans réseau ni LLM après l'import, au clavier, recherche en moins de 2 s sur la machine de l'auteur, en CPU, article importé et encodeur chargé. README testé sur une installation propre, Streamlit supprimé |
 | 5. Pilote, recherche | Choix de l'encodeur, un étudiant observé | Critères du protocole |
 | 6. Pilote, rédaction | Affirmations contrôlées, abstention déclarée, vue en volume, un étudiant observé | Critères du protocole. Sinon, la V1 sort en lecture seule |
@@ -64,7 +64,7 @@ Le code, la méthode et les mesures restent sur la branche [`proto/pdf-highlight
 
 - Aucun contrôle obligatoire ne dépend d'arXiv ni d'un LLM.
 - Le PDF de test est écrit pour le projet et versionné avec sa source. Son tableau reproduit le cas ByteNet.
-- Les cas ByteNet, ByteNet dans un tableau de structure ambiguë, abstention, sortie invalide et retrait total utilisent des sorties de rédaction enregistrées. Ils testent les contrôles, pas le modèle. Dans le tableau ambigu, la valeur ne doit pas s'afficher.
+- Les cas ByteNet, ByteNet dans un tableau de structure ambiguë, lecture douteuse, abstention, sortie invalide et retrait total utilisent des sorties de rédaction enregistrées. Ils testent les contrôles, pas le modèle. Dans le tableau ambigu et pour la lecture douteuse, la valeur ne doit pas s'afficher.
 - Des tests unitaires ciblés sont permis pour les fonctions pures : lecture des nombres (en chiffres et en lettres, avec l'exception de « un » et « one » fixée par l'[ADR 0004](adr/0004-controler-les-affirmations-par-type.md)), unités et normalisation du texte.
 
 ### Encodeur dans la CI
@@ -87,6 +87,5 @@ Les autres tests utilisent de faux vecteurs, clairement nommés comme tels. Seul
 ## Points ouverts
 
 - Modèle de rédaction, à choisir à l'étape 6.
-- Statut d'un chiffre dont la lecture elle-même est douteuse, comme un appel de note collé au nombre, à trancher avant l'étape 6. L'[ADR 0004](adr/0004-controler-les-affirmations-par-type.md) traite la structure du tableau et le surlignage, pas ce cas.
 - Participation de l'étudiant, à confirmer.
 - Mémoire et durées réelles des encodeurs, à mesurer.
