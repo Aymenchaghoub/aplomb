@@ -173,7 +173,7 @@ Une réponse du **Pilote** qui répond à la question, contient les éléments i
 _Avoid_: Bonne réponse, réponse pertinente
 
 **Trace technique**:
-L'enregistrement du déroulement d'une question ou d'un import, effacé avec l'**Article** concerné.
+L'enregistrement du déroulement d'une rédaction, effacé avec la question ou l'**Article** concerné, et au plus tard après 30 jours.
 _Avoid_: Historique
 
 **Trace du pilote**:

@@ -28,6 +28,7 @@ class FakeOllama(httpx.BaseTransport):
         self.text = text
         self.models = [MODEL]
         self.is_down = False
+        self.is_slow = False
         self.reason = "stop"
         self.requests: list[dict] = []
         self.pace = 0.0  # seconds between two pieces of the text
@@ -42,6 +43,8 @@ class FakeOllama(httpx.BaseTransport):
             return httpx.Response(200, json={"models": [{"name": name} for name in self.models]})
         assert request.url.path == "/api/chat"
         self.requests.append(json.loads(request.read()))
+        if self.is_slow:
+            raise httpx.ReadTimeout("nothing came", request=request)
         if self.script:
             self.text = self.script(self.requests[-1]["messages"][-1]["content"])
         return httpx.Response(200, stream=_Lines(self))
