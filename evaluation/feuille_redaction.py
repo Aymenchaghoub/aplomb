@@ -37,7 +37,7 @@ PAGE = """<!doctype html>
              margin: 1.5rem 0; padding: 1rem; }}
   legend {{ font-weight: 700; padding: 0 .4rem; }}
   .said {{ font-size: 1.25rem; font-weight: 700; }}
-  img {{ max-width: 100%; border: 1px solid #c9ddd7; }}
+  img {{ display: block; max-width: 100%; border: 1px solid #c9ddd7; }}
   label {{ display: inline-block; margin: .5rem 1rem .3rem 0; font-size: 1.1rem; }}
   input[type=text] {{ width: 100%; box-sizing: border-box; padding: .4rem; font: inherit; }}
   footer {{ position: fixed; inset: auto 0 0; background: #0f4a46; color: #fff; padding: .8rem; }}
@@ -107,12 +107,16 @@ def chosen(claims: list[dict], judgements: dict) -> tuple[list[dict], int, int]:
 def extract(pdf: pymupdf.Document, place: dict, rects: list) -> str:
     """The passage as it is printed, with the figure that was found again."""
     page = pdf[place["page"] - 1]
+    # The places are kept in the coordinates of the PDF, where the vertical axis goes up.
+    to_page = page.transformation_matrix
     area = pymupdf.Rect()
-    for line in place["rects"]:
-        area |= pymupdf.Rect(line)
+    for line in place["rects"] + ([place["table"]["rect"]] if place["table"] else []):
+        area |= pymupdf.Rect(line) * to_page
     area = (area + (-12, -12, 12, 12)) & page.rect
     for rect in rects:
-        page.draw_rect(pymupdf.Rect(rect) + (-1, -1, 1, 1), color=(0.72, 0.3, 0.05), width=1)
+        page.draw_rect(
+            pymupdf.Rect(rect) * to_page + (-1, -1, 1, 1), color=(0.72, 0.3, 0.05), width=1
+        )
     image = page.get_pixmap(matrix=pymupdf.Matrix(SCALE, SCALE), clip=area).tobytes("png")
     return f'<img alt="" src="data:image/png;base64,{base64.b64encode(image).decode()}">'
 
@@ -169,8 +173,10 @@ def main() -> None:
             'placeholder="Commentaire, si tu veux"></fieldset>'
         )
     origin = (
-        f"Sur {len(claims)} phrases affichées, la feuille reprend les {doubtful} cas jugés faux ou "
-        f"douteux et {len(kept) - doubtful} autres, tirés au hasard parmi {others}."
+        f"Ce sont toutes les phrases affichées pendant l’essai. {doubtful} posent question."
+        if len(kept) == len(claims)
+        else f"Sur {len(claims)} phrases affichées, la feuille reprend les {doubtful} cas jugés "
+        f"faux ou douteux et {len(kept) - doubtful} autres, tirés au hasard parmi {others}."
     )
     options.out.parent.mkdir(parents=True, exist_ok=True)
     options.out.write_text(
