@@ -288,3 +288,71 @@ def test_passages_are_kept_with_the_article(app: App, arxiv: FakeArxiv):
     assert found_in(passages, "repeated_text")["section"] == "1 Introduction"
     assert "arXiv:" not in " ".join(passage["text"] for passage in passages)
     assert app.http.get("/api/articles/99/passages").status_code == 404
+
+
+class TestHiddenText:
+    """A figure that nobody can see on the page must never become a proof."""
+
+    SECRET = "The best score of all these systems is 99.9 in truth, on the same invented test."
+    VISIBLE = "The model reaches a score of 28.4 on this invented test, printed for every reader."
+
+    def text_of(self, page: Page) -> str:
+        return " ".join(passage["text"] for passage in read(page))
+
+    @pytest.mark.parametrize(
+        "style",
+        [
+            {"render_mode": 3},
+            {"fill_opacity": 0},
+            {"color": (1, 1, 1)},
+            {"color": (0.99, 0.99, 0.99)},
+        ],
+        ids=["mode", "opacity", "white", "almost white"],
+    )
+    def test_a_sentence_nobody_sees_is_left_out(self, style: dict):
+        page = Page()
+        page.write(72, 130, self.VISIBLE)
+        page.page.insert_text((72, 190), self.SECRET, fontsize=10, **style)
+        assert "28.4" in self.text_of(page)
+        assert "99.9" not in self.text_of(page)
+
+    def test_the_same_sentence_is_read_when_it_is_printed(self):
+        page = Page()
+        page.write(72, 190, self.SECRET)
+        assert "99.9" in self.text_of(page)
+
+    def test_a_hidden_number_inside_a_printed_line(self):
+        page = Page()
+        page.write(72, 130, self.VISIBLE)
+        end = 72 + pymupdf.get_text_length(self.VISIBLE + " ", "helv", SIZE)
+        page.page.insert_text((end, 130), "99.9", fontsize=SIZE, color=(1, 1, 1))
+        assert "28.4" in self.text_of(page)
+        assert "99.9" not in self.text_of(page)
+
+    def test_a_sentence_under_a_white_rectangle(self):
+        page = Page()
+        page.write(72, 130, self.VISIBLE)
+        page.write(72, 190, self.SECRET)
+        page.page.draw_rect((60, 175, 500, 200), color=(1, 1, 1), fill=(1, 1, 1))
+        assert "99.9" not in self.text_of(page)
+
+    def test_white_on_a_dark_ground_and_light_grey_are_printed(self):
+        page = Page()
+        page.page.draw_rect((60, 115, 540, 140), color=(0, 0, 0.4), fill=(0, 0, 0.4))
+        page.page.insert_text((72, 130), self.VISIBLE, fontsize=SIZE, color=(1, 1, 1))
+        page.page.insert_text(
+            (72, 190),
+            "A note in grey gives the value 31.7 for the last of these systems, on this test.",
+            fontsize=7,
+            color=(0.7,) * 3,
+        )
+        assert "28.4" in self.text_of(page)
+        assert "31.7" in self.text_of(page)
+
+    @pytest.mark.parametrize("rotation", [90, 180, 270])
+    def test_a_turned_page_keeps_its_text(self, rotation: int):
+        page = Page()
+        page.write(72, 130, self.VISIBLE)
+        before = self.text_of(page)
+        page.page.set_rotation(rotation)
+        assert self.text_of(page) == before

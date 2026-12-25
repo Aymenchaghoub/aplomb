@@ -11,9 +11,15 @@ import unicodedata
 from collections import Counter
 from collections.abc import Sequence
 from dataclasses import dataclass, field
+from itertools import groupby
 
+import numpy as np
 import pymupdf
 
+_INVISIBLE = 3  # the rendering mode of the PDF format that draws nothing
+_INK_SCALE = 100 / 72
+_LONGEST_SIDE = 3000  # pixels: a PDF may announce a page of several metres
+_LEAST_CONTRAST = 24  # out of 255: a pale grey note is still read
 SMALL = 0.85  # a script character is smaller than this share of its neighbour
 LIGATURES = {"ﬀ": "ff", "ﬁ": "fi", "ﬂ": "fl", "ﬃ": "ffi", "ﬄ": "ffl"}
 TIMES = ("×", "·", "⋅")
@@ -83,8 +89,50 @@ def main_size(chars: Sequence[Char]) -> float:
     return max(sizes, key=lambda size: (sizes[size], size))
 
 
+class _Ink:
+    """What can be seen on the page. A PDF may hold text that is white, transparent or covered.
+
+    Nothing invisible may become a proof, or be given to the writer as if the authors had printed
+    it. A text layer added to a scan is left out too: its figures are guesses.
+    """
+
+    def __init__(self, page: pymupdf.Page) -> None:
+        self._unseen = {
+            (round(char[2][0], 1), round(char[2][1], 1))
+            for span in page.get_texttrace()
+            if span["type"] == _INVISIBLE or span["opacity"] < 0.1
+            for char in span["chars"]
+        }
+        scale = min(_INK_SCALE, _LONGEST_SIDE / max(page.rect.width, page.rect.height, 1))
+        zoom = pymupdf.Matrix(scale, scale)
+        pixels = page.get_pixmap(matrix=zoom, colorspace=pymupdf.csGRAY, annots=False)
+        self._shades = np.frombuffer(pixels.samples, np.uint8).reshape(pixels.h, pixels.stride)
+        self._place = page.rotation_matrix * zoom
+
+    def shows(self, word: Sequence[Char]) -> bool:
+        if any((round(c.box[0], 1), round(c.baseline, 1)) in self._unseen for c in word):
+            return False
+        box = pymupdf.Rect(union([char.box for char in word])) * self._place
+        rows = slice(max(0, int(box.y0)), max(0, int(box.y1) + 1))
+        shades = self._shades[rows, max(0, int(box.x0)) : max(0, int(box.x1) + 1)]
+        return shades.size > 0 and int(shades.max()) - int(shades.min()) >= _LEAST_CONTRAST
+
+
+def _printed(chars: list[Char], ink: _Ink) -> list[Char]:
+    kept: list[Char] = []
+    for is_blank, group in groupby(chars, key=lambda char: not char.text.strip()):
+        word = list(group)
+        if is_blank or ink.shows(word):
+            kept += word
+    return kept
+
+
 def read_lines(page: pymupdf.Page) -> list[list[Char]]:
-    """Printed characters, grouped as the PDF writes them. Rotated text is left out."""
+    """Printed characters, grouped as the PDF writes them.
+
+    Rotated text is left out, and so is the text that nobody can see.
+    """
+    ink = _Ink(page)
     flags = pymupdf.TEXTFLAGS_TEXT | pymupdf.TEXT_PRESERVE_LIGATURES
     links = [tuple(link["from"]) for link in page.get_links()]
     lines: list[list[Char]] = []
@@ -115,8 +163,10 @@ def read_lines(page: pymupdf.Page) -> list[list[Char]]:
                     index += 1
                     chars.append(char)
             number += 1
-            if horizontal and any(char.text.strip() for char in chars):
-                lines.append(chars)
+            if horizontal:
+                chars = _printed(chars, ink)
+                if any(char.text.strip() for char in chars):
+                    lines.append(chars)
     return lines
 
 
