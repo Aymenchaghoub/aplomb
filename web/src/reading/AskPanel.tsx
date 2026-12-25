@@ -81,6 +81,7 @@ export function AskPanel({ article, target, isPlaced, onChoose, onUnfold }: Prop
 
   // The notice has just left with the focus: give it to the field it was hiding.
   const field = useRef<HTMLTextAreaElement>(null);
+  const submitter = useRef<HTMLButtonElement>(null);
   const wasWaiting = useRef(false);
   useEffect(() => {
     if (!encoder.isReady) wasWaiting.current = encoder.status !== null;
@@ -167,7 +168,12 @@ export function AskPanel({ article, target, isPlaced, onChoose, onUnfold }: Prop
             search(draft);
           }}
         />
-        <button type="submit" className="button button--main" disabled={!draft.trim()}>
+        <button
+          ref={submitter}
+          type="submit"
+          className="button button--main"
+          disabled={!draft.trim()}
+        >
           Chercher
         </button>
       </form>
@@ -176,6 +182,7 @@ export function AskPanel({ article, target, isPlaced, onChoose, onUnfold }: Prop
         {searching && "Recherche en cours…"}
         {found && (
           <span className="visually-hidden">
+            {found.hasNoSection && "Aucune section reconnue. "}
             {found.passages.length
               ? `${found.passages.length} passages proches affichés`
               : "Aucun passage trouvé"}
@@ -191,7 +198,11 @@ export function AskPanel({ article, target, isPlaced, onChoose, onUnfold }: Prop
           reading={guide.reading}
           target={target}
           onChoose={onChoose}
-          onSearch={() => search(guide.question)}
+          onSearch={() => {
+            // The button leaves with the places: the focus goes to the one that does the same.
+            submitter.current?.focus();
+            search(guide.question);
+          }}
         />
       )}
 

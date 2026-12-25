@@ -115,3 +115,8 @@ def test_roman_numbers_and_capitals():
 def test_never_a_long_list():
     names = [f"{n} Part {n}" for n in range(2, 12)]
     assert len(read("method", article("1 Introduction", *names))) == 3
+
+
+def test_a_table_of_contents_is_not_a_title():
+    contents = "1 Data " + ". " * 60 + "3"
+    assert read("data", article("1 Introduction", contents, "2 Quillon")) == []

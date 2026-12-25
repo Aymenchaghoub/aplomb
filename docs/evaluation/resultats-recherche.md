@@ -151,17 +151,17 @@ Une comparaison à part, faite sur les 26 articles du réglage et des deux mesur
 
 ## Les six repères de lecture
 
-« Par où commencer ? » propose six questions connues d'avance. Aplomb montre maintenant les sections de l'article dont le titre convient, au lieu de lancer la recherche. Mesuré une seule fois, sur huit articles jamais utilisés pour régler ce choix. La règle et les annotations étaient [écrites avant](protocole-pilote.md).
+« Par où commencer ? » propose six questions connues d'avance. Aplomb montre maintenant les sections de l'article dont le titre convient, au lieu de lancer la recherche. Mesuré une seule fois, sur huit articles jamais utilisés pour régler ce choix. L'un d'eux, sur le trou noir M87, a toutefois révélé un défaut de lecture, corrigé avant la mesure. La règle et les annotations étaient [écrites avant](protocole-pilote.md).
 
-| Question | L'article répond | Bon endroit proposé, avec les sections | Avec la recherche seule |
-|---|---|---|---|
-| Problème | 8 | 8 | 2 |
-| Méthode | 7 | 5 | 4 |
-| Données | 6 | 5 | 5 |
-| Mesure des performances | 6 | 5 | 3 |
-| Résultats | 6 | 5 | 4 |
-| Limites | 6 | 4 | 1 |
-| **Total** | **39** | **32** | **19** |
+| Question | L'article répond | Trouvé par les sections | Trouvé en tout, repli compris | Avec la recherche seule |
+|---|---|---|---|---|
+| Problème | 8 | 8 | 8 | 2 |
+| Méthode | 7 | 5 | 5 | 4 |
+| Données | 6 | 4 | 5 | 5 |
+| Mesure des performances | 6 | 4 | 5 | 3 |
+| Résultats | 6 | 4 | 5 | 4 |
+| Limites | 6 | 4 | 4 | 1 |
+| **Total** | **39** | **29** | **32** | **19** |
 
 Aplomb a proposé des sections dans 31 cas sur 39, et un passage attendu s'y trouvait 29 fois. Dans les 8 autres cas, il est revenu à la recherche, qui a réussi 3 fois. Les sections couvrent 19 % du texte et 3 pages, en médiane.
 
