@@ -390,3 +390,22 @@ class TestHiddenText:
         before = self.text_of(page)
         page.page.set_rotation(rotation)
         assert self.text_of(page) == before
+
+
+def test_a_bibliography_without_a_title_is_not_a_text_of_the_article():
+    page = Page()
+    for n in range(1, 11):
+        text = f"[{n}] A. Alder and B. Birch, Journal of Invented Trees {n}, 1{n} (20{n + 9})."
+        page.write(72, 130 + 24 * n, text)
+    kinds = [(passage["kind"], passage["text"][:4]) for passage in read(page)]
+    assert kinds[0] == ("paragraph", "Ever")
+    assert {kind for kind, _ in kinds[1:]} == {"reference"}
+    assert len(kinds) == 11
+
+
+def test_a_figure_printed_after_the_references_is_still_read():
+    page = Page()
+    page.write(72, 130, "References", bold=True)
+    page.write(72, 160, "A. Alder and B. Birch, Journal of Invented Trees 4, 12 (2011).")
+    page.write(72, 200, "Figure 2: Height of the trees that were invented for this test.")
+    assert [passage["kind"] for passage in read(page)] == ["paragraph", "reference", "caption"]
