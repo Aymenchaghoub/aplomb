@@ -39,6 +39,15 @@ MIGRATIONS = [
     );
     CREATE INDEX passages_by_article ON passages (article_id);
     """,
+    """
+    CREATE TABLE vectors (
+        id INTEGER PRIMARY KEY,
+        passage_id INTEGER NOT NULL REFERENCES passages (id) ON DELETE CASCADE,
+        encoder TEXT NOT NULL,
+        vector BLOB NOT NULL
+    );
+    CREATE INDEX vectors_by_passage ON vectors (passage_id);
+    """,
 ]
 
 

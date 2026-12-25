@@ -33,5 +33,9 @@ class Settings:
         return self.data_dir / "pdf"
 
     @property
+    def model_dir(self) -> Path:
+        return self.data_dir / "models"
+
+    @property
     def import_dir(self) -> Path:
         return self.data_dir / "import"

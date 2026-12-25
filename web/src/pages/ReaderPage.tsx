@@ -66,13 +66,27 @@ export function ReaderPage({ id }: { id: number }) {
 
   // The bookmark follows the reading, without a request for every scrolled page.
   const isOpen = article !== null;
+  const unsaved = useRef<(() => void) | null>(null);
   useEffect(() => {
     if (!isOpen) return;
-    const timer = window.setTimeout(() => {
+    const save = () => {
+      unsaved.current = null;
       api.rememberPage(id, page).catch(() => undefined);
-    }, 500);
+    };
+    unsaved.current = save;
+    const timer = window.setTimeout(save, 500);
     return () => window.clearTimeout(timer);
   }, [id, isOpen, page]);
+
+  // Leaving at once must not lose the bookmark.
+  useEffect(() => {
+    const leave = () => unsaved.current?.();
+    window.addEventListener("pagehide", leave);
+    return () => {
+      window.removeEventListener("pagehide", leave);
+      leave();
+    };
+  }, []);
 
   const refuse = useCallback((error: unknown) => {
     setFailure(

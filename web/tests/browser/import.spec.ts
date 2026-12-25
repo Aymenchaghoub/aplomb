@@ -45,14 +45,18 @@ test("the reader resumes at the last page read", async ({ page }) => {
   await page.getByRole("link", { name: /Quillon/ }).click();
   const field = page.getByLabel("Page", { exact: true });
   await expect(page.locator('[data-page="1"] canvas')).toBeVisible();
-  const saved = page.waitForResponse((r) => r.url().endsWith("/page") && r.ok());
   await field.fill("3");
   await field.press("Enter");
   await expect(field).toHaveValue("3");
-  await saved;
 
+  // Leaves at once, before the reader has saved the page on its own.
   await page.goto("/");
-  await expect(page.getByRole("link", { name: /Quillon/ })).toContainText("page 3 sur 3");
+  await expect(async () => {
+    await page.reload();
+    await expect(page.getByRole("link", { name: /Quillon/ })).toContainText("page 3 sur 3", {
+      timeout: 1000,
+    });
+  }).toPass({ timeout: 10_000 });
   await page.getByRole("link", { name: /Quillon/ }).click();
   await expect(page.getByLabel("Page", { exact: true })).toHaveValue("3");
   await expect(page.locator('[data-page="3"]')).toBeInViewport({ ratio: 0.4 });

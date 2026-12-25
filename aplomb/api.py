@@ -16,9 +16,11 @@ from starlette.exceptions import HTTPException
 from aplomb import __version__
 from aplomb.arxiv import ArxivClient, Reference
 from aplomb.config import Settings
+from aplomb.encoder import E5_SMALL, Model, ModelStore
 from aplomb.errors import AplombError, Cancelled, UnavailableError
 from aplomb.imports import Importer
 from aplomb.library import Library
+from aplomb.search import Searcher
 
 LOCAL_NAMES = {"127.0.0.1", "localhost", "[::1]"}
 # The interface loads nothing from the network. PDF.js needs a worker and blob images.
@@ -43,12 +45,19 @@ class ImportRequest(BaseModel):
     reference: str = Field(max_length=300)
 
 
+class SearchRequest(BaseModel):
+    question: str = Field(max_length=2000, pattern=r"\S")
+
+
 class PageRequest(BaseModel):
     page: int = Field(ge=1)
 
 
 def create_app(
-    settings: Settings | None = None, arxiv_transport: httpx.BaseTransport | None = None
+    settings: Settings | None = None,
+    arxiv_transport: httpx.BaseTransport | None = None,
+    model: Model = E5_SMALL,
+    model_transport: httpx.BaseTransport | None = None,
 ) -> FastAPI:
     settings = settings or Settings()
 
@@ -56,12 +65,20 @@ def create_app(
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         library = Library(settings)
         arxiv = ArxivClient(settings.arxiv_delay, settings.arxiv_timeout, arxiv_transport)
-        importer = Importer(settings, library, arxiv)
+        store = ModelStore(
+            settings.model_dir, model, model_transport, on_ready=lambda: searcher.prepare()
+        )
+        searcher = Searcher(library, store)
+        importer = Importer(settings, library, arxiv, on_saved=searcher.prepare)
+        app.state.store, app.state.searcher = store, searcher
+        searcher.prepare()
         app.state.library, app.state.importer, app.state.arxiv = library, importer, arxiv
         app.state.stopping = threading.Event()
         yield
         app.state.stopping.set()
         importer.close()
+        store.close()
+        searcher.close()
         arxiv.close()
         library.close()
 
@@ -166,6 +183,26 @@ def import_status(job_id: str, request: Request) -> dict:
 @router.delete("/imports/{job_id}")
 def cancel_import(job_id: str, request: Request) -> dict:
     return _importer(request).cancel(job_id)
+
+
+@router.get("/encoder")
+def encoder_status(request: Request) -> dict:
+    return request.app.state.store.status()
+
+
+@router.post("/encoder", status_code=202)
+def download_encoder(request: Request) -> dict:
+    return request.app.state.store.start()
+
+
+@router.delete("/encoder")
+def cancel_encoder(request: Request) -> dict:
+    return request.app.state.store.cancel()
+
+
+@router.post("/articles/{article_id}/search")
+def search(article_id: int, body: SearchRequest, request: Request) -> list[dict]:
+    return request.app.state.searcher.search(article_id, body.question)
 
 
 @router.get("/articles")

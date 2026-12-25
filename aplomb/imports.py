@@ -5,6 +5,7 @@ from __future__ import annotations
 import logging
 import threading
 import uuid
+from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 
@@ -50,7 +51,14 @@ class Job:
 
 
 class Importer:
-    def __init__(self, settings: Settings, library: Library, arxiv: ArxivClient) -> None:
+    def __init__(
+        self,
+        settings: Settings,
+        library: Library,
+        arxiv: ArxivClient,
+        on_saved: Callable[[int], None] = lambda article_id: None,
+    ) -> None:
+        self._on_saved = on_saved
         self._settings = settings
         self._library = library
         self._arxiv = arxiv
@@ -189,3 +197,4 @@ class Importer:
         step("saving")
         article_id, is_new = self._library.add(record, versions, file, reading)
         self._finish(job, article_id, already_present=not is_new)
+        self._on_saved(article_id)
