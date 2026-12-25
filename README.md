@@ -91,3 +91,10 @@ uv run ruff check .
 uv run ruff format --check .
 ```
 
+## License
+
+This project is licensed under the [GNU Affero General Public License v3.0](LICENSE) only.
+
+- The [license inventory](docs/licences/README.md) (in French) lists the installed packages, models, and fonts. Third-party components keep their own licenses.
+- Two installed components, `regex` and the Intel MKL code inside PyTorch, raise a compatibility problem with the AGPL. Build the Docker images yourself: no prebuilt image is distributed, and sharing one would raise the same problem.
+- The arXiv papers you import keep the license chosen by their authors.
