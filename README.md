@@ -17,7 +17,7 @@ Aplomb aide à lire un article arXiv en anglais et à vérifier ce qu'on en dit.
 |---|---|
 | Vérifie que le PDF reçu est le bon article, dans la bonne version | Chercher des articles à ta place |
 | Cherche en français dans un article en anglais | Traduire l'article |
-| Entoure les passages sur la vraie page | Garantir qu'un passage proche répond à ta question |
+| Surligne les passages sur la vraie page | Garantir qu'un passage proche répond à ta question |
 | Retrouve un chiffre rédigé dans la cellule ou la phrase citée | Dire si une phrase est vraie |
 | Écrit quand il doute, et ne surligne alors rien | Donner un score de confiance |
 

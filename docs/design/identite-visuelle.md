@@ -158,7 +158,7 @@ La page à plat s'ouvre toujours en premier. Le volume s'ouvre avec « Déplier 
 
 ## Mouvement
 
-- Le fil part de l'élément choisi, suit la règle graduée au-dessus du PDF, puis descend jusqu'au plomb. Le chemin exact est dans les [règles V2](REGLES-V2.md#fil-et-rail).
+- Le fil part de l'élément choisi, suit la règle graduée au-dessus du PDF, puis descend jusqu'au plomb. Le chemin exact est dans les [règles V2](REGLES-V2.md#fil-et-rail-étape-6).
 - Le tracé dure environ 0,6 s et peut être interrompu. Le fil s'atténue ensuite. L'affirmation et le chiffre restent bien visibles.
 - Déplier la preuve : 0,6 s, piloté par l'utilisateur.
 - Aucun mouvement en boucle.
