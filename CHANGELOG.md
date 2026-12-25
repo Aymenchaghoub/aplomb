@@ -20,7 +20,7 @@ Tout tourne sur ta machine, sans compte. Une fois l'article et les modèles tél
 | Sujet | Mesure |
 |---|---|
 | Recherche, questions vues une seule fois | Un bon passage parmi les cinq premiers pour **52 questions sur 65**, dans 11 articles. Une question sur cinq échoue |
-| Parmi elles, les 24 jugées par une personne | Un passage qui répond au moins en partie : **17 sur 24**. Un passage qui répond vraiment : **au moins 10 sur 24**. Le reste n'est pas jugé, voir plus bas |
+| Parmi elles, 24 questions dont une personne a jugé un passage affiché | Un passage qui répond au moins en partie : **17 sur 24**. Un passage qui répond vraiment : **au moins 10 sur 24**. Le reste n'est pas jugé, voir plus bas |
 | Recherche, questions de réglage | 17 sur 24, dans 3 articles. À part, car elles ont servi à essayer des réglages |
 | Écart entre articles | De 2 questions sur 6 à 6 sur 6 selon l'article |
 | Six questions de départ | Bon endroit proposé dans 32 cas sur 39, dans 8 articles : 29 par les titres, 3 par le retour à la recherche. Pour les limites de l'article, 4 sur 6 |

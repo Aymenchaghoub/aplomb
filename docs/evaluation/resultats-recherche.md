@@ -5,7 +5,7 @@ Mesuré le 25 décembre 2026, sur la machine de l'auteur du projet (AMD Ryzen 7 
 ## En bref
 
 - **Sur les questions vues une seule fois, la recherche trouve un bon passage 52 fois sur 65**, dans 11 articles. Une question sur cinq échoue.
-- **Une seule personne a jugé 24 de ces questions.** Un passage affiché répond au moins en partie dans 17 cas sur 24, et vraiment dans au moins 10 cas sur 24. Tous les autres chiffres sont provisoires.
+- **Une seule personne a jugé un passage affiché pour 24 de ces questions.** Il répond au moins en partie dans 17 cas sur 24, et vraiment dans au moins 10 cas sur 24. Tous les autres chiffres sont provisoires.
 - **Les six questions de départ** mènent au bon endroit dans 32 cas sur 39, dans huit autres articles. La recherche seule en réussit 19.
 - **L'écart entre articles est grand** : 6 sur 6 pour BERT, 2 sur 6 pour les ondes gravitationnelles.
 - Trois essais d'amélioration ont été **rejetés** par une règle écrite avant : l'ajout des titres de section, la reconnaissance des bibliographies par leur forme, et un avertissement fondé sur les notes basses.
@@ -22,19 +22,19 @@ Mesuré le 25 décembre 2026, sur la machine de l'auteur du projet (AMD Ryzen 7 
 
 ## Un score par groupe
 
-Les questions n'ont pas toutes le même poids. Le premier groupe est le plus fiable : ses questions n'ont jamais servi à régler le classement des passages.
+Les questions n'ont pas toutes le même poids. Le premier groupe est le plus fiable : ses questions ont servi à mesurer la recherche, jamais à la régler.
 
 | Groupe | Bon passage dans les 5 premiers | Articles | Annotations |
 |---|---|---|---|
 | **Questions vues une seule fois** | **52 sur 65** | 11 | En partie validées |
-| – quatre nouveaux articles | 17 sur 24 | 4 | **Jugées par une seule personne** |
+| – quatre nouveaux articles | 17 sur 24 | 4 | **Un passage affiché par question, jugé par une seule personne** |
 | – articles choisis pour leur bibliographie | 35 sur 41 | 7 | Provisoires |
 | Questions de réglage | 17 sur 24 | 3 | Provisoires |
 | Six questions de départ (bon endroit proposé) | 32 sur 39 | 8 | Provisoires |
 
 - **« 69 sur 89 »**, le chiffre publié auparavant, additionnait les deux premiers groupes : 52 sur 65 et 17 sur 24. Les questions de départ n'en faisaient pas partie : elles se mesurent autrement.
-- **« Vue une seule fois »** veut dire que la recherche était déjà figée quand la question a été posée, et qu'aucun réglage du classement n'a ensuite été essayé dessus. Ces questions ont été recalculées depuis, pour vérifier que rien n'avait changé. Leurs articles ont aussi aidé à corriger la lecture des bibliographies, sans changer le nombre de questions trouvées.
-- **Les questions de réglage** sont celles du pilote. Douze ont servi à régler la recherche retenue (8 sur 12). Les douze autres l'ont d'abord confirmée (9 sur 12), puis ont servi à essayer les titres de section, rejetés. Elles sont donc comptées ici, et non avec les questions vues une seule fois.
+- **« Vue une seule fois »** veut dire que la recherche était déjà figée quand la question a été posée. Ces questions ont aussi servi à juger deux essais, les titres de section et les bibliographies reconnues par leur forme. Les deux ont été rejetés. Leurs articles ont aidé à corriger la lecture des bibliographies, sans changer le nombre de questions trouvées. Les scores ont ensuite été recalculés, pour vérifier que rien n'avait changé.
+- **Les questions de réglage** sont celles du pilote. Douze ont servi à régler la recherche retenue (8 sur 12). Les douze autres l'ont d'abord confirmée (9 sur 12), puis ont servi à régler l'essai des titres de section et la note stable. Elles sont donc comptées ici, et non avec les questions vues une seule fois.
 
 ## Validation par une personne
 
@@ -81,7 +81,7 @@ La recherche n'a pas été modifiée. Un passage affiché que la personne n'a pa
 
 Ces scores sont des **minimums** : la recherche affiche 120 passages pour ces questions, et 96 n'ont pas été jugés. Le vrai score strict est donc entre 10 et 24, et le large entre 17 et 24. Aucune question n'est comptée comme ratée, car il aurait fallu juger ses cinq passages. Pour les sept questions non jugées au sens large, le premier passage affiché a été jugé « non », et les annotations provisoires n'attendent aucun des quatre autres.
 
-La recherche actuelle a été relancée avant ce calcul. Les 24 rangs sont les mêmes, et les 24 passages jugés qui étaient affichés le sont encore, au même rang. Un seul passage affiché a changé, pour `bert-3`. Il n'avait pas été jugé.
+La recherche actuelle a été relancée avant ce calcul. Les 24 rangs sont les mêmes, et les 24 passages jugés qui étaient affichés le sont encore, au même rang. Un seul passage affiché a changé, pour `bert-3`. Il n'avait pas été jugé. Ce relevé n'est pas dans le dépôt : la commande est [plus bas](#refaire-la-mesure).
 
 Détail : [`resultats/validation-recherche.json`](../../evaluation/resultats/validation-recherche.json).
 

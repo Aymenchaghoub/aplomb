@@ -15,6 +15,11 @@ def test_a_shown_passage_nobody_judged_is_not_a_failure():
     assert validation.found(row(), refused, {"oui"}) is None
 
 
+def test_i_do_not_know_is_not_a_failure():
+    doubtful = {(1, f"passage {i}"): "?" if i == 3 else "non" for i in range(5)}
+    assert validation.found(row(), doubtful, {"oui", "partie"}) is None
+
+
 def test_a_question_fails_only_when_its_five_passages_were_refused():
     refused = {(1, f"passage {i}"): "non" for i in range(5)}
     assert validation.found(row(), refused, {"oui"}) is False
@@ -35,6 +40,7 @@ def test_the_answers_hold_one_verdict_for_each_passage_of_the_sheet():
         "non": 7,
     }
     assert len(verdicts) == 31
+    assert not any(value for name, value in answers.items() if name.endswith("-note"))
 
 
 def test_the_published_results_are_those_of_the_published_answers():
