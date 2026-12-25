@@ -7,7 +7,8 @@ Les données d'articles visibles sur les maquettes sont des exemples non vérifi
 ## Identité
 
 - **Literata** : titres, questions, affirmations. **Familjen Grotesk** : commandes, explications, statuts. Les deux polices sont hébergées localement.
-- L'orange clair signale la preuve ou l'action principale, rien d'autre. Sur la page, seul le chiffre est en orange plein. Le passage qui l'entoure a un fond très clair et un trait dans la marge : orange pour une preuve, vert pour un passage proche.
+- Logo : fil blanc et plomb orange clair, sur fond sombre. La favicon a la même forme.
+- Dans l'app, l'orange clair signale la preuve ou l'action principale, rien d'autre. Sur la page, seul le chiffre est en orange plein. Le passage qui l'entoure a un fond très clair et un trait dans la marge : orange pour une preuve, vert pour un passage proche.
 - Grandes surfaces vertes pour l'accueil et la bibliothèque, surfaces claires pour la lecture.
 - Ni coche, ni vert de validation, ni score de confiance.
 
@@ -26,9 +27,16 @@ Les données d'articles visibles sur les maquettes sont des exemples non vérifi
 | Texte second sur clair | `#47645F` |
 | Passage proche | `#DDF1EB` |
 
+## Accueil
+
+- À gauche, le titre, une phrase et l'import. À droite, une pile de feuilles vue de trois quarts : du texte et un petit tableau sans chiffres, avec une case orange. Un fil descend du haut de l'écran et le plomb se pose à côté de la case.
+- À l'arrivée, le plomb oscille une seule fois, une seconde, puis s'arrête. Aucun mouvement si l'utilisateur les réduit. Le dessin est masqué sur petit écran.
+
 ## Bibliothèque, étape 3
 
-- Une pile d'articles vue par la tranche : épaisseur selon le nombre de pages, marque-page à la dernière page lue.
+- Une pile d'articles vue par la tranche : 56 à 76 px par article, un peu plus épais quand il a plus de pages. Le nombre de pages est toujours écrit.
+- Le marque-page apparaît quand la lecture a dépassé la première page. Sa hauteur correspond à l'avancement, et « page 8 sur 15 » reste écrit.
+- « Importer un article », en orange, reste visible pendant le défilement.
 - Recherche par titre et auteur, tri, reprise de lecture en un clic, version visible avant ouverture, suppression dans un menu avec confirmation.
 - Avec 100 articles d'essai : tout reste utilisable au clavier, le filtre et la position sont conservés au retour, un message clair s'affiche si rien ne correspond.
 

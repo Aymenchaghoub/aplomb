@@ -63,6 +63,36 @@ test("the reader resumes at the last page read", async ({ page }) => {
   await expect(page.locator('[data-page="3"]')).toBeInViewport({ ratio: 0.4 });
 });
 
+test("the plumb of the home page swings once, and only if motion is welcome", async ({ page }) => {
+  const swings = () =>
+    page
+      .locator(".sheets__line")
+      .evaluate((line) => line.getAnimations().map((one) => one.effect?.getTiming()));
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Lis l’article. Vérifie sur la page.",
+  );
+  const [timing] = await swings();
+  expect(timing).toMatchObject({ duration: 1000, iterations: 1 });
+  await expect.poll(async () => (await swings()).length).toBe(0);
+  // It rests beside the cell, not on it.
+  const [weight, cell] = await Promise.all([
+    page.locator(".sheets__weight").boundingBox(),
+    page.locator(".sheets__cell").boundingBox(),
+  ]);
+  if (!weight || !cell) throw new Error("nothing drawn");
+  expect(weight.x + weight.width).toBeLessThanOrEqual(cell.x + 4);
+  expect(cell.x - weight.x - weight.width).toBeLessThan(30);
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.reload();
+  await expect(page.locator(".sheets")).toBeVisible();
+  expect(await swings()).toEqual([]);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.locator(".sheets")).toBeHidden();
+});
+
 test("zooming keeps the page in view and changes its size", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("link", { name: /Quillon/ }).click();
@@ -105,7 +135,7 @@ for (const [reference, title] of refused) {
     await importArticle(page, reference);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
     await expect(page.getByRole("alert")).toContainText(/rien n’a été enregistré/i);
-    await expect(page.locator(".plumb[data-empty]")).toBeVisible();
+    await expect(page.locator(".plumb")).toBeVisible();
     await page.goto("/");
     await expect(page.getByLabel("Lien ou identifiant arXiv")).toBeVisible();
     await expect(page.getByRole("list").getByRole("link")).toHaveCount(1);

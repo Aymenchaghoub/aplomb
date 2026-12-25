@@ -1,6 +1,7 @@
 import { type ReactNode, useId, useRef } from "react";
 import type { Answer, Article, Claim, Passage, Provenance } from "../api";
 import { Failure } from "../components/Failure";
+import { EmptyPlumb } from "../components/Plumb";
 import { PassageTools } from "./PassageTools";
 import { otherOf, proofOf, STATUS, type Target } from "./target";
 import type { Writing } from "./useWriting";
@@ -198,20 +199,10 @@ function Unconfirmed({
   );
 }
 
-/** An empty plumb, hanging: nothing holds the thread. */
-function EmptyPlumb() {
-  return (
-    <svg className="empty-plumb" viewBox="0 0 20 64" aria-hidden="true">
-      <path d="M10 0V38" />
-      <path d="M4 38h12v9l-6 13-6-13z" />
-    </svg>
-  );
-}
-
 function NotFound({ part }: { part: string | null }) {
   return (
     <div className="not-found">
-      <EmptyPlumb />
+      <EmptyPlumb className="empty-plumb" />
       <div>
         <h3>
           <span className="claim__number">[ ]</span> Preuve non trouvée

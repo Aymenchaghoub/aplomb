@@ -181,7 +181,8 @@
 .empty-plumb {
   flex: none;
   width: 20px;
-  height: 64px;
+  height: 42px;
+  overflow: hidden; /* its thread stops at the top of the box */
   fill: none;
   stroke: var(--encre);
   stroke-width: 1.75;

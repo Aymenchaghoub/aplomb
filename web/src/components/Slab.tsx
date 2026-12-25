@@ -7,7 +7,7 @@ function authorsOf(names: string[]): string {
   return `${names.slice(0, 2).join(", ")} et ${names.length - 2} autres`;
 }
 
-/** One article of the pile, seen from the side: as thick as it has pages. */
+/** One article of the pile, seen from the side: a little thicker when it has more pages. */
 export function Slab({
   article,
   isReachable,
@@ -38,7 +38,7 @@ export function Slab({
   }, [isOpen]);
 
   const style = {
-    "--thickness": `${Math.min(article.page_count, 60)}px`,
+    "--thickness": `${Math.min(article.page_count, 60) / 3}px`,
     "--read": article.last_page / article.page_count,
     "--shift": `${(article.id * 7) % 5}px`,
   } as CSSProperties;
@@ -48,14 +48,14 @@ export function Slab({
       <Link href={`/article/${article.id}`} className="slab__link" tabIndex={isReachable ? 0 : -1}>
         <strong lang="en">{article.title}</strong>
         <span>{authorsOf(article.authors)}</span>
-        <span>
+        <span className="slab__place">
           Version {article.version},{" "}
           {article.opened_at
             ? `page ${article.last_page} sur ${article.page_count}`
-            : `${article.page_count} pages, pas encore ouvert`}
+            : `${article.page_count} pages, non lu`}
         </span>
       </Link>
-      {article.opened_at && <i className="slab__bookmark" aria-hidden="true" />}
+      {article.last_page > 1 && <i className="slab__bookmark" aria-hidden="true" />}
       {/* biome-ignore lint/a11y/noStaticElementInteractions: Escape closes the menu from any of its buttons */}
       <div
         ref={box}

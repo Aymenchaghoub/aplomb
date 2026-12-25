@@ -1,12 +1,13 @@
 import type { ReactNode } from "react";
 import { Link, usePath } from "../router";
+import { WEIGHT } from "./Plumb";
 
 export function Wordmark() {
   return (
     <Link href="/" className="wordmark" aria-label="Aplomb, accueil">
-      <svg viewBox="0 0 12 30" aria-hidden="true">
-        <path d="M6 0v16" />
-        <path d="M1.5 15h9L6 29z" />
+      <svg viewBox="0 0 20 42" aria-hidden="true">
+        <path className="wordmark__thread" d="M10 0V14" />
+        <path className="wordmark__weight" d={WEIGHT} />
       </svg>
       Aplomb
     </Link>
@@ -16,12 +17,18 @@ export function Wordmark() {
 /** Large green surface of the home, library and import screens. */
 export function Shell({ children }: { children: ReactNode }) {
   const path = usePath();
+  const isLibrary = path === "/bibliotheque";
   return (
     <div className="shell">
-      <header className="shell__bar">
+      <header className="shell__bar" data-stays={isLibrary || undefined}>
         <Wordmark />
+        {isLibrary && (
+          <Link href="/" className="button button--main">
+            Importer un article
+          </Link>
+        )}
         <nav aria-label="Principale">
-          <Link href="/bibliotheque" aria-current={path === "/bibliotheque" ? "page" : undefined}>
+          <Link href="/bibliotheque" aria-current={isLibrary ? "page" : undefined}>
             Bibliothèque
           </Link>
         </nav>

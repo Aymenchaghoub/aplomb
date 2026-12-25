@@ -146,6 +146,22 @@ q {
   min-height: 88px;
 }
 
+/* In a long library, importing an article stays one click away. */
+.shell__bar[data-stays] {
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  min-height: 72px;
+  background: var(--fond);
+}
+
+.shell__bar .button {
+  min-height: 44px;
+  margin-left: auto;
+  padding: 0 1rem;
+  white-space: nowrap;
+}
+
 nav a {
   display: inline-flex;
   align-items: center;
@@ -189,15 +205,24 @@ nav a[aria-current] {
 }
 
 .wordmark svg {
-  height: 30px;
-  fill: currentColor;
-  stroke: currentColor;
-  stroke-width: 1.5;
+  height: 34px;
+}
+
+.wordmark__thread {
+  stroke: #fff;
+  stroke-width: 2;
+}
+
+.wordmark__weight {
+  fill: var(--preuve);
 }
 
 .home {
-  max-width: 58rem;
   padding: clamp(2rem, 9vh, 7rem) 0 clamp(2.5rem, 8vh, 5rem);
+}
+
+.home > div {
+  max-width: 58rem;
 }
 
 .home h1 {
@@ -215,27 +240,90 @@ nav a[aria-current] {
 /* A text, and the plumb line hanging beside it from the top of the screen. */
 .hung {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(12rem, 24rem);
+  grid-template-columns: minmax(0, 1fr) minmax(12rem, 28rem);
   gap: 3rem;
 }
 
-.plumb {
+.plumb,
+.sheets {
   justify-self: center;
-  height: clamp(20rem, 58vh, 30rem);
   overflow: visible;
   pointer-events: none;
+}
+
+.plumb {
+  height: clamp(9rem, 24vh, 13rem);
+  margin-top: 5rem;
   fill: none;
   stroke: var(--texte-doux);
-  stroke-width: 3;
+  stroke-width: 0.8;
   stroke-linejoin: round;
 }
 
-.plumb__weight {
-  fill: var(--texte-doux);
+.sheets {
+  align-self: center;
+  width: 100%;
+  stroke-width: 1;
 }
 
-.plumb[data-empty] .plumb__weight {
+.sheets__page {
+  fill: var(--page);
+  stroke: var(--texte-second);
+  stroke-width: 0.8;
+}
+
+.sheets__page[data-dark] {
+  fill: var(--table);
+}
+
+.sheets__title,
+.sheets__text,
+.sheets__rules {
   fill: none;
+  stroke: var(--table);
+  stroke-width: 5;
+}
+
+.sheets__title {
+  stroke: var(--plan);
+  stroke-width: 10;
+}
+
+.sheets__rules {
+  stroke: var(--texte-second);
+  stroke-width: 1.5;
+}
+
+.sheets__cell {
+  fill: var(--preuve);
+}
+
+.sheets__line {
+  stroke: var(--fil);
+  stroke-width: 2;
+}
+
+.sheets__weight {
+  fill: var(--fil);
+  stroke: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* One swing on arrival, from the top of the screen, then it rests. */
+  .sheets__line {
+    transform-origin: 172px -500px;
+    animation: swing 1s ease-in-out;
+  }
+}
+
+@keyframes swing {
+  from {
+    transform: rotate(2.2deg);
+  }
+
+  50% {
+    transform: rotate(-1.2deg);
+  }
 }
 
 @media (max-width: 62rem) {
@@ -243,8 +331,29 @@ nav a[aria-current] {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .plumb {
+  .plumb,
+  .sheets {
     display: none;
+  }
+}
+
+@media (max-width: 46rem) {
+  .shell__bar {
+    gap: 0.75rem;
+  }
+
+  .shell__bar[data-stays] nav {
+    display: none; /* this page: its title says it */
+  }
+}
+
+@media (max-width: 23rem) {
+  .shell__bar {
+    gap: 0.5rem;
+  }
+
+  .shell__bar .button {
+    padding: 0 0.5rem;
   }
 }
 
@@ -409,7 +518,7 @@ nav a[aria-current] {
 
 .importing {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(12rem, 24rem);
+  grid-template-columns: minmax(0, 1fr) minmax(12rem, 28rem);
   gap: 3rem;
   min-height: 68vh;
 }
