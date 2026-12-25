@@ -1,0 +1,1438 @@
+{
+ "statut": "provisoires, à valider par Aymen",
+ "articles": [
+  {
+   "id": "xgboost",
+   "arxiv": "1603.02754v3",
+   "sha256": "52bc282c922a239134ee4d6f4367c58bf920a9bdd53acbb3b2aa3342e2bb7214"
+  },
+  {
+   "id": "unet",
+   "arxiv": "1505.04597v1",
+   "sha256": "a3172b2124f38e260dc2c7ed968d87c31bc94dbc19a42a7ab3dcbd7534319c44"
+  },
+  {
+   "id": "freebayes",
+   "arxiv": "1207.3907v2",
+   "sha256": "bc6811f519f2abdb072b7bcb1cb6c1e249f43b6a0f53278a10cf75b30ec56471"
+  },
+  {
+   "id": "fgsm",
+   "arxiv": "1412.6572v3",
+   "sha256": "7f6c0a50475149e11e3b7efc9c0a00383652b7cae62f80facd8ae2684ef251e7"
+  },
+  {
+   "id": "eht",
+   "arxiv": "1906.11238v1",
+   "sha256": "be6604770bb0d0a6c2a81071518e89d5bc2f9b460f91390518804e0a1f454472"
+  },
+  {
+   "id": "google",
+   "arxiv": "cs/0412098v3",
+   "sha256": "06c2bbe8014ff61c0d7c81f1a8ed380c1862328fac322b7c3017812bbfd6113a"
+  },
+  {
+   "id": "beir",
+   "arxiv": "2104.08663v4",
+   "sha256": "1925755aeb627123d1a63c66f02e5aa2432f7e92751a02bea7c8c3b6bbb6ec33"
+  },
+  {
+   "id": "nisq",
+   "arxiv": "1801.00862v3",
+   "sha256": "cf64a00c519e800c0753b89c243b59013a6cd777187910912e029b068e17de69"
+  }
+ ],
+ "questions": [
+  {
+   "id": "xgboost-problem",
+   "article": "xgboost",
+   "type": "problem",
+   "question": "Quel problème l’article veut-il résoudre ?",
+   "attendus": [
+    {
+     "page": 1,
+     "debut": "Tree boosting is a highly effective"
+    },
+    {
+     "page": 1,
+     "debut": "Machine learning and data-driven approaches are"
+    },
+    {
+     "page": 2,
+     "debut": "While there are some existing works"
+    },
+    {
+     "page": 3,
+     "debut": "The exact greedy algorithm is very"
+    },
+    {
+     "page": 4,
+     "debut": "which is exactly weighted squared loss"
+    }
+   ],
+   "remarque": "Le besoin de passage à l'échelle est réparti entre l'introduction et la section sur la recherche de coupures."
+  },
+  {
+   "id": "xgboost-method",
+   "article": "xgboost",
+   "type": "method",
+   "question": "Quelle méthode les auteurs proposent-ils ?",
+   "attendus": [
+    {
+     "page": 1,
+     "debut": "Tree boosting is a highly effective"
+    },
+    {
+     "page": 1,
+     "debut": "The most important factor behind the"
+    },
+    {
+     "page": 2,
+     "debut": "• We propose a theoretically justified"
+    },
+    {
+     "page": 2,
+     "debut": "• We introduce a novel sparsity-aware"
+    },
+    {
+     "page": 2,
+     "debut": "• We propose an effective cache-aware"
+    },
+    {
+     "page": 4,
+     "debut": "To solve this problem, we introduced"
+    },
+    {
+     "page": 5,
+     "debut": "of default direction in each branch."
+    },
+    {
+     "page": 5,
+     "debut": "The most time consuming part of"
+    }
+   ],
+   "remarque": ""
+  },
+  {
+   "id": "xgboost-data",
+   "article": "xgboost",
+   "type": "data",
+   "question": "Sur quelles données la méthode est-elle testée ?",
+   "attendus": [
+    {
+     "page": 8,
+     "debut": "Table 2: Dataset used in the"
+    },
+    {
+     "page": 8,
+     "debut": "We used four datasets in our"
+    },
+    {
+     "page": 8,
+     "debut": "The first dataset we use is"
+    },
+    {
+     "page": 8,
+     "debut": "The second dataset is the Higgs"
+    },
+    {
+     "page": 8,
+     "debut": "The third dataset is the Yahoo!"
+    },
+    {
+     "page": 8,
+     "debut": "The last dataset is the criteo"
+    },
+    {
+     "page": 8,
+     "debut": "We use the first three datasets"
+    }
+   ],
+   "remarque": "96 est la légende du tableau des jeux de données."
+  },
+  {
+   "id": "xgboost-measure",
+   "article": "xgboost",
+   "type": "measure",
+   "question": "Comment les auteurs mesurent-ils les performances de la méthode ?",
+   "attendus": [
+    {
+     "page": 4,
+     "debut": "Figure 3: Comparison of test AUC"
+    },
+    {
+     "page": 8,
+     "debut": "In this section, we evaluate the"
+    },
+    {
+     "page": 9,
+     "debut": "We also evaluate our system in"
+    },
+    {
+     "page": 9,
+     "debut": "We first compare our system against"
+    },
+    {
+     "page": 9,
+     "debut": "(a) End-to-end time cost include data"
+    },
+    {
+     "page": 9,
+     "debut": "(b) Per iteration cost exclude data"
+    }
+   ],
+   "remarque": "Aucun passage ne définit les métriques : AUC et temps de calcul se déduisent des comparaisons et des légendes."
+  },
+  {
+   "id": "xgboost-results",
+   "article": "xgboost",
+   "type": "results",
+   "question": "Quels résultats la méthode obtient-elle, et par rapport à quelles autres méthodes ?",
+   "attendus": [
+    {
+     "page": 5,
+     "debut": "To the best of our knowledge,"
+    },
+    {
+     "page": 8,
+     "debut": "In this section, we evaluate the"
+    },
+    {
+     "page": 9,
+     "debut": "Figure 11: Comparison of out-of-core methods"
+    },
+    {
+     "page": 9,
+     "debut": "learning to rank problem. We compare"
+    },
+    {
+     "page": 9,
+     "debut": "We also evaluate our system in"
+    },
+    {
+     "page": 9,
+     "debut": "Figure 12: Comparison of different distributed"
+    },
+    {
+     "page": 9,
+     "debut": "32 m3.2xlarge machines and test the"
+    },
+    {
+     "page": 10,
+     "debut": "Figure 13: Scaling of XGBoost with"
+    }
+   ],
+   "remarque": ""
+  },
+  {
+   "id": "xgboost-limits",
+   "article": "xgboost",
+   "type": "limits",
+   "question": "Quelles limites les auteurs reconnaissent-ils ?",
+   "attendus": [],
+   "remarque": "Les auteurs ne reconnaissent aucune limite de leur système."
+  },
+  {
+   "id": "unet-problem",
+   "article": "unet",
+   "type": "problem",
+   "question": "Quel problème l’article veut-il résoudre ?",
+   "attendus": [
+    {
+     "page": 1,
+     "debut": "Abstract. There is large consent that"
+    },
+    {
+     "page": 1,
+     "debut": "The typical use of convolutional networks"
+    },
+    {
+     "page": 2,
+     "debut": "Obviously, the strategy in Ciresan et"
+    },
+    {
+     "page": 3,
+     "debut": "Another challenge in many cell segmentation"
+    }
+   ],
+   "remarque": ""
+  },
+  {
+   "id": "unet-method",
+   "article": "unet",
+   "type": "method",
+   "question": "Quelle méthode les auteurs proposent-ils ?",
+   "attendus": [
+    {
+     "page": 1,
+     "debut": "Abstract. There is large consent that"
+    },
+    {
+     "page": 2,
+     "debut": "In this paper, we build upon"
+    },
+    {
+     "page": 3,
+     "debut": "One important modification in our architecture"
+    },
+    {
+     "page": 3,
+     "debut": "As for our tasks there is"
+    },
+    {
+     "page": 3,
+     "debut": "Another challenge in many cell segmentation"
+    },
+    {
+     "page": 4,
+     "debut": "The network architecture is illustrated in"
+    },
+    {
+     "page": 5,
+     "debut": "We pre-compute the weight map for"
+    },
+    {
+     "page": 6,
+     "debut": "microscopical images we primarily need shift"
+    }
+   ],
+   "remarque": ""
+  },
+  {
+   "id": "unet-data",
+   "article": "unet",
+   "type": "data",
+   "question": "Sur quelles données la méthode est-elle testée ?",
+   "attendus": [
+    {
+     "page": 1,
+     "debut": "Abstract. There is large consent that"
+    },
+    {
+     "page": 3,
+     "debut": "The resulting network is applicable to"
+    },
+    {
+     "page": 4,
+     "debut": "performed the network of Ciresan et"
+    },
+    {
+     "page": 6,
+     "debut": "We demonstrate the application of the"
+    },
+    {
+     "page": 7,
+     "debut": "We also applied the u-net to"
+    }
+   ],
+   "remarque": ""
+  },
+  {
+   "id": "unet-measure",
+   "article": "unet",
+   "type": "measure",
+   "question": "Comment les auteurs mesurent-ils les performances de la méthode ?",
+   "attendus": [
+    {
+     "page": 6,
+     "debut": "We demonstrate the application of the"
+    },
+    {
+     "page": 6,
+     "debut": "Table 1. Ranking on the EM"
+    },
+    {
+     "page": 7,
+     "debut": "Table 2. Segmentation results (IOU) on"
+    },
+    {
+     "page": 7,
+     "debut": "We also applied the u-net to"
+    }
+   ],
+   "remarque": "32 et 34 sont des légendes de tableaux qui nomment la métrique."
+  },
+  {
+   "id": "unet-results",
+   "article": "unet",
+   "type": "results",
+   "question": "Quels résultats la méthode obtient-elle, et par rapport à quelles autres méthodes ?",
+   "attendus": [
+    {
+     "page": 1,
+     "debut": "Abstract. There is large consent that"
+    },
+    {
+     "page": 4,
+     "debut": "performed the network of Ciresan et"
+    },
+    {
+     "page": 6,
+     "debut": "The u-net (averaged over 7 rotated"
+    },
+    {
+     "page": 6,
+     "debut": "This is significantly better than the"
+    },
+    {
+     "page": 6,
+     "debut": "Table 1. Ranking on the EM"
+    },
+    {
+     "page": 7,
+     "debut": "Table 2. Segmentation results (IOU) on"
+    },
+    {
+     "page": 7,
+     "debut": "algorithms on this data set use"
+    },
+    {
+     "page": 7,
+     "debut": "We also applied the u-net to"
+    }
+   ],
+   "remarque": "31 se poursuit en 35."
+  },
+  {
+   "id": "unet-limits",
+   "article": "unet",
+   "type": "limits",
+   "question": "Quelles limites les auteurs reconnaissent-ils ?",
+   "attendus": [],
+   "remarque": "Les auteurs ne reconnaissent aucune limite. 31 et 35 signalent des algorithmes meilleurs en erreur de Rand, sans en faire une limite."
+  },
+  {
+   "id": "freebayes-problem",
+   "article": "freebayes",
+   "type": "problem",
+   "question": "Quel problème l’article veut-il résoudre ?",
+   "attendus": [
+    {
+     "page": 1,
+     "debut": "The direct detection of haplotypes from short-read DNA"
+    },
+    {
+     "page": 1,
+     "debut": "The direct detection of haplotypes from alignment data"
+    },
+    {
+     "page": 2,
+     "debut": "variation over haplotypes in a unified"
+    },
+    {
+     "page": 2,
+     "debut": "To genotype the samples at a"
+    }
+   ],
+   "remarque": ""
+  },
+  {
+   "id": "freebayes-method",
+   "article": "freebayes",
+   "type": "method",
+   "question": "Quelle méthode les auteurs proposent-ils ?",
+   "attendus": [
+    {
+     "page": 1,
+     "debut": "The direct detection of haplotypes from short-read DNA"
+    },
+    {
+     "page": 2,
+     "debut": "To enable the application of population-level"
+    },
+    {
+     "page": 3,
+     "debut": "Under this decomposition, P(R1, . ."
+    },
+    {
+     "page": 6,
+     "debut": "By modeling multiallelic loci, this Bayesian"
+    },
+    {
+     "page": 6,
+     "debut": "Our method assembles haplotype observations over"
+    },
+    {
+     "page": 6,
+     "debut": "Where reference-relative variations are separated by"
+    },
+    {
+     "page": 7,
+     "debut": "We then determine a haplotype length"
+    },
+    {
+     "page": 7,
+     "debut": "To establish a maximum a posteriori"
+    }
+   ],
+   "remarque": ""
+  },
+  {
+   "id": "freebayes-data",
+   "article": "freebayes",
+   "type": "data",
+   "question": "Sur quelles données la méthode est-elle testée ?",
+   "attendus": [],
+   "remarque": "Article de méthode : aucun test sur des données."
+  },
+  {
+   "id": "freebayes-measure",
+   "article": "freebayes",
+   "type": "measure",
+   "question": "Comment les auteurs mesurent-ils les performances de la méthode ?",
+   "attendus": [],
+   "remarque": "Aucune évaluation. Les estimations de qualité (52 à 55) sont des sorties du modèle, pas une mesure de ses performances."
+  },
+  {
+   "id": "freebayes-results",
+   "article": "freebayes",
+   "type": "results",
+   "question": "Quels résultats la méthode obtient-elle, et par rapport à quelles autres méthodes ?",
+   "attendus": [],
+   "remarque": "Aucun résultat chiffré. Cas douteux : 50 affirme sans preuve une amélioration par rapport au maximum de vraisemblance."
+  },
+  {
+   "id": "freebayes-limits",
+   "article": "freebayes",
+   "type": "limits",
+   "question": "Quelles limites les auteurs reconnaissent-ils ?",
+   "attendus": [
+    {
+     "page": 1,
+     "debut": "While statistical phasing approaches are necessary"
+    },
+    {
+     "page": 2,
+     "debut": "At a given genetic locus we"
+    },
+    {
+     "page": 4,
+     "debut": "However, our model is limited to"
+    }
+   ],
+   "remarque": "Limites énoncées au fil du texte : phasage à courte portée, génotypes non phasés."
+  },
+  {
+   "id": "fgsm-problem",
+   "article": "fgsm",
+   "type": "problem",
+   "question": "Quel problème l’article veut-il résoudre ?",
+   "attendus": [
+    {
+     "page": 1,
+     "debut": "Several machine learning models, including neural"
+    },
+    {
+     "page": 1,
+     "debut": "Szegedy et al. (2014b) made an"
+    },
+    {
+     "page": 2,
+     "debut": "• Training on adversarial examples can"
+    },
+    {
+     "page": 2,
+     "debut": "These results suggest that classifiers based"
+    }
+   ],
+   "remarque": ""
+  },
+  {
+   "id": "fgsm-method",
+   "article": "fgsm",
+   "type": "method",
+   "question": "Quelle méthode les auteurs proposent-ils ?",
+   "attendus": [
+    {
+     "page": 1,
+     "debut": "Several machine learning models, including neural"
+    },
+    {
+     "page": 1,
+     "debut": "This view enables us to design"
+    },
+    {
+     "page": 2,
+     "debut": "The linear view of adversarial examples"
+    },
+    {
+     "page": 3,
+     "debut": "Let θ be the parameters of"
+    },
+    {
+     "page": 3,
+     "debut": "We refer to this as the"
+    },
+    {
+     "page": 5,
+     "debut": "We found that training with an"
+    },
+    {
+     "page": 5,
+     "debut": "In all of our experiments, we"
+    }
+   ],
+   "remarque": "Deux apports : la génération d'exemples adverses et l'entraînement adverse."
+  },
+  {
+   "id": "fgsm-data",
+   "article": "fgsm",
+   "type": "data",
+   "question": "Sur quelles données la méthode est-elle testée ?",
+   "attendus": [
+    {
+     "page": 3,
+     "debut": "Figure 1: A demonstration of fast"
+    },
+    {
+     "page": 3,
+     "debut": "We find that this method reliably"
+    },
+    {
+     "page": 4,
+     "debut": "Figure 2: The fast gradient sign"
+    },
+    {
+     "page": 5,
+     "debut": "Five different training runs using different"
+    },
+    {
+     "page": 10,
+     "debut": "We generated 10,000 samples from N(0,"
+    }
+   ],
+   "remarque": "Pas de section dédiée : MNIST, CIFAR-10 et ImageNet sont cités dans les expériences."
+  },
+  {
+   "id": "fgsm-measure",
+   "article": "fgsm",
+   "type": "measure",
+   "question": "Comment les auteurs mesurent-ils les performances de la méthode ?",
+   "attendus": [
+    {
+     "page": 3,
+     "debut": "We find that this method reliably"
+    },
+    {
+     "page": 5,
+     "debut": "We observed that we were not"
+    },
+    {
+     "page": 5,
+     "debut": "Five different training runs using different"
+    },
+    {
+     "page": 5,
+     "debut": "The model also became somewhat resistant"
+    },
+    {
+     "page": 10,
+     "debut": "We generated 10,000 samples from N(0,"
+    }
+   ],
+   "remarque": "Taux d'erreur et confiance moyenne, donnés avec les résultats, sans protocole séparé."
+  },
+  {
+   "id": "fgsm-results",
+   "article": "fgsm",
+   "type": "results",
+   "question": "Quels résultats la méthode obtient-elle, et par rapport à quelles autres méthodes ?",
+   "attendus": [
+    {
+     "page": 3,
+     "debut": "We find that this method reliably"
+    },
+    {
+     "page": 5,
+     "debut": "In all of our experiments, we"
+    },
+    {
+     "page": 5,
+     "debut": "Five different training runs using different"
+    },
+    {
+     "page": 5,
+     "debut": "The model also became somewhat resistant"
+    },
+    {
+     "page": 6,
+     "debut": "In fact, in many cases the"
+    },
+    {
+     "page": 7,
+     "debut": "RBF networks are naturally immune to"
+    },
+    {
+     "page": 8,
+     "debut": "cess, or cause the model to"
+    },
+    {
+     "page": 8,
+     "debut": "Another hypothesis about why adversarial examples"
+    }
+   ],
+   "remarque": ""
+  },
+  {
+   "id": "fgsm-limits",
+   "article": "fgsm",
+   "type": "limits",
+   "question": "Quelles limites les auteurs reconnaissent-ils ?",
+   "attendus": [
+    {
+     "page": 5,
+     "debut": "The model also became somewhat resistant"
+    },
+    {
+     "page": 6,
+     "debut": "Because the derivative of the sign"
+    },
+    {
+     "page": 6,
+     "debut": "Our view of adversarial training is"
+    },
+    {
+     "page": 7,
+     "debut": "Our hypothesis does not explain all"
+    },
+    {
+     "page": 9,
+     "debut": "Gradient-based optimization is the workhorse of"
+    },
+    {
+     "page": 11,
+     "debut": "The success rate of this method"
+    }
+   ],
+   "remarque": "Pas de section dédiée : réserves dispersées."
+  },
+  {
+   "id": "eht-problem",
+   "article": "eht",
+   "type": "problem",
+   "question": "Quel problème l’article veut-il résoudre ?",
+   "attendus": [
+    {
+     "page": 1,
+     "debut": "When surrounded by a transparent emission"
+    },
+    {
+     "page": 2,
+     "debut": "VLBI at an observing wavelength of"
+    },
+    {
+     "page": 2,
+     "debut": "Building on these observations, the Event"
+    },
+    {
+     "page": 2,
+     "debut": "VLBI observations at 1.3 mm have"
+    }
+   ],
+   "remarque": "Objectif d'observation : imager l'ombre d'un trou noir."
+  },
+  {
+   "id": "eht-method",
+   "article": "eht",
+   "type": "method",
+   "question": "Quelle méthode les auteurs proposent-ils ?",
+   "attendus": [
+    {
+     "page": 1,
+     "debut": "When surrounded by a transparent emission"
+    },
+    {
+     "page": 2,
+     "debut": "3. The Event Horizon Telescope The"
+    },
+    {
+     "page": 4,
+     "debut": "To address these challenges, imaging algorithms"
+    },
+    {
+     "page": 5,
+     "debut": "maximum likelihood (RML; e.g., Narayan &"
+    },
+    {
+     "page": 5,
+     "debut": "In the second imaging stage, we"
+    },
+    {
+     "page": 5,
+     "debut": "with the innermost stable circular orbit,"
+    },
+    {
+     "page": 6,
+     "debut": "Since each GRMHD simulation can be"
+    },
+    {
+     "page": 7,
+     "debut": "Motivated by the asymmetric emission ring"
+    }
+   ],
+   "remarque": "Réseau de télescopes, reconstruction d'images, puis comparaison à des simulations."
+  },
+  {
+   "id": "eht-data",
+   "article": "eht",
+   "type": "data",
+   "question": "Sur quelles données la méthode est-elle testée ?",
+   "attendus": [
+    {
+     "page": 2,
+     "debut": "In this paper, we present and"
+    },
+    {
+     "page": 3,
+     "debut": "For the observations at a wavelength"
+    },
+    {
+     "page": 3,
+     "debut": "4. Observations, Correlation, and Calibration We"
+    },
+    {
+     "page": 3,
+     "debut": "median zenith atmospheric opacities at 230"
+    },
+    {
+     "page": 4,
+     "debut": "Figure 2. Top: (u, v) coverage"
+    },
+    {
+     "page": 5,
+     "debut": "In the second imaging stage, we"
+    }
+   ],
+   "remarque": "Observations de M87* en avril 2017 ; 48 ajoute les données synthétiques qui servent à régler l'imagerie."
+  },
+  {
+   "id": "eht-measure",
+   "article": "eht",
+   "type": "measure",
+   "question": "Comment les auteurs mesurent-ils les performances de la méthode ?",
+   "attendus": [
+    {
+     "page": 4,
+     "debut": "and phase. Comparisons between the three"
+    },
+    {
+     "page": 5,
+     "debut": "Every imaging algorithm has a variety"
+    },
+    {
+     "page": 5,
+     "debut": "In the second imaging stage, we"
+    },
+    {
+     "page": 5,
+     "debut": "For each pipeline, we determined the"
+    },
+    {
+     "page": 7,
+     "debut": "7. Model Comparison and Parameter Estimation"
+    },
+    {
+     "page": 8,
+     "debut": "A number of elements reinforce the"
+    }
+   ],
+   "remarque": "Pas de métrique de performance : la fiabilité vient de la concordance entre chaînes de traitement, équipes, jours et données synthétiques."
+  },
+  {
+   "id": "eht-results",
+   "article": "eht",
+   "type": "results",
+   "question": "Quels résultats la méthode obtient-elle, et par rapport à quelles autres méthodes ?",
+   "attendus": [
+    {
+     "page": 1,
+     "debut": "When surrounded by a transparent emission"
+    },
+    {
+     "page": 1,
+     "debut": "The asymmetry in brightness in the"
+    },
+    {
+     "page": 5,
+     "debut": "For each pipeline, we determined the"
+    },
+    {
+     "page": 7,
+     "debut": "Motivated by the asymmetric emission ring"
+    },
+    {
+     "page": 8,
+     "debut": "Combining results from all methods, we"
+    },
+    {
+     "page": 8,
+     "debut": "Table 1 summarizes the measured parameters"
+    },
+    {
+     "page": 9,
+     "debut": "9. Conclusion and Outlook We have"
+    },
+    {
+     "page": 9,
+     "debut": "different physical scenarios and plasma conditions"
+    }
+   ],
+   "remarque": "Résultats d'observation. La seule comparaison porte sur les mesures de masse antérieures (82), pas sur des méthodes concurrentes."
+  },
+  {
+   "id": "eht-limits",
+   "article": "eht",
+   "type": "limits",
+   "question": "Quelles limites les auteurs reconnaissent-ils ?",
+   "attendus": [
+    {
+     "page": 4,
+     "debut": "5. Images and Features We reconstructed"
+    },
+    {
+     "page": 5,
+     "debut": "Every imaging algorithm has a variety"
+    },
+    {
+     "page": 7,
+     "debut": "The diameters of the geometric crescent"
+    },
+    {
+     "page": 7,
+     "debut": "Figure 4. Top: three example models"
+    },
+    {
+     "page": 8,
+     "debut": "At the same time, it is"
+    },
+    {
+     "page": 9,
+     "debut": "However, other compact-object candidates need to"
+    }
+   ],
+   "remarque": "Pas de section dédiée : réserves sur la reconstruction (43, 47), les modèles (75, 79) et les alternatives au trou noir (87, 93)."
+  },
+  {
+   "id": "google-problem",
+   "article": "google",
+   "type": "problem",
+   "question": "Quel problème l’article veut-il résoudre ?",
+   "attendus": [
+    {
+     "page": 1,
+     "debut": "Abstract— Words and phrases acquire meaning"
+    },
+    {
+     "page": 1,
+     "debut": "is represented by the literal object"
+    },
+    {
+     "page": 1,
+     "debut": "Previously, we and others developed a"
+    },
+    {
+     "page": 2,
+     "debut": "common beliefs about such similarities, here"
+    }
+   ],
+   "remarque": ""
+  },
+  {
+   "id": "google-method",
+   "article": "google",
+   "type": "method",
+   "question": "Quelle méthode les auteurs proposent-ils ?",
+   "attendus": [
+    {
+     "page": 1,
+     "debut": "Abstract— Words and phrases acquire meaning"
+    },
+    {
+     "page": 2,
+     "debut": "common beliefs about such similarities, here"
+    },
+    {
+     "page": 2,
+     "debut": "The main thrust is to develop"
+    },
+    {
+     "page": 5,
+     "debut": "In contrast to strings x where"
+    },
+    {
+     "page": 5,
+     "debut": "max{log f(x), log f(y)} −log f(x,"
+    },
+    {
+     "page": 5,
+     "debut": "where f(x) denotes the number of"
+    },
+    {
+     "page": 8,
+     "debut": "We used our software tool available"
+    },
+    {
+     "page": 11,
+     "debut": "The setting is a binary classification"
+    }
+   ],
+   "remarque": "52 est la formule de la distance NGD."
+  },
+  {
+   "id": "google-data",
+   "article": "google",
+   "type": "data",
+   "question": "Sur quelles données la méthode est-elle testée ?",
+   "attendus": [
+    {
+     "page": 1,
+     "debut": "We give applications in hierarchical clustering,"
+    },
+    {
+     "page": 8,
+     "debut": "This method does not just take"
+    },
+    {
+     "page": 8,
+     "debut": "In the example of Figure 2,"
+    },
+    {
+     "page": 8,
+     "debut": "Another example is English novelists. The"
+    },
+    {
+     "page": 12,
+     "debut": "In Figure 5, we trained using"
+    },
+    {
+     "page": 12,
+     "debut": "Yet another potential application of the"
+    },
+    {
+     "page": 12,
+     "debut": "experiment we ran, the accuracy on"
+    },
+    {
+     "page": 12,
+     "debut": "The positive examples are randomly drawn"
+    }
+   ],
+   "remarque": "Plusieurs petites expériences, puis 100 catégories WordNet."
+  },
+  {
+   "id": "google-measure",
+   "article": "google",
+   "type": "measure",
+   "question": "Comment les auteurs mesurent-ils les performances de la méthode ?",
+   "attendus": [
+    {
+     "page": 1,
+     "debut": "We give applications in hierarchical clustering,"
+    },
+    {
+     "page": 2,
+     "debut": "While it may be possible in"
+    },
+    {
+     "page": 3,
+     "debut": "plethora of clustering and classification experiments"
+    },
+    {
+     "page": 8,
+     "debut": "The clustering is given in Figure"
+    },
+    {
+     "page": 12,
+     "debut": "experiment we ran, the accuracy on"
+    },
+    {
+     "page": 13,
+     "debut": "cost parameters are automatically determined using"
+    }
+   ],
+   "remarque": ""
+  },
+  {
+   "id": "google-results",
+   "article": "google",
+   "type": "results",
+   "question": "Quels résultats la méthode obtient-elle, et par rapport à quelles autres méthodes ?",
+   "attendus": [
+    {
+     "page": 1,
+     "debut": "We give applications in hierarchical clustering,"
+    },
+    {
+     "page": 8,
+     "debut": "the colors towards one side of"
+    },
+    {
+     "page": 10,
+     "debut": "subjects, like music, sculpture? (Presumably, the"
+    },
+    {
+     "page": 12,
+     "debut": "In Figure 5, we trained using"
+    },
+    {
+     "page": 12,
+     "debut": "The entries of the matrix are"
+    },
+    {
+     "page": 12,
+     "debut": "experiment we ran, the accuracy on"
+    },
+    {
+     "page": 13,
+     "debut": "Fig. 10. Histogram of accuracies over"
+    },
+    {
+     "page": 13,
+     "debut": "cost parameters are automatically determined using"
+    }
+   ],
+   "remarque": "Pas de comparaison à d'autres méthodes : les auteurs disent qu'il n'existe pas de référence comparable (20, 90)."
+  },
+  {
+   "id": "google-limits",
+   "article": "google",
+   "type": "limits",
+   "question": "Quelles limites les auteurs reconnaissent-ils ?",
+   "attendus": [
+    {
+     "page": 2,
+     "debut": "The main thrust is to develop"
+    },
+    {
+     "page": 2,
+     "debut": "While it may be possible in"
+    },
+    {
+     "page": 3,
+     "debut": "The application of the theory we"
+    },
+    {
+     "page": 3,
+     "debut": "To compensate for the latter effect,"
+    },
+    {
+     "page": 5,
+     "debut": "Remark 3.1: It is of course"
+    },
+    {
+     "page": 10,
+     "debut": "subject matter. To stress the point"
+    },
+    {
+     "page": 10,
+     "debut": "subjects, like music, sculpture? (Presumably, the"
+    }
+   ],
+   "remarque": "Pas de section dédiée : réserves dispersées."
+  },
+  {
+   "id": "beir-problem",
+   "article": "beir",
+   "type": "problem",
+   "question": "Quel problème l’article veut-il résoudre ?",
+   "attendus": [
+    {
+     "page": 1,
+     "debut": "Existing neural information retrieval (IR) models"
+    },
+    {
+     "page": 1,
+     "debut": "Recently, deep learning and in particular"
+    },
+    {
+     "page": 2,
+     "debut": "So far, it is unclear how"
+    },
+    {
+     "page": 2,
+     "debut": "In this work, we present a"
+    },
+    {
+     "page": 2,
+     "debut": "To our knowledge, BEIR is the"
+    }
+   ],
+   "remarque": ""
+  },
+  {
+   "id": "beir-method",
+   "article": "beir",
+   "type": "method",
+   "question": "Quelle méthode les auteurs proposent-ils ?",
+   "attendus": [
+    {
+     "page": 1,
+     "debut": "Existing neural information retrieval (IR) models"
+    },
+    {
+     "page": 2,
+     "debut": "In this work, we present a"
+    },
+    {
+     "page": 3,
+     "debut": "BEIR aims to provide a one-stop"
+    },
+    {
+     "page": 3,
+     "debut": "(iii) Task difficulties: Our benchmark is"
+    },
+    {
+     "page": 3,
+     "debut": "In total, we include 18 English"
+    },
+    {
+     "page": 9,
+     "debut": "In this work, we presented BEIR:"
+    }
+   ],
+   "remarque": "La contribution est un banc d'essai, pas un modèle."
+  },
+  {
+   "id": "beir-data",
+   "article": "beir",
+   "type": "data",
+   "question": "Sur quelles données la méthode est-elle testée ?",
+   "attendus": [
+    {
+     "page": 1,
+     "debut": "Existing neural information retrieval (IR) models"
+    },
+    {
+     "page": 2,
+     "debut": "In this work, we present a"
+    },
+    {
+     "page": 3,
+     "debut": "In total, we include 18 English"
+    },
+    {
+     "page": 4,
+     "debut": "Table 1: Statistics of datasets in"
+    },
+    {
+     "page": 4,
+     "debut": "Table 1 summarizes the statistics of"
+    },
+    {
+     "page": 9,
+     "debut": "In this work, we presented BEIR:"
+    },
+    {
+     "page": 17,
+     "debut": "Following the selection criteria mentioned in"
+    }
+   ],
+   "remarque": "Chaque jeu est aussi décrit séparément en annexe (187 à 209), non retenu ici."
+  },
+  {
+   "id": "beir-measure",
+   "article": "beir",
+   "type": "measure",
+   "question": "Comment les auteurs mesurent-ils les performances de la méthode ?",
+   "attendus": [
+    {
+     "page": 5,
+     "debut": "Depending upon the nature and requirements"
+    },
+    {
+     "page": 6,
+     "debut": "In this section, we evaluate and"
+    },
+    {
+     "page": 7,
+     "debut": "Table 2: In-domain and zero-shot performances"
+    },
+    {
+     "page": 8,
+     "debut": "5.1 Efficiency: Retrieval Latency and Index"
+    },
+    {
+     "page": 9,
+     "debut": "In order to study the impact"
+    },
+    {
+     "page": 21,
+     "debut": "is quite low and unintuitive. To"
+    },
+    {
+     "page": 24,
+     "debut": "Table 9: In-domain and zero-shot retrieval"
+    }
+   ],
+   "remarque": "33 est le passage central (nDCG@10)."
+  },
+  {
+   "id": "beir-results",
+   "article": "beir",
+   "type": "results",
+   "question": "Quels résultats la méthode obtient-elle, et par rapport à quelles autres méthodes ?",
+   "attendus": [
+    {
+     "page": 1,
+     "debut": "Existing neural information retrieval (IR) models"
+    },
+    {
+     "page": 2,
+     "debut": "We use BEIR to evaluate ten"
+    },
+    {
+     "page": 6,
+     "debut": "1. In-domain performance is not a"
+    },
+    {
+     "page": 7,
+     "debut": "Table 2: In-domain and zero-shot performances"
+    },
+    {
+     "page": 7,
+     "debut": "perform well in-domain on MS MARCO,"
+    },
+    {
+     "page": 7,
+     "debut": "3. Dense retrieval models with issues"
+    },
+    {
+     "page": 7,
+     "debut": "4. Re-ranking and Late-Interaction models generalize"
+    },
+    {
+     "page": 9,
+     "debut": "By open-sourcing BEIR, with a standardized"
+    }
+   ],
+   "remarque": "Résultats des dix systèmes évalués sur le banc d'essai."
+  },
+  {
+   "id": "beir-limits",
+   "article": "beir",
+   "type": "limits",
+   "question": "Quelles limites les auteurs reconnaissent-ils ?",
+   "attendus": [
+    {
+     "page": 2,
+     "debut": "Finally, we notice that there can"
+    },
+    {
+     "page": 8,
+     "debut": "Many BEIR datasets are found to"
+    },
+    {
+     "page": 9,
+     "debut": "Our study on annotation selection bias"
+    },
+    {
+     "page": 17,
+     "debut": "Even though we cover a wide"
+    },
+    {
+     "page": 17,
+     "debut": "1. Multilingual Tasks: Although we aim"
+    },
+    {
+     "page": 17,
+     "debut": "2. Long Document Retrieval: Most of"
+    },
+    {
+     "page": 17,
+     "debut": "4. Multi-field Retrieval: Retrieval can often"
+    },
+    {
+     "page": 17,
+     "debut": "5. Task-specific Models: In our benchmark,"
+    }
+   ],
+   "remarque": "Annexe B (178 à 182) et biais lexical des annotations (12, 60, 68)."
+  },
+  {
+   "id": "nisq-problem",
+   "article": "nisq",
+   "type": "problem",
+   "question": "Quel problème l’article veut-il résoudre ?",
+   "attendus": [
+    {
+     "page": 1,
+     "debut": "In this article I assess the"
+    },
+    {
+     "page": 6,
+     "debut": "What I would like to focus"
+    }
+   ],
+   "remarque": "Article de point de vue : une question à éclairer, pas un problème à résoudre."
+  },
+  {
+   "id": "nisq-method",
+   "article": "nisq",
+   "type": "method",
+   "question": "Quelle méthode les auteurs proposent-ils ?",
+   "attendus": [],
+   "remarque": "Point de vue : l'auteur ne propose pas de méthode. Les algorithmes décrits (48, 71, 78, 81) sont ceux d'autres équipes."
+  },
+  {
+   "id": "nisq-data",
+   "article": "nisq",
+   "type": "data",
+   "question": "Sur quelles données la méthode est-elle testée ?",
+   "attendus": [],
+   "remarque": "Point de vue : aucune donnée."
+  },
+  {
+   "id": "nisq-measure",
+   "article": "nisq",
+   "type": "measure",
+   "question": "Comment les auteurs mesurent-ils les performances de la méthode ?",
+   "attendus": [],
+   "remarque": "Point de vue : aucune évaluation."
+  },
+  {
+   "id": "nisq-results",
+   "article": "nisq",
+   "type": "results",
+   "question": "Quels résultats la méthode obtient-elle, et par rapport à quelles autres méthodes ?",
+   "attendus": [],
+   "remarque": "Point de vue : aucun résultat expérimental."
+  },
+  {
+   "id": "nisq-limits",
+   "article": "nisq",
+   "type": "limits",
+   "question": "Quelles limites les auteurs reconnaissent-ils ?",
+   "attendus": [
+    {
+     "page": 1,
+     "debut": "Noisy Intermediate-Scale Quantum (NISQ) technology will"
+    },
+    {
+     "page": 5,
+     "debut": "few hundred.1 50 qubits is a"
+    },
+    {
+     "page": 5,
+     "debut": "I’ve emphasized the number of qubits"
+    },
+    {
+     "page": 5,
+     "debut": "That limitation on circuit size imposes"
+    },
+    {
+     "page": 6,
+     "debut": "Quantum communication, networking, randomness expansion, and"
+    },
+    {
+     "page": 8,
+     "debut": "But I emphasize again that the"
+    },
+    {
+     "page": 15,
+     "debut": "This article is the result of"
+    }
+   ],
+   "remarque": "Cas douteux : 2, 26, 28, 29 et 52 portent sur la technologie NISQ ; seuls 39 et 100 portent sur l'article lui-même."
+  }
+ ]
+}

@@ -32,7 +32,7 @@ export function Outline({ articleId, target, onChoose }: Props) {
       {failure && <Failure failure={failure} />}
       <ol className="outline">
         {sections?.map(({ title, passage }) => (
-          <li key={passage.id}>
+          <li key={`${title}-${passage.id}`}>
             <button
               type="button"
               aria-current={target?.passage === passage ? "true" : undefined}

@@ -52,7 +52,7 @@ Tes articles, tes PDF, tes marque-pages et tes questions restent. Les réponses 
 
 1. **Importe un article.** Colle un identifiant (`1706.03762`), un identifiant avec version (`1706.03762v7`) ou un lien arXiv. L'import prend en général moins d'une minute : arXiv demande d'attendre entre deux requêtes.
 2. **Lis.** Le PDF s'ouvre à la page où tu l'as laissé. La fiche d'identité donne les auteurs, les versions et les éventuels retraits.
-3. **Pose une question en français.** La première fois, Aplomb propose de télécharger ses modèles de recherche : environ 623 Mo, une seule fois. Six questions de départ aident à lire un article.
+3. **Pose une question en français.** La première fois, Aplomb propose de télécharger ses modèles de recherche : environ 623 Mo, une seule fois. Six questions de départ montrent les sections où lire, d'après les titres de l'article.
 4. **Ouvre un passage.** Aplomb le relit dans la page avant de l'entourer. S'il doute, il ouvre la page sans rien entourer.
 5. **Copie avec la référence.** Le passage part avec sa page et sa référence APA.
 6. **Ouvre une section.** « Plan de l'article » liste les titres reconnus dans le PDF, avec leur page. Il peut en manquer.
@@ -89,7 +89,8 @@ Un exemple où le modèle a répondu juste, ce qui n'est pas le cas le plus cour
 
 ## Limites
 
-- **Recherche.** Sur 48 questions d'essai, un bon passage était parmi les cinq premiers 34 fois. Près d'une question sur trois échoue donc. Sept articles seulement, et des annotations encore provisoires : voir les [résultats](docs/evaluation/resultats-recherche.md). Dans une revue qui imprime ses références sans titre, elles peuvent prendre la place de bons passages. Sur l'article d'essai des captures, « Quelles limites les auteurs reconnaissent-ils ? » ne ramène pas la section *Limitations* : ouvre-la depuis « Plan de l'article ».
+- **Recherche.** Sur 48 questions d'essai, un bon passage était parmi les cinq premiers 34 fois. Près d'une question sur trois échoue donc. Sept articles seulement, et des annotations encore provisoires : voir les [résultats](docs/evaluation/resultats-recherche.md). Dans une revue qui imprime ses références sans titre, elles peuvent prendre la place de bons passages.
+- **Six questions de départ.** Aplomb choisit les sections d'après leurs titres, sans lire leur contenu. Sur 39 essais où l'article répondait, le bon endroit était proposé 32 fois : 29 par les titres, 3 par le retour à la recherche. Une section peut être longue, et certains articles ont des titres qu'Aplomb ne reconnaît pas : il revient alors à la recherche.
 - **Tableaux.** Un tableau sans filets, ou à la structure ambiguë, n'est pas interprété. Aplomb le dit et ouvre la page.
 - **Formules et figures.** Elles se lisent dans le PDF, mais la recherche les ignore.
 - **PDF scannés.** Refusés : sans texte imprimé, il n'y a rien à vérifier.

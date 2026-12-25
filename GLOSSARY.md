@@ -133,7 +133,7 @@ Un terme de ML anglais accompagné de son équivalent français et d'une défini
 _Avoid_: Mot-clé, concept
 
 **Repère de lecture**:
-Une des six questions fixes proposées pour aborder un **Article**. Elle mène à des **Passages proches**, jamais à une réponse toute faite.
+Une des six questions fixes proposées pour aborder un **Article**. Elle mène à des sections de l'article choisies d'après leurs titres, ou à des **Passages proches** quand aucun titre ne convient. Jamais à une réponse toute faite.
 _Avoid_: Résumé, question suggérée
 
 ### Interface

@@ -1,0 +1,2331 @@
+{
+ "bilan": {
+  "paires_avec_reponse": 39,
+  "sections_montrees": 31,
+  "sections_justes": 29,
+  "ensemble": 32,
+  "recherche_seule": 19,
+  "part_mediane": 0.19,
+  "pages_medianes": 3,
+  "sans_reponse": 9,
+  "sans_reponse_mais_sections": 4
+ },
+ "paires": [
+  {
+   "id": "xgboost-problem",
+   "sections": [
+    "ABSTRACT",
+    "1. INTRODUCTION"
+   ],
+   "pages": 2,
+   "part": 0.133,
+   "attendus": 5,
+   "attendus_dans_les_sections": 3,
+   "rang_recherche": 31,
+   "trouve_par_la_recherche": false
+  },
+  {
+   "id": "xgboost-method",
+   "sections": [
+    "2. TREE BOOSTING IN A NUTSHELL",
+    "3. SPLIT FINDING ALGORITHMS"
+   ],
+   "pages": 4,
+   "part": 0.279,
+   "attendus": 8,
+   "attendus_dans_les_sections": 2,
+   "rang_recherche": 10,
+   "trouve_par_la_recherche": false
+  },
+  {
+   "id": "xgboost-data",
+   "sections": [
+    "6.2 Dataset and Setup",
+    "6.5 Out-of-core Experiment",
+    "6.6 Distributed Experiment"
+   ],
+   "pages": 4,
+   "part": 0.141,
+   "attendus": 7,
+   "attendus_dans_les_sections": 7,
+   "rang_recherche": 5,
+   "trouve_par_la_recherche": true
+  },
+  {
+   "id": "xgboost-measure",
+   "sections": [
+    "6.2 Dataset and Setup",
+    "6.5 Out-of-core Experiment",
+    "6.6 Distributed Experiment"
+   ],
+   "pages": 4,
+   "part": 0.141,
+   "attendus": 6,
+   "attendus_dans_les_sections": 4,
+   "rang_recherche": 6,
+   "trouve_par_la_recherche": false
+  },
+  {
+   "id": "xgboost-results",
+   "sections": [
+    "3. SPLIT FINDING ALGORITHMS"
+   ],
+   "pages": 3,
+   "part": 0.168,
+   "attendus": 8,
+   "attendus_dans_les_sections": 1,
+   "rang_recherche": 30,
+   "trouve_par_la_recherche": false
+  },
+  {
+   "id": "xgboost-limits",
+   "sections": [
+    "7. CONCLUSION"
+   ],
+   "pages": 1,
+   "part": 0.014,
+   "attendus": 0,
+   "attendus_dans_les_sections": 0,
+   "rang_recherche": null,
+   "trouve_par_la_recherche": false
+  },
+  {
+   "id": "unet-problem",
+   "sections": [
+    "1 Introduction"
+   ],
+   "pages": 4,
+   "part": 0.352,
+   "attendus": 4,
+   "attendus_dans_les_sections": 3,
+   "rang_recherche": 5,
+   "trouve_par_la_recherche": true
+  },
+  {
+   "id": "unet-method",
+   "sections": [
+    "2 Network Architecture",
+    "3 Training"
+   ],
+   "pages": 3,
+   "part": 0.318,
+   "attendus": 8,
+   "attendus_dans_les_sections": 3,
+   "rang_recherche": 4,
+   "trouve_par_la_recherche": true
+  },
+  {
+   "id": "unet-data",
+   "sections": [
+    "3.1 Data Augmentation",
+    "4 Experiments"
+   ],
+   "pages": 3,
+   "part": 0.24,
+   "attendus": 5,
+   "attendus_dans_les_sections": 2,
+   "rang_recherche": 2,
+   "trouve_par_la_recherche": true
+  },
+  {
+   "id": "unet-measure",
+   "sections": [
+    "4 Experiments"
+   ],
+   "pages": 2,
+   "part": 0.19,
+   "attendus": 4,
+   "attendus_dans_les_sections": 4,
+   "rang_recherche": 4,
+   "trouve_par_la_recherche": true
+  },
+  {
+   "id": "unet-results",
+   "sections": [
+    "4 Experiments"
+   ],
+   "pages": 2,
+   "part": 0.19,
+   "attendus": 8,
+   "attendus_dans_les_sections": 6,
+   "rang_recherche": 1,
+   "trouve_par_la_recherche": true
+  },
+  {
+   "id": "unet-limits",
+   "sections": [
+    "5 Conclusion"
+   ],
+   "pages": 2,
+   "part": 0.056,
+   "attendus": 0,
+   "attendus_dans_les_sections": 0,
+   "rang_recherche": null,
+   "trouve_par_la_recherche": false
+  },
+  {
+   "id": "freebayes-problem",
+   "sections": [
+    "Abstract"
+   ],
+   "pages": 1,
+   "part": 0.019,
+   "attendus": 4,
+   "attendus_dans_les_sections": 1,
+   "rang_recherche": 31,
+   "trouve_par_la_recherche": false
+  },
+  {
+   "id": "freebayes-method",
+   "sections": [
+    "1 Motivation",
+    "2 Generalizing variant detection to multiallelic loci and non-uniform copy number",
+    "3 Direct detection of phase from short-read sequencing"
+   ],
+   "pages": 8,
+   "part": 0.981,
+   "attendus": 8,
+   "attendus_dans_les_sections": 7,
+   "rang_recherche": 3,
+   "trouve_par_la_recherche": true
+  },
+  {
+   "id": "freebayes-data",
+   "sections": [],
+   "pages": 0,
+   "part": 0.0,
+   "attendus": 0,
+   "attendus_dans_les_sections": 0,
+   "rang_recherche": null,
+   "trouve_par_la_recherche": false
+  },
+  {
+   "id": "freebayes-measure",
+   "sections": [],
+   "pages": 0,
+   "part": 0.0,
+   "attendus": 0,
+   "attendus_dans_les_sections": 0,
+   "rang_recherche": null,
+   "trouve_par_la_recherche": false
+  },
+  {
+   "id": "freebayes-results",
+   "sections": [],
+   "pages": 0,
+   "part": 0.0,
+   "attendus": 0,
+   "attendus_dans_les_sections": 0,
+   "rang_recherche": null,
+   "trouve_par_la_recherche": false
+  },
+  {
+   "id": "freebayes-limits",
+   "sections": [],
+   "pages": 0,
+   "part": 0.0,
+   "attendus": 3,
+   "attendus_dans_les_sections": 0,
+   "rang_recherche": 6,
+   "trouve_par_la_recherche": false
+  },
+  {
+   "id": "fgsm-problem",
+   "sections": [
+    "ABSTRACT",
+    "1 INTRODUCTION"
+   ],
+   "pages": 1,
+   "part": 0.069,
+   "attendus": 4,
+   "attendus_dans_les_sections": 2,
+   "rang_recherche": 11,
+   "trouve_par_la_recherche": false
+  },
+  {
+   "id": "fgsm-method",
+   "sections": [
+    "4 LINEAR PERTURBATION OF NON-LINEAR MODELS",
+    "5 ADVERSARIAL TRAINING OF LINEAR MODELS VERSUS WEIGHT DECAY",
+    "7 DIFFERENT KINDS OF MODEL CAPACITY"
+   ],
+   "pages": 5,
+   "part": 0.219,
+   "attendus": 7,
+   "attendus_dans_les_sections": 3,
+   "rang_recherche": 6,
+   "trouve_par_la_recherche": false
+  },
+  {
+   "id": "fgsm-data",
+   "sections": [],
+   "pages": 0,
+   "part": 0.0,
+   "attendus": 5,
+   "attendus_dans_les_sections": 0,
+   "rang_recherche": 11,
+   "trouve_par_la_recherche": false
+  },
+  {
+   "id": "fgsm-measure",
+   "sections": [],
+   "pages": 0,
+   "part": 0.0,
+   "attendus": 5,
+   "attendus_dans_les_sections": 0,
+   "rang_recherche": 5,
+   "trouve_par_la_recherche": true
+  },
+  {
+   "id": "fgsm-results",
+   "sections": [],
+   "pages": 0,
+   "part": 0.0,
+   "attendus": 8,
+   "attendus_dans_les_sections": 0,
+   "rang_recherche": 1,
+   "trouve_par_la_recherche": true
+  },
+  {
+   "id": "fgsm-limits",
+   "sections": [
+    "10 SUMMARY AND DISCUSSION"
+   ],
+   "pages": 2,
+   "part": 0.075,
+   "attendus": 6,
+   "attendus_dans_les_sections": 1,
+   "rang_recherche": 8,
+   "trouve_par_la_recherche": false
+  },
+  {
+   "id": "eht-problem",
+   "sections": [
+    "Abstract",
+    "1. Introduction"
+   ],
+   "pages": 8,
+   "part": 0.571,
+   "attendus": 4,
+   "attendus_dans_les_sections": 4,
+   "rang_recherche": 56,
+   "trouve_par_la_recherche": false
+  },
+  {
+   "id": "eht-method",
+   "sections": [],
+   "pages": 0,
+   "part": 0.0,
+   "attendus": 8,
+   "attendus_dans_les_sections": 0,
+   "rang_recherche": 25,
+   "trouve_par_la_recherche": false
+  },
+  {
+   "id": "eht-data",
+   "sections": [],
+   "pages": 0,
+   "part": 0.0,
+   "attendus": 6,
+   "attendus_dans_les_sections": 0,
+   "rang_recherche": 4,
+   "trouve_par_la_recherche": true
+  },
+  {
+   "id": "eht-measure",
+   "sections": [],
+   "pages": 0,
+   "part": 0.0,
+   "attendus": 6,
+   "attendus_dans_les_sections": 0,
+   "rang_recherche": 42,
+   "trouve_par_la_recherche": false
+  },
+  {
+   "id": "eht-results",
+   "sections": [],
+   "pages": 0,
+   "part": 0.0,
+   "attendus": 8,
+   "attendus_dans_les_sections": 0,
+   "rang_recherche": 43,
+   "trouve_par_la_recherche": false
+  },
+  {
+   "id": "eht-limits",
+   "sections": [
+    "8. Discussion"
+   ],
+   "pages": 6,
+   "part": 0.425,
+   "attendus": 6,
+   "attendus_dans_les_sections": 2,
+   "rang_recherche": 25,
+   "trouve_par_la_recherche": false
+  },
+  {
+   "id": "google-problem",
+   "sections": [
+    "I. INTRODUCTION"
+   ],
+   "pages": 3,
+   "part": 0.213,
+   "attendus": 4,
+   "attendus_dans_les_sections": 3,
+   "rang_recherche": 16,
+   "trouve_par_la_recherche": false
+  },
+  {
+   "id": "google-method",
+   "sections": [
+    "III. THEORY OF GOOGLING FOR SIMILARITY"
+   ],
+   "pages": 5,
+   "part": 0.278,
+   "attendus": 8,
+   "attendus_dans_les_sections": 3,
+   "rang_recherche": 1,
+   "trouve_par_la_recherche": true
+  },
+  {
+   "id": "google-data",
+   "sections": [
+    "IV. APPLICATIONS AND EXPERIMENTS"
+   ],
+   "pages": 5,
+   "part": 0.206,
+   "attendus": 8,
+   "attendus_dans_les_sections": 5,
+   "rang_recherche": 5,
+   "trouve_par_la_recherche": true
+  },
+  {
+   "id": "google-measure",
+   "sections": [
+    "IV. APPLICATIONS AND EXPERIMENTS"
+   ],
+   "pages": 5,
+   "part": 0.206,
+   "attendus": 6,
+   "attendus_dans_les_sections": 1,
+   "rang_recherche": 1,
+   "trouve_par_la_recherche": true
+  },
+  {
+   "id": "google-results",
+   "sections": [
+    "IV. APPLICATIONS AND EXPERIMENTS",
+    "V. SYSTEMATIC COMPARISON WITH WORDNET SEMANTICS"
+   ],
+   "pages": 6,
+   "part": 0.283,
+   "attendus": 8,
+   "attendus_dans_les_sections": 7,
+   "rang_recherche": 3,
+   "trouve_par_la_recherche": true
+  },
+  {
+   "id": "google-limits",
+   "sections": [
+    "VI. CONCLUSION"
+   ],
+   "pages": 1,
+   "part": 0.013,
+   "attendus": 7,
+   "attendus_dans_les_sections": 0,
+   "rang_recherche": 8,
+   "trouve_par_la_recherche": false
+  },
+  {
+   "id": "beir-problem",
+   "sections": [
+    "Abstract",
+    "1 Introduction"
+   ],
+   "pages": 2,
+   "part": 0.058,
+   "attendus": 5,
+   "attendus_dans_les_sections": 2,
+   "rang_recherche": 5,
+   "trouve_par_la_recherche": true
+  },
+  {
+   "id": "beir-method",
+   "sections": [
+    "9 Tasks"
+   ],
+   "pages": 0,
+   "part": 0.0,
+   "attendus": 6,
+   "attendus_dans_les_sections": 0,
+   "rang_recherche": 4,
+   "trouve_par_la_recherche": true
+  },
+  {
+   "id": "beir-data",
+   "sections": [
+    "18 Datasets",
+    "3 The BEIR Benchmark",
+    "4 Experimental Setup"
+   ],
+   "pages": 5,
+   "part": 0.292,
+   "attendus": 7,
+   "attendus_dans_les_sections": 4,
+   "rang_recherche": 3,
+   "trouve_par_la_recherche": true
+  },
+  {
+   "id": "beir-measure",
+   "sections": [
+    "3.3 Evaluation Metric"
+   ],
+   "pages": 1,
+   "part": 0.018,
+   "attendus": 7,
+   "attendus_dans_les_sections": 1,
+   "rang_recherche": 25,
+   "trouve_par_la_recherche": false
+  },
+  {
+   "id": "beir-results",
+   "sections": [
+    "5 Results and Analysis"
+   ],
+   "pages": 3,
+   "part": 0.123,
+   "attendus": 8,
+   "attendus_dans_les_sections": 5,
+   "rang_recherche": 1,
+   "trouve_par_la_recherche": true
+  },
+  {
+   "id": "beir-limits",
+   "sections": [
+    "7 Conclusions and Future Work"
+   ],
+   "pages": 1,
+   "part": 0.031,
+   "attendus": 8,
+   "attendus_dans_les_sections": 1,
+   "rang_recherche": 3,
+   "trouve_par_la_recherche": true
+  },
+  {
+   "id": "nisq-problem",
+   "sections": [
+    "1 Introduction"
+   ],
+   "pages": 1,
+   "part": 0.024,
+   "attendus": 2,
+   "attendus_dans_les_sections": 1,
+   "rang_recherche": 8,
+   "trouve_par_la_recherche": false
+  },
+  {
+   "id": "nisq-method",
+   "sections": [
+    "2 Opportunities at the entanglement frontier",
+    "3 The potential of quantum computing",
+    "4 The NISQ era unfolds"
+   ],
+   "pages": 5,
+   "part": 0.271,
+   "attendus": 0,
+   "attendus_dans_les_sections": 0,
+   "rang_recherche": null,
+   "trouve_par_la_recherche": false
+  },
+  {
+   "id": "nisq-data",
+   "sections": [],
+   "pages": 0,
+   "part": 0.0,
+   "attendus": 0,
+   "attendus_dans_les_sections": 0,
+   "rang_recherche": null,
+   "trouve_par_la_recherche": false
+  },
+  {
+   "id": "nisq-measure",
+   "sections": [],
+   "pages": 0,
+   "part": 0.0,
+   "attendus": 0,
+   "attendus_dans_les_sections": 0,
+   "rang_recherche": null,
+   "trouve_par_la_recherche": false
+  },
+  {
+   "id": "nisq-results",
+   "sections": [
+    "6.9 Quantum simulation",
+    "6.10 Digital vs. analog quantum simulation"
+   ],
+   "pages": 2,
+   "part": 0.082,
+   "attendus": 0,
+   "attendus_dans_les_sections": 0,
+   "rang_recherche": null,
+   "trouve_par_la_recherche": false
+  },
+  {
+   "id": "nisq-limits",
+   "sections": [
+    "8 Summary"
+   ],
+   "pages": 2,
+   "part": 0.069,
+   "attendus": 7,
+   "attendus_dans_les_sections": 1,
+   "rang_recherche": 6,
+   "trouve_par_la_recherche": false
+  }
+ ],
+ "recherche": {
+  "questions": [
+   {
+    "id": "xgboost-problem",
+    "rang": 31,
+    "trouves": [
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "These results demonstrate that our system",
+      "attendu": false
+     },
+     {
+      "page": 11,
+      "genre": "paragraph",
+      "debut": "• A prune operation that reduces",
+      "attendu": false
+     },
+     {
+      "page": 11,
+      "genre": "paragraph",
+      "debut": "• A merge operation that combines",
+      "attendu": false
+     },
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "problems. Besides being used as a",
+      "attendu": false
+     },
+     {
+      "page": 2,
+      "genre": "paragraph",
+      "debut": "This means we greedily add the",
+      "attendu": false
+     }
+    ]
+   },
+   {
+    "id": "xgboost-method",
+    "rang": 10,
+    "trouves": [
+     {
+      "page": 4,
+      "genre": "paragraph",
+      "debut": "We summarize an approximate framework, which",
+      "attendu": false
+     },
+     {
+      "page": 4,
+      "genre": "paragraph",
+      "debut": "There are two variants of the",
+      "attendu": false
+     },
+     {
+      "page": 4,
+      "genre": "paragraph",
+      "debut": "Our system efficiently supports exact greedy",
+      "attendu": false
+     },
+     {
+      "page": 2,
+      "genre": "paragraph",
+      "debut": "it into the leaves and calculate",
+      "attendu": false
+     },
+     {
+      "page": 12,
+      "genre": "paragraph",
+      "debut": "Due to additive nature of r+,",
+      "attendu": false
+     }
+    ]
+   },
+   {
+    "id": "xgboost-data",
+    "rang": 5,
+    "trouves": [
+     {
+      "page": 8,
+      "genre": "table",
+      "debut": "Table 3: Comparison of Exact Greedy",
+      "attendu": false
+     },
+     {
+      "page": 9,
+      "genre": "paragraph",
+      "debut": "We also evaluate our system in",
+      "attendu": false
+     },
+     {
+      "page": 5,
+      "genre": "paragraph",
+      "debut": "In the exact greedy algorithm, we",
+      "attendu": false
+     },
+     {
+      "page": 2,
+      "genre": "paragraph",
+      "debut": "For a given data set with",
+      "attendu": false
+     },
+     {
+      "page": 8,
+      "genre": "paragraph",
+      "debut": "We used four datasets in our",
+      "attendu": true
+     }
+    ]
+   },
+   {
+    "id": "xgboost-measure",
+    "rang": 6,
+    "trouves": [
+     {
+      "page": 4,
+      "genre": "paragraph",
+      "debut": "We summarize an approximate framework, which",
+      "attendu": false
+     },
+     {
+      "page": 2,
+      "genre": "paragraph",
+      "debut": "it into the leaves and calculate",
+      "attendu": false
+     },
+     {
+      "page": 8,
+      "genre": "paragraph",
+      "debut": "The last dataset is the criteo",
+      "attendu": false
+     },
+     {
+      "page": 2,
+      "genre": "paragraph",
+      "debut": "This means we greedily add the",
+      "attendu": false
+     },
+     {
+      "page": 5,
+      "genre": "paragraph",
+      "debut": "GR ←G −GL, HR ←H −HL",
+      "attendu": false
+     }
+    ]
+   },
+   {
+    "id": "xgboost-results",
+    "rang": 30,
+    "trouves": [
+     {
+      "page": 2,
+      "genre": "paragraph",
+      "debut": "computation and enables data scientists to",
+      "attendu": false
+     },
+     {
+      "page": 2,
+      "genre": "paragraph",
+      "debut": "The remainder of the paper is",
+      "attendu": false
+     },
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "These results demonstrate that our system",
+      "attendu": false
+     },
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "Among the machine learning methods used",
+      "attendu": false
+     },
+     {
+      "page": 11,
+      "genre": "paragraph",
+      "debut": "˜r+ D(y) = ˜r+ D(xi+1) −˜ωD(xi+1)",
+      "attendu": false
+     }
+    ]
+   },
+   {
+    "id": "xgboost-limits",
+    "rang": null,
+    "trouves": [
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "Permission to make digital or hard",
+      "attendu": false
+     },
+     {
+      "page": 11,
+      "genre": "paragraph",
+      "debut": "the equality sign holds for maximum",
+      "attendu": false
+     },
+     {
+      "page": 2,
+      "genre": "paragraph",
+      "debut": "This means we greedily add the",
+      "attendu": false
+     },
+     {
+      "page": 5,
+      "genre": "paragraph",
+      "debut": "To the best of our knowledge,",
+      "attendu": false
+     },
+     {
+      "page": 6,
+      "genre": "paragraph",
+      "debut": "block size=2^12 block size=2^16 block size=2^20",
+      "attendu": false
+     }
+    ]
+   },
+   {
+    "id": "unet-problem",
+    "rang": 5,
+    "trouves": [
+     {
+      "page": 6,
+      "genre": "paragraph",
+      "debut": "The u-net (averaged over 7 rotated",
+      "attendu": false
+     },
+     {
+      "page": 2,
+      "genre": "paragraph",
+      "debut": "In this paper, we build upon",
+      "attendu": false
+     },
+     {
+      "page": 3,
+      "genre": "paragraph",
+      "debut": "The resulting network is applicable to",
+      "attendu": false
+     },
+     {
+      "page": 7,
+      "genre": "paragraph",
+      "debut": "algorithms on this data set use",
+      "attendu": false
+     },
+     {
+      "page": 3,
+      "genre": "paragraph",
+      "debut": "Another challenge in many cell segmentation",
+      "attendu": true
+     }
+    ]
+   },
+   {
+    "id": "unet-method",
+    "rang": 4,
+    "trouves": [
+     {
+      "page": 7,
+      "genre": "paragraph",
+      "debut": "1 The authors of this algorithm",
+      "attendu": false
+     },
+     {
+      "page": 4,
+      "genre": "paragraph",
+      "debut": "The input images and their corresponding",
+      "attendu": false
+     },
+     {
+      "page": 2,
+      "genre": "paragraph",
+      "debut": "Obviously, the strategy in Ciresan et",
+      "attendu": false
+     },
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "Abstract. There is large consent that",
+      "attendu": true
+     },
+     {
+      "page": 7,
+      "genre": "paragraph",
+      "debut": "The u-net architecture achieves very good",
+      "attendu": false
+     }
+    ]
+   },
+   {
+    "id": "unet-data",
+    "rang": 2,
+    "trouves": [
+     {
+      "page": 7,
+      "genre": "paragraph",
+      "debut": "algorithms on this data set use",
+      "attendu": false
+     },
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "Abstract. There is large consent that",
+      "attendu": true
+     },
+     {
+      "page": 5,
+      "genre": "paragraph",
+      "debut": "Data augmentation is essential to teach",
+      "attendu": false
+     },
+     {
+      "page": 6,
+      "genre": "paragraph",
+      "debut": "We demonstrate the application of the",
+      "attendu": true
+     },
+     {
+      "page": 6,
+      "genre": "paragraph",
+      "debut": "The u-net (averaged over 7 rotated",
+      "attendu": false
+     }
+    ]
+   },
+   {
+    "id": "unet-measure",
+    "rang": 4,
+    "trouves": [
+     {
+      "page": 5,
+      "genre": "paragraph",
+      "debut": "where ℓ: Ω→{1, . . .",
+      "attendu": false
+     },
+     {
+      "page": 7,
+      "genre": "paragraph",
+      "debut": "1 The authors of this algorithm",
+      "attendu": false
+     },
+     {
+      "page": 6,
+      "genre": "paragraph",
+      "debut": "The u-net (averaged over 7 rotated",
+      "attendu": false
+     },
+     {
+      "page": 6,
+      "genre": "paragraph",
+      "debut": "We demonstrate the application of the",
+      "attendu": true
+     },
+     {
+      "page": 4,
+      "genre": "paragraph",
+      "debut": "The input images and their corresponding",
+      "attendu": false
+     }
+    ]
+   },
+   {
+    "id": "unet-results",
+    "rang": 1,
+    "trouves": [
+     {
+      "page": 6,
+      "genre": "paragraph",
+      "debut": "The u-net (averaged over 7 rotated",
+      "attendu": true
+     },
+     {
+      "page": 7,
+      "genre": "paragraph",
+      "debut": "1 The authors of this algorithm",
+      "attendu": false
+     },
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "In the last two years, deep",
+      "attendu": false
+     },
+     {
+      "page": 3,
+      "genre": "paragraph",
+      "debut": "output. A successive convolution layer can",
+      "attendu": false
+     },
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "Abstract. There is large consent that",
+      "attendu": true
+     }
+    ]
+   },
+   {
+    "id": "unet-limits",
+    "rang": null,
+    "trouves": [
+     {
+      "page": 5,
+      "genre": "paragraph",
+      "debut": "Data augmentation is essential to teach",
+      "attendu": false
+     },
+     {
+      "page": 6,
+      "genre": "paragraph",
+      "debut": "The u-net (averaged over 7 rotated",
+      "attendu": false
+     },
+     {
+      "page": 6,
+      "genre": "paragraph",
+      "debut": "We demonstrate the application of the",
+      "attendu": false
+     },
+     {
+      "page": 6,
+      "genre": "paragraph",
+      "debut": "This is significantly better than the",
+      "attendu": false
+     },
+     {
+      "page": 2,
+      "genre": "paragraph",
+      "debut": "Obviously, the strategy in Ciresan et",
+      "attendu": false
+     }
+    ]
+   },
+   {
+    "id": "freebayes-problem",
+    "rang": 31,
+    "trouves": [
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "This follows from the fact that",
+      "attendu": false
+     },
+     {
+      "page": 3,
+      "genre": "paragraph",
+      "debut": "Except for situations with small numbers",
+      "attendu": false
+     },
+     {
+      "page": 5,
+      "genre": "paragraph",
+      "debut": "While in the monomorphic case, where",
+      "attendu": false
+     },
+     {
+      "page": 3,
+      "genre": "paragraph",
+      "debut": "Our observations are not perfect, and",
+      "attendu": false
+     },
+     {
+      "page": 3,
+      "genre": "paragraph",
+      "debut": "2.3 Estimating the probability of a",
+      "attendu": false
+     }
+    ]
+   },
+   {
+    "id": "freebayes-method",
+    "rang": 3,
+    "trouves": [
+     {
+      "page": 5,
+      "genre": "paragraph",
+      "debut": "The application of Ewens’ formula to",
+      "attendu": false
+     },
+     {
+      "page": 5,
+      "genre": "paragraph",
+      "debut": "In the bi-allelic case in which",
+      "attendu": false
+     },
+     {
+      "page": 6,
+      "genre": "paragraph",
+      "debut": "Where reference-relative variations are separated by",
+      "attendu": true
+     },
+     {
+      "page": 5,
+      "genre": "paragraph",
+      "debut": "Having transformed a set of frequencies",
+      "attendu": false
+     },
+     {
+      "page": 4,
+      "genre": "paragraph",
+      "debut": "In summary, the probability of obtaining",
+      "attendu": false
+     }
+    ]
+   },
+   {
+    "id": "freebayes-data",
+    "rang": null,
+    "trouves": [
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "Haplotype-based variant detection methods, in which",
+      "attendu": false
+     },
+     {
+      "page": 6,
+      "genre": "paragraph",
+      "debut": "Our method assembles haplotype observations over",
+      "attendu": false
+     },
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "The direct detection of haplotypes from",
+      "attendu": false
+     },
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "While statistical phasing approaches are necessary",
+      "attendu": false
+     },
+     {
+      "page": 3,
+      "genre": "paragraph",
+      "debut": "Except for situations with small numbers",
+      "attendu": false
+     }
+    ]
+   },
+   {
+    "id": "freebayes-measure",
+    "rang": null,
+    "trouves": [
+     {
+      "page": 6,
+      "genre": "paragraph",
+      "debut": "At each position in the reference,",
+      "attendu": false
+     },
+     {
+      "page": 7,
+      "genre": "paragraph",
+      "debut": "We then determine a haplotype length",
+      "attendu": false
+     },
+     {
+      "page": 7,
+      "genre": "paragraph",
+      "debut": "P({G}′|R1, . . . , Rn)",
+      "attendu": false
+     },
+     {
+      "page": 3,
+      "genre": "paragraph",
+      "debut": "Except for situations with small numbers",
+      "attendu": false
+     },
+     {
+      "page": 2,
+      "genre": "paragraph",
+      "debut": "At a given genetic locus we",
+      "attendu": false
+     }
+    ]
+   },
+   {
+    "id": "freebayes-results",
+    "rang": null,
+    "trouves": [
+     {
+      "page": 6,
+      "genre": "paragraph",
+      "debut": "Our method assembles haplotype observations over",
+      "attendu": false
+     },
+     {
+      "page": 6,
+      "genre": "paragraph",
+      "debut": "Where reference-relative variations are separated by",
+      "attendu": false
+     },
+     {
+      "page": 6,
+      "genre": "paragraph",
+      "debut": "In this case, P(f1, . .",
+      "attendu": false
+     },
+     {
+      "page": 2,
+      "genre": "paragraph",
+      "debut": "At a given genetic locus we",
+      "attendu": false
+     },
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "This follows from the fact that",
+      "attendu": false
+     }
+    ]
+   },
+   {
+    "id": "freebayes-limits",
+    "rang": 6,
+    "trouves": [
+     {
+      "page": 6,
+      "genre": "paragraph",
+      "debut": "At each position in the reference,",
+      "attendu": false
+     },
+     {
+      "page": 4,
+      "genre": "paragraph",
+      "debut": "In summary, the probability of obtaining",
+      "attendu": false
+     },
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "This follows from the fact that",
+      "attendu": false
+     },
+     {
+      "page": 5,
+      "genre": "paragraph",
+      "debut": "The application of Ewens’ formula to",
+      "attendu": false
+     },
+     {
+      "page": 5,
+      "genre": "paragraph",
+      "debut": "In the bi-allelic case in which",
+      "attendu": false
+     }
+    ]
+   },
+   {
+    "id": "fgsm-problem",
+    "rang": 11,
+    "trouves": [
+     {
+      "page": 11,
+      "genre": "paragraph",
+      "debut": "To solve the problem introduced by",
+      "attendu": false
+     },
+     {
+      "page": 2,
+      "genre": "paragraph",
+      "debut": "These results have often been interpreted",
+      "attendu": false
+     },
+     {
+      "page": 7,
+      "genre": "paragraph",
+      "debut": "Our hypothesis does not explain all",
+      "attendu": false
+     },
+     {
+      "page": 9,
+      "genre": "paragraph",
+      "debut": "• Models that are easy to",
+      "attendu": false
+     },
+     {
+      "page": 9,
+      "genre": "paragraph",
+      "debut": "We would like to thank Geoffrey",
+      "attendu": false
+     }
+    ]
+   },
+   {
+    "id": "fgsm-method",
+    "rang": 6,
+    "trouves": [
+     {
+      "page": 9,
+      "genre": "paragraph",
+      "debut": "This motivates the development of optimization",
+      "attendu": false
+     },
+     {
+      "page": 11,
+      "genre": "paragraph",
+      "debut": "To solve the problem introduced by",
+      "attendu": false
+     },
+     {
+      "page": 11,
+      "genre": "paragraph",
+      "debut": "These experiments suggest that the optimization",
+      "attendu": false
+     },
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "Our explanation suggests a fundamental tension",
+      "attendu": false
+     },
+     {
+      "page": 2,
+      "genre": "paragraph",
+      "debut": "These results have often been interpreted",
+      "attendu": false
+     }
+    ]
+   },
+   {
+    "id": "fgsm-data",
+    "rang": 11,
+    "trouves": [
+     {
+      "page": 9,
+      "genre": "paragraph",
+      "debut": "Gradient-based optimization is the workhorse of",
+      "attendu": false
+     },
+     {
+      "page": 11,
+      "genre": "paragraph",
+      "debut": "In conclusion, it appears that a",
+      "attendu": false
+     },
+     {
+      "page": 8,
+      "genre": "paragraph",
+      "debut": "cess, or cause the model to",
+      "attendu": false
+     },
+     {
+      "page": 11,
+      "genre": "paragraph",
+      "debut": "Nguyen et al. (2014) focused on",
+      "attendu": false
+     },
+     {
+      "page": 2,
+      "genre": "paragraph",
+      "debut": "These results have often been interpreted",
+      "attendu": false
+     }
+    ]
+   },
+   {
+    "id": "fgsm-measure",
+    "rang": 5,
+    "trouves": [
+     {
+      "page": 11,
+      "genre": "paragraph",
+      "debut": "These experiments suggest that the optimization",
+      "attendu": false
+     },
+     {
+      "page": 2,
+      "genre": "paragraph",
+      "debut": "• Training on adversarial examples can",
+      "attendu": false
+     },
+     {
+      "page": 11,
+      "genre": "paragraph",
+      "debut": "In conclusion, it appears that a",
+      "attendu": false
+     },
+     {
+      "page": 11,
+      "genre": "paragraph",
+      "debut": "The success rate of this method",
+      "attendu": false
+     },
+     {
+      "page": 5,
+      "genre": "paragraph",
+      "debut": "Five different training runs using different",
+      "attendu": true
+     }
+    ]
+   },
+   {
+    "id": "fgsm-results",
+    "rang": 1,
+    "trouves": [
+     {
+      "page": 3,
+      "genre": "paragraph",
+      "debut": "We find that this method reliably",
+      "attendu": true
+     },
+     {
+      "page": 8,
+      "genre": "paragraph",
+      "debut": "They are a result of models",
+      "attendu": false
+     },
+     {
+      "page": 9,
+      "genre": "paragraph",
+      "debut": "• We have introduced a family",
+      "attendu": false
+     },
+     {
+      "page": 2,
+      "genre": "paragraph",
+      "debut": "These results have often been interpreted",
+      "attendu": false
+     },
+     {
+      "page": 9,
+      "genre": "paragraph",
+      "debut": "• Models that are easy to",
+      "attendu": false
+     }
+    ]
+   },
+   {
+    "id": "fgsm-limits",
+    "rang": 8,
+    "trouves": [
+     {
+      "page": 2,
+      "genre": "paragraph",
+      "debut": "These results have often been interpreted",
+      "attendu": false
+     },
+     {
+      "page": 2,
+      "genre": "paragraph",
+      "debut": "We start with explaining the existence",
+      "attendu": false
+     },
+     {
+      "page": 11,
+      "genre": "paragraph",
+      "debut": "In conclusion, it appears that a",
+      "attendu": false
+     },
+     {
+      "page": 8,
+      "genre": "paragraph",
+      "debut": "As a summary, this paper has",
+      "attendu": false
+     },
+     {
+      "page": 3,
+      "genre": "paragraph",
+      "debut": "If we train a single model",
+      "attendu": false
+     }
+    ]
+   },
+   {
+    "id": "eht-problem",
+    "rang": 56,
+    "trouves": [
+     {
+      "page": 6,
+      "genre": "paragraph",
+      "debut": "for accuracy and consistency (Gold et",
+      "attendu": false
+     },
+     {
+      "page": 4,
+      "genre": "paragraph",
+      "debut": "(Greisen 2003; Whitney et al. 2004;",
+      "attendu": false
+     },
+     {
+      "page": 2,
+      "genre": "paragraph",
+      "debut": "et al. 2019a, Paper II), data",
+      "attendu": false
+     },
+     {
+      "page": 8,
+      "genre": "paragraph",
+      "debut": "At the same time, it is",
+      "attendu": false
+     },
+     {
+      "page": 2,
+      "genre": "paragraph",
+      "debut": "(Bardeen 1973). This change is small",
+      "attendu": false
+     }
+    ]
+   },
+   {
+    "id": "eht-method",
+    "rang": 25,
+    "trouves": [
+     {
+      "page": 6,
+      "genre": "paragraph",
+      "debut": "for accuracy and consistency (Gold et",
+      "attendu": false
+     },
+     {
+      "page": 4,
+      "genre": "paragraph",
+      "debut": "(Greisen 2003; Whitney et al. 2004;",
+      "attendu": false
+     },
+     {
+      "page": 2,
+      "genre": "paragraph",
+      "debut": "(Bardeen 1973). This change is small",
+      "attendu": false
+     },
+     {
+      "page": 2,
+      "genre": "paragraph",
+      "debut": "Modern general-relativistic simulations of accretion flows",
+      "attendu": false
+     },
+     {
+      "page": 11,
+      "genre": "paragraph",
+      "debut": "Roger Deane https://orcid.org/0000-0003-1027-5043 Jessica Dempsey https://orcid.org/0000-0003-1269-9667",
+      "attendu": false
+     }
+    ]
+   },
+   {
+    "id": "eht-data",
+    "rang": 4,
+    "trouves": [
+     {
+      "page": 8,
+      "genre": "paragraph",
+      "debut": "procedure, we infer values of θg",
+      "attendu": false
+     },
+     {
+      "page": 5,
+      "genre": "paragraph",
+      "debut": "maximum likelihood (RML; e.g., Narayan &",
+      "attendu": false
+     },
+     {
+      "page": 8,
+      "genre": "paragraph",
+      "debut": "Notes. a Derived from the image",
+      "attendu": false
+     },
+     {
+      "page": 5,
+      "genre": "paragraph",
+      "debut": "In the second imaging stage, we",
+      "attendu": true
+     },
+     {
+      "page": 5,
+      "genre": "caption",
+      "debut": "Figure 3. Top: EHT image of",
+      "attendu": false
+     }
+    ]
+   },
+   {
+    "id": "eht-measure",
+    "rang": 42,
+    "trouves": [
+     {
+      "page": 4,
+      "genre": "paragraph",
+      "debut": "(Greisen 2003; Whitney et al. 2004;",
+      "attendu": false
+     },
+     {
+      "page": 11,
+      "genre": "paragraph",
+      "debut": "Ikeda https://orcid.org/0000-0002-2462-1448 Sara Issaoun https://orcid.org/0000-0002-5297-921X David",
+      "attendu": false
+     },
+     {
+      "page": 12,
+      "genre": "paragraph",
+      "debut": "Sascha Trippe https://orcid.org/0000-0003-0465-1559 Ilse van Bemmel",
+      "attendu": false
+     },
+     {
+      "page": 6,
+      "genre": "paragraph",
+      "debut": "for accuracy and consistency (Gold et",
+      "attendu": false
+     },
+     {
+      "page": 5,
+      "genre": "paragraph",
+      "debut": "These results are also consistent with",
+      "attendu": false
+     }
+    ]
+   },
+   {
+    "id": "eht-results",
+    "rang": 43,
+    "trouves": [
+     {
+      "page": 8,
+      "genre": "paragraph",
+      "debut": "Notes. a Derived from the image",
+      "attendu": false
+     },
+     {
+      "page": 8,
+      "genre": "paragraph",
+      "debut": "procedure, we infer values of θg",
+      "attendu": false
+     },
+     {
+      "page": 2,
+      "genre": "paragraph",
+      "debut": "+ Me (see Table 9 in",
+      "attendu": false
+     },
+     {
+      "page": 5,
+      "genre": "paragraph",
+      "debut": "These results are also consistent with",
+      "attendu": false
+     },
+     {
+      "page": 6,
+      "genre": "paragraph",
+      "debut": "for accuracy and consistency (Gold et",
+      "attendu": false
+     }
+    ]
+   },
+   {
+    "id": "eht-limits",
+    "rang": 25,
+    "trouves": [
+     {
+      "page": 12,
+      "genre": "paragraph",
+      "debut": "Alan P. Marscher https://orcid.org/0000-0001-7396-3332 Iván Martí-Vidal",
+      "attendu": false
+     },
+     {
+      "page": 12,
+      "genre": "paragraph",
+      "debut": "Sascha Trippe https://orcid.org/0000-0003-0465-1559 Ilse van Bemmel",
+      "attendu": false
+     },
+     {
+      "page": 11,
+      "genre": "paragraph",
+      "debut": "ORCID iDs Kazunori Akiyama https://orcid.org/0000-0002-9475-4254 Antxon",
+      "attendu": false
+     },
+     {
+      "page": 11,
+      "genre": "paragraph",
+      "debut": "Roger Deane https://orcid.org/0000-0003-1027-5043 Jessica Dempsey https://orcid.org/0000-0003-1269-9667",
+      "attendu": false
+     },
+     {
+      "page": 6,
+      "genre": "paragraph",
+      "debut": "for accuracy and consistency (Gold et",
+      "attendu": false
+     }
+    ]
+   },
+   {
+    "id": "google-problem",
+    "rang": 16,
+    "trouves": [
+     {
+      "page": 11,
+      "genre": "paragraph",
+      "debut": "The setting is a binary classification",
+      "attendu": false
+     },
+     {
+      "page": 5,
+      "genre": "paragraph",
+      "debut": "is such a large and diverse",
+      "attendu": false
+     },
+     {
+      "page": 10,
+      "genre": "paragraph",
+      "debut": "subjects, like music, sculpture? (Presumably, the",
+      "attendu": false
+     },
+     {
+      "page": 2,
+      "genre": "paragraph",
+      "debut": "In the sequel of the paper",
+      "attendu": false
+     },
+     {
+      "page": 13,
+      "genre": "paragraph",
+      "debut": "a competetive nontrivial alternative to compare",
+      "attendu": false
+     }
+    ]
+   },
+   {
+    "id": "google-method",
+    "rang": 1,
+    "trouves": [
+     {
+      "page": 11,
+      "genre": "paragraph",
+      "debut": "The setting is a binary classification",
+      "attendu": true
+     },
+     {
+      "page": 7,
+      "genre": "paragraph",
+      "debut": "Every individual web author produces both",
+      "attendu": false
+     },
+     {
+      "page": 5,
+      "genre": "paragraph",
+      "debut": "is such a large and diverse",
+      "attendu": false
+     },
+     {
+      "page": 6,
+      "genre": "paragraph",
+      "debut": "In the following we consider partitions",
+      "attendu": false
+     },
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "We give applications in hierarchical clustering,",
+      "attendu": false
+     }
+    ]
+   },
+   {
+    "id": "google-data",
+    "rang": 5,
+    "trouves": [
+     {
+      "page": 3,
+      "genre": "paragraph",
+      "debut": "The experimental evidence provided here shows",
+      "attendu": false
+     },
+     {
+      "page": 2,
+      "genre": "paragraph",
+      "debut": "While it may be possible in",
+      "attendu": false
+     },
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "Previously, we and others developed a",
+      "attendu": false
+     },
+     {
+      "page": 3,
+      "genre": "paragraph",
+      "debut": "plethora of clustering and classification experiments",
+      "attendu": false
+     },
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "We give applications in hierarchical clustering,",
+      "attendu": true
+     }
+    ]
+   },
+   {
+    "id": "google-measure",
+    "rang": 1,
+    "trouves": [
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "We give applications in hierarchical clustering,",
+      "attendu": true
+     },
+     {
+      "page": 2,
+      "genre": "paragraph",
+      "debut": "While it may be possible in",
+      "attendu": true
+     },
+     {
+      "page": 3,
+      "genre": "paragraph",
+      "debut": "plethora of clustering and classification experiments",
+      "attendu": true
+     },
+     {
+      "page": 13,
+      "genre": "paragraph",
+      "debut": "Using Ak corresponds to using the",
+      "attendu": false
+     },
+     {
+      "page": 10,
+      "genre": "paragraph",
+      "debut": "subjects, like music, sculpture? (Presumably, the",
+      "attendu": false
+     }
+    ]
+   },
+   {
+    "id": "google-results",
+    "rang": 3,
+    "trouves": [
+     {
+      "page": 2,
+      "genre": "paragraph",
+      "debut": "While it may be possible in",
+      "attendu": false
+     },
+     {
+      "page": 2,
+      "genre": "paragraph",
+      "debut": "While the theory we propose is",
+      "attendu": false
+     },
+     {
+      "page": 10,
+      "genre": "paragraph",
+      "debut": "subjects, like music, sculpture? (Presumably, the",
+      "attendu": true
+     },
+     {
+      "page": 3,
+      "genre": "paragraph",
+      "debut": "The application of the theory we",
+      "attendu": false
+     },
+     {
+      "page": 12,
+      "genre": "paragraph",
+      "debut": "Yet another potential application of the",
+      "attendu": false
+     }
+    ]
+   },
+   {
+    "id": "google-limits",
+    "rang": 8,
+    "trouves": [
+     {
+      "page": 6,
+      "genre": "paragraph",
+      "debut": "Consequently, g(x, y) ≥(Ni/N)gi(x, y). Since",
+      "attendu": false
+     },
+     {
+      "page": 7,
+      "genre": "paragraph",
+      "debut": "These Google distances NGDi can be",
+      "attendu": false
+     },
+     {
+      "page": 6,
+      "genre": "paragraph",
+      "debut": "1) The range of the NGD",
+      "attendu": false
+     },
+     {
+      "page": 5,
+      "genre": "paragraph",
+      "debut": "max{log f(x), log f(y)} −log f(x,",
+      "attendu": false
+     },
+     {
+      "page": 7,
+      "genre": "paragraph",
+      "debut": "Remark 3.6: To interpret (III.5), we",
+      "attendu": false
+     }
+    ]
+   },
+   {
+    "id": "beir-problem",
+    "rang": 5,
+    "trouves": [
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "Major natural language processing (NLP) problems",
+      "attendu": false
+     },
+     {
+      "page": 3,
+      "genre": "paragraph",
+      "debut": "(iii) Task difficulties: Our benchmark is",
+      "attendu": false
+     },
+     {
+      "page": 18,
+      "genre": "paragraph",
+      "debut": "BioASQ [61] Task 8b is a",
+      "attendu": false
+     },
+     {
+      "page": 3,
+      "genre": "paragraph",
+      "debut": "BEIR aims to provide a one-stop",
+      "attendu": false
+     },
+     {
+      "page": 2,
+      "genre": "paragraph",
+      "debut": "In this work, we present a",
+      "attendu": true
+     }
+    ]
+   },
+   {
+    "id": "beir-method",
+    "rang": 4,
+    "trouves": [
+     {
+      "page": 3,
+      "genre": "paragraph",
+      "debut": "Re-ranking-based Neural re-ranking approaches use the",
+      "attendu": false
+     },
+     {
+      "page": 5,
+      "genre": "paragraph",
+      "debut": "Datasets are often scattered online and",
+      "attendu": false
+     },
+     {
+      "page": 2,
+      "genre": "paragraph",
+      "debut": "We use BEIR to evaluate ten",
+      "attendu": false
+     },
+     {
+      "page": 3,
+      "genre": "paragraph",
+      "debut": "BEIR aims to provide a one-stop",
+      "attendu": true
+     },
+     {
+      "page": 17,
+      "genre": "paragraph",
+      "debut": "2. Long Document Retrieval: Most of",
+      "attendu": false
+     }
+    ]
+   },
+   {
+    "id": "beir-data",
+    "rang": 3,
+    "trouves": [
+     {
+      "page": 5,
+      "genre": "paragraph",
+      "debut": "Datasets are often scattered online and",
+      "attendu": false
+     },
+     {
+      "page": 20,
+      "genre": "paragraph",
+      "debut": "SciFact [68] verifies scientific claims using",
+      "attendu": false
+     },
+     {
+      "page": 3,
+      "genre": "paragraph",
+      "debut": "In total, we include 18 English",
+      "attendu": true
+     },
+     {
+      "page": 6,
+      "genre": "paragraph",
+      "debut": "(iii) Dense Retrieval: (a) DPR [31]",
+      "attendu": false
+     },
+     {
+      "page": 18,
+      "genre": "paragraph",
+      "debut": "by T and test queries for",
+      "attendu": false
+     }
+    ]
+   },
+   {
+    "id": "beir-measure",
+    "rang": 25,
+    "trouves": [
+     {
+      "page": 2,
+      "genre": "paragraph",
+      "debut": "We use BEIR to evaluate ten",
+      "attendu": false
+     },
+     {
+      "page": 6,
+      "genre": "paragraph",
+      "debut": "1. In-domain performance is not a",
+      "attendu": false
+     },
+     {
+      "page": 9,
+      "genre": "paragraph",
+      "debut": "As shown in Table 4, we",
+      "attendu": false
+     },
+     {
+      "page": 3,
+      "genre": "paragraph",
+      "debut": "Re-ranking-based Neural re-ranking approaches use the",
+      "attendu": false
+     },
+     {
+      "page": 21,
+      "genre": "paragraph",
+      "debut": "where the only difference lies within",
+      "attendu": false
+     }
+    ]
+   },
+   {
+    "id": "beir-results",
+    "rang": 1,
+    "trouves": [
+     {
+      "page": 2,
+      "genre": "paragraph",
+      "debut": "We use BEIR to evaluate ten",
+      "attendu": true
+     },
+     {
+      "page": 3,
+      "genre": "paragraph",
+      "debut": "BEIR aims to provide a one-stop",
+      "attendu": false
+     },
+     {
+      "page": 17,
+      "genre": "paragraph",
+      "debut": "2. Long Document Retrieval: Most of",
+      "attendu": false
+     },
+     {
+      "page": 20,
+      "genre": "paragraph",
+      "debut": "where Q is the set of",
+      "attendu": false
+     },
+     {
+      "page": 9,
+      "genre": "paragraph",
+      "debut": "In order to study the impact",
+      "attendu": false
+     }
+    ]
+   },
+   {
+    "id": "beir-limits",
+    "rang": 3,
+    "trouves": [
+     {
+      "page": 9,
+      "genre": "paragraph",
+      "debut": "The results reveal large differences between",
+      "attendu": false
+     },
+     {
+      "page": 4,
+      "genre": "paragraph",
+      "debut": "The datasets present in BEIR are",
+      "attendu": false
+     },
+     {
+      "page": 17,
+      "genre": "paragraph",
+      "debut": "2. Long Document Retrieval: Most of",
+      "attendu": true
+     },
+     {
+      "page": 17,
+      "genre": "paragraph",
+      "debut": "Even though we cover a wide",
+      "attendu": true
+     },
+     {
+      "page": 2,
+      "genre": "paragraph",
+      "debut": "In this work, we present a",
+      "attendu": false
+     }
+    ]
+   },
+   {
+    "id": "nisq-problem",
+    "rang": 8,
+    "trouves": [
+     {
+      "page": 15,
+      "genre": "paragraph",
+      "debut": "This article is the result of",
+      "attendu": false
+     },
+     {
+      "page": 9,
+      "genre": "paragraph",
+      "debut": "solves optimization problems using a different",
+      "attendu": false
+     },
+     {
+      "page": 4,
+      "genre": "paragraph",
+      "debut": "claimed: “No computer existing, or that",
+      "attendu": false
+     },
+     {
+      "page": 7,
+      "genre": "paragraph",
+      "debut": "I have already emphasized that we",
+      "attendu": false
+     },
+     {
+      "page": 3,
+      "genre": "paragraph",
+      "debut": "For a physicist seeking problems which",
+      "attendu": false
+     }
+    ]
+   },
+   {
+    "id": "nisq-method",
+    "rang": null,
+    "trouves": [
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "Institute for Quantum Information and Matter",
+      "attendu": false
+     },
+     {
+      "page": 11,
+      "genre": "paragraph",
+      "debut": "The algorithm we call HHL [40]",
+      "attendu": false
+     },
+     {
+      "page": 12,
+      "genre": "paragraph",
+      "debut": "3Note added: After this paper was",
+      "attendu": false
+     },
+     {
+      "page": 11,
+      "genre": "paragraph",
+      "debut": "Another recently proposed quantum algorithm [44]",
+      "attendu": false
+     },
+     {
+      "page": 11,
+      "genre": "paragraph",
+      "debut": "To formulate a simplified version of",
+      "attendu": false
+     }
+    ]
+   },
+   {
+    "id": "nisq-data",
+    "rang": null,
+    "trouves": [
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "Institute for Quantum Information and Matter",
+      "attendu": false
+     },
+     {
+      "page": 5,
+      "genre": "paragraph",
+      "debut": "2This “milestone” is actually a bit",
+      "attendu": false
+     },
+     {
+      "page": 12,
+      "genre": "paragraph",
+      "debut": "A recently discovered quantum algorithm [46,",
+      "attendu": false
+     },
+     {
+      "page": 5,
+      "genre": "paragraph",
+      "debut": "172-qubit and 50-qubit devices, based on",
+      "attendu": false
+     },
+     {
+      "page": 11,
+      "genre": "paragraph",
+      "debut": "Another recently proposed quantum algorithm [44]",
+      "attendu": false
+     }
+    ]
+   },
+   {
+    "id": "nisq-measure",
+    "rang": null,
+    "trouves": [
+     {
+      "page": 8,
+      "genre": "paragraph",
+      "debut": "For example, theorists eventually explained why",
+      "attendu": false
+     },
+     {
+      "page": 11,
+      "genre": "paragraph",
+      "debut": "However, aside from the caveat that",
+      "attendu": false
+     },
+     {
+      "page": 11,
+      "genre": "paragraph",
+      "debut": "To formulate a simplified version of",
+      "attendu": false
+     },
+     {
+      "page": 7,
+      "genre": "paragraph",
+      "debut": "We should also bear in mind",
+      "attendu": false
+     },
+     {
+      "page": 2,
+      "genre": "paragraph",
+      "debut": "Our confidence that exploration of the",
+      "attendu": false
+     }
+    ]
+   },
+   {
+    "id": "nisq-results",
+    "rang": null,
+    "trouves": [
+     {
+      "page": 8,
+      "genre": "paragraph",
+      "debut": "technology might be inadequate for demonstrating",
+      "attendu": false
+     },
+     {
+      "page": 6,
+      "genre": "paragraph",
+      "debut": "(4) Quantum sensing. Quantum technology has",
+      "attendu": false
+     },
+     {
+      "page": 8,
+      "genre": "paragraph",
+      "debut": "For example, theorists eventually explained why",
+      "attendu": false
+     },
+     {
+      "page": 9,
+      "genre": "paragraph",
+      "debut": "solves optimization problems using a different",
+      "attendu": false
+     },
+     {
+      "page": 7,
+      "genre": "paragraph",
+      "debut": "We should also bear in mind",
+      "attendu": false
+     }
+    ]
+   },
+   {
+    "id": "nisq-limits",
+    "rang": 6,
+    "trouves": [
+     {
+      "page": 4,
+      "genre": "paragraph",
+      "debut": "claimed: “No computer existing, or that",
+      "attendu": false
+     },
+     {
+      "page": 15,
+      "genre": "paragraph",
+      "debut": "future.) It is important to realize",
+      "attendu": false
+     },
+     {
+      "page": 1,
+      "genre": "paragraph",
+      "debut": "Institute for Quantum Information and Matter",
+      "attendu": false
+     },
+     {
+      "page": 2,
+      "genre": "paragraph",
+      "debut": "Our confidence that exploration of the",
+      "attendu": false
+     },
+     {
+      "page": 16,
+      "genre": "paragraph",
+      "debut": "I’ve adopted a cautionary stance in",
+      "attendu": false
+     }
+    ]
+   }
+  ],
+  "index_s": {
+   "xgboost": 2.24,
+   "unet": 1.08,
+   "freebayes": 0.95,
+   "fgsm": 2.11,
+   "eht": 4.42,
+   "google": 3.29,
+   "beir": 4.17,
+   "nisq": 2.58
+  },
+  "reponse_ms": 351.7,
+  "memoire_max_mo": 1512,
+  "memoire_avant_mo": 92
+ }
+}

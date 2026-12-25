@@ -4,8 +4,10 @@ import {
   api,
   type Failure as FailureData,
   failureOf,
+  type MarkName,
   type Passage,
   type Question,
+  type Reading,
 } from "../api";
 import { Failure } from "../components/Failure";
 import { AnswerSection, WritingSwitch } from "./AnswerSection";
@@ -15,20 +17,25 @@ import { Outline } from "./Outline";
 import { PassageCard } from "./PassageCard";
 import { PassageTools } from "./PassageTools";
 import { Places } from "./Places";
+import { ReadingPlaces } from "./ReadingPlaces";
 import type { Target } from "./target";
 import { useWriting } from "./useWriting";
 
-/** The six reading marks of the spec. Each one is sent alone to the search, and can be changed. */
-const MARKS = [
-  "Quel problème l’article veut-il résoudre ?",
-  "Quelle méthode les auteurs proposent-ils ?",
-  "Sur quelles données la méthode est-elle testée ?",
-  "Comment les auteurs mesurent-ils les performances de la méthode ?",
-  "Quels résultats la méthode obtient-elle, et par rapport à quelles autres méthodes ?",
-  "Quelles limites les auteurs reconnaissent-ils ?",
+/** The six reading marks of the spec. Each one can also be sent alone to the search. */
+const MARKS: [MarkName, string][] = [
+  ["problem", "Quel problème l’article veut-il résoudre ?"],
+  ["method", "Quelle méthode les auteurs proposent-ils ?"],
+  ["data", "Sur quelles données la méthode est-elle testée ?"],
+  ["measure", "Comment les auteurs mesurent-ils les performances de la méthode ?"],
+  [
+    "results",
+    "Quels résultats la méthode obtient-elle, et par rapport à quelles autres méthodes ?",
+  ],
+  ["limits", "Quelles limites les auteurs reconnaissent-ils ?"],
 ];
 
-type Found = { question: string; passages: Passage[] };
+type Found = { question: string; passages: Passage[]; hasNoSection: boolean };
+type Guide = { question: string; reading: Reading };
 
 type Props = {
   article: Article;
@@ -46,6 +53,7 @@ export function AskPanel({ article, target, isPlaced, onChoose, onUnfold }: Prop
   const encoder = useEncoder();
   const [draft, setDraft] = useState("");
   const [found, setFound] = useState<Found | null>(null);
+  const [guide, setGuide] = useState<Guide | null>(null);
   const [searching, setSearching] = useState(false);
   const [failure, setFailure] = useState<FailureData | null>(null);
   const [asked, setAsked] = useState<Question[]>([]);
@@ -73,27 +81,49 @@ export function AskPanel({ article, target, isPlaced, onChoose, onUnfold }: Prop
 
   // The notice has just left with the focus: give it to the field it was hiding.
   const field = useRef<HTMLTextAreaElement>(null);
+  const submitter = useRef<HTMLButtonElement>(null);
   const wasWaiting = useRef(false);
   useEffect(() => {
     if (!encoder.isReady) wasWaiting.current = encoder.status !== null;
     else if (wasWaiting.current && document.activeElement === document.body) field.current?.focus();
   }, [encoder.isReady, encoder.status]);
 
-  async function search(question: string) {
-    const text = question.trim();
-    if (!text) return;
+  function begin(text: string) {
     request.current?.abort();
     const mine = new AbortController();
     request.current = mine;
     setDraft(text);
     setFailure(null);
     setFound(null);
+    setGuide(null);
     setSearching(true);
     onChoose(null);
+    return mine;
+  }
+
+  /** The six questions are known in advance: the titles of the article say where to read. */
+  async function read(mark: MarkName, question: string) {
+    const mine = begin(question);
+    try {
+      const reading = (await api.marks(articleId, mine.signal))[mark];
+      if (mine.signal.aborted) return;
+      if (!reading.sections.length) return search(question, true);
+      setGuide({ question, reading });
+    } catch (error) {
+      if (mine.signal.aborted) return;
+      setFailure(failureOf(error));
+    }
+    setSearching(false);
+  }
+
+  async function search(question: string, hasNoSection = false) {
+    const text = question.trim();
+    if (!text) return;
+    const mine = begin(text);
     try {
       const passages = await api.search(articleId, text, mine.signal);
       if (mine.signal.aborted) return;
-      setFound({ question: text, passages });
+      setFound({ question: text, passages, hasNoSection });
       listAsked();
     } catch (error) {
       if (mine.signal.aborted) return;
@@ -138,7 +168,12 @@ export function AskPanel({ article, target, isPlaced, onChoose, onUnfold }: Prop
             search(draft);
           }}
         />
-        <button type="submit" className="button button--main" disabled={!draft.trim()}>
+        <button
+          ref={submitter}
+          type="submit"
+          className="button button--main"
+          disabled={!draft.trim()}
+        >
           Chercher
         </button>
       </form>
@@ -147,14 +182,35 @@ export function AskPanel({ article, target, isPlaced, onChoose, onUnfold }: Prop
         {searching && "Recherche en cours…"}
         {found && (
           <span className="visually-hidden">
+            {found.hasNoSection && "Aucune section reconnue. "}
             {found.passages.length
               ? `${found.passages.length} passages proches affichés`
               : "Aucun passage trouvé"}
           </span>
         )}
+        {guide && <span className="visually-hidden">Endroits où lire affichés</span>}
       </p>
       {failure && <Failure failure={failure} />}
 
+      {guide && (
+        <ReadingPlaces
+          question={guide.question}
+          reading={guide.reading}
+          target={target}
+          onChoose={onChoose}
+          onSearch={() => {
+            // The button leaves with the places: the focus goes to the one that does the same.
+            submitter.current?.focus();
+            search(guide.question);
+          }}
+        />
+      )}
+
+      {found?.hasNoSection && (
+        <p className="near__note">
+          Aplomb n’a reconnu aucune section pour cette question. Voici la recherche habituelle.
+        </p>
+      )}
       {found && (
         <AnswerSection
           writing={writing}
@@ -198,10 +254,10 @@ export function AskPanel({ article, target, isPlaced, onChoose, onUnfold }: Prop
       <section className="marks" aria-labelledby={`${id}-marks`}>
         <h2 id={`${id}-marks`}>Par où commencer&nbsp;?</h2>
         <ul>
-          {MARKS.map((mark) => (
+          {MARKS.map(([mark, question]) => (
             <li key={mark}>
-              <button type="button" onClick={() => search(mark)}>
-                {mark}
+              <button type="button" onClick={() => read(mark, question)}>
+                {question}
               </button>
             </li>
           ))}

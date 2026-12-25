@@ -64,7 +64,7 @@ En cas de panne, afficher « Le modèle de rédaction ne répond pas », puis ce
 
 ## Repères de lecture
 
-« Par où commencer ? » propose six questions fixes. En choisir une la place dans le champ, lance la recherche et affiche les passages proches, sans réponse toute faite. Le texte reste modifiable. Chaque question est envoyée seule à la recherche, elle doit donc se comprendre sans les autres :
+« Par où commencer ? » propose six questions fixes. En choisir une la place dans le champ et montre des sections où lire, d'après les titres de l'article. Ce sont des endroits, pas des réponses. Si aucun titre ne convient, Aplomb le dit et lance la recherche habituelle. Le texte reste modifiable, et chaque question peut être envoyée seule à la recherche : elle doit donc se comprendre sans les autres :
 
 1. Quel problème l'article veut-il résoudre ?
 2. Quelle méthode les auteurs proposent-ils ?
