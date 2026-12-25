@@ -59,6 +59,7 @@ class Writing:
             "state": self._writer.state(),  # refused, absent, no_model or ready
             "model": self._writer.model,
             "enabled": self._library.setting(SWITCH) == "on",
+            "is_local": self._writer.is_local,
         }
 
     def switch(self, enabled: bool) -> dict:

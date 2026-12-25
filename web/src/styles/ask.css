@@ -76,7 +76,8 @@
   overflow-wrap: anywhere;
 }
 
-.near__note {
+.near__note,
+.marks__note {
   margin: 0.35rem 0 1rem;
   color: var(--texte-second);
 }

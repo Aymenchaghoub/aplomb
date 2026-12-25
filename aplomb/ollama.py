@@ -23,12 +23,15 @@ class WriterError(AplombError):
 
     status = 503
 
-    def __init__(self, reason: str, answered: bool = False) -> None:
-        message = (
-            "La rédaction n’a pas fourni de réponse exploitable."
-            if answered
-            else "Le modèle de rédaction ne répond pas."
-        )
+    def __init__(self, reason: str, answered: bool = False, is_slow: bool = False) -> None:
+        message = "Le modèle de rédaction ne répond pas."
+        if answered:
+            message = "La rédaction n’a pas fourni de réponse exploitable."
+        if is_slow:
+            message = (
+                "Le modèle de rédaction est trop lent : rien n’est arrivé pendant 3 minutes. "
+                "Aplomb a arrêté d’attendre."
+            )
         super().__init__("writer_failed", message)
         self.reason = reason  # for the traces
 
@@ -45,9 +48,8 @@ class Ollama:
         parts = urlsplit(address)
         self.model = model
         # The passages and the question are sent there: never away from this machine by accident.
-        self.is_allowed = parts.scheme in {"http", "https"} and (
-            parts.hostname in LOCAL or allow_remote
-        )
+        self.is_local = parts.hostname in LOCAL
+        self.is_allowed = parts.scheme in {"http", "https"} and (self.is_local or allow_remote)
         self._longest_wait = longest_wait
         self._http = httpx.Client(
             base_url=address if self.is_allowed else "http://127.0.0.1",
@@ -137,7 +139,8 @@ class Ollama:
         except (httpx.HTTPError, httpx.StreamError, ValueError, KeyError, TypeError) as error:
             if cancelled.is_set():
                 raise Cancelled from error
-            raise WriterError(type(error).__name__) from error
+            is_slow = isinstance(error, httpx.ReadTimeout)
+            raise WriterError(type(error).__name__, is_slow=is_slow) from error
         finally:
             finished.set()
             watcher.join()

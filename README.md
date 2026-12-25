@@ -44,7 +44,7 @@ Docker marche aussi, avec `make docker-up`. Les autres installations, les régla
 4. **Ouvre un passage.** Aplomb le relit dans la page avant de l'entourer. S'il doute, il ouvre la page sans rien entourer.
 5. **Copie avec la référence.** Le passage part avec sa page et sa référence APA.
 6. **Ouvre une section.** « Plan de l'article » liste les titres reconnus dans le PDF, avec leur page. Il peut en manquer.
-7. **Retrouve un chiffre.** « Où est ce chiffre ? » liste les endroits où Aplomb retrouve un nombre, dans le texte et les tableaux de l'article. Aucun modèle n'est nécessaire.
+7. **Retrouve un chiffre.** « Où est ce chiffre ? » liste jusqu'à 60 endroits où Aplomb retrouve un nombre, dans le texte et les tableaux qu'il a pu lire. La bibliographie n'en fait pas partie. Aucun modèle n'est nécessaire.
 
 Une fois l'article et les modèles sur ta machine, tout marche sans connexion.
 
@@ -58,7 +58,7 @@ ollama pull qwen3.5:4b
 
 Recharge la page, puis ouvre « Rédaction expérimentale » sous la question et active-la. Elle est **désactivée au départ, parce que l'essai a échoué** : une seule réponse jugée utile et bien appuyée sur 12, pour un seuil fixé à 8. Le détail est dans les [résultats](docs/evaluation/resultats-redaction.md). Le contrôle a été corrigé depuis, et cette nouvelle version n'a pas encore été mesurée.
 
-Sans carte graphique, une réponse prend environ 33 secondes (médiane de l'essai), et 62 au plus. Sur une machine déjà occupée, une réponse a pris 113 secondes. Les passages s'affichent sans attendre, et tu peux lire ou annuler pendant ce temps.
+Sans carte graphique, une réponse prend environ 33 secondes (médiane de l'essai), et 62 au plus. Sur une machine déjà occupée, une réponse a pris 113 secondes. Aplomb arrête d'attendre un modèle qui n'envoie rien pendant 3 minutes. Les passages s'affichent sans attendre, et tu peux lire ou annuler pendant ce temps.
 
 | Statut affiché | Ce qu'il veut dire |
 |---|---|
@@ -81,6 +81,7 @@ Un exemple où le modèle a répondu juste, ce qui n'est pas le cas le plus cour
 - **Tableaux.** Un tableau sans filets, ou à la structure ambiguë, n'est pas interprété. Aplomb le dit et ouvre la page.
 - **Formules et figures.** Elles se lisent dans le PDF, mais la recherche les ignore.
 - **PDF scannés.** Refusés : sans texte imprimé, il n'y a rien à vérifier.
+- **Taille.** Un PDF de plus de 80 Mo ou de plus de 400 pages est refusé.
 - **Machine.** Essayé sous Linux, avec 32 Go de mémoire et sans carte graphique. La recherche en utilise environ 1,4 Go. macOS et Windows n'ont pas été essayés.
 - **Une personne, une machine.** Pas de compte ni de mot de passe : Aplomb n'écoute que sur `127.0.0.1`.
 

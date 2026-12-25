@@ -99,13 +99,16 @@ MIGRATIONS = [
     """
     DELETE FROM answers;
     """,
+    # The PDFs of deleted articles, until their file is erased too.
+    """
+    CREATE TABLE erased (sha256 TEXT PRIMARY KEY);
+    """,
 ]
 
 
 class Database:
     def __init__(self, path: Path) -> None:
         self.path = path
-        self.is_new = not path.exists()
         self._turn = threading.RLock()
         path.parent.mkdir(parents=True, exist_ok=True)
         with self.connect() as connection:

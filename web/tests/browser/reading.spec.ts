@@ -44,6 +44,7 @@ test("a number is found without any model, in its cell and in its sentence", asy
   const cell = page.getByRole("button", { name: /Table 1 .*Quillon \(base\), BLEU, EN-DE/ });
   await cell.click();
   await expect(cell).toHaveAttribute("aria-current", "true");
+  await expect(page.locator(".fold [aria-current]")).toHaveCount(1);
   const frame = page.locator(".near-mark__figure");
   await expect(frame).toHaveCount(1);
   await expect(frame).toBeInViewport({ ratio: 1 });
@@ -72,12 +73,32 @@ test("a number is found without any model, in its cell and in its sentence", asy
   await expect(page.getByRole("alert")).toContainText("Écris un seul nombre");
 });
 
+test("only what the page shows is marked as current", async ({ page }) => {
+  await open(page);
+  await page.getByRole("heading", { name: "Où est ce chiffre ?" }).click();
+  await page.getByLabel("Nombre à retrouver").fill("27,53");
+  await page.getByLabel("Nombre à retrouver").press("Enter");
+  const place = page.getByRole("button", { name: /Table 1 .*Quillon \(base\), BLEU, EN-DE/ });
+  await place.click();
+  await expect(place).toHaveAttribute("aria-current", "true");
+  await page.getByRole("heading", { name: "Plan de l’article" }).click();
+  await page.getByRole("button", { name: "4 Limitations page 3" }).click();
+  await expect(page.locator(".fold [aria-current]")).toHaveCount(1);
+  await expect(place).not.toHaveAttribute("aria-current");
+});
+
+test("an opened article takes the focus at its title", async ({ page }) => {
+  await open(page);
+  await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
+});
+
 test("the outline opens a section without any model", async ({ page }) => {
   await open(page);
   await page.getByRole("heading", { name: "Plan de l’article" }).click();
   const section = page.getByRole("button", { name: "4 Limitations page 3" });
   await section.click();
   await expect(section).toHaveAttribute("aria-current", "true");
+  await expect(page.locator(".fold [aria-current]")).toHaveCount(1);
   await expect(page.getByLabel("Page", { exact: true })).toHaveValue("3");
   await expect(outline(page)).toHaveCount(1);
   await expect(outline(page)).toBeInViewport({ ratio: 1 });
@@ -92,7 +113,12 @@ test("the outline opens a section without any model", async ({ page }) => {
 test("the model is offered with its size and source, then the question field takes the focus", async ({
   page,
 }) => {
+  const outlines: string[] = [];
+  page.on("request", (request) => request.url().endsWith("/outline") && outlines.push("one"));
   await open(page);
+  await page.getByRole("heading", { name: "Plan de l’article" }).click();
+  const section = page.getByRole("button", { name: "4 Limitations page 3" });
+  await expect(section).toBeVisible();
   const notice = page.getByRole("region", { name: "Poser des questions sur l’article" });
   await expect(notice).toContainText("Taille");
   await expect(notice).toContainText("huggingface.co");
@@ -112,6 +138,9 @@ test("the model is offered with its size and source, then the question field tak
   await notice.getByRole("button", { name: "Télécharger le modèle" }).click();
   await page.waitForTimeout(2000);
   await expect(question(page)).toBeFocused();
+  // What was open below stays open.
+  await expect(section).toBeVisible();
+  expect(outlines).toHaveLength(1);
 });
 
 test("a French question brings English passages, and the chosen one is outlined", async ({

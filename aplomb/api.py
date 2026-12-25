@@ -346,6 +346,8 @@ def article_pdf(article_id: RowId, request: Request) -> FileResponse:
     return FileResponse(
         _library(request).pdf(article_id),
         media_type="application/pdf",
+        # The page reads it with PDF.js. Opened alone, it must not reach another PDF reader.
+        headers={"Content-Disposition": "attachment"},
     )
 
 

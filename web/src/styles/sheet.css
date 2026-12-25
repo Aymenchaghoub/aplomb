@@ -77,6 +77,11 @@
   cursor: default;
 }
 
+.button--quiet[aria-disabled="true"] {
+  color: var(--texte-second);
+  cursor: default;
+}
+
 .reader__sheet {
   min-height: 44px;
   padding: 0 0.5rem;

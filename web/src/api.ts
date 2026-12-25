@@ -69,6 +69,8 @@ export type WritingStatus = {
   state: "refused" | "absent" | "no_model" | "ready";
   model: string;
   enabled: boolean;
+  /** False if the address was set to another machine: the texts are sent there. */
+  is_local: boolean;
 };
 
 /** Where a claim comes from. What is not known is absent, never invented. */

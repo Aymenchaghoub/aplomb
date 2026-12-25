@@ -268,9 +268,9 @@ export function AnswerSection(props: Props) {
       {progress && (
         <>
           <p className="answer__note">
-            Compte 30 à 60 secondes, le double si ta machine est occupée. Les passages proches sont
-            déjà plus bas&nbsp;: tu peux lire l’article en attendant. Une autre question arrête
-            cette rédaction.
+            Compte 30 à 60 secondes, parfois deux minutes. Les passages proches sont déjà plus
+            bas&nbsp;: tu peux lire l’article en attendant. Une autre question arrête cette
+            rédaction.
           </p>
           <button
             type="button"
@@ -326,8 +326,10 @@ export function AnswerSection(props: Props) {
         <>
           {!answer && !failure && (
             <p className="answer__note">
-              Expérimental. {status.model} écrit sur ta machine, à partir des passages proches.
-              Compte 30 à 60 secondes sans carte graphique, le double si ta machine est occupée.
+              Expérimental. {status.model} écrit{" "}
+              {status.is_local ? "sur ta machine" : "sur l’autre machine que tu as réglée"}, à
+              partir des passages proches. Compte 30 à 60 secondes sans carte graphique, parfois
+              deux minutes si la machine est occupée.
             </p>
           )}
           <button
@@ -353,8 +355,10 @@ export function WritingSwitch({ writing }: { writing: Writing }) {
         <h2>Rédaction expérimentale</h2>
       </summary>
       <p>
-        Un petit modèle peut écrire une réponse en français à partir des passages proches. Tout
-        reste sur ta machine.
+        Un petit modèle peut écrire une réponse en français à partir des passages proches.{" "}
+        {status.is_local
+          ? "Tout reste sur ta machine."
+          : "Tu as réglé une autre machine : ta question et des passages de l’article y seront envoyés."}
       </p>
       <p>
         Aplomb retire les chiffres absents du passage cité. Il ne contrôle pas le sens&nbsp;: des

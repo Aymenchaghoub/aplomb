@@ -67,9 +67,8 @@ class Library:
         settings.import_dir.mkdir(parents=True)
         with self.db.connect() as connection:
             self.name: str = connection.execute("SELECT name FROM library").fetchone()[0]
-        if self.db.is_new:
-            self._set_aside()
-        self._remove_orphans()
+        self._erase_deleted()
+        self._set_aside()
 
     def close(self) -> None:
         self._lock.close()
@@ -78,20 +77,26 @@ class Library:
         """The name comes from the content, never from arXiv or from the reader."""
         return self.settings.pdf_dir / f"{sha256}.pdf"
 
-    def _set_aside(self) -> None:
-        """PDFs without a database: it was lost or not restored. They are kept, out of the way."""
-        for path in self.settings.pdf_dir.glob("*.pdf"):
-            kept = self.settings.data_dir / "pdf-sans-bibliotheque"
-            kept.mkdir(exist_ok=True)
-            path.replace(kept / path.name)
-            log.warning("PDF without a library, moved to %s", kept.name)
-
-    def _remove_orphans(self) -> None:
+    def _erase_deleted(self) -> None:
+        """A stop between the deletion of an article and the one of its file: finish it."""
         with self.db.connect() as connection:
-            kept = {row[0] for row in connection.execute("SELECT sha256 FROM articles")}
+            for (sha256,) in connection.execute("SELECT sha256 FROM erased").fetchall():
+                self._pdf(sha256).unlink(missing_ok=True)
+            connection.execute("DELETE FROM erased")
+
+    def _set_aside(self) -> None:
+        """PDFs that the database does not know: it was lost, damaged, or an older copy came back.
+
+        They are kept, out of the way. Only the reader deletes an article.
+        """
+        with self.db.connect() as connection:
+            known = {row[0] for row in connection.execute("SELECT sha256 FROM articles")}
         for path in self.settings.pdf_dir.glob("*.pdf"):
-            if path.stem not in kept:
-                path.unlink()
+            if path.stem not in known:
+                kept = self.settings.data_dir / "pdf-sans-bibliotheque"
+                kept.mkdir(exist_ok=True)
+                path.replace(kept / path.name)
+                log.warning("PDF without an article, moved to %s", kept.name)
 
     @contextmanager
     def _row(self, article_id: int) -> Iterator[tuple[sqlite3.Connection, sqlite3.Row]]:
@@ -182,6 +187,7 @@ class Library:
                         for p in reading.passages
                     ),
                 )
+                connection.execute("DELETE FROM erased WHERE sha256 = ?", (sha256,))
                 os.replace(pdf, target)
         except BaseException:
             if is_new_file:
@@ -359,9 +365,13 @@ class Library:
                 shared = connection.execute(
                     "SELECT 1 FROM articles WHERE sha256 = ?", (row["sha256"],)
                 ).fetchone()
-            # A crash here leaves a file without article: it is removed at the next start.
+                if not shared:
+                    connection.execute("INSERT OR IGNORE INTO erased VALUES (?)", (row["sha256"],))
+            # A crash here leaves a file without article: it is erased at the next start.
             if not shared:
                 self._pdf(row["sha256"]).unlink(missing_ok=True)
+                with self.db.connect() as connection:
+                    connection.execute("DELETE FROM erased WHERE sha256 = ?", (row["sha256"],))
 
     def remember_page(self, article_id: int, page: int) -> dict:
         with self._row(article_id) as (connection, row):

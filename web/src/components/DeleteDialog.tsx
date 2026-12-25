@@ -48,9 +48,9 @@ export function DeleteDialog({
     >
       <h2 id="delete-title">Supprimer cet article&nbsp;?</h2>
       <p id="delete-text">
-        <strong lang="en">{article.title}</strong>, version {article.version}. Son PDF, ses passages
-        et ta page de lecture seront effacés de cette machine. Tu pourras l’importer de nouveau
-        depuis arXiv.
+        <strong lang="en">{article.title}</strong>, version {article.version}. Son PDF, ses
+        passages, tes questions, leurs réponses rédigées et ta page de lecture seront effacés de
+        cette machine. Tu pourras l’importer de nouveau tant qu’arXiv propose cette version.
       </p>
       {failure && <Failure failure={failure} />}
       <div className="dialog__actions">

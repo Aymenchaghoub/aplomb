@@ -35,9 +35,7 @@ export function Outline({ articleId, target, onChoose }: Props) {
           <li key={passage.id}>
             <button
               type="button"
-              aria-current={
-                target?.kind === "near" && target.passage.id === passage.id ? "true" : undefined
-              }
+              aria-current={target?.passage === passage ? "true" : undefined}
               onClick={() => onChoose({ kind: "near", passage })}
             >
               <span lang="en">{title}</span>

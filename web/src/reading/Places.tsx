@@ -33,7 +33,6 @@ export function Places({ articleId, target, onChoose }: Props) {
   const id = useId();
   const [draft, setDraft] = useState("");
   const [found, setFound] = useState<Found | null>(null);
-  const [chosen, setChosen] = useState<number | null>(null);
   const [failure, setFailure] = useState<FailureData | null>(null);
   const request = useRef<AbortController | null>(null);
 
@@ -46,7 +45,6 @@ export function Places({ articleId, target, onChoose }: Props) {
     request.current = mine;
     setFailure(null);
     setFound(null);
-    setChosen(null);
     try {
       const places = await api.places(articleId, draft, mine.signal);
       if (!mine.signal.aborted) setFound(places);
@@ -90,11 +88,8 @@ export function Places({ articleId, target, onChoose }: Props) {
               <button
                 type="button"
                 className="passage"
-                aria-current={target !== null && chosen === rank ? "true" : undefined}
-                onClick={() => {
-                  setChosen(rank);
-                  onChoose(targetOf(place));
-                }}
+                aria-current={target?.passage === place.passage ? "true" : undefined}
+                onClick={() => onChoose(targetOf(place))}
               >
                 <span className="passage__place">
                   Page {place.passage.page}

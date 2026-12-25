@@ -11,6 +11,7 @@ import sqlite3
 import threading
 import time
 from collections.abc import Iterator
+from dataclasses import replace
 
 import pytest
 
@@ -80,7 +81,7 @@ class TestAvailability:
     def test_it_is_off_until_the_reader_turns_it_on(self, app, ollama):
         article = app.run("2401.00001")["article_id"]
         status = app.http.get("/api/writing").json()
-        assert status == {"state": "ready", "model": MODEL, "enabled": False}
+        assert status == {"state": "ready", "model": MODEL, "enabled": False, "is_local": True}
         body = {"question": LIMITS, "passage_ids": [1]}
         assert app.http.post(f"/api/articles/{article}/answers", json=body).status_code == 400
         assert ollama.requests == []
@@ -107,6 +108,12 @@ class TestAvailability:
         with pytest.raises(Exception, match="ne répond pas"):
             writer.write("", "", {}, threading.Event())
         assert ollama.requests == []
+
+    def test_a_remote_address_allowed_on_purpose_is_said(self, settings, arxiv, hub, ollama):
+        away = replace(settings, ollama="http://192.168.1.4:11434", remote_writing=True)
+        with running(away, arxiv, hub, ollama) as app:
+            status = app.http.get("/api/writing").json()
+        assert (status["state"], status["is_local"]) == ("ready", False)
 
 
 class TestAnswer:
@@ -204,6 +211,12 @@ class TestAnswer:
         job = finish(app, start(app, article))
         assert job["state"] == "failed"
         assert job["error"]["message"] == "Le modèle de rédaction ne répond pas."
+
+    def test_a_model_too_slow_is_not_a_model_away(self, app, article, ollama):
+        ollama.is_slow = True
+        job = finish(app, start(app, article))
+        assert job["state"] == "failed"
+        assert "trop lent" in job["error"]["message"]
 
     def test_only_passages_of_the_article_are_accepted(self, app, article, ollama):
         body = {"question": LIMITS, "passage_ids": [999999]}
@@ -320,6 +333,7 @@ class TestKept:
             written(former, article)
             assert self.kept(former, article) is not None
         connection = sqlite3.connect(settings.data_dir / "aplomb.sqlite3")
+        connection.execute("DROP TABLE erased")
         connection.execute("PRAGMA user_version = 7")  # before the correction of the control
         connection.close()
         with running(settings, arxiv, hub, ollama) as updated:

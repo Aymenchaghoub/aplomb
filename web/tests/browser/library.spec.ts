@@ -82,6 +82,7 @@ test("deletion asks first, then erases the article", async ({ page }) => {
   await page.getByRole("button", { name: "Supprimer" }).click();
   const dialog = page.getByRole("dialog", { name: "Supprimer cet article ?" });
   await expect(dialog).toContainText("Invented Study 57");
+  await expect(dialog).toContainText("tes questions, leurs réponses rédigées");
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
   await expect(slabs(page)).toHaveCount(1);
