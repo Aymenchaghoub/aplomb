@@ -11,8 +11,6 @@ from pathlib import Path
 
 from evaluation.recherche import HERE, RESULTS, find, passages_of
 
-ANNOTATED = HERE / "bibliographies.json"
-
 
 def expected(article: dict, passages: list[dict]) -> tuple[set[int], set[int]]:
     """The places of the references, and the places a reader could sort either way."""
@@ -48,14 +46,15 @@ def compare(article: dict, passages: list[dict]) -> dict:
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--pdf", type=Path, required=True)
+    parser.add_argument("--annotated", type=Path, default=HERE / "bibliographies-2.json")
     options = parser.parse_args()
-    data = json.loads(ANNOTATED.read_text(encoding="utf-8"))
+    data = json.loads(options.annotated.read_text(encoding="utf-8"))
     results = {
         article["id"]: compare(article, passages_of(article, options.pdf))
         for article in data["articles"]
     }
     print(json.dumps(results, ensure_ascii=False, indent=1))
-    (RESULTS / "bibliographies.json").write_text(
+    (RESULTS / options.annotated.name).write_text(
         json.dumps(results, ensure_ascii=False, indent=1) + "\n", encoding="utf-8"
     )
 

@@ -84,6 +84,19 @@ Ajouté le 25 décembre 2026, avant toute mesure sur ces articles.
   2. Au moins 90 % des passages de référence sont reconnus dans les deux articles sans titre.
   3. La recherche ne trouve pas moins de questions dans les 5 premiers, et la réponse n'est pas plus lente de plus de 20 %.
 
+**Seconde mesure, règle écrite le 25 décembre 2026 avant toute lecture par le nouveau code.** La première mesure a échoué sur le point 1 : cinq passages de *A Massive Pulsar* ont été écartés à tort (une note de tableau, la suite d'une légende et des remerciements). La correction a été faite en voyant ces passages : les cinq articles ne prouvent donc plus rien. La même règle est appliquée une seule fois à six autres articles jamais utilisés, avec 24 questions sur les quatre premiers :
+
+| Article | Version | Bibliographie | Empreinte SHA-256 du PDF |
+|---|---|---|---|
+| Loophole-free violation of a Bell inequality | `1508.05949v1` | Sans titre | `c4acd5fca880cdc64fd3273f6d80e0c7d3055954b4522f1aa89111891f212d06` |
+| GW170817 | `1710.05832v1` | Sans titre, suivie d'une longue liste d'auteurs | `0fcadae9d35e72c6c903ce6466e105e6ea84358397384a88471080acfbd2d024` |
+| A variational eigenvalue solver on a quantum processor | `1304.3061v1` | Sans titre, avec une annexe | `9a931faa3adedab5bb3a28440354ff8ba796ee62dd0086956afaac6c3e270694` |
+| Electric Field Effect in Atomically Thin Carbon Films | `cond-mat/0410550v1` | Sans titre | `eae1b7c8c60ca6ef036aff539b8ea91f21d3129ecae8ce70f3f89c44a95d69f7` |
+| RoBERTa | `1907.11692v1` | Titrée, auteur-année, suivie d'une annexe | `76a3872d244793563a5b000b818cbaf0ca8972ab1145d32be474c05b2a8f3070` |
+| Mask R-CNN | `1703.06870v3` | Titrée, après les annexes | `b595a882b763d55d933543131f32a2c4b6f41d0818d418ef46a2b66f946b67a8` |
+
+Le point 2 porte sur les quatre articles sans titre, comptés ensemble. Si la règle échoue encore, la reconnaissance par la forme n'entre pas dans l'application.
+
 ## Étape 6 : rédaction
 
 - Les mêmes 15 questions, avec rédaction.
