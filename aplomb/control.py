@@ -18,10 +18,36 @@ NOT_IN_PASSAGE = "Un chiffre n’a pas pu être contrôlé : lis-le directement 
 
 # How a French sentence names what a table abbreviates.
 _ALIASES = {
-    "ende": ("anglaisallemand", "anglaisversallemand", "anglaisverslallemand", "enversde"),
-    "enfr": ("anglaisfrancais", "anglaisversfrancais", "anglaisverslefrancais", "enversfr"),
-    "deen": ("allemandanglais", "allemandversanglais", "allemandverslanglais"),
-    "fren": ("francaisanglais", "francaisversanglais", "francaisverslanglais"),
+    "ende": (
+        "anglaisallemand",
+        "anglaisversallemand",
+        "anglaisverslallemand",
+        "enversde",
+        "englishtogerman",
+        "englishgerman",
+    ),
+    "enfr": (
+        "anglaisfrancais",
+        "anglaisversfrancais",
+        "anglaisverslefrancais",
+        "enversfr",
+        "englishtofrench",
+        "englishfrench",
+    ),
+    "deen": (
+        "allemandanglais",
+        "allemandversanglais",
+        "allemandverslanglais",
+        "germantoenglish",
+        "germanenglish",
+    ),
+    "fren": (
+        "francaisanglais",
+        "francaisversanglais",
+        "francaisverslanglais",
+        "frenchtoenglish",
+        "frenchenglish",
+    ),
 }
 
 
@@ -107,6 +133,8 @@ def _check(claim: Claim, sentence: str, passage: dict, question: str) -> Checked
         result = _check_table(claim, sentence, values, passage)
     else:
         result = _check_text(claim, sentence, values, passage)
+    if result.status == "table":
+        del provenance["section"]  # a table is printed where there is room for it
     result.provenance = {**result.provenance, **provenance}
     result.figures = [{"start": f.start, "end": f.end} for f in values]
     return result
@@ -386,3 +414,104 @@ def _check_others(
             for value, unit in known
         ):
             raise Withdrawn(f"« {figure.text} » n’est ni dans la case, ni dans la légende")
+
+
+# Two values for the same thing
+
+
+_MEASURES = ("bleu", "accuracy", "f1", "perplexity", "rouge", "error rate", "elo", "wer", "score")
+# A sentence that adds one of these conditions is not about the cell, unless the table says it too.
+_CONDITIONS = ("ensemble", "without", "dev", "development", "validation", "single", "average")
+
+
+def other_value(claim: Claim, passage: dict, article: list[dict]) -> dict | None:
+    """Another value printed in the text for the cell of a claim that was found in its table.
+
+    Only a sentence that names the same model, the same measure and the same condition counts, and
+    writes « <measure> of <value> ». Nothing found does not prove that the article never differs.
+    """
+    table = passage["table"]
+    row, column = _row(claim, table), _column(claim, table)
+    header = table["columns"][column]
+    cell = next(c for c in row["cells"] if c["column"] == column)
+    known = figures(cell["text"], "en")[0]
+    for other in article:
+        if other["table"] or other["kind"] == "reference" or other["problem"]:
+            continue
+        for start, sentence in _sentences(other["text"]):
+            if not _is_about(sentence, row, header, table, passage["text"]):
+                continue
+            figure = _measured(sentence, header, table, passage["text"])
+            if figure is None or figure.value == known.value or figure.unit not in ("", known.unit):
+                continue
+            place = Figure(
+                figure.value, figure.unit, start + figure.start, start + figure.end, figure.text
+            )
+            if _doubtful_at(place, other):
+                continue
+            return {"passage": other, "value": figure.text, "rects": _rects_of([place], other)}
+    return None
+
+
+def _sentences(text: str) -> list[tuple[int, str]]:
+    starts = [0, *(m.end() for m in re.finditer(r"[.!?]\s+(?=[A-Z])", text)), len(text)]
+    return [(a, text[a:b]) for a, b in zip(starts, starts[1:], strict=False)]
+
+
+def _words(text: str) -> set[str]:
+    return {squash(word) for word in re.findall(r"\w+", re.sub(r"\[[\d,\s]+\]", "", text))} - {""}
+
+
+def _is_about(sentence: str, row: dict, header: dict, table: dict, caption: str) -> bool:
+    said, own = _words(sentence), _words(row["label"])
+    others = [_words(other["label"]) for other in table["rows"] if other is not row]
+    distinctive = {word for word in own if not any(word in words for words in others)}
+    if not distinctive or not distinctive <= said:
+        return False
+    if not own <= said and "our" not in said:
+        return False
+    if not _is_said(_plain(header["name"]), sentence.lower(), ""):
+        return False
+    text = sentence.lower()
+    for other in table["columns"]:
+        name = _plain(other["name"])
+        if name != _plain(header["name"]) and _is_said(name, text, ""):
+            return False
+    for other in table["rows"]:
+        plain = _plain(other["label"])
+        if other is not row and plain not in _plain(row["label"]) and _is_said(plain, text, ""):
+            return False
+    given = _words(f"{caption} {row['label']}")
+    before_value = _words(sentence[: _end_of_value(sentence)])
+    return not any(word in before_value and word not in given for word in _CONDITIONS)
+
+
+def _measure_of(header: dict, table: dict, caption: str) -> str | None:
+    """Named by the header. The caption speaks for all the columns only when they have no group."""
+    names_given = f"{header['group'] or ''} {header['name']}".lower()
+    has_groups = any(column["group"] for column in table["columns"])
+    for text in (names_given, "" if has_groups else caption.lower()):
+        for measure in _MEASURES:
+            if re.search(rf"\b{measure}\b", text):
+                return measure
+    return None
+
+
+def _end_of_value(sentence: str) -> int:
+    found = [figure.end for figure in figures(sentence, "en") if figure.kind == "value"]
+    return found[0] if found else len(sentence)
+
+
+def _measured(sentence: str, header: dict, table: dict, caption: str) -> Figure | None:
+    """The one value written right after the name of the measure."""
+    measure = _measure_of(header, table, caption)
+    if measure is None:
+        return None
+    ends = [
+        match.end()
+        for match in re.finditer(
+            rf"\b{measure}(?:\s+scores?)?\s+(?:of|is|was|reaches|=)\s+", sentence, re.I
+        )
+    ]
+    found = [f for f in figures(sentence, "en") if f.kind == "value" and f.start in ends]
+    return found[0] if len(found) == 1 else None

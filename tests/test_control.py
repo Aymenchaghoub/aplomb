@@ -9,7 +9,7 @@ from __future__ import annotations
 import pymupdf
 import pytest
 
-from aplomb.control import NOT_IN_PASSAGE, NOT_IN_TABLE, Claim, check
+from aplomb.control import NOT_IN_PASSAGE, NOT_IN_TABLE, Claim, check, other_value
 from aplomb.pdf.passages import read_passages
 from tests.support.pages import SIZE, Page
 
@@ -277,3 +277,55 @@ class TestSentence:
     def test_a_passage_that_was_not_given(self, passage: int):
         claim = Claim("Alder est rapide.", passage)
         assert check(claim, text_page(TestText.TEXT)).status == "withdrawn"
+
+
+class TestTwoValues:
+    """The case of the protocol: 41.8 in table 2, 41.0 in the text, for the same model."""
+
+    CLAIM = Claim("Il obtient 41,8.", 1, row="Transformer (big)", column="EN-FR", value="41,8")
+
+    def other(self, sentence: str, claim: Claim = CLAIM) -> str | None:
+        (table,) = table_page()
+        found = other_value(claim, table, [table, *text_page(sentence)])
+        return found and found["value"]
+
+    def test_the_same_model_measure_and_condition(self):
+        sentence = (
+            "On English-to-French, our big model achieves a BLEU score of 41.0 at a low cost."
+        )
+        assert self.other(sentence) == "41.0"
+
+    @pytest.mark.parametrize(
+        "sentence",
+        [
+            "On English-to-French, our big model achieves a BLEU score of 41.8 at a low cost.",
+            "On English-to-German, our big model achieves a BLEU score of 28.0 at a low cost.",
+            "On English-to-French, our base model achieves a BLEU score of 41.0 at a low cost.",
+            "On English-to-French, an ensemble of our big model has a BLEU score of 42.0 here.",
+            "On English-to-French, our big model trains in 12 hours, for a BLEU score near it.",
+            "On English-to-French, our big model and ByteNet reach a BLEU score of 41.0 here.",
+            "On English-to-French, the big model of others has a BLEU score of 41.0 in here.",
+        ],
+    )
+    def test_anything_else_is_not_another_value(self, sentence: str):
+        assert self.other(sentence) is None
+
+    def test_a_cost_is_never_compared_with_a_score(self):
+        page = Page()
+        page.write(100, 140, "Table 2: BLEU scores.")
+        page.rule(150)
+        page.write(220, 164, "BLEU")
+        page.write(300, 164, "Cost")
+        page.rule(167, 215, 260)
+        page.rule(167, 295, 340)
+        page.row(178, "Model", "EN-FR", "EN-FR")
+        page.rule(183)
+        page.row(197, "Transformer (base)", "38.1", "3.3")
+        page.row(211, "Transformer (big)", "41.8", "2.3")
+        page.rule(216)
+        (table,) = [passage for passage in passages_of(page) if passage["table"]]
+        assert [c["group"] for c in table["table"]["columns"]] == ["BLEU", "Cost"]
+        text = text_page("On English-to-French, our big model achieves a BLEU score of 41.0 now.")
+        for group, other in (("BLEU", True), ("Cost", False)):
+            claim = Claim("", 1, row="Transformer (big)", column="EN-FR", group=group)
+            assert bool(other_value(claim, table, text)) is other
