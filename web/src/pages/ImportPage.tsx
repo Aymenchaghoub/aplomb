@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { api, type Failure as FailureData, failureOf, type ImportJob } from "../api";
 import { Failure } from "../components/Failure";
 import { ImportForm } from "../components/ImportForm";
+import { Plumb } from "../components/Plumb";
 import { Shell } from "../components/Shell";
 import { Link, navigate } from "../router";
 
@@ -107,43 +108,46 @@ function Refused({ job, failure }: { job: ImportJob | null; failure: FailureData
 
   const retry = failure.code === "arxiv_unreachable" || failure.code === "no_import";
   return (
-    <section className="message">
-      <h1 tabIndex={-1}>{TITLES[failure.code] ?? "L’import a échoué"}</h1>
-      <Failure failure={again ?? failure} />
-      {failure.comment && (
-        <p>
-          Commentaire des auteurs, cité tel quel&nbsp;: <q lang="en">{failure.comment}</q>
-        </p>
-      )}
-      {failure.arxiv_id && !!failure.other_versions?.length && (
-        <div className="versions">
-          <p>Aplomb n’en choisit pas une autre à ta place. Versions disponibles&nbsp;:</p>
-          <ul>
-            {failure.other_versions.map((version) => (
-              <li key={version}>
-                <button
-                  type="button"
-                  className="button button--quiet"
-                  onClick={() => restart(`${failure.arxiv_id}v${version}`)}
-                >
-                  Importer la version {version}
-                </button>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-      {retry && job && (
-        <button
-          type="button"
-          className="button button--main"
-          onClick={() => restart(job.reference)}
-        >
-          Réessayer
-        </button>
-      )}
-      <ImportForm initial={retry ? "" : (job?.reference ?? "")} />
-    </section>
+    <div className="hung">
+      <section className="message">
+        <h1 tabIndex={-1}>{TITLES[failure.code] ?? "L’import a échoué"}</h1>
+        <Failure failure={again ?? failure} />
+        {failure.comment && (
+          <p>
+            Commentaire des auteurs, cité tel quel&nbsp;: <q lang="en">{failure.comment}</q>
+          </p>
+        )}
+        {failure.arxiv_id && !!failure.other_versions?.length && (
+          <div className="versions">
+            <p>Aplomb n’en choisit pas une autre à ta place. Versions disponibles&nbsp;:</p>
+            <ul>
+              {failure.other_versions.map((version) => (
+                <li key={version}>
+                  <button
+                    type="button"
+                    className="button button--quiet"
+                    onClick={() => restart(`${failure.arxiv_id}v${version}`)}
+                  >
+                    Importer la version {version}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+        {retry && job && (
+          <button
+            type="button"
+            className="button button--main"
+            onClick={() => restart(job.reference)}
+          >
+            Réessayer
+          </button>
+        )}
+        <ImportForm initial={retry ? "" : (job?.reference ?? "")} />
+      </section>
+      <Plumb isEmpty />
+    </div>
   );
 }
 
