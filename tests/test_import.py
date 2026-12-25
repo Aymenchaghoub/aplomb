@@ -28,6 +28,8 @@ def test_an_imported_article_can_be_opened(app: App, arxiv: FakeArxiv):
     assert (article["arxiv_id"], article["version"], article["page_count"]) == ("2401.00001", 1, 3)
     pdf = app.http.get(f"/api/articles/{article['id']}/pdf")
     assert pdf.headers["content-type"] == "application/pdf"
+    # Opened alone, it is a download: the reader of the browser never parses it.
+    assert pdf.headers["content-disposition"] == "attachment"
     assert pdf.content == arxiv.papers["2401.00001"].pdf
     assert hashlib.sha256(pdf.content).hexdigest() == article["sha256"]
 
@@ -353,6 +355,24 @@ def test_the_pdfs_of_a_lost_database_are_kept(settings, arxiv: FakeArxiv):
     assert kept.read_bytes() == content
 
 
+@pytest.mark.parametrize("damage", ["empty", "older"])
+def test_the_pdfs_missing_from_the_database_are_kept(settings, arxiv: FakeArxiv, damage: str):
+    """A copy cut short, or a former database restored without its PDFs."""
+    with running(settings, arxiv):
+        pass
+    database = settings.data_dir / "aplomb.sqlite3"
+    former = b"" if damage == "empty" else database.read_bytes()
+    with running(settings, arxiv) as app:
+        app.run("2401.00001")
+        (pdf,) = app.files()
+        content = pdf.read_bytes()
+    database.write_bytes(former)
+    with running(settings, arxiv) as app:
+        assert app.articles() == app.files() == []
+    (kept,) = settings.data_dir.glob("pdf-*/*.pdf")
+    assert kept.read_bytes() == content
+
+
 def test_a_page_of_another_library_is_refused(settings, tmp_path, arxiv: FakeArxiv):
     """Same address, same numbers: an old tab must not delete the article of another library."""
     with running(settings, arxiv) as app:
@@ -378,6 +398,37 @@ def test_files_of_an_interrupted_import_are_removed(settings, arxiv: FakeArxiv):
 
 
 class TestDelete:
+    def test_a_crash_does_not_keep_the_pdf(self, settings, arxiv: FakeArxiv, monkeypatch):
+        """The article has left the database, and Aplomb stops before it erases the file."""
+        with running(settings, arxiv) as app:
+            article_id = app.run("2401.00001")["article_id"]
+            with monkeypatch.context() as patch:
+
+                def crash(path: Path, **options) -> None:
+                    raise OSError("stopped")
+
+                patch.setattr(Path, "unlink", crash)
+                with pytest.raises(OSError, match="stopped"):
+                    app.http.delete(f"/api/articles/{article_id}")
+            assert app.articles() == []
+            assert app.files()
+        with running(settings, arxiv):
+            assert list(settings.data_dir.rglob("*.pdf")) == []
+
+    def test_an_article_imported_again_after_a_crash_is_kept(
+        self, settings, arxiv: FakeArxiv, monkeypatch
+    ):
+        with running(settings, arxiv) as app:
+            article_id = app.run("2401.00001")["article_id"]
+            with monkeypatch.context() as patch:
+                patch.setattr(Path, "unlink", lambda path, **options: 1 / 0)
+                with pytest.raises(ZeroDivisionError):
+                    app.http.delete(f"/api/articles/{article_id}")
+            app.run("2401.00001")
+        with running(settings, arxiv) as app:
+            (article,) = app.articles()
+            assert app.http.get(f"/api/articles/{article['id']}/pdf").status_code == 200
+
     def test_everything_is_erased(self, app: App):
         article_id = app.run("2401.00001")["article_id"]
         assert app.http.delete(f"/api/articles/{article_id}").status_code == 204

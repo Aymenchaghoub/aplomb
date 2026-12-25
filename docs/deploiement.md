@@ -44,6 +44,8 @@ Tous ont une valeur par défaut. Ils se donnent par des variables d'environnemen
 
 Tout est dans le dossier `data/aplomb/`. Arrête Aplomb, puis copie le dossier entier : base SQLite, PDF et modèles de recherche.
 
+Si la base est perdue, abîmée ou plus ancienne que les PDF, Aplomb n'efface pas les PDF qu'elle ne connaît pas : il les déplace dans `data/aplomb/pdf-sans-bibliotheque/`. Ils n'apparaissent plus dans la bibliothèque. À toi de les garder ou de les supprimer.
+
 Le sous-dossier `models/` peut être laissé de côté : Aplomb propose de le télécharger de nouveau.
 
 ## Sur un serveur, pour plusieurs personnes
