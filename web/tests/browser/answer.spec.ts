@@ -199,9 +199,7 @@ async function writeSlowly(page: Page) {
   );
   await page.getByRole("button", { name: "Rédiger une réponse" }).click();
   const { id } = await (await started).json();
-  await expect(
-    page.getByText("Compte 30 à 60 secondes, le double si ta machine est occupée."),
-  ).toBeVisible();
+  await expect(page.getByText("Compte 30 à 60 secondes, parfois deux minutes.")).toBeVisible();
   return `/api/answers/${id}`;
 }
 

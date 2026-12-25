@@ -24,7 +24,18 @@ export function App() {
     if (previous.current === path) return;
     previous.current = path;
     window.scrollTo(0, 0);
-    document.querySelector<HTMLElement>("h1")?.focus({ preventScroll: true });
+    const start = () => {
+      const title = document.querySelector<HTMLElement>("h1");
+      title?.focus({ preventScroll: true });
+      return title !== null;
+    };
+    if (start()) return;
+    // An article or an import has no title before its first answer.
+    const arrival = new MutationObserver(() => {
+      if (document.activeElement !== document.body || start()) arrival.disconnect();
+    });
+    arrival.observe(document.body, { childList: true, subtree: true });
+    return () => arrival.disconnect();
   }, [path]);
   return page(path);
 }

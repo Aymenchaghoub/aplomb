@@ -119,18 +119,8 @@ export function AskPanel({ article, target, isPlaced, onChoose, onUnfold }: Prop
     }
   }
 
-  if (!encoder.isReady)
-    return (
-      <>
-        <EncoderNotice encoder={encoder} />
-        <Outline articleId={articleId} target={target} onChoose={onChoose} />
-        <Places articleId={articleId} target={target} onChoose={onChoose} />
-        <Glossary />
-      </>
-    );
-
   const former = asked.filter((question) => question.text !== found?.question).slice(0, 6);
-  return (
+  const questions = (
     <>
       <form className="ask" onSubmit={submit}>
         <label htmlFor={id}>Ta question sur cet article</label>
@@ -221,6 +211,9 @@ export function AskPanel({ article, target, isPlaced, onChoose, onUnfold }: Prop
       {former.length > 0 && (
         <section className="marks" aria-labelledby={`${id}-former`}>
           <h2 id={`${id}-former`}>Tes dernières questions</h2>
+          <p className="marks__note">
+            «&nbsp;Oublier&nbsp;» efface la question et sa réponse rédigée.
+          </p>
           <ul>
             {former.map((question) => (
               <li key={question.id}>
@@ -240,10 +233,16 @@ export function AskPanel({ article, target, isPlaced, onChoose, onUnfold }: Prop
           </ul>
         </section>
       )}
+    </>
+  );
+  // The tools below need no model: they stay in place when the notice gives way to the questions.
+  return (
+    <>
+      {encoder.isReady ? questions : <EncoderNotice encoder={encoder} />}
       <Outline articleId={articleId} target={target} onChoose={onChoose} />
       <Places articleId={articleId} target={target} onChoose={onChoose} />
       <Glossary />
-      <WritingSwitch writing={writing} />
+      {encoder.isReady && <WritingSwitch writing={writing} />}
     </>
   );
 }

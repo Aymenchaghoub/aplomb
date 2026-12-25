@@ -48,6 +48,8 @@ function depth(job: ImportJob): number {
 }
 
 function Progress({ job, onCancel }: { job: ImportJob; onCancel: () => void }) {
+  const [isAsked, setIsAsked] = useState(false);
+  const isSaving = job.state === "saving";
   const pages = job.state === "reading" ? Math.min(job.done, 60) : 0;
   return (
     <section className="importing">
@@ -59,11 +61,22 @@ function Progress({ job, onCancel }: { job: ImportJob; onCancel: () => void }) {
             : job.reference}
         </p>
         <p role="status">{describe(job)}</p>
-        <button type="button" className="button button--quiet" onClick={onCancel}>
-          Annuler l’import
+        <button
+          type="button"
+          className="button button--quiet"
+          aria-disabled={isAsked || isSaving}
+          onClick={() => {
+            if (isAsked || isSaving) return;
+            setIsAsked(true);
+            onCancel();
+          }}
+        >
+          {isAsked && !isSaving ? "Annulation en cours…" : "Annuler l’import"}
         </button>
         <p className="importing__note">
-          Rien n’est enregistré tant que la lecture n’est pas finie.
+          {isSaving
+            ? "La lecture est finie : il est trop tard pour annuler. Tu pourras supprimer l’article."
+            : "Rien n’est enregistré tant que la lecture n’est pas finie."}
         </p>
       </div>
       <div className="plumbline" aria-hidden="true" style={{ "--depth": depth(job) }}>

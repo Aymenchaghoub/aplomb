@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 
 async function importArticle(page: Page, reference: string) {
@@ -116,6 +117,31 @@ test("a withdrawn version offers the others without choosing", async ({ page }) 
   await expect(page.getByText("Withdrawn: invented.")).toBeVisible();
   await page.getByRole("button", { name: "Importer la version 1" }).click();
   await expect(page).toHaveURL(/\/article\/\d+$/);
+});
+
+test("a cancellation shows at once, and is no longer offered while saving", async ({ page }) => {
+  let state = "identity";
+  await page.route("**/api/imports/*", async (route) => {
+    if (route.request().method() === "DELETE") return route.fulfill({ json: {} });
+    const job = { id: "1", reference: "2401.00001", state, title: null, version: null };
+    const rest = { done: 0, total: null, article_id: null, already_present: false, error: null };
+    await route.fulfill({ json: { ...job, ...rest } });
+  });
+  await page.goto("/import/1");
+  await page.getByRole("button", { name: "Annuler l’import" }).click();
+  const asked = page.getByRole("button", { name: "Annulation en cours…" });
+  await expect(asked).toBeFocused();
+  await expect(asked).toHaveAttribute("aria-disabled", "true");
+  await expect(page.getByText("Rien n’est enregistré")).toBeVisible();
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  expect(violations.map((v) => `${v.id}: ${v.nodes[0]?.html}`)).toEqual([]);
+  state = "saving";
+  await expect(page.getByText("il est trop tard pour annuler")).toBeVisible();
+  await expect(page.getByText("Rien n’est enregistré")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Annuler l’import" })).toHaveAttribute(
+    "aria-disabled",
+    "true",
+  );
 });
 
 test("an import can be cancelled while it runs", async ({ page }) => {
