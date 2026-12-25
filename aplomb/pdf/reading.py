@@ -1,15 +1,16 @@
 """Read a PDF in a child process.
 
 A PDF comes from the network and is parsed by native code. The child process can crash, hang or be
-cancelled without taking the application down, and it never opens a network connection.
+cancelled without taking the application down. It can only read this PDF and answer (confinement).
 """
 
 from __future__ import annotations
 
+import codecs
 import json
+import logging
 import queue
 import re
-import resource
 import subprocess
 import sys
 import threading
@@ -21,8 +22,12 @@ from pathlib import Path
 import pymupdf
 
 from aplomb.errors import AplombError, Cancelled
+from aplomb.pdf.confinement import confine, limit
 from aplomb.pdf.passages import read_passages
 
+log = logging.getLogger("aplomb.reading")
+# Far more than the reading of an article, about 1 MB: a hostile answer must not fill the memory.
+MAX_ANSWER = 64 * 1024**2
 # Fewer readable characters than this per page on average: the PDF is made of images.
 MIN_CHARS_PER_PAGE = 100
 # arXiv prints « arXiv:1706.03762v7  [cs.CL]  2 Aug 2023 » in the margin of the first page.
@@ -79,14 +84,16 @@ def _stamp(pdf: pymupdf.Document) -> str | None:
     return f"{match['id']}v{match['version']}" if match else None
 
 
-def _child(path: str, max_pages: int, memory: int) -> None:
+def _child(path: str, max_pages: int, memory: int, seconds: int) -> None:
     """One JSON object per line on the standard output: progress, then the result."""
-    # The parser of a hostile PDF may ask for any amount of memory.
-    resource.setrlimit(resource.RLIMIT_AS, (memory, memory))
 
     def send(**message) -> None:
         print(json.dumps(message), flush=True)
 
+    codecs.lookup("raw_unicode_escape")  # PyMuPDF loads it late, when files are out of reach
+    limit(memory, seconds)
+    if missing := confine(Path(path)):
+        send(unconfined=missing)
     if max_pages == 0:  # only the stamp
         pymupdf.TOOLS.mupdf_display_errors(False)
         with pymupdf.open(path, filetype="pdf") as pdf:
@@ -98,24 +105,28 @@ def _child(path: str, max_pages: int, memory: int) -> None:
         send(refused=[error.code, error.message])
 
 
-def _command(path: Path, max_pages: int, memory: int) -> dict:
+def _command(path: Path, max_pages: int, memory: int, timeout: float) -> dict:
     command = [sys.executable, "-m", "aplomb.pdf.reading", str(path.resolve())]
     return {
-        "args": [*command, str(max_pages), str(memory)],
+        "args": [*command, str(max_pages), str(memory), str(int(timeout) + 10)],
         "stdin": subprocess.DEVNULL,
         "stdout": subprocess.PIPE,
         "stderr": subprocess.DEVNULL,
         "cwd": Path(__file__).parents[2],
-        "env": {"PYTHONPATH": str(Path(__file__).parents[2]), "PYTHONUTF8": "1"},
+        "env": {
+            "PYTHONPATH": str(Path(__file__).parents[2]),
+            "PYTHONUTF8": "1",
+            "OPENBLAS_NUM_THREADS": "1",  # one thread only, or the others are not confined
+        },
     }
 
 
 def stamp_in_child(path: Path, memory: int, timeout: float = 20) -> str | None:
     """The identifier printed by arXiv on the first page, if this PDF can be read."""
     try:
-        done = subprocess.run(**_command(path, 0, memory), timeout=timeout, check=True)
-        return json.loads(done.stdout)["stamp"]
-    except (subprocess.SubprocessError, ValueError):
+        done = subprocess.run(**_command(path, 0, memory, timeout), timeout=timeout, check=True)
+        return json.loads(done.stdout.splitlines()[-1])["stamp"]
+    except (subprocess.SubprocessError, ValueError, LookupError):
         return None
 
 
@@ -128,11 +139,13 @@ def read_in_child(
     progress: Callable[[int, int], None],
 ) -> Reading:
     """Read the PDF in another process, killed on timeout and on cancellation."""
-    process = subprocess.Popen(**_command(path, max_pages, memory))
+    process = subprocess.Popen(**_command(path, max_pages, memory, timeout))
     lines: queue.SimpleQueue[bytes | None] = queue.SimpleQueue()
 
     def listen() -> None:
-        for line in process.stdout:
+        left = MAX_ANSWER
+        while left > 0 and (line := process.stdout.readline(left)):
+            left -= len(line)
             lines.put(line)
         lines.put(None)
 
@@ -151,7 +164,13 @@ def read_in_child(
                 continue
             if line is None:
                 raise _refuse("unreadable_pdf", "La lecture de ce PDF a échoué.")
-            message = json.loads(line)
+            try:
+                message = json.loads(line)
+            except ValueError as error:  # cut in the middle by a crash or by the limit
+                raise _refuse("unreadable_pdf", "La lecture de ce PDF a échoué.") from error
+            if "unconfined" in message:
+                log.warning("reading without confinement: %s", ", ".join(message["unconfined"]))
+                continue
             if "result" in message:
                 return Reading(**message["result"])
             if "refused" in message:
@@ -165,4 +184,4 @@ def read_in_child(
 
 
 if __name__ == "__main__":
-    _child(sys.argv[1], int(sys.argv[2]), int(sys.argv[3]))
+    _child(sys.argv[1], *map(int, sys.argv[2:]))
