@@ -347,6 +347,16 @@ nav a[aria-current] {
   }
 }
 
+@media (max-width: 23rem) {
+  .shell__bar {
+    gap: 0.5rem;
+  }
+
+  .shell__bar .button {
+    padding: 0 0.5rem;
+  }
+}
+
 .import-form {
   max-width: 44rem;
 }

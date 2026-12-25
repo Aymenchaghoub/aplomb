@@ -161,6 +161,11 @@ for (const width of [1440, 375, 320]) {
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     );
     expect(overflow).toBe(0);
+    // Nothing leaves the bar for the margin, and the pages are never cut.
+    const cut = await page
+      .locator(".shell__bar, .slab__place")
+      .evaluateAll((parts) => parts.filter((e) => e.scrollWidth > e.clientWidth).length);
+    expect(cut).toBe(0);
   });
 }
 

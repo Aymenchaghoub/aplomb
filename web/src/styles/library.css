@@ -280,12 +280,13 @@
 }
 
 /* No room left for the authors: the search still finds them. */
-@media (max-width: 23rem) {
+@media (max-width: 30rem) {
   .slab__link span:not(.slab__place) {
     display: none;
   }
 
   .slab__link .slab__place {
     grid-column: 1 / -1;
+    white-space: normal; /* the number of pages is always written */
   }
 }

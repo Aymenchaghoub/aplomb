@@ -52,7 +52,7 @@ export function Slab({
           Version {article.version},{" "}
           {article.opened_at
             ? `page ${article.last_page} sur ${article.page_count}`
-            : `${article.page_count} pages, pas encore ouvert`}
+            : `${article.page_count} pages, non lu`}
         </span>
       </Link>
       {article.last_page > 1 && <i className="slab__bookmark" aria-hidden="true" />}
