@@ -149,6 +149,19 @@ Sur les 26 articles lus avant et après, les textes et leur découpage sont iden
 
 **À prendre avec prudence :** la question `graphene-3` a été retirée avant la mesure, car l'article n'y répond pas. Les annotations viennent d'agents d'IA et restent **provisoires, à valider par Aymen**. Détail : [`bibliographies-1.json`](../../evaluation/resultats/bibliographies-1.json), [`bibliographies-2.json`](../../evaluation/resultats/bibliographies-2.json), [`recherche-sans-titre-1.json`](../../evaluation/resultats/recherche-sans-titre-1.json) et [`recherche-sans-titre-2.json`](../../evaluation/resultats/recherche-sans-titre-2.json).
 
+## Une note basse annonce-t-elle un échec ?
+
+Non, pas assez sûrement. L'idée était d'afficher « Ta question est peut-être trop générale » quand même le meilleur passage reçoit une note très basse. La règle était [écrite avant le calcul](protocole-pilote.md), qui porte sur les 128 questions déjà posées dont la réponse est dans l'article.
+
+| Mesure | Résultat | Demandé |
+|---|---|---|
+| Avertissements justes | **4 sur 10** | 80 % |
+| Échecs annoncés | **4 sur 40** | Un sur trois |
+
+**Décision : aucun message n'est ajouté.** Il se tromperait plus souvent qu'il n'aiderait. Les notes disent quelque chose : un échec est noté plus bas qu'une réussite dans 69 % des comparaisons, contre 50 % au hasard. Mais des questions réussies ont des notes très basses, et `ppo-3`, qui échoue, reçoit l'une des plus hautes.
+
+Détail : [`notes.json`](../../evaluation/resultats/notes.json).
+
 ## Ce que la recherche rate encore
 
 Les sept échecs du pilote restent des échecs. Sept autres viennent des nouveaux articles :
