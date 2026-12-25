@@ -52,7 +52,9 @@ Tes articles, tes PDF, tes marque-pages et tes questions restent. Les réponses 
 
 1. **Importe un article.** Colle un identifiant (`1706.03762`), un identifiant avec version (`1706.03762v7`) ou un lien arXiv. L'import prend en général moins d'une minute : arXiv demande d'attendre entre deux requêtes.
 2. **Lis.** Le PDF s'ouvre à la page où tu l'as laissé. La fiche d'identité donne les auteurs, les versions et les éventuels retraits.
-3. **Pose une question en français.** La première fois, Aplomb propose de télécharger ses modèles de recherche : environ 623 Mo, une seule fois. Six questions de départ montrent les sections où lire, d'après les titres de l'article.
+3. **Commence par une question de départ, ou pose la tienne en français.** La première fois, Aplomb propose de télécharger ses modèles de recherche : environ 623 Mo, une seule fois. Six questions de départ montrent les sections où lire, d'après les titres de l'article.
+   ![Pour « Quelles limites les auteurs reconnaissent-ils ? », les deux sections où lire, et la première entourée dans le PDF](docs/captures/commencer.png)
+
 4. **Ouvre un passage.** Aplomb le relit dans la page avant de l'entourer. S'il doute, il ouvre la page sans rien entourer.
 5. **Copie avec la référence.** Le passage part avec sa page et sa référence APA.
 6. **Ouvre une section.** « Plan de l'article » liste les titres reconnus dans le PDF, avec leur page. Il peut en manquer.
@@ -89,7 +91,9 @@ Un exemple où le modèle a répondu juste, ce qui n'est pas le cas le plus cour
 
 ## Limites
 
-- **Recherche.** Sur 48 questions d'essai, un bon passage était parmi les cinq premiers 34 fois. Près d'une question sur trois échoue donc. Sept articles seulement, et des annotations encore provisoires : voir les [résultats](docs/evaluation/resultats-recherche.md). Dans une revue qui imprime ses références sans titre, elles peuvent prendre la place de bons passages.
+Les chiffres viennent d'essais publiés, échecs compris. Le résumé est aussi dans les [notes de version](CHANGELOG.md).
+
+- **Recherche.** Sur 89 questions d'essai, un bon passage était parmi les cinq premiers 69 fois. Près d'une question sur quatre échoue donc, et bien plus dans certains articles. Quatorze articles seulement, et des annotations encore provisoires : voir les [résultats](docs/evaluation/resultats-recherche.md). Dans une revue qui imprime ses références sans titre, elles peuvent prendre la place de bons passages.
 - **Six questions de départ.** Aplomb choisit les sections d'après leurs titres, sans lire leur contenu. Sur 39 essais où l'article répondait, le bon endroit était proposé 32 fois. Une section peut être longue, et certains articles ont des titres qu'Aplomb ne reconnaît pas : il revient alors à la recherche.
 - **Tableaux.** Un tableau sans filets, ou à la structure ambiguë, n'est pas interprété. Aplomb le dit et ouvre la page.
 - **Formules et figures.** Elles se lisent dans le PDF, mais la recherche les ignore.
@@ -99,6 +103,14 @@ Un exemple où le modèle a répondu juste, ce qui n'est pas le cas le plus cour
 - **PDF piégés.** Le moteur qui lit les PDF, MuPDF 1.28.7, contient la correction des failles publiées qui touchent Aplomb. Il est aussi enfermé : sous Linux, le processus de lecture n'a accès ni au réseau ni à tes autres fichiers. Une faille encore inconnue reste possible. Le détail est dans le [guide de déploiement](docs/deploiement.md#le-moteur-qui-lit-les-pdf).
 - **PDF sans bibliothèque.** Si la base est perdue, Aplomb met les PDF de côté au lieu de les effacer, et propose de les restaurer. Les marque-pages et les questions, eux, ne reviennent qu'avec une [sauvegarde](docs/deploiement.md#si-la-base-est-perdue-ou-remplacée).
 - **Une personne, une machine.** Pas de compte ni de mot de passe : Aplomb n'écoute que sur `127.0.0.1`.
+
+## Suite prévue
+
+La version 1.0 est en préparation et n'est pas encore publiée. Ensuite :
+
+- **La rédaction d'une réponse.** Elle reste désactivée et expérimentale. Elle ne sera proposée par défaut qu'après une nouvelle mesure réussie, sur de nouvelles questions.
+- La validation des annotations, puis un essai avec un étudiant.
+- Les bibliographies sans titre et les titres de section des revues.
 
 ## Comment ça marche
 
