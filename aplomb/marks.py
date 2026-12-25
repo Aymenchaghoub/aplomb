@@ -74,7 +74,8 @@ _DIGITS = re.compile(r"[A-Z]?\.?\d+(?:\.\d+)*")
 _NUMBER = r"(?:[A-Z]{0,2}\.?\d+(?:\.\d+)*|[IVX]+\b)"
 _LINK = r"\s*(?:,\s*and|,|and|&|-|–)\s*"
 _TABLE = re.compile(
-    rf"\b(?i:tab(?:les?|s?\.))\s*(?P<first>{_NUMBER})(?P<others>(?:{_LINK}{_NUMBER})*)"
+    rf"\b(?i:tab(?:les?|s?\.))\s*(?>(?P<first>{_NUMBER})(?P<others>(?:{_LINK}{_NUMBER})*))"
+    r"(?!\s+(?:of|in|from)\s+\[)"  # « Table 2 of [17] » is in another article
 )
 _NEXT_TABLE = re.compile(rf"\s*(,\s*and|,|and|&|-|–)\s*({_NUMBER})")
 

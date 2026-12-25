@@ -90,6 +90,8 @@ def test_a_table_printed_before_the_title_belongs_to_the_text_that_cites_it():
         ("As shown in Tab. 3, it works.", ["Table 3"]),
         ("Table 12 is not here, nor is Table 1.2.", []),
         ("Tables and 3 others", []),
+        ("See Table 2 of [17] and Table 3.", ["Table 3"]),
+        ("See Tables 1 and 2 of [17].", []),
     ],
 )
 def test_the_ways_to_cite_a_table(citation, shown):
