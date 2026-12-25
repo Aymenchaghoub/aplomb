@@ -71,7 +71,7 @@ _FRENCH_SYMBOLS = {
 _UNIT_WORDS = {
     word: name
     for name, words in {
-        "%": "%|percent|per cent|pour cent",
+        "%": "%|percent|per cent|pour cent|pourcents|pourcent",
         "points de pourcentage": "points de pourcentage|point de pourcentage"
         "|percentage points|percentage point",
         "octets": "octets|octet|bytes|byte",
@@ -95,6 +95,8 @@ _UNIT_WORDS = {
         "kW": "kilowatts|kilowatt",
         "MW": "mégawatts|mégawatt|megawatts|megawatt",
         "V": "volts|volt",
+        "J": "joules|joule",
+        "kJ": "kilojoules|kilojoule",
         "kg": "kilogrammes|kilogramme|kilograms|kilogram|kilos|kilo",
         "km": "kilomètres|kilomètre|kilometers|kilometer|kilometres|kilometre",
         "degrés": "degrés|degré|degrees|degree",
@@ -195,9 +197,15 @@ _BOUNDS = {
     "worse than": "<",
     "au plus": "<",
     "au maximum": "<",
+    "maximum": "<",
+    "un maximum de": "<",
     "at most": "<",
     "a maximum of": "<",
     "au minimum": ">",
+    "minimum": ">",
+    "un minimum de": ">",
+    "au-delà de": ">",
+    "au delà de": ">",
     "a minimum of": ">",
     "jusqu’à": "<",
     "less than": "<",

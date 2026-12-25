@@ -106,7 +106,8 @@ _MEASURED = {
 # An address, a link or a tag, however it is written: the sentence is shown to the reader.
 ADDRESS = re.compile(
     r"\w+://|\b(?:https?|mailto|javascript):|\bwww\.|\S@[\w-]+\.[a-z]|(?<!\S)@\w|</?\w+|\]\("
-    r"|\b[\w-]+\.(?:org|com|net|edu|gov|info|io|ai|app|dev|eu|fr)\b",
+    r"|\b[\w-]+\.(?:org|com|net|edu|gov|info|io|ai|app|dev|eu|fr|co|ly|me|xyz)\b"
+    r"|(?-i:\b[\w-]{2,}\.[a-z]{2,}\b)",
     re.I,
 )
 
@@ -135,6 +136,10 @@ _QUALIFIERS = {
 
 # In the label of a row that has nothing else in common, these words name no model.
 _ORDINARY = set(_QUALIFIERS) - {"big", "large", "small"} | {"model", "our", "and", "the", "of"}
+
+
+# « 4,000 » is 4 for a French reader and 4000 for the article.
+_TWO_READINGS = re.compile(r"[1-9]\d{0,2}[.,]\d{3}")
 
 
 class Withdrawn(Exception):  # noqa: N818 - the normal end of a failed check
@@ -190,6 +195,7 @@ def check(
 
 
 def _clean(sentence: str) -> str:
+    sentence = re.sub("[\u2010-\u2012\u2015\ufe63\uff0d]", "-", sentence)  # every other dash
     sentence = re.sub(
         r"\*+(?=\S)|(?<=\S)\*+|__|`", "", " ".join(sentence.split())
     )  # bold, never shown
@@ -245,13 +251,14 @@ def _check(
     if result.status == "table":
         del provenance["section"]  # a table is printed where there is room for it
     result.provenance = {**result.provenance, **provenance}
-    result.figures = [{"start": f.start, "end": f.end} for f in values]
+    if result.status != "table":
+        result.figures = [{"start": f.start, "end": f.end} for f in values]
     return result
 
 
 def _check_names(sentence: str, passage: dict, question: str) -> None:
     """« GPT-4 » or « NF4 »: a name with a digit must be written somewhere, letter for letter."""
-    known = squash(" ".join([question, passage["section"] or "", *_all_texts(passage)]))
+    known = wording.written_names([question, passage["section"] or "", *_all_texts(passage)])
     for name in names(sentence):
         if squash(name) not in known:
             raise Withdrawn(f"« {name} » n’est pas dans le passage")
@@ -316,6 +323,11 @@ def _check_text(
     for figure in values:
         same = [k for k in known if k.value == figure.value and _same_bound(figure, k)]
         same = [k for k in same if not figure.unit or k.unit == figure.unit]
+        if same and _TWO_READINGS.fullmatch(figure.text):
+            digits = re.sub(r"\D", "", figure.text)
+            same = [k for k in same if re.sub(r"\D", "", k.text) == digits]
+            if not same:
+                raise Withdrawn(f"« {figure.text} » se lit de deux façons")
         if same and wording.denies(sentence, figure):
             if not any(wording.is_denied(text, k) for k in same):
                 raise Withdrawn(f"La phrase nie « {figure.text} », pas le passage")
@@ -323,7 +335,8 @@ def _check_text(
             same = [k for k in same if not wording.is_denied(text, k)]
             if not same:
                 raise Withdrawn(f"Le passage nie « {figure.text} », pas la phrase")
-        if wording.is_change(sentence, figure) and not wording.has_change(text):
+        told = " ".join(_sentence_of(text, k) for k in same) or text
+        if wording.is_change(sentence, figure) and not wording.has_change(told):
             raise Withdrawn(f"« {figure.text} » n’est pas une différence dans le passage")
         noun = _noun_after(sentence, figure)
         if same and noun:
@@ -451,14 +464,23 @@ def _check_table(claim: Claim, sentence: str, values: list[Figure], passage: dic
         "unit_from": unit_from,
         "unit_is_missing": not unit,
     }
+    line, value_at = _line(provenance)
     return Checked(
         "table",
         claim.passage,
-        sentence,
+        line,
         provenance=provenance,
+        figures=[{"start": value_at + read[0].start, "end": value_at + read[0].end}],
         rects=[cell["rect"]],
         place_is_sure=not (passage["problem"] or cell["touches_rule"]),
     )
+
+
+def _line(place: dict) -> tuple[str, int]:
+    """What the reader sees of a table: the cell, copied by the code. The model wrote none of it."""
+    column = ", ".join(filter(None, [place["group"], place["column"]]))
+    start = f"{place['table'] or 'Tableau'}, ligne « {place['row']} », colonne « {column} » : "
+    return start + place["value"], len(start)
 
 
 def is_one_value(cell: str, read: Figure) -> bool:
@@ -609,9 +631,13 @@ def _check_languages(sentence: str, column: dict) -> None:
         raise Withdrawn("La phrase parle d’une autre paire de langues que la colonne")
 
 
+def _sentence_of(text: str, figure: Figure) -> str:
+    return [one for start, one in sentences(text) if start <= figure.start][-1]
+
+
 def _is_told_of(sentence: str, text: str, figure: Figure) -> bool:
     """The English sentence that gives the figure must have the languages and size of the claim."""
-    own = [one for start, one in sentences(text) if start <= figure.start][-1]
+    own = _sentence_of(text, figure)
     if wording.is_other_size(sentence, own):
         return False
     theirs = _languages(own)
@@ -1009,14 +1035,21 @@ def _is_other_year(year: str, caption: str) -> bool:
 
 
 # « …of 41.0, outperforming all of the previous models » adds no condition to the value.
-_COMMENT = re.compile(r"(?:outperforming|surpassing|exceeding|beating|improving|establishing)\b")
+_COMMENT = re.compile(
+    r"(?:outperforming|surpassing|exceeding|beating|improving(?! to\b)|establishing)\b"
+)
+_LIMIT = re.compile(
+    r"\b(?:with|without|on|for|when|if|using|after|before|under|only|once|while|but)\b", re.I
+)
 
 
 def _is_plain_end(rest: str, known: set[str]) -> bool:
     """What follows the value may not limit it: « 41.0 with beam size 8 », « on the dev set »."""
     first, *others = re.split(r"[,;:]\s", rest)
     known = known | {"today", "now", "here", "at", "low", "lower", "cost"}
-    return _words(first) <= known and (not others or bool(_COMMENT.match(others[0].strip())))
+    if not _words(first) <= known:
+        return False
+    return not others or bool(_COMMENT.match(others[0].strip()) and not _LIMIT.search(rest))
 
 
 def _is_ours(sentence: str, label: str, own: set[str], distinctive: set[str]) -> bool:

@@ -290,7 +290,8 @@ export function AnswerSection(props: Props) {
         <>
           <p className="answer__note">
             Écrite par {answer.model} à partir des passages proches. Aplomb a contrôlé les chiffres,
-            pas le sens&nbsp;: une phrase peut être fausse.
+            pas le sens&nbsp;: une phrase peut être fausse. Les lignes de tableau, elles, sont
+            recopiées par Aplomb.
           </p>
           {answer.state === "not_found" && <NotFound part={null} />}
           {claims.length > 0 && (

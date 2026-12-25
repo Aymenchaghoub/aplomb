@@ -1093,7 +1093,155 @@ class TestReviewedAFourthTime:
         claims = [Claim("Alder utilise deux GPU.", 1)]
         for part, shown in (
             ("La latence moyenne du modèle atteint un quart de ms", None),
-            ("La latence moyenne du modèle", "La latence moyenne du modèle"),
+            ("La latence moyenne du modèle", None),  # not the words of the reader
+            ("Quelle latence moyenne atteint", "quelle latence moyenne atteint"),
         ):
+            answer, _ = assemble(question, claims, "aucune", part, passages, passages)
+            assert answer["missing"] == shown
+
+
+class TestLineOfATable:
+    """The figure of a table is shown in a line copied by the code, never in the model's words."""
+
+    @pytest.mark.parametrize(
+        ("sentence", "rows"),
+        [
+            ("Alder obtient 8 avec dropout.", ("Score", "Alder|16", "Alder without dropout|8")),
+            ("Alder obtient 8 avec dropout.", ("Score", "Alder|16", "Alder w/o dropout|8")),
+            ("ResNet-101 a un score de 8.", ("Score", "ResNet-50 (ours)|8", "ResNet-101 (ours)|9")),
+            ("Alder atteint 8 % en top-5.", ("Top-1 acc. (%)|Top-5 acc. (%)", "Alder|8|92.9")),
+            ("Alder a 65 paramètres.", ("Params (M)|Score", "Alder|65|25.8", "Birch|213|26.4")),
+            ("Alder consomme 8.", ("Score", "Alder|8", "Birch|16")),
+            ("Alder obtient 8 sur chaque tâche.", ("Score", "Alder|8", "Birch|16")),
+            ("Alder obtient un score de 8.", ("Latency", "Alder|8", "Birch|16")),
+        ],
+    )
+    def test_no_word_of_the_model_is_shown(self, sentence, rows):
+        table = small_table("Table 1: Results.", *rows)
+        result = check(Claim(sentence, 1), table)
+        if result.status == "withdrawn":
+            assert result.sentence == ""
+            return
+        place = result.provenance
+        assert result.status == "table"
+        assert result.sentence != sentence
+        assert result.sentence == (
+            f"Tableau 1, ligne « {place['row']} », colonne « {place['column']} » : {place['value']}"
+        )
+        printed = {row["label"]: row["cells"] for row in table[0]["table"]["rows"]}
+        assert place["value"] in [cell["text"] for cell in printed[place["row"]]]
+
+    def test_the_line_names_the_table_the_row_the_group_and_the_column(self):
+        result = check(
+            Claim("Le grand Transformer obtient 28,4 en anglais-allemand.", 1), table_page()
+        )
+        assert result.sentence == (
+            "Tableau 2, ligne « Transformer (big) », colonne « EN-DE » : 28.4"
+        )
+        (figure,) = result.figures
+        assert result.sentence[figure["start"] : figure["end"]] == "28.4"
+
+    def test_the_line_gives_the_group_when_columns_share_a_name(self):
+        claim = Claim(
+            "Le grand Transformer obtient 41,8.", 1, "Transformer (big)", "EN-FR", "BLEU", "41.8"
+        )
+        assert check(claim, grouped_page()).sentence == (
+            "Tableau 2, ligne « Transformer (big) », colonne « BLEU, EN-FR » : 41.8"
+        )
+
+    def test_two_cells_of_a_table_are_two_claims(self):
+        table = small_table("Table 1: Results.", "Score", "Alder|8", "Birch|16")
+        table[0]["id"] = 1
+        claims = [
+            Claim("Alder obtient un score de 8.", 1),
+            Claim("Birch obtient un score de 16.", 1),
+        ]
+        answer, _ = assemble("", claims, "aucune", "", table, table)
+        assert [claim["provenance"]["value"] for claim in answer["claims"]] == ["8", "16"]
+
+
+class TestReviewedAFifthTime:
+    HOURS = "Alder runs for 8 hours on two GPUs in this experiment."
+    SCORE = "Alder achieves a score of 8 on this benchmark."
+
+    @pytest.mark.parametrize(
+        ("text", "sentence"),
+        [
+            (HOURS, "Alder utilise le quintuple de GPU."),
+            (HOURS, "Alder tourne pendant une journée entière."),
+            (HOURS, "La seconde couche utilise deux GPU."),
+            (HOURS, "Alder utilise 2 des 8 GPU."),
+            (HOURS, "Alder utilise de 2 à 8 GPU."),
+            (HOURS, "Alder utilise 2 GPU chaque jour."),
+            (HOURS, "Alder tourne au-delà de 8 heures."),
+            (HOURS, "Alder tourne maximum 8 heures."),
+            (SCORE, "Alder obtient un score de 8 pourcent."),
+            (SCORE, "Alder obtient un score de 8 joules."),
+            (SCORE, "Alder obtient un score de \u20118."),
+            (SCORE, "Alder obtient un score de \uff0d8."),
+            (SCORE, "Alder obtient un score nul."),
+            (SCORE, "Le score d’Alder chute de 8 points."),
+            (SCORE, "Alder est décrit sur huggingface.co/alder."),
+            (SCORE, "Alder est décrit sur alder.xyz et ailleurs."),
+            ("The fifth layer of Alder uses GPUs here.", "Alder utilise un cinquième des GPU."),
+            ("ResNet-101 uses 8 GPUs during training.", "ResNet-10 utilise 8 GPU."),
+            ("RoBERTa uses 8 GPUs during the training.", "BERT utilise 8 GPU."),
+            ("GPT-3.5 uses 8 GPUs during the training.", "GPT-3 utilise 8 GPU."),
+            (
+                "Alder has 4 layers and is trained for 4,000 steps overall.",
+                "Alder est entraîné pendant 4,000 étapes.",
+            ),
+            (
+                "Alder improves on Birch. Alder is trained on 8 GPUs in this experiment.",
+                "Alder gagne 8 GPU.",
+            ),
+        ],
+    )
+    def test_a_wrong_sentence_is_withdrawn(self, text, sentence):
+        assert check(Claim(sentence, 1), text_page(text)).status == "withdrawn"
+
+    @pytest.mark.parametrize(
+        ("text", "sentence"),
+        [
+            ("Alder uses 2 to 8 GPUs in this experiment.", "Alder utilise de 2 à 8 GPU."),
+            ("Alder uses 2 of the 8 GPUs in this experiment.", "Alder utilise 2 des 8 GPU."),
+            ("The second layer uses 8 GPUs in this case.", "La seconde couche utilise 8 GPU."),
+            ("GPT-3.5 uses 8 GPUs during the training.", "GPT-3.5 utilise 8 GPU."),
+            ("Alder obtains a loss of 8.125 at the end.", "Alder obtient une perte de 8,125."),
+            (
+                "Alder is trained for 4,000 steps overall.",
+                "Alder est entraîné pendant 4 000 étapes.",
+            ),
+        ],
+    )
+    def test_the_right_one_is_kept(self, text, sentence):
+        assert check(Claim(sentence, 1), text_page(text)).status == "text"
+
+    @pytest.mark.parametrize(
+        "end",
+        [
+            "improving to 41.8 with averaged checkpoints.",
+            "outperforming all models, on the validation set.",
+        ],
+    )
+    def test_a_value_with_a_condition_is_not_a_second_value(self, end):
+        (table,) = table_page("Table 2: BLEU scores with beam size 4.")
+        start = "On English-to-French, our big model has a BLEU score of 41.0, "
+        (text,) = text_page(start + end)
+        table["id"], text["id"] = 1, 2
+        claims = [Claim("Le grand Transformer obtient 41,8.", 1)]
+        answer, _ = assemble("", claims, "aucune", "", [table], [table, text])
+        assert [claim["status"] for claim in answer["claims"]] == ["table"]
+
+    def test_a_missing_part_only_has_the_words_of_the_reader(self):
+        passages = text_page(self.HOURS)
+        passages[0]["id"] = 1
+        question = "Combien de GPU utilise Alder et sa latence est-elle plus ou moins grande ?"
+        claims = [Claim("Alder utilise deux GPU.", 1)]
+        for part, shown in {
+            "Sa latence est moins grande": None,
+            "la latence est-elle plus grande": None,
+            "Sa latence est-elle plus ou moins": "sa latence est-elle plus ou moins",
+        }.items():
             answer, _ = assemble(question, claims, "aucune", part, passages, passages)
             assert answer["missing"] == shown

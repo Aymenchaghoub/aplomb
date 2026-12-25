@@ -35,7 +35,7 @@ _NOT_IN_ENGLISH = re.compile(
 # « Gagne 41,8 points », « un gain de 41,8 », « 41,8 de plus »: a difference, not a value.
 _CHANGE = (
     r"(?:gagn|perd[srua]|gains?\b|hausses?\b|baiss|écarts?\b|différences?\b|amélior|augment|rédui"
-    r"|réduction|diminu|progress|supérieure?s?\b|inférieure?s?\b)\w*"
+    r"|réduction|diminu|progress|chut|tomb|recul|grimp|bond|supérieure?s?\b|inférieure?s?\b)\w*"
 )
 _CHANGE_BEFORE = re.compile(
     rf"\b(?:{_CHANGE}\s+(?:(?:(?:le|la|les|son|sa|ses)\s+)?\w+\s+)?(?:de\s+|d[’'])"
@@ -59,6 +59,14 @@ _QUANTITIES = {
     r"doubl\w+": r"doubl|twice|two|dual|both|\b2\b|2[x×]|twofold",
     r"tripl\w+": r"tripl|three|threefold|\b3\b|3[x×]",
     r"quadrupl\w+": r"quadrupl|four|\b4\b|4[x×]",
+    r"quintupl\w+": r"quintupl|five|\b5\b|5[x×]",
+    r"sextupl\w+": r"sextupl|six|\b6\b|6[x×]",
+    r"décupl\w+": r"tenfold|ten times|\b10\b|10[x×]",
+    r"nul(?:le)?s?": r"\bzero\b|\b0(?:\.0+)?\b|\bnull\b",
+    r"journées?": r"\bdays?\b|\b24 hours",
+    r"(?:chaque|tous les) jours?|quotidien\w*": r"\bdaily\b|(?:per|each|every|a) day\b",
+    r"une? (?:quatr|cinqu|six|sept|huit|neuv|dix)ième (?:des?|du|d[’'])": r"1/\d|one[- ]\w+th\b"
+    r"|\b(?:fourth|quarter|fifth|sixth|seventh|eighth|ninth|tenth) of",
     r"tiers": r"third|\b33\b|third-party",
     r"quarts?": r"quarter|fourth|\b25\b|1/4",
     r"dizaines?": r"\bten|\b[1-9]\d\b",
@@ -105,6 +113,14 @@ def absent_quantity(sentence: str, texts: list[str]) -> str:
         said = re.search(rf"\b(?:{french})\b", sentence, re.I)
         if said and not re.search(english, text, re.I):
             return said[0]
+    # « La seconde couche » is a rank, « une seconde » is a duration.
+    if said := re.search(
+        r"\b(?:le|la|sa|son|ce|cette|au|du)\s+seconde?\s+(?!pour|par|avec|dans|sur)[^\W\d_]{3,}",
+        sentence,
+        re.I,
+    ):
+        if not ranked(2, text):
+            return said[0]
     # « Huit dizaines » is eighty, whatever the article says of eight.
     if said := re.search(r"\b(?:dizaines?|douzaines?|centaines?|milliers?)\b", sentence, re.I):
         if any(not sentence[f.end : said.start()].strip() for f in figures(sentence, "fr")):
@@ -121,14 +137,6 @@ def absent_quantity(sentence: str, texts: list[str]) -> str:
     return ""
 
 
-def quantity_words(text: str) -> set[str]:
-    """The words that give a quantity without a figure."""
-    found = set(re.findall(r"\b[\w-]*ième(?=s?\b)", text.lower()))
-    for french in _QUANTITIES:
-        found |= {match[0].lower() for match in re.finditer(rf"\b(?:{french})\b", text, re.I)}
-    return found
-
-
 _PER = re.compile(
     r"^\s*(?:[\w’'-]+\s+){0,2}?par\s+(?:seconde|minute|heure|jour|semaine|mois|an|année|étape|époque"
     r"|itération|modèle|phrase|mot|token|image|exemple|couche|tête|GPU|machine|test|lot|question"
@@ -139,7 +147,13 @@ _PER_IN_ENGLISH = re.compile(
     r"\bper\b|\beach\b|\bevery\b|\w/\w|\ban? (?:second|minute|hour|day|week|month|year)\b", re.I
 )
 _BETWEEN = r"^\s*(?:[^\W\d_][\w’'-]*\s+){0,2}?"
-_JOINED = re.compile(rf"{_BETWEEN}(?:(?P<sign>/|÷|[×x*])|sur|parmi)\s*(?:les\s+)?$", re.I)
+_JOINED = re.compile(rf"{_BETWEEN}(?:(?P<sign>/|÷|[×x*])|sur|parmi|des)\s*(?:les\s+)?$", re.I)
+_RANGE = re.compile(r"^\s*(?:[^\W\d_][\w’'-]*\s+)?(?:à|et|[-–])\s*$", re.I)
+# « Passe de 71 à 21 » gives two values, not a range.
+_GOES_FROM = re.compile(
+    r"\b(?:pass|augment|rédui|baiss|mont|descen|diminu)\w*\s+(?:\w+\s+)?de\s*$", re.I
+)
+_RANGE_IN_ENGLISH = re.compile(r"^\s*(?:[a-z][\w-]*\s+)?(?:to|and|through|[-–])\s*$", re.I)
 _JOINED_IN_ENGLISH = re.compile(
     rf"{_BETWEEN}(?:(?P<sign>/|÷|[×x*]|by|times)|(?:out )?of|in|on|from|over|among)\s*(?:the\s+)?$",
     re.I,
@@ -158,12 +172,25 @@ def absent_relation(sentence: str, values: list[Figure], text: str) -> str:
         for a, b in zip(read, read[1:], strict=False)
         if (link := _JOINED_IN_ENGLISH.match(text[a.end : b.start]))
     }
+    ranges = {
+        (a.value, b.value)
+        for a, b in zip(read, read[1:], strict=False)
+        if _RANGE_IN_ENGLISH.match(text[a.end : b.start])
+    }
     for a, b in zip(values, values[1:], strict=False):
         between = sentence[a.end : b.start]
+        before = sentence[: a.start]
+        is_range = re.search(r"\b(?:de|entre)\s*$", before, re.I) and not _GOES_FROM.search(before)
+        if is_range and _RANGE.match(between) and (a.value, b.value) not in ranges:
+            return f"{a.text}{between}{b.text}"
         link = _JOINED.match(between)
         if link and (a.value, b.value, bool(link["sign"])) not in joined:
             # « 8 heures sur deux GPU » is a place, « 2 GPU sur 8 » is a share.
-            is_share = link["sign"] or not re.match(r"\s*[^\W\d_]{2,}", sentence[b.end :])
+            is_share = (
+                link["sign"]
+                or "des" in between.split()
+                or not re.match(r"\s*[^\W\d_]{2,}", sentence[b.end :])
+            )
             if is_share:
                 return f"{a.text}{between}{b.text}"
     return ""
@@ -234,12 +261,24 @@ def has_change(text: str, is_header: bool = False) -> bool:
     return bool((_CHANGE_IN_HEADER if is_header else _CHANGE_IN_ENGLISH).search(text))
 
 
+def written_names(texts: list[str]) -> set[str]:
+    """What the texts name, in whole words: « ResNet-10 » is not in « ResNet-101 »."""
+    found = set()
+    for text in texts:
+        words = [squash(w) for w in re.findall(r"\d+(?:[.,]\d+)+|\d+|[^\W\d_]+", text)]
+        for start in range(len(words)):
+            for end in range(start + 1, min(len(words), start + 7) + 1):
+                found.add("".join(words[start:end]))
+    # « GPU » and « GPUs » are the same name.
+    return found | {f"{one}s" for one in found} | {one.removesuffix("s") for one in found}
+
+
 def absent_name(sentence: str, texts: list[str]) -> str:
     """« LSTM » or « ByteNet » in the sentence must be written in the place it speaks of."""
-    known = squash(" ".join(texts))
+    known = written_names(texts)
     if (name := subject_name(sentence)) and squash(name) not in known:
         return name
-    for match in re.finditer(r"(?<![\w])[^\W\d_][\w+-]*", sentence):
+    for match in re.finditer(r"(?<![\w])[^\W\d_][\w+-]*(?:(?<=\d)\.\d+)?", sentence):
         word = match[0].strip("-+")
         is_first = not re.sub(r"^.*[.!?:]\s", "", sentence[: match.start()], flags=re.S)
         capitals = sum(char.isupper() for char in word)

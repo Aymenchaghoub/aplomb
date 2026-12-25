@@ -46,6 +46,7 @@ Les données d'articles visibles sur les maquettes sont des exemples non vérifi
 
 - « Rédiger une réponse » est une action séparée, visible seulement si un modèle est disponible.
 - L'affirmation choisie affiche sa provenance en texte : ligne, mesure, condition, tableau ou section, page. Une information inconnue est omise, jamais inventée.
+- Pour un chiffre de tableau, l'affirmation est une ligne recopiée par Aplomb : tableau, ligne, colonne, valeur. Les mots du modèle ne sont pas affichés.
 - Statuts : « Chiffre retrouvé dans le tableau », « Chiffre retrouvé dans le passage », « Deux valeurs dans l'article », « À vérifier dans le passage ». Preuve non trouvée : plomb vide.
 - « Deux valeurs dans l'article » : seulement si les deux passages sont retrouvés et portent sur le même modèle, la même mesure et la même condition. Aplomb montre les deux sans choisir et ne promet pas de détecter toutes les divergences.
 - Ouvrir les affirmations non confirmées ne change ni l'affirmation choisie, ni la page, ni la position de lecture.

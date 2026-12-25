@@ -6,6 +6,8 @@ Mesuré le 25 décembre 2026 avec `qwen3.5:4b`, sur la machine de l'auteur du pr
 
 **La rédaction échoue. Elle reste désactivée par défaut et marquée expérimentale.**
 
+> **Le contrôle a changé depuis cette mesure.** Après le pilote, une relecture a trouvé d'autres phrases fausses acceptées, et elles ont été corrigées. Un chiffre de tableau est maintenant recopié par Aplomb, sans les mots du modèle ([ADR 0004](../adr/0004-controler-les-affirmations-par-type.md)). **Les résultats ci-dessous ne valent donc pas pour la version actuelle.** Elle n'a pas été mesurée : il faut de nouvelles questions.
+
 | Critère du [protocole](protocole-pilote.md) | Résultat | Atteint |
 |---|---|---|
 | Au moins 8 réponses utiles et étayées sur 12 | **1 sur 12** | Non |
@@ -99,6 +101,6 @@ Aplomb réunit bien les deux valeurs d'*Attention Is All You Need*, dans les deu
 
 - Valider ou corriger ces jugements, avec la feuille prévue. Elle contient des extraits d'articles : elle reste donc hors du dépôt. [`evaluation/feuille_redaction.py`](../../evaluation/feuille_redaction.py) la génère.
 - Observer un étudiant.
-- Écrire de nouvelles questions avant de mesurer une autre version.
+- Écrire de nouvelles questions, puis mesurer la version actuelle.
 
 Détail de chaque réponse : [`redaction.json`](../../evaluation/resultats/redaction.json).

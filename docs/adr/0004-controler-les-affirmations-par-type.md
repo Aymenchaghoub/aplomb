@@ -1,6 +1,6 @@
 # Contrôler chaque affirmation selon son type
 
-Statut : accepté, 24 décembre 2026. Corrigé le 25 décembre 2026 : l'incertitude du surlignage est séparée de celle de la structure du tableau. Complété le même jour : un chiffre dont la lecture est douteuse n'est pas affiché. Précisé ensuite : ce qui rend une lecture douteuse, et le message pour un chiffre situé dans une phrase. Complété à l'étape 6, après les premiers essais avec de vrais modèles : ligne ou colonne oubliée, ligne voisine, deux valeurs dans l'article.
+Statut : accepté, 24 décembre 2026. Corrigé le 25 décembre 2026 : l'incertitude du surlignage est séparée de celle de la structure du tableau. Complété le même jour : un chiffre dont la lecture est douteuse n'est pas affiché. Précisé ensuite : ce qui rend une lecture douteuse, et le message pour un chiffre situé dans une phrase. Complété à l'étape 6, après les premiers essais avec de vrais modèles : ligne ou colonne oubliée, ligne voisine, deux valeurs dans l'article. Modifié après la mesure du pilote et une cinquième relecture : la ligne affichée pour un tableau est écrite par le code.
 
 Vérifier qu'un chiffre figure dans le passage cité ne suffit pas : le 23,75 de ByteNet, attribué au Transformer pendant l'audit, était bien dans le passage. Le contrôle dépend donc du type d'affirmation, et son échec retire l'affirmation au lieu de la présenter comme une absence dans l'article.
 
@@ -22,6 +22,14 @@ Observé sur de vraies sorties, avec *Attention Is All You Need* :
 - **Ligne voisine.** « L'ensemble GNMT obtient 39,92 » cite la valeur du modèle seul. L'affirmation est retirée si la phrase nomme une autre ligne ou une autre colonne que celle de la valeur.
 - **Copie en anglais, remarque sur la question, phrase vide.** Ce ne sont pas des explications en français : elles sont retirées ou ignorées.
 - **Même fait répété.** Une seule des phrases presque identiques est affichée.
+
+### La ligne d'un tableau est écrite par le code
+
+Une cinquième relecture a trouvé des phrases fausses sous « Chiffre retrouvé dans le tableau ». « Alder obtient 8 avec dropout » était accepté pour la ligne « Alder without dropout ». « 65 paramètres » l'était pour une colonne « Params (M) ». Interdire un mot de plus à chaque relecture ne suffit pas.
+
+**La phrase du modèle n'est donc plus affichée pour un chiffre de tableau.** Aplomb recopie la case : « Tableau 2, ligne « Transformer (big) », colonne « EN-DE » : 28.4 ». Les intitulés et la valeur gardent l'écriture de l'article. Cette ligne est juste si le tableau a été bien lu. Elle peut encore être hors sujet.
+
+Les règles ci-dessous continuent de retirer une affirmation dont la phrase contredit la case : elles repèrent un modèle qui a mal compris. Elles retirent aussi des affirmations justes. Les alléger est possible, mais seulement avec une nouvelle mesure.
 
 ### Ce que la phrase dit de la cellule
 
@@ -51,15 +59,18 @@ Une phrase sur un passage de texte ne peut pas suivre la même règle, car son v
 - elle nie ce que le passage affirme, ou l'inverse ;
 - elle présente comme une différence un chiffre qui n'en est pas une ;
 - elle contient une quantité que le passage n'a pas, même sans chiffre : « la moitié », « une douzaine », « la 2e couche », « ½ », « 4h30 », « et demie » ;
-- elle relie deux nombres, ou un nombre et une durée, d'une façon que le passage n'écrit pas : « 2 sur 8 », « 8 par jour ».
+- elle relie deux nombres, ou un nombre et une durée, d'une façon que le passage n'écrit pas : « 2 sur 8 », « de 2 à 8 », « 8 par jour » ;
+- elle écrit un nombre qui se lit de deux façons : « 4,000 » vaut 4 en français et 4000 dans l'article.
 
-Quatre relectures ont cherché des phrases fausses acceptées. Chacune en a trouvé de nouvelles : la liste n'est donc pas complète. Une phrase fausse écrite autrement peut encore passer. Le statut « Chiffre retrouvé dans le passage » dit donc seulement que la valeur est dans le passage : à qui elle se rapporte reste à vérifier.
+Un nom est comparé en entier : « ResNet-10 » n'est pas dans « ResNet-101 ».
+
+Cinq relectures ont cherché des phrases fausses acceptées. Chacune en a trouvé de nouvelles : la liste n'est donc pas complète. Une phrase fausse écrite autrement peut encore passer. Le statut « Chiffre retrouvé dans le passage » dit donc seulement que la valeur est dans le passage : à qui elle se rapporte reste à vérifier.
 
 ### Deux valeurs dans l'article
 
 Quand le texte donne, pour la même ligne et la même condition, une valeur différente de celle du tableau, le statut devient « Deux valeurs dans l'article ». Les deux endroits sont montrés et Aplomb ne choisit pas. C'est le cas des scores 41,8 (tableau 2) et 41,0 (section 6.1) d'*Attention Is All You Need*.
 
-La comparaison marche dans les deux sens : la phrase peut reprendre la valeur du tableau ou celle du texte. « Our big model » désigne la ligne « Transformer (big) », mais « our big LSTM » désigne un autre modèle. Entre le nom du modèle et la valeur, et juste après la valeur, seuls des mots usuels ou des mots du tableau sont acceptés : « 41.0 with beam size 8 » n'est pas comparé à un tableau fait avec un faisceau de 4.
+La comparaison marche dans les deux sens : la phrase peut reprendre la valeur du tableau ou celle du texte. « Our big model » désigne la ligne « Transformer (big) », mais « our big LSTM » désigne un autre modèle. Entre le nom du modèle et la valeur, et juste après la valeur, seuls des mots usuels ou des mots du tableau sont acceptés : « 41.0 with beam size 8 » n'est pas comparé à un tableau fait avec un faisceau de 4, ni « 41.0, improving to 41.8 with averaged checkpoints ».
 
 La recherche est volontairement étroite : elle peut manquer un second endroit. L'interface ne dit donc jamais qu'il n'existe qu'une valeur.
 
@@ -74,7 +85,7 @@ Une valeur absente du passage cité est retirée dans tous les cas. Sinon :
 | Structure reconnue, surlignage fiable | Normal | Selon le résultat du contrôle |
 | Structure reconnue, surlignage incertain, par exemple une cellule qui touche un filet | Normal | S'il réussit, « Chiffre retrouvé dans le tableau », avec ligne, colonne et groupe. La page s'ouvre avec l'avertissement, sans surlignage |
 | Structure non reconnue ou ambiguë : ligne, colonne ou groupe incertain, valeur sous plusieurs colonnes | Impossible | Le chiffre n'est pas affiché. Le message de contrôle impossible le remplace. Un bouton ouvre la page |
-| Lecture du chiffre douteuse, par exemple un appel de note collé au nombre, même si la structure est reconnue | Impossible | Le même : chiffre non affiché, message de contrôle impossible, même bouton |
+| Lecture du chiffre douteuse, par exemple un appel de note collé au nombre ou au titre de sa colonne, même si la structure est reconnue | Impossible | Le même : chiffre non affiché, message de contrôle impossible, même bouton |
 
 Le message dépend de l'endroit cité :
 
@@ -133,7 +144,7 @@ La sortie structurée contient des affirmations, des abstentions, ou les deux. U
 | Affirmations dont le contrôle réussit | Chacune avec son statut |
 | Chiffre non contrôlé | Le message de contrôle impossible et un bouton qui ouvre la page, jamais le chiffre |
 | Abstention sur toute la question | « Preuve non trouvée » et passages proches |
-| Abstention sur une partie | « Preuve non trouvée » pour cette partie, le reste suit ses propres contrôles. La partie n'est affichée que si elle reprend les mots de la question : les petits modèles y écrivent souvent un commentaire |
+| Abstention sur une partie | « Preuve non trouvée » pour cette partie, le reste suit ses propres contrôles. La partie n'est affichée que si elle recopie des mots de la question, dans le même ordre : les petits modèles y écrivent souvent un commentaire |
 | Toutes les affirmations retirées | Message de retrait et passages proches, jamais « Preuve non trouvée » |
 | Sortie invalide | Panne de rédaction et passages proches |
 
@@ -143,6 +154,7 @@ La valeur fausse d'une affirmation retirée n'est jamais montrée, seulement gar
 
 ## Considered Options
 
+- **Afficher la phrase du modèle pour un chiffre de tableau, avec une liste de mots permis** : retenu à l'étape 6, puis rejeté. Chaque relecture trouvait une nouvelle phrase fausse faite de mots permis.
 - **Vérifier seulement la présence du chiffre** : rejeté, l'erreur ByteNet passerait.
 - **Afficher « À vérifier dans le passage » pour un chiffre dont la structure est ambiguë** : retenu le 24 décembre, puis rejeté le 25. Un chiffre attribué à la mauvaise ligne aurait été affiché.
 - **Afficher avec un avertissement un chiffre dont la lecture est douteuse** : rejeté. « 28,4 » suivi de l'appel de note 1 se lit « 28,41 » : le contrôle confirmerait une valeur fausse.
