@@ -147,8 +147,8 @@ Titre d'accueil 76 px, question 38 px (30 px à plat), affirmation 18 à 19 px, 
 
 | Écran | Rôle |
 |---|---|
-| Accueil | Coller un lien ou un identifiant arXiv, reprendre la dernière lecture |
-| Bibliothèque | Une pile d'articles vue par la tranche : épaisseur selon le nombre de pages, marque-page à la dernière page lue. Recherche, tri, suppression confirmée |
+| Accueil | Coller un lien ou un identifiant arXiv, reprendre la dernière lecture. Dessin : une pile de feuilles et le plomb à côté d'une case |
+| Bibliothèque | Une pile d'articles vue par la tranche : compacte, un peu plus épaisse quand l'article a plus de pages, marque-page à l'avancement de la lecture. Import toujours visible. Recherche, tri, suppression confirmée |
 | Page à plat | Vue par défaut. Lire et vérifier dans le vrai PDF |
 | Lecture en volume | À partir de l'étape 6, sur demande. Comprendre d'où vient une affirmation |
 | Import et erreurs | Lecture en cours avec annulation, mauvais article, article déjà présent, PDF sans texte, arXiv qui ne répond pas, encodeur absent |
@@ -161,6 +161,7 @@ La page à plat s'ouvre toujours en premier. Le volume s'ouvre avec « Déplier 
 - Le fil part de l'élément choisi, suit la règle graduée au-dessus du PDF, puis descend jusqu'au plomb. Le chemin exact est dans les [règles V2](REGLES-V2.md#fil-et-rail-étape-6).
 - Le tracé dure environ 0,6 s et peut être interrompu. Le fil s'atténue ensuite. L'affirmation et le chiffre restent bien visibles.
 - Déplier la preuve : 0,6 s, piloté par l'utilisateur.
+- Accueil : le plomb oscille une seule fois, une seconde, puis s'arrête.
 - Aucun mouvement en boucle.
 - `prefers-reduced-motion` : afficher directement l'état final.
 
