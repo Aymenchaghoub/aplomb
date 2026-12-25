@@ -47,6 +47,23 @@ Les durées se mesurent sur la machine de l'auteur du projet, en CPU, avec un ar
 
 **Fusion entre recherche dense et BM25 :** hors du pilote initial. Si elle est testée après un échec du seuil, le compte rendu signale que les 12 questions ont déjà servi. Le résultat est alors confirmé sur au moins 5 nouvelles questions, écrites et annotées avant l'essai.
 
+### Seconde correction, sur de nouveaux articles
+
+Ajouté le 25 décembre 2026, avant toute recherche sur ces articles.
+
+| Article | Version | Domaine | Empreinte SHA-256 du PDF |
+|---|---|---|---|
+| BERT | `1810.04805v2` | Langue | `5692a5514787a8c6727b4ff3b726a3385798bc68e12138d1d4af83947e2acf6e` |
+| An Image is Worth 16x16 Words | `2010.11929v2` | Images | `8ce7b83971a14508ca711a27c875c9b6914c4f6767cf3150fb1ca6c07aa056d6` |
+| Adam | `1412.6980v9` | Optimisation | `eab9c73ae2ceda884b94830bda99312254bac4806f6c9f045cbab90721ecda31` |
+| Observation of Gravitational Waves from a Binary Black Hole Merger | `1602.03837v1` | Physique | `e5e864c23d015b69be17e5b5d51b5b462d2829353a867513414b6728f54589c4` |
+
+- **Questions de réglage :** les 24 du pilote et les 16 de l'article de mise au point. Elles ont toutes déjà servi.
+- **Questions de test :** 24 nouvelles, six par article, dans [`questions-nouveaux-articles.json`](../../evaluation/questions-nouveaux-articles.json). Un agent d'IA les a écrites à partir du titre et du résumé. Deux autres ont annoté les passages attendus en lisant l'article entier. Elles sont provisoires, à valider par Aymen.
+- Les articles ont été choisis avant d'être lus. La recherche est réglée et figée dans Git avant la mesure, faite **une seule fois**.
+- **Changement testé :** chaque passage est comparé avec le titre de sa section, ou avec la légende de son tableau quand il en est le contenu mal lu.
+- **Règle, fixée avant la mesure :** le changement est gardé s'il trouve strictement plus de questions dans les 5 premiers que la même recherche sans lui. À égalité, il est gardé seulement si le premier passage attendu est mieux classé en moyenne (moyenne de 1 / rang) et si la réponse n'est pas plus lente de plus de 20 %.
+
 ## Étape 6 : rédaction
 
 - Les mêmes 15 questions, avec rédaction.
