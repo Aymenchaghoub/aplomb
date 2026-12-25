@@ -121,6 +121,15 @@ Ajouté le 25 décembre 2026, avant toute mesure sur ces articles. Les six quest
   2. L'ensemble, avec la recherche quand aucune section ne convient, réussit au moins autant de paires que la recherche seule.
   3. Les sections proposées couvrent au plus un tiers du texte de l'article, en médiane.
 
+### Questions trop générales
+
+Ajouté le 25 décembre 2026, avant le calcul. La relecture donne une note à chaque passage. Quand même la meilleure est très basse, faut-il prévenir l'étudiant que sa question est peut-être trop générale ?
+
+- **Questions :** toutes celles déjà posées, y compris les six repères de lecture. Une question sans réponse dans l'article est comptée à part.
+- **Échec :** aucun passage attendu parmi les cinq premiers.
+- **Calcul :** pour chaque article, le seuil est choisi sur les autres articles seulement. C'est le plus haut pour lequel 80 % des avertissements tombent sur un échec.
+- **Règle, fixée avant le calcul :** l'avertissement est ajouté si, sur les articles laissés de côté, au moins 80 % des avertissements tombent sur un échec, et si au moins un échec sur trois est annoncé. Sinon, rien n'est ajouté.
+
 ## Étape 6 : rédaction
 
 - Les mêmes 15 questions, avec rédaction.

@@ -1,0 +1,1156 @@
+{
+ "bilan": {
+  "questions": 128,
+  "echecs": 40,
+  "echec_sous_succes": 0.687,
+  "avertissements": 10,
+  "avertissements_justes": 4,
+  "fiable": false,
+  "seuils": {
+   "gcn": -5.088,
+   "ppo": -5.088,
+   "qlora": -5.088,
+   "bert": -5.088,
+   "vit": -5.088,
+   "adam": -5.088,
+   "gw": -5.243,
+   "cgcnn": -5.088,
+   "carleo": -5.088,
+   "pulsar": -5.088,
+   "hensen": -5.088,
+   "gw170817": -5.088,
+   "vqe": -5.088,
+   "graphene": -5.088,
+   "xgboost": -5.088,
+   "unet": -3.619,
+   "freebayes": -5.088,
+   "fgsm": -4.81,
+   "eht": -5.088,
+   "google": -5.088,
+   "beir": -4.627,
+   "nisq": -5.155
+  }
+ },
+ "questions": [
+  {
+   "id": "gcn-1",
+   "jeu": "questions",
+   "article": "gcn",
+   "note": 0.035,
+   "a_une_reponse": true,
+   "trouve": false
+  },
+  {
+   "id": "gcn-2",
+   "jeu": "questions",
+   "article": "gcn",
+   "note": -1.304,
+   "a_une_reponse": true,
+   "trouve": true
+  },
+  {
+   "id": "gcn-3",
+   "jeu": "questions",
+   "article": "gcn",
+   "note": 0.632,
+   "a_une_reponse": true,
+   "trouve": true
+  },
+  {
+   "id": "gcn-4",
+   "jeu": "questions",
+   "article": "gcn",
+   "note": 4.269,
+   "a_une_reponse": true,
+   "trouve": true
+  },
+  {
+   "id": "gcn-5",
+   "jeu": "questions",
+   "article": "gcn",
+   "note": -3.497,
+   "a_une_reponse": false,
+   "trouve": false
+  },
+  {
+   "id": "ppo-1",
+   "jeu": "questions",
+   "article": "ppo",
+   "note": 7.682,
+   "a_une_reponse": true,
+   "trouve": true
+  },
+  {
+   "id": "ppo-2",
+   "jeu": "questions",
+   "article": "ppo",
+   "note": -0.644,
+   "a_une_reponse": true,
+   "trouve": false
+  },
+  {
+   "id": "ppo-3",
+   "jeu": "questions",
+   "article": "ppo",
+   "note": 6.711,
+   "a_une_reponse": true,
+   "trouve": false
+  },
+  {
+   "id": "ppo-4",
+   "jeu": "questions",
+   "article": "ppo",
+   "note": -0.149,
+   "a_une_reponse": true,
+   "trouve": true
+  },
+  {
+   "id": "ppo-5",
+   "jeu": "questions",
+   "article": "ppo",
+   "note": -1.743,
+   "a_une_reponse": false,
+   "trouve": false
+  },
+  {
+   "id": "qlora-1",
+   "jeu": "questions",
+   "article": "qlora",
+   "note": 10.9,
+   "a_une_reponse": true,
+   "trouve": true
+  },
+  {
+   "id": "qlora-2",
+   "jeu": "questions",
+   "article": "qlora",
+   "note": 0.86,
+   "a_une_reponse": true,
+   "trouve": true
+  },
+  {
+   "id": "qlora-3",
+   "jeu": "questions",
+   "article": "qlora",
+   "note": 4.175,
+   "a_une_reponse": true,
+   "trouve": true
+  },
+  {
+   "id": "qlora-4",
+   "jeu": "questions",
+   "article": "qlora",
+   "note": 5.995,
+   "a_une_reponse": true,
+   "trouve": false
+  },
+  {
+   "id": "qlora-5",
+   "jeu": "questions",
+   "article": "qlora",
+   "note": -1.648,
+   "a_une_reponse": false,
+   "trouve": false
+  },
+  {
+   "id": "gcn-6",
+   "jeu": "questions-confirmation",
+   "article": "gcn",
+   "note": -1.657,
+   "a_une_reponse": true,
+   "trouve": true
+  },
+  {
+   "id": "gcn-7",
+   "jeu": "questions-confirmation",
+   "article": "gcn",
+   "note": 1.15,
+   "a_une_reponse": true,
+   "trouve": false
+  },
+  {
+   "id": "gcn-8",
+   "jeu": "questions-confirmation",
+   "article": "gcn",
+   "note": 0.345,
+   "a_une_reponse": true,
+   "trouve": true
+  },
+  {
+   "id": "gcn-9",
+   "jeu": "questions-confirmation",
+   "article": "gcn",
+   "note": -0.359,
+   "a_une_reponse": true,
+   "trouve": true
+  },
+  {
+   "id": "ppo-6",
+   "jeu": "questions-confirmation",
+   "article": "ppo",
+   "note": 5.985,
+   "a_une_reponse": true,
+   "trouve": false
+  },
+  {
+   "id": "ppo-7",
+   "jeu": "questions-confirmation",
+   "article": "ppo",
+   "note": -1.846,
+   "a_une_reponse": true,
+   "trouve": false
+  },
+  {
+   "id": "ppo-8",
+   "jeu": "questions-confirmation",
+   "article": "ppo",
+   "note": -2.325,
+   "a_une_reponse": true,
+   "trouve": true
+  },
+  {
+   "id": "ppo-9",
+   "jeu": "questions-confirmation",
+   "article": "ppo",
+   "note": 0.182,
+   "a_une_reponse": true,
+   "trouve": true
+  },
+  {
+   "id": "qlora-6",
+   "jeu": "questions-confirmation",
+   "article": "qlora",
+   "note": 6.078,
+   "a_une_reponse": true,
+   "trouve": true
+  },
+  {
+   "id": "qlora-7",
+   "jeu": "questions-confirmation",
+   "article": "qlora",
+   "note": 2.52,
+   "a_une_reponse": true,
+   "trouve": true
+  },
+  {
+   "id": "qlora-8",
+   "jeu": "questions-confirmation",
+   "article": "qlora",
+   "note": 2.006,
+   "a_une_reponse": true,
+   "trouve": true
+  },
+  {
+   "id": "qlora-9",
+   "jeu": "questions-confirmation",
+   "article": "qlora",
+   "note": 4.089,
+   "a_une_reponse": true,
+   "trouve": true
+  },
+  {
+   "id": "bert-1",
+   "jeu": "questions-nouveaux-articles",
+   "article": "bert",
+   "note": 5.698,
+   "a_une_reponse": true,
+   "trouve": true
+  },
+  {
+   "id": "bert-2",
+   "jeu": "questions-nouveaux-articles",
+   "article": "bert",
+   "note": 3.039,
+   "a_une_reponse": true,
+   "trouve": true
+  },
+  {
+   "id": "bert-3",
+   "jeu": "questions-nouveaux-articles",
+   "article": "bert",
+   "note": -2.048,
+   "a_une_reponse": true,
+   "trouve": true
+  },
+  {
+   "id": "bert-4",
+   "jeu": "questions-nouveaux-articles",
+   "article": "bert",
+   "note": 1.214,
+   "a_une_reponse": true,
+   "trouve": true
+  },
+  {
+   "id": "bert-5",
+   "jeu": "questions-nouveaux-articles",
+   "article": "bert",
+   "note": -0.045,
+   "a_une_reponse": true,
+   "trouve": true
+  },
+  {
+   "id": "bert-6",
+   "jeu": "questions-nouveaux-articles",
+   "article": "bert",
+   "note": -0.536,
+   "a_une_reponse": true,
+   "trouve": true
+  },
+  {
+   "id": "vit-1",
+   "jeu": "questions-nouveaux-articles",
+   "article": "vit",
+   "note": 8.158,
+   "a_une_reponse": true,
+   "trouve": true
+  },
+  {
+   "id": "vit-2",
+   "jeu": "questions-nouveaux-articles",
+   "article": "vit",
+   "note": -1.58,
+   "a_une_reponse": true,
+   "trouve": true
+  },
+  {
+   "id": "vit-3",
+   "jeu": "questions-nouveaux-articles",
+   "article": "vit",
+   "note": 4.365,
+   "a_une_reponse": true,
+   "trouve": true
+  },
+  {
+   "id": "vit-4",
+   "jeu": "questions-nouveaux-articles",
+   "article": "vit",
+   "note": 1.947,
+   "a_une_reponse": true,
+   "trouve": true
+  },
+  {
+   "id": "vit-5",
+   "jeu": "questions-nouveaux-articles",
+   "article": "vit",
+   "note": 2.564,
+   "a_une_reponse": true,
+   "trouve": true
+  },
+  {
+   "id": "vit-6",
+   "jeu": "questions-nouveaux-articles",
+   "article": "vit",
+   "note": 3.909,
+   "a_une_reponse": true,
+   "trouve": false
+  },
+  {
+   "id": "adam-1",
+   "jeu": "questions-nouveaux-articles",
+   "article": "adam",
+   "note": -0.024,
+   "a_une_reponse": true,
+   "trouve": false
+  },
+  {
+   "id": "adam-2",
+   "jeu": "questions-nouveaux-articles",
+   "article": "adam",
+   "note": -0.417,
+   "a_une_reponse": true,
+   "trouve": true
+  },
+  {
+   "id": "adam-3",
+   "jeu": "questions-nouveaux-articles",
+   "article": "adam",
+   "note": -0.538,
+   "a_une_reponse": true,
+   "trouve": true
+  },
+  {
+   "id": "adam-4",
+   "jeu": "questions-nouveaux-articles",
+   "article": "adam",
+   "note": -0.444,
+   "a_une_reponse": true,
+   "trouve": true
+  },
+  {
+   "id": "adam-5",
+   "jeu": "questions-nouveaux-articles",
+   "article": "adam",
+   "note": 0.496,
+   "a_une_reponse": true,
+   "trouve": false
+  },
+  {
+   "id": "adam-6",
+   "jeu": "questions-nouveaux-articles",
+   "article": "adam",
+   "note": 1.022,
+   "a_une_reponse": true,
+   "trouve": true
+  },
+  {
+   "id": "gw-1",
+   "jeu": "questions-nouveaux-articles",
+   "article": "gw",
+   "note": 2.711,
+   "a_une_reponse": true,
+   "trouve": false
+  },
+  {
+   "id": "gw-2",
+   "jeu": "questions-nouveaux-articles",
+   "article": "gw",
+   "note": 3.62,
+   "a_une_reponse": true,
+   "trouve": false
+  },
+  {
+   "id": "gw-3",
+   "jeu": "questions-nouveaux-articles",
+   "article": "gw",
+   "note": -2.903,
+   "a_une_reponse": true,
+   "trouve": true
+  },
+  {
+   "id": "gw-4",
+   "jeu": "questions-nouveaux-articles",
+   "article": "gw",
+   "note": -3.399,
+   "a_une_reponse": true,
+   "trouve": true
+  },
+  {
+   "id": "gw-5",
+   "jeu": "questions-nouveaux-articles",
+   "article": "gw",
+   "note": -6.384,
+   "a_une_reponse": true,
+   "trouve": false
+  },
+  {
+   "id": "gw-6",
+   "jeu": "questions-nouveaux-articles",
+   "article": "gw",
+   "note": -6.961,
+   "a_une_reponse": true,
+   "trouve": false
+  },
+  {
+   "id": "cgcnn-1",
+   "jeu": "questions-sans-titre-1",
+   "article": "cgcnn",
+   "note": 0.391,
+   "a_une_reponse": true,
+   "trouve": true
+  },
+  {
+   "id": "cgcnn-2",
+   "jeu": "questions-sans-titre-1",
+   "article": "cgcnn",
+   "note": 4.149,
+   "a_une_reponse": true,
+   "trouve": true
+  },
+  {
+   "id": "cgcnn-3",
+   "jeu": "questions-sans-titre-1",
+   "article": "cgcnn",
+   "note": 1.474,
+   "a_une_reponse": true,
+   "trouve": true
+  },
+  {
+   "id": "cgcnn-4",
+   "jeu": "questions-sans-titre-1",
+   "article": "cgcnn",
+   "note": 3.396,
+   "a_une_reponse": true,
+   "trouve": true
+  },
+  {
+   "id": "cgcnn-5",
+   "jeu": "questions-sans-titre-1",
+   "article": "cgcnn",
+   "note": 1.199,
+   "a_une_reponse": true,
+   "trouve": false
+  },
+  {
+   "id": "cgcnn-6",
+   "jeu": "questions-sans-titre-1",
+   "article": "cgcnn",
+   "note": 8.062,
+   "a_une_reponse": true,
+   "trouve": true
+  },
+  {
+   "id": "carleo-1",
+   "jeu": "questions-sans-titre-1",
+   "article": "carleo",
+   "note": 4.173,
+   "a_une_reponse": true,
+   "trouve": true
+  },
+  {
+   "id": "carleo-2",
+   "jeu": "questions-sans-titre-1",
+   "article": "carleo",
+   "note": 3.866,
+   "a_une_reponse": true,
+   "trouve": true
+  },
+  {
+   "id": "carleo-3",
+   "jeu": "questions-sans-titre-1",
+   "article": "carleo",
+   "note": -2.366,
+   "a_une_reponse": true,
+   "trouve": true
+  },
+  {
+   "id": "carleo-4",
+   "jeu": "questions-sans-titre-1",
+   "article": "carleo",
+   "note": 1.154,
+   "a_une_reponse": true,
+   "trouve": true
+  },
+  {
+   "id": "carleo-5",
+   "jeu": "questions-sans-titre-1",
+   "article": "carleo",
+   "note": 5.322,
+   "a_une_reponse": true,
+   "trouve": true
+  },
+  {
+   "id": "carleo-6",
+   "jeu": "questions-sans-titre-1",
+   "article": "carleo",
+   "note": -0.209,
+   "a_une_reponse": true,
+   "trouve": true
+  },
+  {
+   "id": "pulsar-1",
+   "jeu": "questions-sans-titre-1",
+   "article": "pulsar",
+   "note": 1.747,
+   "a_une_reponse": true,
+   "trouve": false
+  },
+  {
+   "id": "pulsar-2",
+   "jeu": "questions-sans-titre-1",
+   "article": "pulsar",
+   "note": 5.45,
+   "a_une_reponse": true,
+   "trouve": true
+  },
+  {
+   "id": "pulsar-3",
+   "jeu": "questions-sans-titre-1",
+   "article": "pulsar",
+   "note": 1.384,
+   "a_une_reponse": true,
+   "trouve": false
+  },
+  {
+   "id": "pulsar-4",
+   "jeu": "questions-sans-titre-1",
+   "article": "pulsar",
+   "note": 1.742,
+   "a_une_reponse": true,
+   "trouve": true
+  },
+  {
+   "id": "pulsar-5",
+   "jeu": "questions-sans-titre-1",
+   "article": "pulsar",
+   "note": 0.138,
+   "a_une_reponse": true,
+   "trouve": true
+  },
+  {
+   "id": "pulsar-6",
+   "jeu": "questions-sans-titre-1",
+   "article": "pulsar",
+   "note": 2.961,
+   "a_une_reponse": true,
+   "trouve": false
+  },
+  {
+   "id": "hensen-1",
+   "jeu": "questions-sans-titre-2",
+   "article": "hensen",
+   "note": 5.054,
+   "a_une_reponse": true,
+   "trouve": true
+  },
+  {
+   "id": "hensen-2",
+   "jeu": "questions-sans-titre-2",
+   "article": "hensen",
+   "note": 5.415,
+   "a_une_reponse": true,
+   "trouve": true
+  },
+  {
+   "id": "hensen-3",
+   "jeu": "questions-sans-titre-2",
+   "article": "hensen",
+   "note": 3.697,
+   "a_une_reponse": true,
+   "trouve": true
+  },
+  {
+   "id": "hensen-4",
+   "jeu": "questions-sans-titre-2",
+   "article": "hensen",
+   "note": 2.065,
+   "a_une_reponse": true,
+   "trouve": true
+  },
+  {
+   "id": "hensen-5",
+   "jeu": "questions-sans-titre-2",
+   "article": "hensen",
+   "note": 4.109,
+   "a_une_reponse": true,
+   "trouve": true
+  },
+  {
+   "id": "hensen-6",
+   "jeu": "questions-sans-titre-2",
+   "article": "hensen",
+   "note": 5.238,
+   "a_une_reponse": true,
+   "trouve": true
+  },
+  {
+   "id": "gw170817-1",
+   "jeu": "questions-sans-titre-2",
+   "article": "gw170817",
+   "note": 9.138,
+   "a_une_reponse": true,
+   "trouve": true
+  },
+  {
+   "id": "gw170817-2",
+   "jeu": "questions-sans-titre-2",
+   "article": "gw170817",
+   "note": 5.083,
+   "a_une_reponse": true,
+   "trouve": true
+  },
+  {
+   "id": "gw170817-3",
+   "jeu": "questions-sans-titre-2",
+   "article": "gw170817",
+   "note": 7.633,
+   "a_une_reponse": true,
+   "trouve": true
+  },
+  {
+   "id": "gw170817-4",
+   "jeu": "questions-sans-titre-2",
+   "article": "gw170817",
+   "note": 7.421,
+   "a_une_reponse": true,
+   "trouve": true
+  },
+  {
+   "id": "gw170817-5",
+   "jeu": "questions-sans-titre-2",
+   "article": "gw170817",
+   "note": 2.226,
+   "a_une_reponse": true,
+   "trouve": true
+  },
+  {
+   "id": "gw170817-6",
+   "jeu": "questions-sans-titre-2",
+   "article": "gw170817",
+   "note": 1.314,
+   "a_une_reponse": true,
+   "trouve": false
+  },
+  {
+   "id": "vqe-1",
+   "jeu": "questions-sans-titre-2",
+   "article": "vqe",
+   "note": 2.128,
+   "a_une_reponse": true,
+   "trouve": true
+  },
+  {
+   "id": "vqe-2",
+   "jeu": "questions-sans-titre-2",
+   "article": "vqe",
+   "note": 1.112,
+   "a_une_reponse": true,
+   "trouve": true
+  },
+  {
+   "id": "vqe-3",
+   "jeu": "questions-sans-titre-2",
+   "article": "vqe",
+   "note": 5.712,
+   "a_une_reponse": true,
+   "trouve": false
+  },
+  {
+   "id": "vqe-4",
+   "jeu": "questions-sans-titre-2",
+   "article": "vqe",
+   "note": -1.225,
+   "a_une_reponse": true,
+   "trouve": true
+  },
+  {
+   "id": "vqe-5",
+   "jeu": "questions-sans-titre-2",
+   "article": "vqe",
+   "note": 1.362,
+   "a_une_reponse": true,
+   "trouve": true
+  },
+  {
+   "id": "vqe-6",
+   "jeu": "questions-sans-titre-2",
+   "article": "vqe",
+   "note": 2.023,
+   "a_une_reponse": true,
+   "trouve": true
+  },
+  {
+   "id": "graphene-1",
+   "jeu": "questions-sans-titre-2",
+   "article": "graphene",
+   "note": 0.207,
+   "a_une_reponse": true,
+   "trouve": true
+  },
+  {
+   "id": "graphene-2",
+   "jeu": "questions-sans-titre-2",
+   "article": "graphene",
+   "note": 3.005,
+   "a_une_reponse": true,
+   "trouve": true
+  },
+  {
+   "id": "graphene-4",
+   "jeu": "questions-sans-titre-2",
+   "article": "graphene",
+   "note": -2.617,
+   "a_une_reponse": true,
+   "trouve": true
+  },
+  {
+   "id": "graphene-5",
+   "jeu": "questions-sans-titre-2",
+   "article": "graphene",
+   "note": 2.378,
+   "a_une_reponse": true,
+   "trouve": true
+  },
+  {
+   "id": "graphene-6",
+   "jeu": "questions-sans-titre-2",
+   "article": "graphene",
+   "note": 0.248,
+   "a_une_reponse": true,
+   "trouve": true
+  },
+  {
+   "id": "xgboost-problem",
+   "jeu": "questions-reperes",
+   "article": "xgboost",
+   "note": -4.028,
+   "a_une_reponse": true,
+   "trouve": false
+  },
+  {
+   "id": "xgboost-method",
+   "jeu": "questions-reperes",
+   "article": "xgboost",
+   "note": -1.949,
+   "a_une_reponse": true,
+   "trouve": false
+  },
+  {
+   "id": "xgboost-data",
+   "jeu": "questions-reperes",
+   "article": "xgboost",
+   "note": -2.155,
+   "a_une_reponse": true,
+   "trouve": true
+  },
+  {
+   "id": "xgboost-measure",
+   "jeu": "questions-reperes",
+   "article": "xgboost",
+   "note": -4.004,
+   "a_une_reponse": true,
+   "trouve": false
+  },
+  {
+   "id": "xgboost-results",
+   "jeu": "questions-reperes",
+   "article": "xgboost",
+   "note": -3.757,
+   "a_une_reponse": true,
+   "trouve": false
+  },
+  {
+   "id": "xgboost-limits",
+   "jeu": "questions-reperes",
+   "article": "xgboost",
+   "note": -4.504,
+   "a_une_reponse": false,
+   "trouve": false
+  },
+  {
+   "id": "unet-problem",
+   "jeu": "questions-reperes",
+   "article": "unet",
+   "note": -4.552,
+   "a_une_reponse": true,
+   "trouve": true
+  },
+  {
+   "id": "unet-method",
+   "jeu": "questions-reperes",
+   "article": "unet",
+   "note": -4.427,
+   "a_une_reponse": true,
+   "trouve": true
+  },
+  {
+   "id": "unet-data",
+   "jeu": "questions-reperes",
+   "article": "unet",
+   "note": -3.528,
+   "a_une_reponse": true,
+   "trouve": true
+  },
+  {
+   "id": "unet-measure",
+   "jeu": "questions-reperes",
+   "article": "unet",
+   "note": -4.936,
+   "a_une_reponse": true,
+   "trouve": true
+  },
+  {
+   "id": "unet-results",
+   "jeu": "questions-reperes",
+   "article": "unet",
+   "note": -4.35,
+   "a_une_reponse": true,
+   "trouve": true
+  },
+  {
+   "id": "unet-limits",
+   "jeu": "questions-reperes",
+   "article": "unet",
+   "note": -5.357,
+   "a_une_reponse": false,
+   "trouve": false
+  },
+  {
+   "id": "freebayes-problem",
+   "jeu": "questions-reperes",
+   "article": "freebayes",
+   "note": -5.257,
+   "a_une_reponse": true,
+   "trouve": false
+  },
+  {
+   "id": "freebayes-method",
+   "jeu": "questions-reperes",
+   "article": "freebayes",
+   "note": -3.87,
+   "a_une_reponse": true,
+   "trouve": true
+  },
+  {
+   "id": "freebayes-data",
+   "jeu": "questions-reperes",
+   "article": "freebayes",
+   "note": -2.586,
+   "a_une_reponse": false,
+   "trouve": false
+  },
+  {
+   "id": "freebayes-measure",
+   "jeu": "questions-reperes",
+   "article": "freebayes",
+   "note": -4.007,
+   "a_une_reponse": false,
+   "trouve": false
+  },
+  {
+   "id": "freebayes-results",
+   "jeu": "questions-reperes",
+   "article": "freebayes",
+   "note": -4.505,
+   "a_une_reponse": false,
+   "trouve": false
+  },
+  {
+   "id": "freebayes-limits",
+   "jeu": "questions-reperes",
+   "article": "freebayes",
+   "note": -4.81,
+   "a_une_reponse": true,
+   "trouve": false
+  },
+  {
+   "id": "fgsm-problem",
+   "jeu": "questions-reperes",
+   "article": "fgsm",
+   "note": -4.657,
+   "a_une_reponse": true,
+   "trouve": false
+  },
+  {
+   "id": "fgsm-method",
+   "jeu": "questions-reperes",
+   "article": "fgsm",
+   "note": -4.287,
+   "a_une_reponse": true,
+   "trouve": false
+  },
+  {
+   "id": "fgsm-data",
+   "jeu": "questions-reperes",
+   "article": "fgsm",
+   "note": -3.639,
+   "a_une_reponse": true,
+   "trouve": false
+  },
+  {
+   "id": "fgsm-measure",
+   "jeu": "questions-reperes",
+   "article": "fgsm",
+   "note": -5.155,
+   "a_une_reponse": true,
+   "trouve": true
+  },
+  {
+   "id": "fgsm-results",
+   "jeu": "questions-reperes",
+   "article": "fgsm",
+   "note": -1.646,
+   "a_une_reponse": true,
+   "trouve": true
+  },
+  {
+   "id": "fgsm-limits",
+   "jeu": "questions-reperes",
+   "article": "fgsm",
+   "note": -5.243,
+   "a_une_reponse": true,
+   "trouve": false
+  },
+  {
+   "id": "eht-problem",
+   "jeu": "questions-reperes",
+   "article": "eht",
+   "note": -3.886,
+   "a_une_reponse": true,
+   "trouve": false
+  },
+  {
+   "id": "eht-method",
+   "jeu": "questions-reperes",
+   "article": "eht",
+   "note": -3.677,
+   "a_une_reponse": true,
+   "trouve": false
+  },
+  {
+   "id": "eht-data",
+   "jeu": "questions-reperes",
+   "article": "eht",
+   "note": -2.499,
+   "a_une_reponse": true,
+   "trouve": true
+  },
+  {
+   "id": "eht-measure",
+   "jeu": "questions-reperes",
+   "article": "eht",
+   "note": -4.469,
+   "a_une_reponse": true,
+   "trouve": false
+  },
+  {
+   "id": "eht-results",
+   "jeu": "questions-reperes",
+   "article": "eht",
+   "note": -3.945,
+   "a_une_reponse": true,
+   "trouve": false
+  },
+  {
+   "id": "eht-limits",
+   "jeu": "questions-reperes",
+   "article": "eht",
+   "note": -4.397,
+   "a_une_reponse": true,
+   "trouve": false
+  },
+  {
+   "id": "google-problem",
+   "jeu": "questions-reperes",
+   "article": "google",
+   "note": -4.627,
+   "a_une_reponse": true,
+   "trouve": false
+  },
+  {
+   "id": "google-method",
+   "jeu": "questions-reperes",
+   "article": "google",
+   "note": -4.018,
+   "a_une_reponse": true,
+   "trouve": true
+  },
+  {
+   "id": "google-data",
+   "jeu": "questions-reperes",
+   "article": "google",
+   "note": -0.314,
+   "a_une_reponse": true,
+   "trouve": true
+  },
+  {
+   "id": "google-measure",
+   "jeu": "questions-reperes",
+   "article": "google",
+   "note": -0.624,
+   "a_une_reponse": true,
+   "trouve": true
+  },
+  {
+   "id": "google-results",
+   "jeu": "questions-reperes",
+   "article": "google",
+   "note": -0.395,
+   "a_une_reponse": true,
+   "trouve": true
+  },
+  {
+   "id": "google-limits",
+   "jeu": "questions-reperes",
+   "article": "google",
+   "note": -4.242,
+   "a_une_reponse": true,
+   "trouve": false
+  },
+  {
+   "id": "beir-problem",
+   "jeu": "questions-reperes",
+   "article": "beir",
+   "note": -2.964,
+   "a_une_reponse": true,
+   "trouve": true
+  },
+  {
+   "id": "beir-method",
+   "jeu": "questions-reperes",
+   "article": "beir",
+   "note": -3.867,
+   "a_une_reponse": true,
+   "trouve": true
+  },
+  {
+   "id": "beir-data",
+   "jeu": "questions-reperes",
+   "article": "beir",
+   "note": -3.136,
+   "a_une_reponse": true,
+   "trouve": true
+  },
+  {
+   "id": "beir-measure",
+   "jeu": "questions-reperes",
+   "article": "beir",
+   "note": -3.619,
+   "a_une_reponse": true,
+   "trouve": false
+  },
+  {
+   "id": "beir-results",
+   "jeu": "questions-reperes",
+   "article": "beir",
+   "note": -3.114,
+   "a_une_reponse": true,
+   "trouve": true
+  },
+  {
+   "id": "beir-limits",
+   "jeu": "questions-reperes",
+   "article": "beir",
+   "note": -4.786,
+   "a_une_reponse": true,
+   "trouve": true
+  },
+  {
+   "id": "nisq-problem",
+   "jeu": "questions-reperes",
+   "article": "nisq",
+   "note": -4.314,
+   "a_une_reponse": true,
+   "trouve": false
+  },
+  {
+   "id": "nisq-method",
+   "jeu": "questions-reperes",
+   "article": "nisq",
+   "note": -4.091,
+   "a_une_reponse": false,
+   "trouve": false
+  },
+  {
+   "id": "nisq-data",
+   "jeu": "questions-reperes",
+   "article": "nisq",
+   "note": -4.007,
+   "a_une_reponse": false,
+   "trouve": false
+  },
+  {
+   "id": "nisq-measure",
+   "jeu": "questions-reperes",
+   "article": "nisq",
+   "note": -4.012,
+   "a_une_reponse": false,
+   "trouve": false
+  },
+  {
+   "id": "nisq-results",
+   "jeu": "questions-reperes",
+   "article": "nisq",
+   "note": -4.144,
+   "a_une_reponse": false,
+   "trouve": false
+  },
+  {
+   "id": "nisq-limits",
+   "jeu": "questions-reperes",
+   "article": "nisq",
+   "note": -5.088,
+   "a_une_reponse": true,
+   "trouve": false
+  }
+ ]
+}
