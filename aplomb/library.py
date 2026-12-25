@@ -203,7 +203,6 @@ class Library:
             connection.execute(
                 "DELETE FROM questions WHERE id = ? AND article_id = ?", (question_id, article_id)
             )
-        self.db.erase_journal()
 
     def is_indexed(self, article_id: int, encoder: str) -> bool:
         return bool(self._vectors(article_id, encoder, "1", "LIMIT 1"))
