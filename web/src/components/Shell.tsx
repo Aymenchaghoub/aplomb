@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Link } from "../router";
+import { Link, usePath } from "../router";
 
 export function Wordmark() {
   return (
@@ -14,12 +14,17 @@ export function Wordmark() {
 }
 
 /** Large green surface of the home, library and import screens. */
-export function Shell({ children, actions }: { children: ReactNode; actions?: ReactNode }) {
+export function Shell({ children }: { children: ReactNode }) {
+  const path = usePath();
   return (
     <div className="shell">
       <header className="shell__bar">
         <Wordmark />
-        {actions}
+        <nav aria-label="Principale">
+          <Link href="/bibliotheque" aria-current={path === "/bibliotheque" ? "page" : undefined}>
+            Bibliothèque
+          </Link>
+        </nav>
       </header>
       <main>{children}</main>
       <footer className="shell__foot">

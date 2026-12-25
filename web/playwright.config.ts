@@ -3,14 +3,20 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { defineConfig, devices } from "@playwright/test";
 
-const port = 8410;
-// A new library for every run. The workers read the same path from the environment.
+/** One application for each project, on its own new library. */
+const APPS = [
+  { name: "app", port: 8410, articles: 0, testMatch: /import\.spec\.ts/ },
+  { name: "pile", port: 8411, articles: 100, testMatch: /library\.spec\.ts/ },
+];
+const address = (port: number) => `http://127.0.0.1:${port}`;
+// The workers read the same path from the environment.
 process.env.APLOMB_TEST_DATA ??= mkdtempSync(join(tmpdir(), "aplomb-"));
 
 export default defineConfig({
   testDir: "tests/browser",
   fullyParallel: false,
-  workers: 1,
+  // The files run side by side, each on its own application.
+  workers: 2,
   retries: 0,
   forbidOnly: true,
   reporter: "list",
@@ -18,14 +24,21 @@ export default defineConfig({
   use: {
     actionTimeout: 5_000,
     ...devices["Desktop Chrome"],
-    baseURL: `http://127.0.0.1:${port}`,
     viewport: { width: 1440, height: 900 },
     locale: "fr-FR",
   },
-  webServer: {
-    command: `uv run python -m tests.support.serve --port ${port} --data ${process.env.APLOMB_TEST_DATA}`,
+  projects: APPS.map(({ name, port, testMatch }) => ({
+    name,
+    testMatch,
+    use: { baseURL: address(port) },
+  })),
+  webServer: APPS.map(({ name, port, articles }) => ({
+    command: `uv run python -m tests.support.serve --port ${port} --articles ${articles} --data ${join(
+      process.env.APLOMB_TEST_DATA as string,
+      name,
+    )}`,
     cwd: "..",
-    url: `http://127.0.0.1:${port}/api/health`,
+    url: `${address(port)}/api/health`,
     reuseExistingServer: false,
-  },
+  })),
 });

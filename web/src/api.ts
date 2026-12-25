@@ -78,6 +78,7 @@ export const api = {
   articles: (signal?: AbortSignal) => call<Article[]>("GET", "/articles", undefined, signal),
   article: (id: number, signal?: AbortSignal) =>
     call<Article>("GET", `/articles/${id}`, undefined, signal),
+  deleteArticle: (id: number) => call<void>("DELETE", `/articles/${id}`),
   rememberPage: (id: number, page: number) =>
     call<Article>("PUT", `/articles/${id}/page`, { page }),
   startImport: (reference: string) => call<ImportJob>("POST", "/imports", { reference }),

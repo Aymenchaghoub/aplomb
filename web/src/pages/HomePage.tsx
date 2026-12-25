@@ -48,6 +48,11 @@ export function HomePage() {
               </li>
             ))}
           </ul>
+          {articles.length > 3 && (
+            <Link href="/bibliotheque" className="resume__all">
+              Voir les {articles.length} articles
+            </Link>
+          )}
         </section>
       )}
     </Shell>

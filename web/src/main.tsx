@@ -9,6 +9,9 @@ import "@fontsource/familjen-grotesk/700.css";
 import "./styles/base.css";
 import { App } from "./App";
 
+// The library puts the reader back in place itself.
+window.history.scrollRestoration = "manual";
+
 createRoot(document.getElementById("root") as HTMLElement).render(
   <StrictMode>
     <App />

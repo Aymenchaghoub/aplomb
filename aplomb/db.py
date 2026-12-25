@@ -74,6 +74,15 @@ class Database:
         finally:
             connection.close()
 
+    def erase_journal(self) -> None:
+        """The write-ahead log still holds what was just deleted. Empty it."""
+        with self._turn:
+            connection = sqlite3.connect(self.path, timeout=10)
+            try:
+                connection.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+            finally:
+                connection.close()
+
     def _migrate(self, connection: sqlite3.Connection) -> None:
         current = connection.execute("PRAGMA user_version").fetchone()[0]
         if current > len(MIGRATIONS):

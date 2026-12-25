@@ -337,3 +337,28 @@ def test_files_of_an_interrupted_import_are_removed(settings, arxiv: FakeArxiv):
     (settings.pdf_dir / f"{'0' * 64}.pdf").write_bytes(b"%PDF")
     with running(settings, arxiv) as app:
         assert app.files() == []
+
+
+class TestDelete:
+    def test_everything_is_erased(self, app: App):
+        article_id = app.run("2401.00001")["article_id"]
+        assert app.http.delete(f"/api/articles/{article_id}").status_code == 204
+        assert app.articles() == []
+        assert app.files() == []
+        for part in ("", "/pdf", "/passages"):
+            assert app.http.get(f"/api/articles/{article_id}{part}").status_code == 404
+        assert app.http.delete(f"/api/articles/{article_id}").status_code == 404
+        for path in app.settings.data_dir.glob("aplomb.sqlite3*"):
+            assert b"Quillon" not in path.read_bytes(), path.name
+
+    def test_the_article_can_be_imported_again(self, app: App):
+        app.http.delete(f"/api/articles/{app.run('2401.00001')['article_id']}")
+        job = app.run("2401.00001")
+        assert (job["state"], job["already_present"]) == ("done", False)
+
+    def test_a_pdf_shared_by_two_articles_is_kept(self, settings):
+        papers = FakeArxiv(Paper(), Paper(arxiv_id="2401.00002"))
+        with running(settings, papers) as app:
+            first, second = (app.run(i)["article_id"] for i in ("2401.00001", "2401.00002"))
+            app.http.delete(f"/api/articles/{first}")
+            assert app.http.get(f"/api/articles/{second}/pdf").status_code == 200

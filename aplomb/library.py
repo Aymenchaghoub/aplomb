@@ -163,6 +163,18 @@ class Library:
             )
             return [{"id": row["id"], **json.loads(row["content"])} for row in rows]
 
+    def delete(self, article_id: int) -> None:
+        """Erase the article and everything attached to it: PDF, passages, reading position."""
+        with self._row(article_id) as (connection, row):
+            connection.execute("DELETE FROM articles WHERE id = ?", (article_id,))
+            shared = connection.execute(
+                "SELECT 1 FROM articles WHERE sha256 = ?", (row["sha256"],)
+            ).fetchone()
+        # A crash here leaves a file without article: it is removed at the next start.
+        if not shared:
+            self._pdf(row["sha256"]).unlink(missing_ok=True)
+        self.db.erase_journal()
+
     def remember_page(self, article_id: int, page: int) -> dict:
         with self._row(article_id) as (connection, row):
             if not 1 <= page <= row["page_count"]:
