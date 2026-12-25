@@ -15,7 +15,7 @@ const address = (port: number) => `http://127.0.0.1:${port}`;
 process.env.APLOMB_TEST_DATA ??= mkdtempSync(join(tmpdir(), "aplomb-"));
 
 export default defineConfig({
-  testDir: "tests/browser",
+  testDir: "tests",
   fullyParallel: false,
   // The files run side by side, each on its own application.
   workers: 4,
@@ -29,11 +29,14 @@ export default defineConfig({
     viewport: { width: 1440, height: 900 },
     locale: "fr-FR",
   },
-  projects: APPS.map(({ name, port, testMatch }) => ({
-    name,
-    testMatch,
-    use: { baseURL: address(port) },
-  })),
+  projects: [
+    { name: "unit", testMatch: /unit\/.*\.spec\.ts/ },
+    ...APPS.map(({ name, port, testMatch }) => ({
+      name,
+      testMatch,
+      use: { baseURL: address(port) },
+    })),
+  ],
   webServer: APPS.map(({ name, port, articles }) => ({
     command: `uv run python -m tests.support.serve --port ${port} --articles ${articles} --data ${join(
       process.env.APLOMB_TEST_DATA as string,

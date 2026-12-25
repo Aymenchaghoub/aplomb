@@ -1,8 +1,17 @@
 import { type FormEvent, useCallback, useEffect, useId, useRef, useState } from "react";
-import { api, type Failure as FailureData, failureOf, type Passage, type Question } from "../api";
+import {
+  type Article,
+  api,
+  type Failure as FailureData,
+  failureOf,
+  type Passage,
+  type Question,
+} from "../api";
 import { Failure } from "../components/Failure";
 import { EncoderNotice, useEncoder } from "./EncoderNotice";
+import { Glossary } from "./Glossary";
 import { PassageCard } from "./PassageCard";
+import { PassageTools } from "./PassageTools";
 
 /** The six reading marks of the spec. Each one is sent alone to the search, and can be changed. */
 const MARKS = [
@@ -17,12 +26,14 @@ const MARKS = [
 type Found = { question: string; passages: Passage[] };
 
 type Props = {
-  articleId: number;
+  article: Article;
   chosen: Passage | null;
+  isPlaced: boolean | null;
   onChoose: (passage: Passage | null) => void;
 };
 
-export function AskPanel({ articleId, chosen, onChoose }: Props) {
+export function AskPanel({ article, chosen, isPlaced, onChoose }: Props) {
+  const articleId = article.id;
   const id = useId();
   const encoder = useEncoder();
   const [draft, setDraft] = useState("");
@@ -97,7 +108,13 @@ export function AskPanel({ articleId, chosen, onChoose }: Props) {
     }
   }
 
-  if (!encoder.isReady) return <EncoderNotice encoder={encoder} />;
+  if (!encoder.isReady)
+    return (
+      <>
+        <EncoderNotice encoder={encoder} />
+        <Glossary />
+      </>
+    );
 
   const former = asked.filter((question) => question.text !== found?.question).slice(0, 6);
   return (
@@ -149,6 +166,9 @@ export function AskPanel({ articleId, chosen, onChoose }: Props) {
                       isChosen={chosen?.id === passage.id}
                       onChoose={() => onChoose(passage)}
                     />
+                    {chosen?.id === passage.id && (
+                      <PassageTools article={article} passage={passage} isPlaced={isPlaced} />
+                    )}
                   </li>
                 ))}
               </ol>
@@ -194,6 +214,7 @@ export function AskPanel({ articleId, chosen, onChoose }: Props) {
           </ul>
         </section>
       )}
+      <Glossary />
     </>
   );
 }
