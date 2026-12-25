@@ -9,7 +9,7 @@ from __future__ import annotations
 import pymupdf
 import pytest
 
-from aplomb.control import NOT_IN_PASSAGE, NOT_IN_TABLE, Claim, check, other_value
+from aplomb.control import NOT_IN_PASSAGE, NOT_IN_TABLE, Checked, Claim, check, other_value
 from aplomb.pdf.passages import read_passages
 from tests.support.pages import SIZE, Page
 
@@ -167,6 +167,19 @@ class TestTable:
         assert not passages[0]["table"]["problem"]
         claim = table_claim(f"Il obtient {value}.", "Transformer (big)", "EN-DE", value)
         assert check(claim, passages).status == status
+
+    def test_a_forgotten_column_is_found_when_the_row_settles_it(self):
+        sentence = "Le Transformer (big) obtient 28,4."
+        result = check(table_claim(sentence, "Transformer (big)", "", "28,4"), table_page())
+        assert (result.status, result.provenance["column"]) == ("table", "EN-DE")
+        sentence = "Le Transformer (big) obtient 28,4 en anglais-français."
+        result = check(table_claim(sentence, "Transformer (big)", "", "28,4"), table_page())
+        assert result.status == "withdrawn"
+        twice = [ROWS[0], ("Transformer (big)", "28.4", "28.4"), ROWS[1]]
+        result = check(
+            table_claim("Il obtient 28,4.", "Transformer (big)", "", "28,4"), table_page(rows=twice)
+        )
+        assert result.status == "withdrawn"
 
 
 class TestUnits:
@@ -329,3 +342,53 @@ class TestTwoValues:
         for group, other in (("BLEU", True), ("Cost", False)):
             claim = Claim("", 1, row="Transformer (big)", column="EN-FR", group=group)
             assert bool(other_value(claim, table, text)) is other
+
+
+class TestNeighbouringRows:
+    """Seen with a real model: the figure of one row, said of the ensemble printed below it."""
+
+    def checked(self, sentence: str, row: str, value: str) -> Checked:
+        page = Page()
+        page.write(100, 140, "Table 2: BLEU scores.")
+        page.rule(150)
+        page.row(164, "Model", "EN-DE", "EN-FR")
+        page.rule(170)
+        page.row(184, "Relay + RL", "24.6", "39.92")
+        page.row(198, "Relay + RL Ensemble", "26.30", "41.16")
+        page.row(212, "Transformer (base)", "27.3", "38.1")
+        page.row(226, "Transformer (big)", "28.4", "41.8")
+        page.rule(231)
+        (table,) = [passage for passage in passages_of(page) if passage["table"]]
+        return check(Claim(sentence, 1, row=row, column="EN-FR", value=value), [table])
+
+    @pytest.mark.parametrize(
+        ("sentence", "row", "value"),
+        [
+            ("L’ensemble Relay obtient un score de 39,92.", "Relay + RL", "39,92"),
+            ("Le modèle Relay + RL obtient un score de 41,16.", "Relay + RL Ensemble", "41,16"),
+            ("Le grand Transformer obtient un score de 38,1.", "Transformer (base)", "38,1"),
+        ],
+    )
+    def test_a_word_of_the_other_row_withdraws_the_claim(self, sentence, row, value):
+        assert self.checked(sentence, row, value).status == "withdrawn"
+
+    @pytest.mark.parametrize(
+        ("sentence", "row", "value"),
+        [
+            ("Relay + RL obtient un score de 39,92.", "Relay + RL", "39,92"),
+            ("L’ensemble Relay + RL obtient un score de 41,16.", "Relay + RL Ensemble", "41,16"),
+            ("Sur cet ensemble de données, Relay obtient 39,92.", "Relay + RL", "39,92"),
+            ("Le grand Transformer obtient un score de 41,8.", "Transformer (big)", "41,8"),
+        ],
+    )
+    def test_the_right_row_is_kept(self, sentence, row, value):
+        assert self.checked(sentence, row, value).status == "table"
+
+
+@pytest.mark.parametrize(
+    "sentence",
+    ["abstention", "La question ne précise pas le modèle.", "Le passage 2 ne donne aucun score."],
+)
+def test_a_remark_of_the_model_is_not_a_claim(sentence: str):
+    (table,) = table_page()
+    assert check(Claim(sentence, 1), [table]).status == "withdrawn"

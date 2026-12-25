@@ -51,6 +51,21 @@ _ALIASES = {
 }
 
 
+# The words that tell two rows of a table apart, as a French sentence says them.
+_QUALIFIERS = {
+    "big": {"grand", "grande", "gros", "grosse"},
+    "large": {"grand", "grande", "gros", "grosse"},
+    "small": {"petit", "petite"},
+    "single": {"seul", "seule", "unique"},
+    "ensemble": {"ensembles"},
+    "with": {"avec"},
+    "without": {"sans"},
+    "no": {"sans"},
+    "average": {"moyenne"},
+    "random": {"aléatoire", "aléatoires", "aléatoirement"},
+}
+
+
 class Withdrawn(Exception):  # noqa: N818 - the normal end of a failed check
     """The claim is not shown. The reason is kept in the traces only."""
 
@@ -111,6 +126,10 @@ def _clean(sentence: str) -> str:
         raise Withdrawn("La phrase est vide ou trop longue")
     if re.search(r"https?:|www\.|</?\w+|\]\(|\*\*|`", sentence):
         raise Withdrawn("La phrase contient un lien ou de la mise en forme")
+    if len(sentence.split()) < 3:
+        raise Withdrawn("Ce n’est pas une phrase")
+    if re.search(r"\b(?:passages?|la question|abstention)\b", sentence, re.I):
+        raise Withdrawn("La phrase parle de la question ou des passages, pas de l’article")
     return sentence
 
 
@@ -254,8 +273,8 @@ def _check_table(claim: Claim, sentence: str, values: list[Figure], passage: dic
     main = _written_value(claim, values, table)
     if table["problem"]:
         raise Uncheckable(table["problem"])
-    column = _column(claim, table)
     row = _row(claim, table)
+    column = _column(claim, table) if claim.column.strip() else _only_column(main, row)
     cell = next((c for c in row["cells"] if c["column"] == column), None)
     if cell is None:
         raise Withdrawn("La case annoncée est vide")
@@ -340,6 +359,18 @@ def _column(claim: Claim, table: dict) -> int:
     return found[0]
 
 
+def _only_column(main: Figure, row: dict) -> int:
+    """The writer forgot the column. The row settles it when it prints the value only once."""
+    holding = [
+        cell["column"]
+        for cell in row["cells"]
+        if any(f.value == main.value for f in figures(cell["text"], "en"))
+    ]
+    if len(holding) != 1 or holding[0] < 0:
+        raise Withdrawn("La colonne n’est pas donnée")
+    return holding[0]
+
+
 def _names_no_other(sentence: str, claim: Claim, row: dict, column: int, table: dict) -> None:
     """The sentence may not give the figure of a row, or of a column, to another one."""
     text = sentence.lower()
@@ -348,6 +379,15 @@ def _names_no_other(sentence: str, claim: Claim, row: dict, column: int, table: 
     for plain, label in others.items():
         if plain != own and plain not in own and _is_said(plain, text, own):
             raise Withdrawn(f"La phrase nomme une autre ligne : « {label} »")
+    said, words = _label_words(sentence, is_french=True), _label_words(row["label"])
+    for label in others.values():
+        theirs = _label_words(label)
+        if not theirs & words or theirs == words:
+            continue
+        if said & (theirs - words):
+            raise Withdrawn(f"La phrase emploie un mot d’une autre ligne : « {label} »")
+        if theirs < words and theirs <= said and not (words - theirs) & said:
+            raise Withdrawn(f"La phrase décrit plutôt une autre ligne : « {label} »")
     mine = table["columns"][column]
     own_names = {_plain(mine["name"]), _plain(mine["group"] or "")}
     for other in table["columns"]:
@@ -355,6 +395,18 @@ def _names_no_other(sentence: str, claim: Claim, row: dict, column: int, table: 
             plain = _plain(name)
             if plain not in own_names and _is_said(plain, text, "".join(own_names)):
                 raise Withdrawn(f"La phrase nomme une autre colonne : « {name} »")
+
+
+def _label_words(text: str, is_french: bool = False) -> set[str]:
+    """The words that tell « GNMT + RL » from « GNMT + RL Ensemble »."""
+    text = re.sub(r"\[[\d,\s]+\]", "", text.lower())
+    if is_french:
+        # « Un ensemble de données » is a set, not several models put together.
+        text = re.sub(r"\bensembles? d(?:e|es|u|['’])", " ", text)
+    found = {word for word in re.findall(r"\w+", text) if not word.isdigit() and len(word) > 1}
+    if is_french:
+        found |= {english for english, french in _QUALIFIERS.items() if found & french}
+    return found
 
 
 def _is_said(plain: str, sentence: str, own: str) -> bool:
@@ -431,7 +483,8 @@ def other_value(claim: Claim, passage: dict, article: list[dict]) -> dict | None
     writes « <measure> of <value> ». Nothing found does not prove that the article never differs.
     """
     table = passage["table"]
-    row, column = _row(claim, table), _column(claim, table)
+    row = _row(claim, table)
+    column = _column(claim, table)
     header = table["columns"][column]
     cell = next(c for c in row["cells"] if c["column"] == column)
     known = figures(cell["text"], "en")[0]
